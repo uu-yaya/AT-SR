@@ -1,0 +1,15 @@
+{
+  "upstream_git": "341740a1572fa608862799112d921d6e5979af5d",
+  "atsr_release": "53d667f2efc4b4f25962db031b913b1dedafbe94",
+  "atsr_archive_sha256": "add304c590cd9f94e0b034d10cdbd970f5653ad697a34d035c44997a04e632e1",
+  "pad_parameters_sha256": "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6",
+  "epoch50_weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e",
+  "code": {
+    "src/mpgcn/dataset/utils.py": "901001b48b2946a3d7719a6e159d0aabd8b7922dcd035c30490463bfcc79c557",
+    "src/mpgcn/dataset/graphs.py": "c62f8d9b3f5f5001e125aee81db01be8beacc72f658dfa88d1cab96fce9341b6",
+    "src/mpgcn/model/__init__.py": "f80603d92d1ee2e1e552bef870e4d5ccd178966f0e77dcf4db75d403459f7667",
+    "src/mpgcn/model/MPGCN/__init__.py": "41c954787929e5db0e2404363d6517f246935070651677d517bb64bb545f9e6d",
+    "src/mpgcn/model/MPGCN/blocks.py": "79096d29731be73fcdf935c2f52edc9fc0dc741cf15c2ece6db88a7cd2c81303",
+    "src/mpgcn/model/MPGCN/nets.py": "178ab954a31340c5fd53b68ec12a4e56ef1837f4f17f82052488b4d3f517b3c6"
+  }
+}

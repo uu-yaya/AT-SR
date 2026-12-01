@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-01T14:41:54+08:00",
+  "formal_sha256": "ac77b49aab2414823e8a15819d286dd1e6d31c9f0e41a463a115fe3cf8dea9d8",
+  "prior_smoke_sha256": "aadffd115c19888ac1cb7c0eff5d55b13278d985c9e14b2bb3022bc68042340f",
+  "role": "post-freeze engineering check only; predictions produced independently; no labels read",
+  "rows": [
+    {
+      "feature_sha256": "2c6d85e368acdc635faefb3da9278119c4b34e5e87e8d7b5186c7d430f440265",
+      "identical_class": true,
+      "method": "P0_Ref",
+      "original_max_abs_logit": 0.0,
+      "version": "P0"
+    },
+    {
+      "feature_sha256": "0841fd2b3372256a0971c9c393e5595dd3ccfabf4aac9df3801109b695560619",
+      "identical_class": true,
+      "method": "U",
+      "original_max_abs_logit": 0.0,
+      "version": "P5_s1"
+    },
+    {
+      "feature_sha256": "8867e3f67f7c421756ac2f4fdd1f92a9426d430084bdc9e942d8ca390a989a05",
+      "identical_class": true,
+      "method": "Full",
+      "original_max_abs_logit": 0.0,
+      "version": "P5_s1"
+    }
+  ]
+}

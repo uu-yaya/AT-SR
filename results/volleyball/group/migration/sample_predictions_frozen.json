@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-01T21:43:03+08:00",
+  "code": {
+    "context.py": "245e9d9e5b6349c0dd7bed8e52e910fb2356b441d7ab0b1fce250acb52789f97",
+    "coordinates.py": "06358d8b21448ce51e8849152bceec387208ad093904eb372a322ce3d66ab5b0",
+    "generate_inputs.py": "1ddd20780a70276977542463d2d21628994e7e5b5bfe4947a501f752dedf1ec6",
+    "methods.py": "c8d54f5b4310a4975a43f70c001ccfe83a35944745c5a7ce563c68ee09dd0de1",
+    "predict.py": "33131b8eed155f9ad36e850a4dfb0c47a516c56d7f521eec31d557fbf42c8194"
+  },
+  "coordinates": "bbac0cc41b6d71b4ff19e54be6dc3e00a100007e587ccaec88ef4fdbb72ce3c3",
+  "inputs": "fa7c0b30343299eb599980e758d2fad450873b93934a4cf958286c72413a9a32",
+  "logical_arms": 164,
+  "logical_rows": 328,
+  "model": {
+    "batch": 16,
+    "class_order": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "code_commit": "341740a1572fa608862799112d921d6e5979af5d",
+    "config": "4633277dfc5ffb25160268acb05ee3ec1fd00ee7f9efea52deba6d2c157fd1e3",
+    "device": "mps",
+    "epoch": 50,
+    "feature_code": "0b33efe3f7980e76094d0d92113e9eb0101b750a046645b0b60922d590d20489",
+    "numpy": "1.26.4",
+    "torch": "2.11.0",
+    "weight": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+  },
+  "protocol": "F1-V1.0.1",
+  "provenance": "fa7c0b30343299eb599980e758d2fad450873b93934a4cf958286c72413a9a32",
+  "unique_forwarded": 217,
+  "versions": {
+    "P0": "ba626d69da4385ed76baf467fd9f847cae2d4fc790be43d23a9df4ab46a57370",
+    "P1_s1": "eb6b910045b6bb443045b799192e167ff48b7b956aba154e01e371a41e7bae58",
+    "P1_s2": "90abf0c7c9360eafcd745f9bb94f677c52aa33c8f6a7249f0aa52a39d74ce431",
+    "P1_s3": "dfe94c8f93d9c9da2cdbdbb3a188275620a3259045e592ef99c2c8d4062974a9",
+    "P2_s1": "d8963ffd4cdec9cea4c585ae1162d2f656e3626ff58b83c879c1740f6eb6f0a0",
+    "P2_s2": "00c325b4e040ae903e7eafa71628a352abe3c566a2819bd73eb5691037e6a1be",
+    "P2_s3": "ffd7c7da7219b9e5ec079807c73ca1bf1fbcb920e05660feed9b5eb806913a4b",
+    "P3_s1": "3633a50f94d187c8610225c4c2c4c85e5c6ae9a1a329ac4387d6e3837c5101c5",
+    "P3_s2": "b0c5bfbad1e28d2da0d2a94b0a2b6b2c31a453f0e06e6f8ef0d0e0cd4342ae1b",
+    "P3_s3": "5472e81006746b6aba6a4c496f9f3310d7c42a0906c68e47a8d7f9fdc3ba88f2",
+    "P4_s1": "1fda397ef3c0bf23cdef0cc78a57a32435275d79960e1e3ee01831500ed644d9",
+    "P4_s2": "bbb0ba6c0ff962795cb8074238bd9b87856bc3e43845384aa5f2ab308f4fe7bb",
+    "P4_s3": "ac2d9e551cb99cb944e8ed2eb28ec2dc0dd68906a8101e31b5251dbb9f520117",
+    "P5_s1": "c9f6047f43759711ba3733436550ee31f86979481e2a01011a3e35de4e1c42b0",
+    "P5_s2": "9b2f35527da337b359885db62cf7a9300eb61721223ff125e8ac632f239c0dbc",
+    "P5_s3": "2554fdb6a2459d7d57d320a177615b9d291f4038f599579f4fb76ee017e81478",
+    "P6_s1": "666713d0163052c408c7bc0e53809559460db373f5ac735783e01d56f47d7324",
+    "P6_s2": "d06eb2b966ed1b6dc4b9d2cac331dc6376c4a0bcedd87bdf54d071f40a5b0808",
+    "P6_s3": "4f14ef98a002be7b81cb8e759a059422943f2bacf71fdb4666f2437e6253b96b",
+    "P7_s1": "720738f322842e4d4ba1d52f73a4398ef11ff4b9646bc36cb12ce168c04e151f",
+    "P7_s2": "07bb0bec44869c63177cfa244ef8eda3e6ccecb152ce0a1bd95cdb7cba45a328",
+    "P7_s3": "24e229c997f784f98964c5c0658657254cdaa3a2be0ba1c01a5a37760ee247c5"
+  }
+}

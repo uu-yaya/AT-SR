@@ -1,0 +1,1186 @@
+{
+  "comparisons": [
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "P0_Ref",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P0"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P1_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P1_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P1_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P2_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P2_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P2_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P3_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P3_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P3_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P4_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P4_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P4_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P5_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P5_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P5_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P6_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P6_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P6_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P7_s1"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P7_s2"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "U",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Mask",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Basic-Frozen",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "M0-only",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "Full",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_independent_reference",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_selective_gate",
+      "n": 2,
+      "version": "P7_s3"
+    },
+    {
+      "all_argmax_equal": true,
+      "max_abs_logit": 0.0,
+      "method": "wo_missing_coordination",
+      "n": 2,
+      "version": "P7_s3"
+    }
+  ],
+  "conditions": 8,
+  "development_sample_ids": [
+    "3-25020",
+    "2-19915"
+  ],
+  "logical_predictions": 328,
+  "max_abs_logit": 0.0,
+  "method_versions": 164,
+  "model": {
+    "batch": 16,
+    "class_order": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "code_commit": "341740a1572fa608862799112d921d6e5979af5d",
+    "config": "4633277dfc5ffb25160268acb05ee3ec1fd00ee7f9efea52deba6d2c157fd1e3",
+    "device": "mps",
+    "epoch": 50,
+    "feature_code": "0b33efe3f7980e76094d0d92113e9eb0101b750a046645b0b60922d590d20489",
+    "numpy": "1.26.4",
+    "torch": "2.11.0",
+    "weight": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+  },
+  "predicted_before_scoring": true,
+  "same_reconstructed_inputs": 44,
+  "success": true,
+  "tolerance": 0.0002,
+  "versions": 22
+}

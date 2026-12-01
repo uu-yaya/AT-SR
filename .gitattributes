@@ -1,0 +1,12 @@
+*.py text eol=lf
+*.md text eol=lf
+*.npy binary
+*.npz binary
+*.gz binary
+*.zip binary
+*.png binary
+src/mpgcn/** -text
+src/atsr/resources/volleyball/** -text
+evaluation/protocols/volleyball/group/** -text
+results/volleyball/group/F1-V1.0.1/** -text
+results/volleyball/group/f1_recomputed/** -text

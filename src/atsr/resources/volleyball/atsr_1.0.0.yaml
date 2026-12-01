@@ -1,0 +1,45 @@
+name: AT-SR
+version: "1.0.0"
+layout: COCO17
+coordinate_units: pixels
+frames: 20
+detector:
+  version: "1.0.0"
+  profile: PAD-G
+  strategy: TH-G
+  target_percent: 0.5
+  threshold: 1.330834063894972
+  score_mode: scale_filled
+  centres_inclusive: [2, 17]
+  temporary_context: R2_linear
+offset:
+  method: O-FB
+  independent_reference: O2
+  reference_exclusion: PAD-G
+  max_span: 6
+  span: right_frame_minus_left_frame
+  fallback: O0_if_bilateral_over_span_and_finite
+  missing_side: retain_observation
+gate:
+  profile: H2
+  method: G2
+  measure: unilateral_limb_overextension_reduction
+  comparison: strictly_greater
+  threshold: 0.18359375
+  fallback: F3
+  head_shoulder_evidence: true
+  no_virtual: F1
+  high_enabled: false
+  high_threshold: null
+missing:
+  method: M-B
+  endpoint_indices: original_observed
+  endpoint_coordinates: after_accepted_offsets
+  reselect_endpoints_M1: false
+  residual_mask: R0
+recognition_interface:
+  streams: [J, V, B, M]
+  players: 12
+  ball: unchanged
+  preprocessing: float64
+  graph: volleyball_coco_ball

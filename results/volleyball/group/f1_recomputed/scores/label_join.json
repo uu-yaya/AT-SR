@@ -1,0 +1,20 @@
+{
+  "class_order": [
+    "r_set",
+    "l_set",
+    "r_spike",
+    "l_spike",
+    "r_pass",
+    "l_pass",
+    "r_winpoint",
+    "l_winpoint"
+  ],
+  "excluded": [],
+  "freeze_sha256": "ac77b49aab2414823e8a15819d286dd1e6d31c9f0e41a463a115fe3cf8dea9d8",
+  "joined_label_rows": 1337,
+  "label_sha256": "b93c1f707d80cdef0261a9053c11a30546c70a18e632f29b4e897f6ce71624c2",
+  "official_common_valid": 1337,
+  "opened": "2026-12-01T21:26:46+08:00",
+  "predictions_frozen_at": "2026-12-01T14:41:34+08:00",
+  "roster_sha256": "3c894c23e943868308eda68f27e4d74b4d81b79735a7a70631ad48cd198c7da6"
+}

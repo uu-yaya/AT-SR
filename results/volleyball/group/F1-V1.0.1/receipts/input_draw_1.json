@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-01T14:20:11+08:00",
+  "draw": 1,
+  "failed": [],
+  "files": {
+    "P1_s1.npy": "4f8bfc2fc38ad32908ea89b3eb2af64fdf95553f956becf95f91636c56a90c2a",
+    "P2_s1.npy": "904122eaef5ded29bd37e31511386865c796d4cc1d2a2a4fd267dc693db261a2",
+    "P3_s1.npy": "4665f0d2d7459435c270e3235a95c6f2276bda203a45d56c2fe6a151afc98f28",
+    "P4_s1.npy": "2ad70f58aa6f4042ce480135276e5d6adb052b0eae6f32281b3e3bdf6971170b",
+    "P5_s1.npy": "735088affbc1bcbed85de1b17f1594a27919b98ceb01de10e1d979b8e7c053aa",
+    "P6_s1.npy": "e09fc24b1773adbe2f274ca68d1ad57cae5d7bb2e2e5db369ea1eff616fc76c5",
+    "P7_s1.npy": "bd0f83d8b40fdfc491ca1a1ab30d3265b1de91835db682716598e7a7b7f8af00"
+  },
+  "rows": 1337,
+  "sealed_sha256": "88f497ce11eb2279b5fb0f239b08cf20b7acc112fe478dd22ba755d6343f5750"
+}

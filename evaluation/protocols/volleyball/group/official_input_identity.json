@@ -1,0 +1,42 @@
+{
+  "id_index_sha256": "557939313cb90a252270eba9cca94dc78bf9e9f8c42a1738dd52b7cddc77498f",
+  "original_inputs_receipt_sha256": "d8a891bdc58ea14b5d062dac90e262a31daf3680714d653730d8bad6c3e68b68",
+  "original_prediction_seal_sha256": "ac77b49aab2414823e8a15819d286dd1e6d31c9f0e41a463a115fe3cf8dea9d8",
+  "roster": 1337,
+  "scoring_file_sha256": {
+    "reference.npy": "69de7fb364d887ae4fc6af8fda02fd275fa695ce9d5adcabbf5a394aea40dff8",
+    "s1.npz": "88f497ce11eb2279b5fb0f239b08cf20b7acc112fe478dd22ba755d6343f5750",
+    "s2.npz": "366393273e723c53678a9a2ff96391b877e7f056ed75154eb57d321cbc341f33",
+    "s3.npz": "0aaa3fece3423ba35e608a526925e49062b8755e195e9e02e5374c35d02d019e"
+  },
+  "sealed_file_sha256": {
+    "P0.npy": "69de7fb364d887ae4fc6af8fda02fd275fa695ce9d5adcabbf5a394aea40dff8",
+    "P1_s1.npy": "4f8bfc2fc38ad32908ea89b3eb2af64fdf95553f956becf95f91636c56a90c2a",
+    "P1_s2.npy": "ba4160eefcb4a0187f79d6a344cb1c4b59f8b8d3e967148ab903d8d75fc5f70c",
+    "P1_s3.npy": "ae97fa8d111650eb64680885c075c674616bb51ed7490f8b2fa15b0e7e3e3b68",
+    "P2_s1.npy": "904122eaef5ded29bd37e31511386865c796d4cc1d2a2a4fd267dc693db261a2",
+    "P2_s2.npy": "96e781cfb3baebb41af75c908e0a1faa6749ebf1ec0ab9450b94edb81ceb1093",
+    "P2_s3.npy": "8bf8aeb46d1c85431863c2502773ed0bd3d381ca5c5e11429d997d5b9b047152",
+    "P3_s1.npy": "4665f0d2d7459435c270e3235a95c6f2276bda203a45d56c2fe6a151afc98f28",
+    "P3_s2.npy": "52b8713e92531eaec78727cba35adf7ff7d66cdd3e83e5131f5a3a4bf271b6b6",
+    "P3_s3.npy": "4ff1c266a61440c78b6047e28fcbd1cea8a753a9e06cde1e8109d7d3d62b48d1",
+    "P4_s1.npy": "2ad70f58aa6f4042ce480135276e5d6adb052b0eae6f32281b3e3bdf6971170b",
+    "P4_s2.npy": "e6843a3d421117511416120467d1aa5828f51380a6bbe78cfcaa49cf53cb054c",
+    "P4_s3.npy": "5293e8d9641936833881244fef270fc3e0cf7ce94314bcf4b9c159203b00b01f",
+    "P5_s1.npy": "735088affbc1bcbed85de1b17f1594a27919b98ceb01de10e1d979b8e7c053aa",
+    "P5_s2.npy": "49c22178545794f9b630da45a75baa8ab1863d655bd2af6e3f5904a65b0a4165",
+    "P5_s3.npy": "c4c9ee9adf581e2d2c54ab4c79e187e4050b1522bf597ff98808bb378d7d10ef",
+    "P6_s1.npy": "e09fc24b1773adbe2f274ca68d1ad57cae5d7bb2e2e5db369ea1eff616fc76c5",
+    "P6_s2.npy": "09498331be3cefe923f3544855dcd1d43f6b6e3b62d37e8d0ce9b421deb9f9c4",
+    "P6_s3.npy": "e5e5bf7523158dbc4102f5399032c2cf169b1cf40c65a57358d7af35e94c7097",
+    "P7_s1.npy": "bd0f83d8b40fdfc491ca1a1ab30d3265b1de91835db682716598e7a7b7f8af00",
+    "P7_s2.npy": "38a4ebf8a9b6b73826a392f6516484c0c4bac46fca61177b51fadc648cc6eb9c",
+    "P7_s3.npy": "a599420fa4dfcab9c0f2a216e789d44b95e4aed666d67d83ab81385b2ea751a7",
+    "ball.npy": "be3dbb2baf3e11454681fc272c365c67e5ab105c372fe89815a50d0c5f51e373",
+    "roster.json": "3c894c23e943868308eda68f27e4d74b4d81b79735a7a70631ad48cd198c7da6"
+  },
+  "verified_container_sha256": {
+    "eval_data.npy": "db39a6f4783d4458be6cd32fd778028cc10889b1363ed3598c3b5758f2ed227f",
+    "eval_object_data.npy": "5b38300daa958d07eb1a651d061d90ee461ee38ce40057d936377b18c249406f"
+  }
+}

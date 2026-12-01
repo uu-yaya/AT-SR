@@ -1,0 +1,114 @@
+{
+  "expected": "C2 V4 coordinates, masks and model inputs; C3 Full candidates, evidence, decisions and missing endpoints",
+  "label_access": false,
+  "new_model_forwards": 0,
+  "numpy": "1.26.4",
+  "official_test_access": false,
+  "python": "3.11.9",
+  "pyyaml": "6.0.2",
+  "smoke": true,
+  "sources": {
+    "reference": "/Users/yayauu/Desktop/毕业设计/Experiments/pre-experiment/AT-SR",
+    "reference_commit": "81b009579df15754a3e9dd92b997a6f541fb63b9"
+  },
+  "success": true,
+  "totals": {
+    "accepted": 647,
+    "alarms": 722,
+    "available": 722,
+    "explicit_missing": 2056,
+    "feature_matches": 8,
+    "offset_changed": 647,
+    "recovered": 2056,
+    "remaining": 0,
+    "span_fallback": 0,
+    "windows": 8
+  },
+  "version": "1.0.0",
+  "versions": [
+    {
+      "accepted": 10,
+      "alarms": 29,
+      "available": 29,
+      "explicit_missing": 0,
+      "feature_matches": 2,
+      "feature_sha256": "e2227c9399e7ec4b0a62c3bd5b25a49cb68e0e787b5eb301916b92a9f30a789d",
+      "offset_changed": 10,
+      "recovered": 0,
+      "remaining": 0,
+      "source_sha256": {
+        "raw": "4ff49230e411caf0bc562494cbca0aee651129afa3687029c870dd2e0e918e04",
+        "runs/r2_c2_v1/coordinates/P0/V4.npy": "f4dba670284860201cb5c141be0831f38edca5f39e703bd234774bc39174047e",
+        "runs/r2_c2_v1/coordinates/P0/masks.npz": "471bb03a218bdaf12b3e93f96ce7fd488aa03b2f4de6d6011ec3bedcc20ace40",
+        "runs/r2_c2_v1/predictions/P0/V4/input_and_alias.csv.gz": "a4805f235a63f36d6138f8456118ce2d58d119e2de35c83f104e951be206f740",
+        "runs/r2_c3_v1/coordinates/P0/sparse.npz": "ed7dc0a64c8c7578f7e0da948faa2bad7aed0ee45964480650f55a93c57d8a79"
+      },
+      "span_fallback": 0,
+      "version": "P0",
+      "windows": 2
+    },
+    {
+      "accepted": 311,
+      "alarms": 331,
+      "available": 331,
+      "explicit_missing": 818,
+      "feature_matches": 2,
+      "feature_sha256": "8e9c3b066b9cbb66fd35680e07256937a5e04fa15bdf130a362a26cb950f2ec4",
+      "offset_changed": 311,
+      "recovered": 818,
+      "remaining": 0,
+      "source_sha256": {
+        "raw": "3572bc497862a7fd72b7448f48f8f28f6642507b738abac8d4c98d13ad1d2aef",
+        "runs/r2_c2_v1/coordinates/P5_s1/V4.npy": "37f2108aefbfe2faf102d9a1f38f08f1e3c42d75e7d71d909a09b5b127f06163",
+        "runs/r2_c2_v1/coordinates/P5_s1/masks.npz": "9ee08c38897fe203226feef984bcf9291f12bbc1d1ad8cca7a0279ab8a67089c",
+        "runs/r2_c2_v1/predictions/P5_s1/V4/input_and_alias.csv.gz": "62805e620c1816ddc8edbb78748e9dadc78f93f4ae9b822c05eec7c4b7aa47c8",
+        "runs/r2_c3_v1/coordinates/P5_s1/sparse.npz": "63a8a6dfbd6c543d7c8258ae4b8073df941efc15ecb62058ab4db1b151c3eb30"
+      },
+      "span_fallback": 0,
+      "version": "P5_s1",
+      "windows": 2
+    },
+    {
+      "accepted": 315,
+      "alarms": 336,
+      "available": 336,
+      "explicit_missing": 420,
+      "feature_matches": 2,
+      "feature_sha256": "187366d41a83b19947d00709595b95b0a06ea8da3f398d9904b5a0e2b2d837e8",
+      "offset_changed": 315,
+      "recovered": 420,
+      "remaining": 0,
+      "source_sha256": {
+        "raw": "5ff26e557a029998bf6a5a5891b40818609dbc29abab921da6588b123e62e681",
+        "runs/r2_c2_v1/coordinates/P6_s1/V4.npy": "e1ca7f0ef9dcab9c363c4931ed2d76b3f9d850ffce25915352841d8a301ae8bf",
+        "runs/r2_c2_v1/coordinates/P6_s1/masks.npz": "6cf91697260eba203cda47fb4a91201b22cd15b86815045b9841de475e5ede56",
+        "runs/r2_c2_v1/predictions/P6_s1/V4/input_and_alias.csv.gz": "8217c6ff3fcb7316c0ffdcbce96c8f76010c7faf59be4ea91b9b336536305df9",
+        "runs/r2_c3_v1/coordinates/P6_s1/sparse.npz": "91f1d6a99632be4cf8c45d18e87a45ff7a5c0ec3c2db4705045e9504debb9154"
+      },
+      "span_fallback": 0,
+      "version": "P6_s1",
+      "windows": 2
+    },
+    {
+      "accepted": 11,
+      "alarms": 26,
+      "available": 26,
+      "explicit_missing": 818,
+      "feature_matches": 2,
+      "feature_sha256": "7161f3926f2870a8a248393e0612e7d48c37f1d60bcfa44eec20f1c4f2025dbd",
+      "offset_changed": 11,
+      "recovered": 818,
+      "remaining": 0,
+      "source_sha256": {
+        "raw": "bdf71d8dfe6e052a99b737514478c227419a696a269872f067e9220d0a762dc2",
+        "runs/r2_c2_v1/coordinates/P7_s1/V4.npy": "3d28ae8b175e7ab78d6fe9064638b4094b3754e18cb57b8cfcd82cb46a7a96e1",
+        "runs/r2_c2_v1/coordinates/P7_s1/masks.npz": "63114265de9d3f3cd886346997533150d3d8b4d4e90a66c947694c0f2948ce99",
+        "runs/r2_c2_v1/predictions/P7_s1/V4/input_and_alias.csv.gz": "35eb8b189423a44f6d08acf3a9a0941dec1f34045817ec626f90a86ff6b24954",
+        "runs/r2_c3_v1/coordinates/P7_s1/sparse.npz": "a74246e089ab0e33d0e7f652d021ede79c8c460995d832cf02fba03790a45733"
+      },
+      "span_fallback": 0,
+      "version": "P7_s1",
+      "windows": 2
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "wheel": "atsr_mpgcn-1.0.0-py3-none-any.whl",
+  "wheel_sha256": "da38f4e660d705b9c09e5e253f21cc5a878cfe017621f13e4eac559c07c3ad4b",
+  "python": "3.11.9",
+  "wheel_isolated": true,
+  "installed_modules": [
+    "atsr",
+    "mpgcn",
+    "evaluation"
+  ],
+  "commands": [
+    "atsr-repair",
+    "atsr-evaluate",
+    "atsr-predict",
+    "mpgcn"
+  ],
+  "release": "1.0.0",
+  "versions": 22,
+  "threshold": 1.330834063894972,
+  "prediction": {
+    "method": "Full",
+    "class_id": 5,
+    "activity": "l_pass",
+    "logits": [
+      -1.9231996536254883,
+      0.9201844334602356,
+      -0.6388933062553406,
+      -0.9409196376800537,
+      1.828325629234314,
+      9.751372337341309,
+      -5.4882612228393555,
+      -3.5044121742248535
+    ],
+    "class_order": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ]
+  },
+  "max_abs_logit": 0.0
+}

@@ -1,0 +1,39 @@
+[project]
+name = "atsr-mpgcn"
+version = "1.0.0"
+description = "Frozen AT-SR pose repair and ball-inclusive MP-GCN Volleyball recognition"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  "numpy==1.26.4",
+  "scipy==1.17.1",
+  "PyYAML==6.0.2",
+  "tqdm>=4.67,<5",
+  "tensorboardX>=2.6,<3",
+  "fvcore==0.1.5.post20221221",
+  "gdown>=5.2,<7",
+  "matplotlib==3.11.2",
+  "rich==15.0.0",
+  "scikit-learn==1.9.1",
+]
+
+[project.scripts]
+mpgcn = "mpgcn.cli:main"
+atsr-repair = "atsr.__main__:main"
+atsr-predict = "atsr.recognition:main"
+atsr-evaluate = "evaluation.cli:main"
+
+[build-system]
+requires = ["setuptools>=74", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "evaluation", "evaluation.perturbations"]
+[tool.setuptools.package-dir]
+"" = "src"
+evaluation = "evaluation"
+[tool.setuptools.package-data]
+"atsr.resources.volleyball" = ["*.json", "*.yaml"]
+"evaluation" = ["protocols/volleyball/group/*.csv", "protocols/volleyball/group/*.yaml", "protocols/volleyball/group/*.json"]

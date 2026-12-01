@@ -1,0 +1,41 @@
+{
+  "scope": "开发侧两个片段；单窗口默认示例为第一个片段",
+  "single_window": {
+    "sample_id": "3-25020",
+    "development_row": 0,
+    "version": "P5_s1",
+    "method": "Full",
+    "reference": "C2 V4",
+    "expected_logits": [
+      -1.9231996536254883,
+      0.9201844334602356,
+      -0.6388933062553406,
+      -0.9409196376800537,
+      1.828325629234314,
+      9.751372337341309,
+      -5.4882612228393555,
+      -3.5044121742248535
+    ],
+    "reference_logits_file_sha256": "96196f38c35b174648e12acea8dcb248bc0a427c4cbca0ec5a1ed89ad65c9116",
+    "reference_prediction_receipt_sha256": "4ab061caef46e2506116ba052ba1c5145c440f70a0004082816c1b73c1408a4f"
+  },
+  "development": {
+    "rows": [
+      0,
+      605
+    ],
+    "video_clip_ids": [
+      "3-25020",
+      "2-19915"
+    ],
+    "development_seed": 27001
+  },
+  "example_file_sha256": {
+    "ball.npy": "e3502431d797e1594fcd0cb7dff431eddf5b16d5691ff332b8042e7f79b8f2e0",
+    "development_ball.npy": "9da1792826b0e97e435516e7270ae178b6d8898333dfd04987d4b3e55ca724d0",
+    "development_clean.npy": "0aa75be76ff217900a567a999ac62d7c0215b66a4fccd8751faeec7f8d1b12be",
+    "development_roster.json": "64bea4242402d6c85583b9e6b565e7a67f92a1721c53d099a920d7254a543319",
+    "evaluation_only/development_labels.csv": "e47432b64eb3e965566fdd09dd234218fae76806dc68e406f19e351526980a1c",
+    "human.npy": "8a07b0d11f43ac1f18be76e737fc4f7d0f08b91f53961c3e74d9dda268a8335a"
+  }
+}

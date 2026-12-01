@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "default": "PAD-G",
+  "score_mode": "scale_filled",
+  "frames": 20,
+  "centres_inclusive": [2, 17],
+  "joints": 17,
+  "layout": "COCO17",
+  "profiles": {
+    "PAD-G": {
+      "strategy": "TH-G",
+      "target_percent": 0.5,
+      "threshold": 1.330834063894972,
+      "status": "working_baseline"
+    },
+    "PAD-J": {
+      "strategy": "TH-J",
+      "target_percent": 0.5,
+      "threshold": [
+        1.0496619088491073, 1.0665159220149163, 1.0640672808799354,
+        1.0322301284376125, 1.038369859766367, 0.950320113194685,
+        0.9285264333885799, 1.393876290618124, 1.3917092495942534,
+        1.8797528760073077, 1.8536479077790708, 0.9854163713398493,
+        0.9842138830933822, 1.1746749806326546, 1.1771962394420696,
+        1.4979158422052694, 1.5153569886728917
+      ],
+      "status": "reference"
+    },
+    "PAD-G-High": {
+      "strategy": "TH-G",
+      "target_percent": 1.0,
+      "threshold": 0.9406527705749415,
+      "status": "archived_parameter"
+    }
+  }
+}

@@ -1,0 +1,120 @@
+schema: atsr.official_eval.preregistration.v1
+protocol_version: F1-V1.0.1
+r2_document_revision: V1.2
+date_asia_shanghai: '2026-12-01'
+review_status: pending
+release:
+  tag: atsr-v1.0.0
+  commit: 53d667f2efc4b4f25962db031b913b1dedafbe94
+  config_sha256: f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23
+  archive_sha256: add304c590cd9f94e0b034d10cdbd970f5653ad697a34d035c44997a04e632e1
+protocol_archives:
+  r2_v1_1: {file: official_eval/archive/R2_V1.1_实验设计.md, sha256: ccd0597b48d0c8adb304a3aecf1b18168afb55e9624294874e44eef4c07be585}
+  c4_original: {file: official_eval/archive/C4_原正式评价执行计划.md, sha256: 2e8d9f72c4d7450f97270e6927af346135f098cbb64bd2c3a77997f3d7e851d6}
+historical_r2:
+  calibration: {videos: 31, samples: 2720}
+  development: {videos: [2, 3, 6, 30, 32, 40, 52, 54], samples: 773}
+  reserved_official_test: {videos: 16, samples: 1337}
+official_eval:
+  training_video_ids: [1, 3, 6, 7, 10, 13, 15, 16, 18, 22, 23, 31, 32, 36, 38, 39, 40, 41, 42, 48, 50, 52, 53, 54, 0, 2, 8, 12, 17, 19, 24, 26, 27, 28, 30, 33, 46, 49, 51]
+  evaluation_video_ids: [4, 5, 9, 11, 14, 20, 21, 25, 29, 34, 35, 37, 43, 44, 45, 47]
+  training_samples: 3493
+  planned_evaluation_samples: 1337
+  validation_video_ids: []
+  output_root: official_eval/runs/official_eval_v1
+  injection_truth_filename: "s{draw}.npz"
+  stage_directories_after_approval:
+    shared_blind_inputs: inputs/
+    blind_predictions: predictions/
+    sealed_scoring_inputs: evaluation_only/
+    published_scores: scores/
+  permissions_now:
+    read_official_test: false
+    generate_official_inputs: false
+    predict: false
+    join_labels_or_injection_truth: false
+    score: false
+    train: false
+    retune_atsr: false
+model:
+  primary: verified_historical_epoch_50
+  checkpoint: baselines/mpgcn_volleyball_hrnet_ball/weights/best.pth.tar
+  checkpoint_sha256: 0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e
+  effective_config: baselines/mpgcn_volleyball_hrnet_ball/configs/effective_train_mps.yaml
+  effective_config_sha256: 4633277dfc5ffb25160268acb05ee3ec1fd00ee7f9efea52deba6d2c157fd1e3
+  official_commit: 341740a1572fa608862799112d921d6e5979af5d
+  fixed_epoch: 50
+  training_seed: 1
+  fallback: train_from_random_initialization_on_all_39_only_if_reuse_check_fails
+  fallback_training_epochs: 65
+  fallback_scheduler: cosine
+  fallback_warmup_epochs: 5
+  fallback_save_epoch_50_separately: true
+  allow_official_test_for_model_selection: false
+  historical_selection: best_official_test_top1
+  feature_streams: [J, V, B, M]
+  graph: coco_ball-12
+  input_shape: [4, 4, 20, 216, 1]
+  include_original_ball: true
+  class_order: [r_set, l_set, r_spike, l_spike, r_pass, l_pass, r_winpoint, l_winpoint]
+perturbations:
+  seed_source: r2/config/calibration_seed_manifest.json
+  master: 2026112902
+  group: 1
+  entropy: [master, group, video_id, sample_anchor, draw]
+  streams: {S10: [1], P20: [2], weighted_positions: [4, 0], weighted_directions: [4, 1]}
+  rng: PCG64-SeedSequence
+  draws: [1, 2, 3]
+  P0_draw: 0
+  S10_point_probability: 0.10
+  P20_part_fraction: 0.20
+  P20_consecutive_frames: 5
+  offset_percent: 5
+  sampling: weighted
+  matrix_file: official_eval/matrix.csv
+methods:
+  primary: [P0_Ref, U, Mask, Basic-Frozen, M0-only, Full]
+  ablations: [wo_independent_reference, wo_selective_gate, wo_missing_coordination]
+  aliases: {V0: U, V1: Mask, V2: Basic-Frozen, V3: wo_selective_gate, V4: Full}
+  ref_conditions: [P0]
+  m0_only_conditions: [P5, P6, P7]
+  expected_versions: 22
+  expected_primary_method_versions: 98
+  expected_ablation_method_versions: 66
+inference:
+  protocol: historical_C2_float32_input_fixed_batch_16_eval_mode
+  freeze_before_label_join: true
+  alignment: [source_video, sample_id, original_row]
+  shared_inputs: [roster_order, raw_pose, observation_state, ball, perturbation_manifest_hash, checkpoint_sha256, class_order]
+  blind_inputs: [opaque_sample_index, observed_coordinates, observation_state, ball, frozen_method, frozen_model]
+  score_only: [activity_label, injected_offset_positions, injected_missing_positions, actual_offset_magnitude, clean_reference, reference_scale]
+statistics:
+  recognition: [top1_micro, mpca_eight_classes, confusion_matrix_counts, paired_prediction_flips]
+  coordinates: [all_injected_offset_error, common_restored_missing_error, missing_coverage, background_changed_count_and_rate]
+  recognition_denominator: global_common_valid_across_all_registered_predictions
+  primary_contrast: Full_minus_U_by_condition
+  baseline_contrasts: [Full_minus_Basic-Frozen, Full_minus_Mask, Full_minus_M0-only_where_defined, Full_minus_each_ablation, Full_minus_P0_Ref]
+  aggregation: paired_within_draw_then_equal_draw_mean_and_range
+  bootstrap: {unit: source_video, paired: true, per_resample: 16, replicates: 10000, seed: 270019, percentiles: [2.5, 97.5], share_videos_across_arms_and_draws: true, mpca_requires_all_eight_classes_in_each_draw: true}
+  mpca_uncertainty:
+    total_replicates: 10000
+    record: [n_total, n_valid, n_invalid, valid_fraction, invalid_fraction, missing_class_by_draw_counts]
+    valid_rule: positive_true_class_count_for_each_of_eight_classes_in_every_draw
+    main_interval: percentile_interval_conditional_on_all_eight_classes_in_every_draw
+    if_fewer_than_two_valid_replicates: NA
+    sensitivity_trigger: invalid_fraction_greater_than_or_equal_to_0.05
+    sensitivity_design: paired_whole_video_resampling_within_presence_absence_of_least_supported_class
+    class_selection: fewest_supporting_videos_in_common_valid_roster_then_lowest_fixed_class_id
+    strata_size: preserve_each_original_video_count_with_replacement
+    sensitivity_seed: 270020
+    sensitivity_replicates: 10000
+    limits: report_singletons_one_stratum_and_absent_observed_classes
+    when_original_common_roster_lacks_a_class: report_eight_class_mpca_and_interval_as_NA
+    when_only_one_stratum_exists: report_stratified_sensitivity_as_not_applicable
+    report_primary_and_sensitivity_side_by_side: true
+    official_mpca_counts_at_preregistration:
+      status: not_run
+      n_valid: null
+      n_invalid: null
+      valid_fraction: null
+      invalid_fraction: null

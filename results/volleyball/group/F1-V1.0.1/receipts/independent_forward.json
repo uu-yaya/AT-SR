@@ -1,0 +1,16 @@
+{
+  "all_argmax_match": true,
+  "at": "2026-12-01T14:42:02+08:00",
+  "code_sha256": "43a61a60f3d42a66a938c278331366d7c1736f607a4d278837140762acb744f2",
+  "max_abs_logit": 0.0,
+  "predictions": "ac77b49aab2414823e8a15819d286dd1e6d31c9f0e41a463a115fe3cf8dea9d8",
+  "records_sha256": "e0d94fd00ba0339c9fe9eae90887f26e1ff1873cc85c4665abd8d6f0af2c7ee5",
+  "release_features_sha256_match": true,
+  "row_selection": [
+    0,
+    668,
+    1336
+  ],
+  "samples_replayed": 492,
+  "tolerance": 0.0002
+}

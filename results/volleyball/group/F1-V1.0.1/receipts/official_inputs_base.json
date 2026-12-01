@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-01T14:20:08+08:00",
+  "containers": {
+    "eval_data.npy": "db39a6f4783d4458be6cd32fd778028cc10889b1363ed3598c3b5758f2ed227f",
+    "eval_object_data.npy": "5b38300daa958d07eb1a651d061d90ee461ee38ce40057d936377b18c249406f"
+  },
+  "files": {
+    "P0.npy": "69de7fb364d887ae4fc6af8fda02fd275fa695ce9d5adcabbf5a394aea40dff8",
+    "ball.npy": "be3dbb2baf3e11454681fc272c365c67e5ab105c372fe89815a50d0c5f51e373",
+    "roster.json": "3c894c23e943868308eda68f27e4d74b4d81b79735a7a70631ad48cd198c7da6"
+  },
+  "index_sha256": "557939313cb90a252270eba9cca94dc78bf9e9f8c42a1738dd52b7cddc77498f",
+  "n": 1337,
+  "sealed_reference_sha256": "69de7fb364d887ae4fc6af8fda02fd275fa695ce9d5adcabbf5a394aea40dff8",
+  "verified_named_41_frame_human_and_ball_rows": 1337,
+  "videos": [
+    4,
+    5,
+    9,
+    11,
+    14,
+    20,
+    21,
+    25,
+    29,
+    34,
+    35,
+    37,
+    43,
+    44,
+    45,
+    47
+  ]
+}

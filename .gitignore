@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.egg-info/
+build/
+dist/
+workdir/*
+!workdir/.gitkeep
+data/*
+!data/README.md
+weights/*
+!weights/README.md
+!weights/volleyball/
+weights/volleyball/*
+!weights/volleyball/README.md

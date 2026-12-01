@@ -1,0 +1,27 @@
+{
+  "study": "F1 official Volleyball 39/16",
+  "protocol": "F1-V1.0.1",
+  "source_commit": "0c5e794862acd8607b512c973348a3ea027968a0",
+  "review_status": "approved_for_full_evaluation",
+  "authorization": "用户指示“进行完整的实验”，中断后指示“继续进行完整的实验”。",
+  "issued_at": "2026-12-01T14:12:06.902677+08:00",
+  "permissions": {
+    "read_official_test": true,
+    "generate_official_inputs": true,
+    "predict": true,
+    "join_labels_or_injection_truth": true,
+    "score": true,
+    "train": false,
+    "retune_atsr": false
+  },
+  "staged_scoring": "activity and injection records may only be joined after the complete prediction manifest is frozen",
+  "registered_files": {
+    "official_eval/protocol.yaml": "e9fc5ffed6c62e6b53e46c4581975d3b7ca18347b865bf55bcd26d843f3e319b",
+    "official_eval/matrix.csv": "621106231d757875b04dd9b79af94e24cba5c75a2cfa7332ec0259845fb71ca1",
+    "official_eval/asset_audit.json": "fbf9bef57bda15aa76ecef7487c4aed3ab9b08cc33be50b12f1f5223ecf4ceab",
+    "r2c4/官方测试正式评价执行计划.md": "1a346a643842b06f220cb5ce6263fd1a420f0007d33373a892892bfe249da6f1",
+    "atsr/atsr_1.0.0.yaml": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+    "r2/config/calibration_seed_manifest.json": "dc6e67e2c9c1330018a7c5faa552345db3f6e3653ac890846a67880018be5a5a"
+  },
+  "separate_from_smoke": true
+}
