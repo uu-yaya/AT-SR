@@ -1,0 +1,32 @@
+id: composer_original
+adapter: composer_volleyball
+layout: COCO17
+units: pixels
+requires: [human_xy, frame_ids, person_ids, joint_types, ball_xy, boxes]
+frame_offsets: [-5, 5]
+stride: 1
+features: [joint_track, ball_track]
+classes: [r_set, l_set, r_spike, l_spike, r_pass, l_pass, r_winpoint, l_winpoint]
+weight: weights/composer/composer_volleyball.pth
+weight_env: COMPOSER_WEIGHTS
+weight_sha256: 1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa
+epoch: 5
+source: workdir/sources/hongluzhou-composer-02825e4
+source_env: COMPOSER_SOURCE
+commit: 02825e44dd15c83c72938ec3ca1e97c4e01ebc45
+model_config: configs/volleyball_stage_2.yml
+model_config_sha256: 30119a5f8267309cb8ab4a4642a8c68f19e53edcd9252e1c0761246106ff5492
+stats: composer_training_stats.json
+stats_sha256: 8ad451d47f0bf889674d04f981eaaf6c599afadb38788ecb05f43373c6f2b979
+source_hashes:
+  models/__init__.py: b1688cdc5480261c78aa4310ff8d1c7cead131500d62362741b2266fdc90b71f
+  trainer.py: 26927b1d0163ea9af31a94529726ff69c07c246c2d19ee23c288572b324348c7
+  datasets/volleyball.py: 048b35a072a19f21012fb05955c8644328dbeb73ebd3296dcab4a7c933802c50
+  models/composer.py: a4acc6009c53cc2047e8a18137c4b83d9e21c2f2d6d5f8bbfbd3f3cef85055e7
+  models/misc.py: 16887efd32c69ea72ad178adb86328f26c2c8ec9a11598cd4ef2fd9de4d17b53
+  models/position_encoding.py: f82ea02b5393209e9564812122da1dc6ac979d64b5d5a64f85ac7a9d3caab6ab
+  models/tnt_four_scales_with_ball.py: 77f6847b965395c37bf1ff78f6e17f8128f897fd9d549752d389ade477b080a1
+  models/transformer.py: 9277f9b9b8962c88b288b7c967eeb112ccac56a951f78050d57b944e6c518426
+  models/joint_graph.txt: 1567e7826c1dbcc6134389d3325c555d64016ffdd9ad7bfd98a82d2d1e4029dd
+device: cpu
+rmfm: false

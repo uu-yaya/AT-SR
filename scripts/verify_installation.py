@@ -25,9 +25,9 @@ def run(wheel, weights, output):
         call(["uv","export","--project",project,"--frozen","--no-emit-project","--no-hashes","--no-header","--output-file",constraints])
         call(["uv","pip","install","--python",bin_dir/"python","--constraint",constraints,wheel])
         probe = call([bin_dir/"python","-I","-c",
-            "import atsr,mpgcn,evaluation,json;from pathlib import Path; "
-            "from evaluation.io import protocol; from atsr.pad import get_parameters; "
-            "print(json.dumps(dict(modules=[m.__file__ for m in (atsr,mpgcn,evaluation)], "
+            "import atsr,mpgcn,evaluation,experiments.f1,json;from pathlib import Path; "
+            "from experiments.f1.config import protocol; from atsr.pad import get_parameters; "
+            "print(json.dumps(dict(modules=[m.__file__ for m in (atsr,mpgcn,evaluation,experiments.f1)], "
             "versions=len(protocol()[1]), threshold=get_parameters().threshold, release=atsr.__version__)))"])
         info = json.loads(probe)
         if not all(Path(name).resolve().is_relative_to(root/"env") for name in info["modules"]):
@@ -41,7 +41,7 @@ def run(wheel, weights, output):
         if error > .0002 or prediction["class_id"] != historic.index(max(historic)):
             raise ValueError("安装后的识别结果与 C2 冻结结果有差异")
         result = dict(success=True, wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
-            python=sys.version.split()[0], wheel_isolated=True, installed_modules=["atsr","mpgcn","evaluation"],
+            python=sys.version.split()[0], wheel_isolated=True, installed_modules=["atsr","mpgcn","evaluation","experiments.f1"],
             commands=["atsr-repair","atsr-evaluate","atsr-predict","mpgcn"], release=info["release"], versions=info["versions"],
             threshold=info["threshold"], prediction=prediction, max_abs_logit=error)
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")

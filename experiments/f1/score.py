@@ -1,7 +1,7 @@
 """Score a complete prediction freeze. Outputs may be written outside a read-only run."""
 from pathlib import Path
 
-from .io import save, sha
+from evaluation.io import save, sha
 
 
 def run():

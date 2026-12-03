@@ -1,0 +1,419 @@
+{
+  "config_sha256": {
+    "../../config/datasets/volleyball_group.yaml": "f4bdef5c34b9af4060940f57a5a81fbc50a46b1b8069646f15f8b4d49e7d91d3",
+    "../../src/atsr/resources/volleyball/atsr_1.0.0.yaml": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+    "../../src/atsr/resources/volleyball/composer_original.yaml": "12354acde497a631f014d0da0fef94758eaadcc4f6239700cc1042e152e83522",
+    "../../src/atsr/resources/volleyball/mpgcn_epoch50.yaml": "f1c8e76e2c19e8ec658331439d09e665ffd649e73419b9850f820e470bb6802d",
+    "experiment": "f97eccecaaeb37a562ad1018b9972abc67c8f9c577f26829d36b2e9eec39ce3a"
+  },
+  "dataset": {
+    "adapter": "volleyball_hrnet",
+    "ball_file": "volleyball_ball_annotation/{video}/{clip}.txt",
+    "ball_first_offset": -20,
+    "ball_frame_count": 41,
+    "boxes_file": "data/composer/tracks_normalized.pkl",
+    "boxes_sha256": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578",
+    "classes": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "fields": [
+      "human_xy",
+      "observed",
+      "occupied",
+      "frame_ids",
+      "person_ids",
+      "joint_types",
+      "ball_xy",
+      "boxes"
+    ],
+    "frame_offsets": [
+      -10,
+      10
+    ],
+    "id": "volleyball_group",
+    "layout": "COCO17",
+    "observation_policy": "finite_nonzero_xy",
+    "occupancy_policy": "any_observation_in_window",
+    "person_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "pose_file": "joints/{video}/{clip}.pickle",
+    "raw_root": "data/volleyball",
+    "raw_root_env": "ATSR_VOLLEYBALL_RAW",
+    "splits": {
+      "development": [
+        2,
+        3,
+        6,
+        30,
+        32,
+        40,
+        52,
+        54
+      ]
+    },
+    "task": "group_activity",
+    "units": "pixels"
+  },
+  "env": {
+    "numpy": "1.26.4",
+    "python": "3.11.9",
+    "torch": "2.11.0"
+  },
+  "experiment": {
+    "dataset": "../../config/datasets/volleyball_group.yaml",
+    "keep_features": true,
+    "methods": [
+      "input",
+      "repaired"
+    ],
+    "metrics": [
+      "prediction_changed",
+      "top1",
+      "mpca",
+      "paired_flips"
+    ],
+    "model_controls": {
+      "mpgcn_volleyball": [
+        "repaired_rmfm"
+      ]
+    },
+    "perturbations": [
+      {
+        "id": "P0",
+        "source": "clean"
+      },
+      {
+        "id": "P5_s1",
+        "samples": {
+          "3-25020": {
+            "path": "examples/volleyball/human.npy",
+            "sha256": "8a07b0d11f43ac1f18be76e737fc4f7d0f08b91f53961c3e74d9dda268a8335a"
+          }
+        },
+        "source": "frozen"
+      }
+    ],
+    "project_root": "../..",
+    "recognizers": [
+      "../../src/atsr/resources/volleyball/mpgcn_epoch50.yaml",
+      "../../src/atsr/resources/volleyball/composer_original.yaml"
+    ],
+    "repair": "../../src/atsr/resources/volleyball/atsr_1.0.0.yaml",
+    "samples": [
+      "3-25020"
+    ],
+    "schema": "atsr.experiment.v1",
+    "split": "development"
+  },
+  "implementation_sha256": {
+    "atsr.recognizers/composer.py": "df912d8b38bf793dae6b838b246b2ec8daf7d478849ad014f1885c87084db26e",
+    "atsr.recognizers/mpgcn.py": "2ccbbcb40ac9676f9c33062046ebe9db0ba3e14590c999c7c1415da79227ac35",
+    "atsr.recognizers/profiles.py": "ad758eb7a29567a31cd3d154948d55850903c4f4e9808ff201c7ce5d09d17ccd",
+    "atsr.recognizers/registry.py": "ea3932bfb1065063369cb7fec03277d3169ceebbd96e6ed6c4fc7516d0e4e29d",
+    "atsr/pipeline.py": "a038c9363246e627b1243ab163ed3b0bdf3728044e8eb28ab93bde6e7c3c8e98",
+    "atsr/recognition.py": "1c995658ef8e9ca7e532b22856dfbed13c4d4aa0639bcaab3918869720e09956",
+    "evaluation.paired/config.py": "4eeafac00e33daad16cd53309f60b23804124a4010d6e5f4a1090a8083362b74",
+    "evaluation.paired/data.py": "98cd7262864b17af8e44e02531c33f4e46cba308bcd46a2a1dca3f4b09761bfc",
+    "evaluation.paired/perturbations.py": "6a1c70a93e25b9b49c8f49dc96adb9f87c6b651bb37296e6a27d98ebbcd53990",
+    "evaluation.paired/runner.py": "bec489b550d093cd9ee421ed5745902180aa545c3454a21d20911ec22cb87dcd"
+  },
+  "pad_parameters_sha256": "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6",
+  "recognizers": [
+    {
+      "actual_weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e",
+      "device": "mps",
+      "profile": {
+        "adapter": "mpgcn_volleyball",
+        "classes": [
+          "r_set",
+          "l_set",
+          "r_spike",
+          "l_spike",
+          "r_pass",
+          "l_pass",
+          "r_winpoint",
+          "l_winpoint"
+        ],
+        "device": "auto",
+        "epoch": 50,
+        "feature_shape": [
+          4,
+          4,
+          20,
+          216,
+          1
+        ],
+        "features": [
+          "J",
+          "V",
+          "B",
+          "M"
+        ],
+        "frame_offsets": [
+          -10,
+          10
+        ],
+        "id": "mpgcn_epoch50",
+        "layout": "COCO17",
+        "model_config": "effective_train_mps.yaml",
+        "model_config_sha256": "4633277dfc5ffb25160268acb05ee3ec1fd00ee7f9efea52deba6d2c157fd1e3",
+        "requires": [
+          "human_xy",
+          "frame_ids",
+          "person_ids",
+          "ball_xy"
+        ],
+        "rmfm": true,
+        "stride": 1,
+        "units": "pixels",
+        "weight": "weights/volleyball/epoch50.pth.tar",
+        "weight_env": "ATSR_WEIGHTS",
+        "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+      }
+    },
+    {
+      "actual_weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa",
+      "device": "cpu",
+      "profile": {
+        "adapter": "composer_volleyball",
+        "classes": [
+          "r_set",
+          "l_set",
+          "r_spike",
+          "l_spike",
+          "r_pass",
+          "l_pass",
+          "r_winpoint",
+          "l_winpoint"
+        ],
+        "commit": "02825e44dd15c83c72938ec3ca1e97c4e01ebc45",
+        "device": "cpu",
+        "epoch": 5,
+        "features": [
+          "joint_track",
+          "ball_track"
+        ],
+        "frame_offsets": [
+          -5,
+          5
+        ],
+        "id": "composer_original",
+        "layout": "COCO17",
+        "model_config": "configs/volleyball_stage_2.yml",
+        "model_config_sha256": "30119a5f8267309cb8ab4a4642a8c68f19e53edcd9252e1c0761246106ff5492",
+        "requires": [
+          "human_xy",
+          "frame_ids",
+          "person_ids",
+          "joint_types",
+          "ball_xy",
+          "boxes"
+        ],
+        "rmfm": false,
+        "source": "workdir/sources/hongluzhou-composer-02825e4",
+        "source_env": "COMPOSER_SOURCE",
+        "source_hashes": {
+          "datasets/volleyball.py": "048b35a072a19f21012fb05955c8644328dbeb73ebd3296dcab4a7c933802c50",
+          "models/__init__.py": "b1688cdc5480261c78aa4310ff8d1c7cead131500d62362741b2266fdc90b71f",
+          "models/composer.py": "a4acc6009c53cc2047e8a18137c4b83d9e21c2f2d6d5f8bbfbd3f3cef85055e7",
+          "models/joint_graph.txt": "1567e7826c1dbcc6134389d3325c555d64016ffdd9ad7bfd98a82d2d1e4029dd",
+          "models/misc.py": "16887efd32c69ea72ad178adb86328f26c2c8ec9a11598cd4ef2fd9de4d17b53",
+          "models/position_encoding.py": "f82ea02b5393209e9564812122da1dc6ac979d64b5d5a64f85ac7a9d3caab6ab",
+          "models/tnt_four_scales_with_ball.py": "77f6847b965395c37bf1ff78f6e17f8128f897fd9d549752d389ade477b080a1",
+          "models/transformer.py": "9277f9b9b8962c88b288b7c967eeb112ccac56a951f78050d57b944e6c518426",
+          "trainer.py": "26927b1d0163ea9af31a94529726ff69c07c246c2d19ee23c288572b324348c7"
+        },
+        "stats": "composer_training_stats.json",
+        "stats_sha256": "8ad451d47f0bf889674d04f981eaaf6c599afadb38788ecb05f43373c6f2b979",
+        "stride": 1,
+        "units": "pixels",
+        "weight": "weights/composer/composer_volleyball.pth",
+        "weight_env": "COMPOSER_WEIGHTS",
+        "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+      }
+    }
+  ],
+  "repair": {
+    "coordinate_units": "pixels",
+    "detector": {
+      "centres_inclusive": [
+        2,
+        17
+      ],
+      "profile": "PAD-G",
+      "score_mode": "scale_filled",
+      "strategy": "TH-G",
+      "target_percent": 0.5,
+      "temporary_context": "R2_linear",
+      "threshold": 1.330834063894972,
+      "version": "1.0.0"
+    },
+    "frames": 20,
+    "gate": {
+      "comparison": "strictly_greater",
+      "fallback": "F3",
+      "head_shoulder_evidence": true,
+      "high_enabled": false,
+      "high_threshold": null,
+      "measure": "unilateral_limb_overextension_reduction",
+      "method": "G2",
+      "no_virtual": "F1",
+      "profile": "H2",
+      "threshold": 0.18359375
+    },
+    "layout": "COCO17",
+    "missing": {
+      "endpoint_coordinates": "after_accepted_offsets",
+      "endpoint_indices": "original_observed",
+      "method": "M-B",
+      "reselect_endpoints_M1": false,
+      "residual_mask": "R0"
+    },
+    "name": "AT-SR",
+    "offset": {
+      "fallback": "O0_if_bilateral_over_span_and_finite",
+      "independent_reference": "O2",
+      "max_span": 6,
+      "method": "O-FB",
+      "missing_side": "retain_observation",
+      "reference_exclusion": "PAD-G",
+      "span": "right_frame_minus_left_frame"
+    },
+    "recognition_interface": {
+      "ball": "unchanged",
+      "graph": "volleyball_coco_ball",
+      "players": 12,
+      "preprocessing": "float64",
+      "streams": [
+        "J",
+        "V",
+        "B",
+        "M"
+      ]
+    },
+    "version": "1.0.0"
+  },
+  "samples": {
+    "3-25020": {
+      "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+      "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+      "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+    }
+  },
+  "shared": [
+    {
+      "coordinate_sha256": {
+        "input": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+        "repaired": "ae090c36de5cfdd2ba17c9207bdbbfcb22e795a70c25107b9b9f0f8cdd855282"
+      },
+      "frames": [
+        25010,
+        25011,
+        25012,
+        25013,
+        25014,
+        25015,
+        25016,
+        25017,
+        25018,
+        25019,
+        25020,
+        25021,
+        25022,
+        25023,
+        25024,
+        25025,
+        25026,
+        25027,
+        25028,
+        25029
+      ],
+      "observed": 4080,
+      "persons": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "remaining": 0,
+      "repairs": 1,
+      "sample": "3-25020",
+      "version": "P0"
+    },
+    {
+      "coordinate_sha256": {
+        "input": "85e81b75d57b1d196190a7aabfd66532c75af79d7381d0661eb5ebf43008af12",
+        "repaired": "535b51361c33e15912b73abb9620ed20f95dd08788a2588f8f1db089b3fe664c"
+      },
+      "frames": [
+        25010,
+        25011,
+        25012,
+        25013,
+        25014,
+        25015,
+        25016,
+        25017,
+        25018,
+        25019,
+        25020,
+        25021,
+        25022,
+        25023,
+        25024,
+        25025,
+        25026,
+        25027,
+        25028,
+        25029
+      ],
+      "observed": 3668,
+      "persons": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "remaining": 0,
+      "repairs": 1,
+      "sample": "3-25020",
+      "version": "P5_s1"
+    }
+  ],
+  "started": "2026-12-02T18:14:26+08:00"
+}

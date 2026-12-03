@@ -3,8 +3,8 @@ import tempfile
 import unittest
 
 import numpy as np
-from evaluation.generate_inputs import generate
 from evaluation.io import mapped, read
+from experiments.f1.generate_inputs import generate
 
 
 class PairedInputTests(unittest.TestCase):

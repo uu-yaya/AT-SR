@@ -1,0 +1,21 @@
+id: volleyball_group
+adapter: volleyball_hrnet
+task: group_activity
+layout: COCO17
+units: pixels
+fields: [human_xy, observed, occupied, frame_ids, person_ids, joint_types, ball_xy, boxes]
+observation_policy: finite_nonzero_xy
+occupancy_policy: any_observation_in_window
+raw_root: data/volleyball
+raw_root_env: ATSR_VOLLEYBALL_RAW
+pose_file: joints/{video}/{clip}.pickle
+ball_file: volleyball_ball_annotation/{video}/{clip}.txt
+boxes_file: data/composer/tracks_normalized.pkl
+boxes_sha256: 0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578
+frame_offsets: [-10, 10]   # 相对片段中心的左闭右开区间，逐帧核对姿态字典的真实键
+ball_first_offset: -20
+ball_frame_count: 41
+person_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+classes: [r_set, l_set, r_spike, l_spike, r_pass, l_pass, r_winpoint, l_winpoint]
+splits:
+  development: [2, 3, 6, 30, 32, 40, 52, 54]

@@ -6,7 +6,8 @@ from atsr.sor.independent_temporal_reference_construction import offset_candidat
 from atsr.sor.bone_length_consistency_evaluation import candidate_evidence
 from atsr.sor.selective_candidate_gate import gate
 from atsr.ofmr.post_offset_endpoint_sampler import restore_missing
-from .io import need, ALL, MA, O0
+from evaluation.io import need
+from .config import ALL, MA, O0
 
 KEYS = ("raw","temporary","observed","explicit_missing","filled","gap_kind","gap_length",
         "left_frame","right_frame","score","scale","can","reject")

@@ -2,20 +2,7 @@
 from .context import COORD, INPUT, MATRIX, N, PRED, RAW_METHODS, RECEIPT, SCORE, SCORE_RECEIPTS, STATE_SHAPE, TRUTH
 from .context import arms, bound, mapped, need, now, np, observed, os, raw, read, save, sha, table, video_ids
 from concurrent.futures import ProcessPoolExecutor
-from collections import defaultdict
-from .metrics import reference_scale
-from .recognition_score import means
-
-def ratio(k,n):
-    return 100*k/n if n else None
-
-def distribution(values):
-    x=np.asarray(values)
-    finite=x[np.isfinite(x)]
-    if len(finite):
-        med,hi,hi2=np.percentile(finite,[50,90,95])
-        return dict(n=len(x),scored=len(finite),unscored=len(x)-len(finite),mean=float(finite.mean()),median=float(med),p90=float(hi),p95=float(hi2))
-    return dict(n=len(x),scored=0,unscored=len(x),mean=None,median=None,p90=None,p95=None)
+from evaluation.metrics import distribution, percent, reference_scale, summarize_draws
 
 def evaluate(v):
     bound("score")
@@ -79,10 +66,10 @@ def evaluate(v):
         nbg=int(bg.sum()); nbgi=int((bg&domain).sum())
         base=dict(version=v,condition=condition,draw=draw,method=a)
         absrow=dict(**base,artificial_offsets=int(hit.sum()),changed_offsets=int(np.any(final[dirs]!=xy[dirs],axis=-1).sum()),
-            missing_injected=int(missing.sum()),missing_restored=int(restored.sum()),coverage_pct=ratio(int(restored.sum()),int(missing.sum())),
+            missing_injected=int(missing.sum()),missing_restored=int(restored.sum()),coverage_pct=percent(restored.sum(),missing.sum()),
             all_explicit=int(explicit.sum()),remaining_explicit=int(rem.sum()),native_background=nbg,changed_background=len(bpx),
-            changed_bg_pct=ratio(len(bpx),nbg),detection_background=nbgi,changed_bg_in_domain=int((changed&domain).sum()),
-            changed_bg_in_domain_pct=ratio(int((changed&domain).sum()),nbgi),impacted_windows=int(changed.any(axis=(1,2,3)).sum()))
+            changed_bg_pct=percent(len(bpx),nbg),detection_background=nbgi,changed_bg_in_domain=int((changed&domain).sum()),
+            changed_bg_in_domain_pct=percent((changed&domain).sum(),nbgi),impacted_windows=int(changed.any(axis=(1,2,3)).sum()))
         packs=(("before_px",basepx),("before_L",basel),("offset_px",fp),("offset_L",fl),
                ("missing_px",mp),("missing_L",ml),("changed_bg_px",bpx),("changed_bg_L",bL))
         for key,values in packs:
@@ -100,7 +87,7 @@ def evaluate(v):
                 val=arr[np.isfinite(arr)];return float(val.mean()) if len(val) else None
             byvideo.append(dict(**base,video=int(vx),offsets=cv[0],injected_missing=cv[1],restored=cv[2],background=cv[3],
                 changed_background=cv[4],explicit=cv[5],remain=cv[6],offset_px=finite_mean(fp[t]),offset_L=finite_mean(fl[t]),
-                missing_px=finite_mean(mp[m]),missing_L=finite_mean(ml[m]),coverage_pct=ratio(cv[2],cv[1]),changed_background_pct=ratio(cv[4],cv[3])))
+                missing_px=finite_mean(mp[m]),missing_L=finite_mean(ml[m]),coverage_pct=percent(cv[2],cv[1]),changed_background_pct=percent(cv[4],cv[3])))
     print("Point scores",v,flush=True)
     return rows,comparisons,byvideo
 
@@ -117,8 +104,8 @@ def run():
     video=[i for group in all_rows for i in group[2]]
     cname="coordinate_condition"; pname="missing_common_condition"
     fields=["artificial_offsets","missing_injected","missing_restored","coverage_pct","all_explicit","remaining_explicit","native_background","changed_background","changed_bg_pct","detection_background","changed_bg_in_domain_pct","changed_bg_px_mean","changed_bg_L_mean","before_px_mean","before_L_mean","offset_L_mean","offset_px_mean","missing_L_mean","missing_px_mean"]
-    tables={"coordinate_draw":rows,"coordinate_video":video,"missing_common_draw":common,cname:means(rows,["condition","method"],fields),
-        pname:means(common,["condition","method"],["common_restored","other_px_mean","other_L_mean","Full_px_mean","Full_L_mean","Full_minus_other_px_mean","Full_minus_other_L_mean"])}
+    tables={"coordinate_draw":rows,"coordinate_video":video,"missing_common_draw":common,cname:summarize_draws(rows,["condition","method"],fields),
+        pname:summarize_draws(common,["condition","method"],["common_restored","other_px_mean","other_L_mean","Full_px_mean","Full_L_mean","Full_minus_other_px_mean","Full_minus_other_L_mean"])}
     for n,r in tables.items():table(SCORE/(n+".csv"),r)
     need(len(rows)==len(common)==164 and len(video)==164*len(video_ids()),"Coordinate coverage")
     save(SCORE_RECEIPTS/"coordinate_scoring.json",{"at":now(),"inputs":sha(RECEIPT/"inputs_frozen.json"),"predictions":sha(PRED/"predictions_frozen.json"),

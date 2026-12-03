@@ -1,9 +1,7 @@
 """Score predictions after the complete manifest is sealed, on the common valid roster."""
 from .context import CFG, COORD, INPUT, MATRIX, N, PRED, RECEIPT, RUN, SCORE, SCORE_RECEIPTS, arms, bound, csv, mapped, need, now, np, os, read, save, sha, table, verify_files, video_ids
 from pathlib import Path
-from collections import defaultdict
-
-from .metrics import measures, paired
+from evaluation.metrics import measures, paired, summarize_draws
 
 def verify_seal():
     bound("score")
@@ -53,22 +51,9 @@ def joined():
     table(SCORE/"scored_roster.csv",[dict(row=i,sample=n,video=int(videos[i]),label=int(labels[i]),common_valid=int(ok[i])) for i,n in enumerate(names)])
     return names,videos,labels,ok
 
-def means(rows,fields,metrics):
-    groups=defaultdict(list)
-    for r in rows: groups[tuple(r[k] for k in fields)].append(r)
-    output=[]
-    for key,values in groups.items():
-        row=dict(zip(fields,key)); row["draws"]=len(values)
-        for metric in metrics:
-            x=[r[metric] for r in values if r[metric] is not None]
-            valid=len(x)==len(values)
-            for suffix,fn in (("mean",np.mean),("min",min),("max",max)):
-                row[metric+"_"+suffix]=float(fn(x)) if valid else None
-        output.append(row)
-    return output
-
 def run():
     names,vid,y,ok=joined()
+    num_classes = len(CFG["model"]["class_order"])
     videos=video_ids()
     ref=mapped(PRED/"P0/P0_Ref/pred.npy").astype(int)
     groups=[]; byvideo=[];byclass=[];cms=[];flips=[];flipvid=[];flipclass=[];summaries=[];samplepairs=[]
@@ -78,11 +63,11 @@ def run():
         preds={a:mapped(PRED/v/a/"pred.npy").astype(int) for a in methods}
         for a,p in preds.items():
             h={**header,"method":a}
-            abs_,cm=measures(y[ok],p[ok])
+            abs_,cm=measures(y[ok],p[ok],num_classes=num_classes)
             groups.append({**h,"valid_before_intersection":int(mapped(PRED/v/a/"valid.npy").sum()),**abs_})
             for g in videos:
                 sel=ok&(vid==g)
-                s,_=measures(y[sel],p[sel]);byvideo.append({**h,"video":g,**s})
+                s,_=measures(y[sel],p[sel],num_classes=num_classes);byvideo.append({**h,"video":g,**s})
             for cls in range(8):
                 n=int(cm[cls].sum())
                 byclass.append({**h,"class_id":cls,"activity":CFG["model"]["class_order"][cls],"support":n,"correct":int(cm[cls,cls]),"recall_pct":100*int(cm[cls,cls])/n if n else None})
@@ -97,7 +82,7 @@ def run():
             h={**header,"baseline":a,"candidate":"Full"}
             def one(s):
                 f=paired(y[s],p[s],q[s])
-                pa,_=measures(y[s],p[s]);qa,_=measures(y[s],q[s])
+                pa,_=measures(y[s],p[s],num_classes=num_classes);qa,_=measures(y[s],q[s],num_classes=num_classes)
                 return {**f,"delta_mpca_pp":qa["mpca_pct"]-pa["mpca_pct"] if qa["mpca_pct"] is not None else None}
             flips.append({**h,**one(ok)})
             for g in videos: flipvid.append({**h,"video":g,**one(ok&(vid==g))})
@@ -114,9 +99,9 @@ def run():
     tuples("changed_predictions.csv.gz","version baseline row sample true_class baseline_prediction Full_prediction change",samplepairs)
     for name,rows in (("recognition_draw",groups),("recognition_video",byvideo),("recognition_class",byclass),("confusion",cms),
         ("paired_draw",flips),("paired_video",flipvid),("paired_class",flipclass),
-        ("recognition_condition",means(groups,["condition","method"],["accuracy_pct","mpca_pct","correct"])),
-        ("class_condition",means(byclass,["condition","method","class_id","activity"],["recall_pct","correct"])),
-        ("paired_condition",means(flips,["condition","baseline","candidate"],["delta_accuracy_pp","delta_mpca_pp","wrong_to_correct","correct_to_wrong","both_correct","both_wrong","wrong_to_different_wrong","prediction_changed","prediction_unchanged","net_correct"]))):
+        ("recognition_condition",summarize_draws(groups,["condition","method"],["accuracy_pct","mpca_pct","correct"])),
+        ("class_condition",summarize_draws(byclass,["condition","method","class_id","activity"],["recall_pct","correct"])),
+        ("paired_condition",summarize_draws(flips,["condition","baseline","candidate"],["delta_accuracy_pp","delta_mpca_pp","wrong_to_correct","correct_to_wrong","both_correct","both_wrong","wrong_to_different_wrong","prediction_changed","prediction_unchanged","net_correct"]))):
         table(SCORE/(name+".csv"),rows)
     need(len(groups)==164 and len(cms)==164*64 and len(summaries)==164*N,"Recognition matrix counts")
     save(SCORE_RECEIPTS/"recognition.json",{"at":now(),"pred_sha256":sha(PRED/"predictions_frozen.json"),

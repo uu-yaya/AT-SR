@@ -11,20 +11,22 @@ import torch
 import yaml
 
 from mpgcn import model
+from mpgcn.reader.volleyball_reader import VolleyBall_Reader
 from mpgcn.dataset.atsr_feeders.volleyball import build_features, volleyball_graph
 from .access import install_blind_guard
 from .pipeline import repair_window
+from .recognizers.profiles import default_mpgcn, resource, verify
 
-WEIGHT_SHA256 = "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
-CLASSES = ("r_set", "l_set", "r_spike", "l_spike", "r_pass", "l_pass", "r_winpoint", "l_winpoint")
-BATCH = 16
+_DEFAULT = default_mpgcn()
+WEIGHT_SHA256 = _DEFAULT["weight_sha256"]
+CLASSES = tuple(_DEFAULT["classes"])
+BATCH = yaml.safe_load(resource(_DEFAULT["model_config"]).read_bytes())["dataset_args"]["eval_batch_size"]
 
 
-def load_model(weights, device=None):
+def load_model(weights, device=None, *, profile=None):
+    profile = profile or _DEFAULT
     path = Path(weights)
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != WEIGHT_SHA256:
-            raise ValueError("权重 SHA-256 与已登记的含球 Epoch 50 不符")
+    verify(path, profile["weight_sha256"])
     recorded = json.loads(files("atsr.resources.volleyball").joinpath("provenance.json").read_bytes())
     for relative, expected in recorded["code"].items():
         path_in_package = Path(relative).relative_to("src/mpgcn")
@@ -32,11 +34,25 @@ def load_model(weights, device=None):
         if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f"MP-GCN 构图、特征或网络代码与冻结版本不符 {relative}")
     graph = volleyball_graph()
-    spec = yaml.safe_load(files("atsr.resources.volleyball").joinpath("effective_train_mps.yaml").read_bytes())
-    network = model.create(spec["model_type"], **spec["model_args"], data_shape=[4, 4, 20, 216, 1],
-                           num_class=8, A=torch.Tensor(graph.A), parts=graph.parts)
+    training_config = resource(profile["model_config"])
+    verify(training_config, profile["model_config_sha256"])
+    spec = yaml.safe_load(training_config.read_bytes())
+    data = spec["dataset_args"]
+    shape = tuple(profile["feature_shape"])
+    native = (len(data["inputs"]), 2*data["input_dims"], data["window"][1]-data["window"][0], len(graph.center), 1)
+    labels = VolleyBall_Reader(None,None).class2idx
+    if (shape != native or list(data["inputs"]) != profile["features"]
+            or [labels.get(k) for k in profile["classes"]] != list(range(len(set(labels.values()))))
+            or profile["weight_sha256"] != recorded["epoch50_weight_sha256"]):
+        raise ValueError("模型配置与已训练的 Volleyball 网络不匹配")
+    network = model.create(spec["model_type"], **spec["model_args"], data_shape=shape,
+                           num_class=len(profile["classes"]), A=torch.Tensor(graph.A), parts=graph.parts)
+    network.atsr_input_shape = shape
+    network.atsr_person_ids = tuple(data["person_id"])
+    network.atsr_num_classes = len(profile["classes"])
+    network.atsr_batch_size = data["eval_batch_size"]
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    if checkpoint["epoch"] != 50:
+    if checkpoint["epoch"] != profile["epoch"]:
         raise ValueError("检查点轮次不符")
     network.load_state_dict(checkpoint["model"], strict=True)
     selected = device or ("mps" if torch.backends.mps.is_available() else "cpu")
@@ -45,14 +61,16 @@ def load_model(weights, device=None):
 
 def forward(network, device, features):
     values = np.asarray(features, dtype=np.float32)
-    if values.ndim != 6 or values.shape[1:] != (4, 4, 20, 216, 1) or not 0 < len(values) <= BATCH:
-        raise ValueError("需要 1–16 条 Volleyball 四路特征")
-    padded = np.empty((BATCH, *values.shape[1:]), dtype=np.float32)
+    batch = getattr(network, "atsr_batch_size", BATCH)
+    shape = getattr(network, "atsr_input_shape", tuple(_DEFAULT["feature_shape"]))
+    if values.ndim != 6 or values.shape[1:] != shape or not 0 < len(values) <= batch:
+        raise ValueError(f"需要 1–{batch} 条形状为 {shape} 的特征")
+    padded = np.empty((batch, *values.shape[1:]), dtype=np.float32)
     padded[:len(values)] = values
     padded[len(values):] = values[-1]
     with torch.inference_mode():
         scores = network(torch.from_numpy(padded).to(device))[0][:len(values)].cpu().numpy().copy()
-    if scores.shape != (len(values), 8) or not np.isfinite(scores).all():
+    if scores.shape != (len(values), getattr(network, "atsr_num_classes", len(CLASSES))) or not np.isfinite(scores).all():
         raise ValueError("模型返回了无效的八类分数")
     return scores
 
@@ -70,18 +88,31 @@ def predict_window(human, ball, network, device, *, method="Full", observed=None
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("human", type=Path)
-    parser.add_argument("ball", type=Path)
-    parser.add_argument("--weights", type=Path, default=os.environ.get("ATSR_WEIGHTS", "weights/volleyball/epoch50.pth.tar"))
+    parser.add_argument("human", nargs="?", type=Path)
+    parser.add_argument("ball", nargs="?", type=Path)
+    parser.add_argument("--experiment", type=Path, help="运行包含数据集、修复及识别器引用的实验 YAML")
+    parser.add_argument("--run-dir", type=Path, help="实验输出的新目录")
+    parser.add_argument("--recognizer", action="append", help="仅运行实验 YAML 中选定的模型编号，可重复")
+    parser.add_argument("--weights", type=Path)
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"))
     parser.add_argument("--method", choices=("Full", "U"), default="Full")
     parser.add_argument("--observed", type=Path)
     parser.add_argument("--occupied", type=Path)
     parser.add_argument("--output", type=Path, help="保存八类 logits、预测类别和类别顺序")
     args = parser.parse_args()
+    if args.experiment:
+        if any((args.human, args.ball, args.weights, args.observed, args.occupied, args.output, args.device,
+                args.method != "Full")) or args.run_dir is None:
+            parser.error("实验模式使用 --experiment 和 --run-dir，模型和输入由配置指定")
+        from evaluation.paired.runner import run
+        print(run(args.experiment, args.run_dir, args.recognizer))
+        return
+    if args.human is None or args.ball is None or args.run_dir or args.recognizer:
+        parser.error("请提供人体和球轨迹，或使用 --experiment 和 --run-dir")
     install_blind_guard()
     load = lambda path: np.load(path, allow_pickle=False) if path is not None else None
-    network, device = load_model(args.weights, args.device)
+    weights = args.weights or os.environ.get(_DEFAULT["weight_env"], _DEFAULT["weight"])
+    network, device = load_model(weights, args.device)
     logits = predict_window(load(args.human), load(args.ball), network, device, method=args.method,
                             observed=load(args.observed), occupied=load(args.occupied))
     predicted = int(logits.argmax())

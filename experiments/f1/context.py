@@ -10,8 +10,8 @@ import sys
 import numpy as np
 
 from atsr.access import install_blind_guard
-from .io import ALL, MA, O0, RAW_METHODS, arms as registered_arms
-from .io import bits, mapped, need, new_array, now, observed, protocol, read, save, sha, table, verify_files
+from evaluation.io import bits, mapped, need, new_array, now, observed, read, save, sha, table, verify_files
+from .config import RAW_METHODS, arms as registered_arms, protocol
 
 RUN = Path(os.environ["ATSR_EVAL_RUN"]).resolve()
 OUTPUT = Path(os.environ.get("ATSR_SCORE_OUTPUT", RUN)).resolve()

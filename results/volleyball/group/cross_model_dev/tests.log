@@ -1,0 +1,30 @@
+test_detector_profiles_and_topology (test_configuration.FrozenConfigurationTests.test_detector_profiles_and_topology) ... ok
+test_registered_splits_and_arm_counts (test_configuration.FrozenConfigurationTests.test_registered_splits_and_arm_counts) ... ok
+test_confusion_uses_the_experiments_class_count (test_evaluation.SharedEvaluationTests.test_confusion_uses_the_experiments_class_count) ... ok
+test_import_without_f1_or_run_directory (test_evaluation.SharedEvaluationTests.test_import_without_f1_or_run_directory) ... ok
+test_registered_official_and_repaired_inputs (test_feeders.VolleyballFeederTests.test_registered_official_and_repaired_inputs) ... ok
+test_weak_window_not_advertised_as_supported (test_feeders.VolleyballFeederTests.test_weak_window_not_advertised_as_supported) ... ok
+test_empty_slots_and_original_ball (test_msfe.FeatureParityTests.test_empty_slots_and_original_ball) ... ok
+test_joint_and_ball_dependencies_across_20_frames (test_msfe.FeatureParityTests.test_joint_and_ball_dependencies_across_20_frames) ... ok
+test_absolute_frame_and_person_ids (test_paired_profiles.ProfileTests.test_absolute_frame_and_person_ids) ... ok
+test_invalid_configs_rejected_before_prediction (test_paired_profiles.ProfileTests.test_invalid_configs_rejected_before_prediction) ... ok
+test_one_or_both_models_selected_by_list_only (test_paired_profiles.ProfileTests.test_one_or_both_models_selected_by_list_only) ... ok
+test_related_generated_conditions_share_one_draw (test_paired_profiles.ProfileTests.test_related_generated_conditions_share_one_draw) ... ok
+test_shared_repair_and_scoring_freeze (test_paired_profiles.ProfileTests.test_shared_repair_and_scoring_freeze) ... ok
+test_no_label_join_before_prediction_freeze (test_permissions.BlindInferenceTests.test_no_label_join_before_prediction_freeze) ... ok
+test_open_listdir_scandir_and_explicit_labels (test_permissions.BlindInferenceTests.test_open_listdir_scandir_and_explicit_labels) ... ok
+test_shared_positions_directions_and_gap_masks (test_perturbations.PairedInputTests.test_shared_positions_directions_and_gap_masks) ... ok
+test_features_remaining_and_ball (test_pipeline.ReleaseTests.test_features_remaining_and_ball) ... ok
+test_finite_recovered_origin_is_valid (test_pipeline.ReleaseTests.test_finite_recovered_origin_is_valid) ... ok
+test_gate_cut_is_strict_and_uses_f3_then_f1 (test_pipeline.ReleaseTests.test_gate_cut_is_strict_and_uses_f3_then_f1) ... ok
+test_input_contract (test_pipeline.ReleaseTests.test_input_contract) ... ok
+test_int_input_static_empty_slot_and_shapes (test_pipeline.ReleaseTests.test_int_input_static_empty_slot_and_shapes) ... ok
+test_new_input_cli (test_pipeline.ReleaseTests.test_new_input_cli) ... ok
+test_nonfinite_preserved_and_other_track_can_recover (test_pipeline.ReleaseTests.test_nonfinite_preserved_and_other_track_can_recover) ... ok
+test_observation_mask_edge_and_empty_occupied_trajectory (test_pipeline.ReleaseTests.test_observation_mask_edge_and_empty_occupied_trajectory) ... ok
+test_selective_offset_then_same_endpoint_for_missing (test_pipeline.ReleaseTests.test_selective_offset_then_same_endpoint_for_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.840s
+
+OK

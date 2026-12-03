@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluation.io import arms, mapped, need, protocol, read, save, sha, verify_files
+from evaluation.io import mapped, need, read, save, sha, verify_files
+from experiments.f1.config import arms, protocol
 
 
 def verify(reference, run):

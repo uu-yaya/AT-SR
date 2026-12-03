@@ -23,17 +23,18 @@ dependencies = [
 mpgcn = "mpgcn.cli:main"
 atsr-repair = "atsr.__main__:main"
 atsr-predict = "atsr.recognition:main"
-atsr-evaluate = "evaluation.cli:main"
+atsr-evaluate = "experiments.f1.cli:main"
 
 [build-system]
 requires = ["setuptools>=74", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "evaluation", "evaluation.perturbations"]
+packages = ["atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.recognizers", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "evaluation", "evaluation.paired", "evaluation.perturbations", "experiments", "experiments.f1", "experiments.volleyball_cross_model"]
 [tool.setuptools.package-dir]
 "" = "src"
 evaluation = "evaluation"
+experiments = "experiments"
 [tool.setuptools.package-data]
 "atsr.resources.volleyball" = ["*.json", "*.yaml"]
-"evaluation" = ["protocols/volleyball/group/*.csv", "protocols/volleyball/group/*.yaml", "protocols/volleyball/group/*.json"]
+"experiments.f1" = ["protocol/*.csv", "protocol/*.yaml", "protocol/*.json"]

@@ -1,13 +1,10 @@
 """Registered paired video-cluster resampling, with conditional eight-class intervals."""
 from .context import CFG, MATRIX, PRED, SCORE, SCORE_RECEIPTS, bound, csv, mapped, need, now, np, save, table, video_ids
 from collections import defaultdict
+from evaluation.metrics import percentile_interval
 
 def draws(file):
     with file.open() as f: return list(csv.DictReader(f))
-
-def interval(x):
-    if len(x)<2: return (None,None)
-    return tuple(map(float,np.quantile(x,[.025,.975])))
 
 def run():
     bound("score")
@@ -52,7 +49,7 @@ def run():
             covered = den.sum(1) > 0
             top=100*gain[covered].sum(1)/den[covered].sum(1)
             mpca=100*(gain[good]/den[good]).mean(1)
-            return *interval(top),*interval(mpca)
+            return *percentile_interval(top),*percentile_interval(mpca)
         tl,th,ml,mh=sample(main,denominators,valid)
         out=dict(condition=cond,baseline=base,candidate="Full",draws=len(rows),
             delta_top1_pp=float(np.mean([float(r["delta_accuracy_pp"]) for r in rows])) if ok.any() else None,top1_low=tl,top1_high=th,

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .io import need, read, save, sha, verify_files
+from evaluation.io import need, read, save, sha, verify_files
 
 DELIVERY_SHA = "2a522dab0ddfc0579cd717dd343ea554e4739ff2b55a029f2efecf266ec973dd"
 

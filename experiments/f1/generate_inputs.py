@@ -1,12 +1,12 @@
 """Generate each paired draw once, recording observations and scoring truth separately."""
-from importlib.resources import files
 import json
 from pathlib import Path
 
 import numpy as np
 
-from .io import mapped, need, new_array, now, protocol, read, save, sha, verify_files
-from .perturbations import draw_shared, reconstruct
+from evaluation.io import mapped, need, new_array, now, read, save, sha, verify_files
+from .config import PROTOCOL_DIR, protocol
+from .sampling import draw_shared, reconstruct
 
 
 def generate(run, human_file, ball_file, roster_file, profile):
@@ -25,7 +25,7 @@ def generate(run, human_file, ball_file, roster_file, profile):
     human, balls = mapped(human_file), mapped(ball_file)
     identity = {}
     if profile == "official":
-        identity = json.loads(files("evaluation").joinpath("protocols","volleyball","group","official_input_identity.json").read_bytes())
+        identity = json.loads(PROTOCOL_DIR.joinpath("official_input_identity.json").read_bytes())
         if human.ndim == 5 and human.shape[1] == 41:
             need(sha(human_file) == identity["verified_container_sha256"]["eval_data.npy"], "官方完整人体容器身份不同")
         if balls.ndim == 4 and balls.shape[1] == 41:

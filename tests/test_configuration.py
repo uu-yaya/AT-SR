@@ -3,7 +3,7 @@ from importlib.resources import files
 import unittest
 
 from atsr.pad import get_parameters
-from evaluation.io import arms, protocol
+from experiments.f1.config import arms, protocol
 from mpgcn.dataset.atsr_feeders.volleyball import volleyball_graph
 
 

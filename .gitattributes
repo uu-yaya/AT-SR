@@ -7,6 +7,6 @@
 *.png binary
 src/mpgcn/** -text
 src/atsr/resources/volleyball/** -text
-evaluation/protocols/volleyball/group/** -text
+experiments/f1/protocol/** -text
 results/volleyball/group/F1-V1.0.1/** -text
 results/volleyball/group/f1_recomputed/** -text
