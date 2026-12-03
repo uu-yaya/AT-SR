@@ -7,4 +7,4 @@
 | F1 正式运行 | 输入生成、方法对照、冻结预测及评分。迁移自正式运行保存的 15 个执行脚本。 | [原执行快照](results/volleyball/group/F1-V1.0.1/executed_source.zip) 与[原验收回执](results/volleyball/group/F1-V1.0.1/receipts/delivery_validation.json) 逐文件核验 |
 | F1 结果 | 封存预测、原报告、图、统计及回执按原文件保留；新项目的复算单列。 | [原报告](results/volleyball/group/F1-V1.0.1/reports/F1官方评价实验报告.md) · [新项目复算](results/volleyball/group/f1_recomputed/receipts/f1_replay.json) |
 
-架构图来自项目已确认的 `论文辅导/codex_outputs/2026-12-01_AT-SR架构图/AT-SR_Panoramic_Architecture_EN.svg`。官方弱监督 Volleyball、个体动作、NBA 和 Kinetics 的代码与配置随项目保留，各任务的 AT-SR 效果需要分别验证。
+[当前架构图](assets/architecture.png)采用项目作者于 2026 年 12 月 3 日提供的版本，展示 AT-SR 姿态修复、人球全景图与四路特征，以及 MP-GCN 群体活动识别流程。官方弱监督 Volleyball、个体动作、NBA 和 Kinetics 的代码与配置随项目保留，各任务的 AT-SR 效果需要分别验证。

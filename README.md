@@ -83,7 +83,7 @@ AT-SR/
 | [model/](src/mpgcn/model/) → [MPGCN/](src/mpgcn/model/MPGCN/) | 前者按模型名创建网络。后者的 `blocks.py` 定义空间图卷积、时间卷积和注意力，`nets.py` 组合输入分支、融合特征并输出类别分数。 | [网络组件](src/mpgcn/model/MPGCN/blocks.py) · [完整网络](src/mpgcn/model/MPGCN/nets.py) |
 | [scheduler/](src/mpgcn/scheduler/) | 在训练时按步数调整优化器的学习率，提供阶梯与余弦调度。使用冻结的 Epoch 50 做预测时，直接加载网络权重。 | [学习率调度](src/mpgcn/scheduler/lr_schedulers.py) |
 
-![AT-SR 与 MP-GCN 的连接方式](assets/architecture.svg)
+![AT-SR 修复姿态后，通过人球全景图构建四路特征，再由 MP-GCN 识别群体活动](assets/architecture.png)
 
 `main.py` 和 `mpgcn --help` 是官方入口。在锁定的 PyTorch 2.11 环境里，官方 `main.py --evaluate` 直接读取带 NumPy 训练记录的历史检查点时会报加载错误。做原始 MP-GCN 单片段识别可使用 `atsr-predict --method U`，它会核验并加载同一套 Epoch 50 权重。[官方加载实现](src/mpgcn/utils.py) · [单片段权重加载](src/atsr/recognition.py)
 
@@ -158,7 +158,7 @@ F1 的 `score.py` 在预测封存后才连接活动标签和注入记录。`coor
 |---|---|
 | [scripts/](scripts/) | `run_repair.py`、`run_predict.py`、`run_robustness_eval.py` 分别启动修复、单片段预测和整套评测。`verify_parity.py` 核对修复与历史冻结结果的一致性，`verify_recognition.py` 核对开发样例的输入与识别分数，`verify_installation.py` 检查安装包在项目目录外能否运行。 |
 | [tests/](tests/) | 修改后可运行 `uv run --locked python -m unittest discover -v`。`test_pipeline.py` 查修复流程，`test_feeders.py` 和 `test_msfe.py` 查输入特征，`test_perturbations.py` 查扰动，`test_evaluation.py` 查共用工具的独立导入与指标计算，`test_configuration.py` 和 `test_permissions.py` 查冻结配置与评分数据的访问约束。 |
-| [assets/](assets/) | 存放上方的[项目架构图](assets/architecture.svg)。调整 README 里的流程图时打开这里。 |
+| [assets/](assets/) | 存放上方的[项目架构图](assets/architecture.png)。调整 README 里的流程图时打开这里。 |
 
 <details>
 <summary>在本机文件树里看到的工作副本、缓存和工具目录</summary>
