@@ -138,9 +138,11 @@ class Experiment:
             if version["source"] == "generated" and spec["split"] != "development":
                 raise ValueError("This generator is registered for the development split")
             if version["source"] == "frozen":
-                if "samples" in version:
-                    if not set(samples) <= set(version["samples"]):
-                        raise ValueError("Missing frozen sample binding")
-                elif frozen is None or version["id"] not in frozen.versions:
+                if frozen is None or version["id"] not in frozen.versions:
                     raise ValueError(f"Unregistered frozen version in {split}: {version['id']}")
+                if "samples" in version:
+                    if not set(samples) <= version["samples"].keys():
+                        raise ValueError("Missing frozen sample binding")
+                    for sample in samples:
+                        frozen.registered_sample(version["id"], sample, version["samples"][sample]["sha256"])
         return cls(root, spec, dataset, repair, models, fingerprints, frozen)

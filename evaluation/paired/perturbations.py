@@ -1,6 +1,5 @@
 import numpy as np
 
-from atsr.recognizers.profiles import verify
 from experiments.f1.config import protocol
 from experiments.f1.sampling import draw_shared, reconstruct
 
@@ -16,8 +15,7 @@ def version_inputs(exp, clip):
             if "samples" in spec:
                 record = spec["samples"][clip.name]
                 path = exp.root / record["path"]
-                verify(path, record["sha256"])
-                archived = np.load(path, allow_pickle=False)
+                archived = exp.frozen.sample_file(spec["id"], clip.name, path, record["sha256"])
             else:
                 archived = exp.frozen.row(spec["id"], clip.name)
             xy = archived[:,clip.persons]

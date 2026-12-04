@@ -27,4 +27,6 @@ uv run --locked python scripts/prepare_volleyball_archive.py --history ../../pre
 uv run --locked python scripts/verify_volleyball_inputs.py --config experiments/volleyball_cross_model/archive_example.yaml --receipt workdir/development_coverage.json
 ```
 
+元数据可通过 `ATSR_VOLLEYBALL_JOINT_METADATA` 指定目录。完整准备、单片段准备和正式冻结回放均相对项目根目录解析相对路径，也支持绝对路径。开发覆盖验收逐片段读取该目录的帧号和关节类型，与原始姿态核对后，再检查 22 份冻结坐标。
+
 公开仓库保存有序 ID、版本清单和获准的单片段样例。批量数组、训练标签、原始姿态和权重在本机准备。可用 [MP-GCN 数据准备配置](../config/volleyball_gendata.yaml)从 `raw/` 重新生成 `derived/mpgcn/`。使用官方读取器时会读取离线标注。正式预测从原生观测和所选冻结版本取数。活动标签由评分命令在核对预测封存后读取。[输入与评分配置](../experiments/volleyball_cross_model/README.md)

@@ -33,6 +33,20 @@ class FrozenSplitTests(unittest.TestCase):
         self.assertEqual(list(frozen.samples), ["3-1","3-2"])
         np.testing.assert_array_equal(frozen.row("P5_s1","3-2"), np.load(self.batch)[1])
 
+    def test_extracted_window_matches_only_its_registered_row_and_dtype(self):
+        frozen = self.open()
+        path = self.root / "window.npy"
+        original = np.load(self.batch)[0]
+        np.save(path, original)
+        np.testing.assert_array_equal(frozen.sample_file("P5_s1", "3-1", path, digest(path)), original)
+        with self.assertRaisesRegex(ValueError, "registered row"):
+            frozen.sample_file("P5_s1", "3-2", path, digest(path))
+        for replacement in (original.astype("float32"), original.copy()):
+            replacement.flat[0] = -0.0
+            np.save(path, replacement)
+            with self.assertRaisesRegex(ValueError, "registered row"):
+                frozen.sample_file("P5_s1", "3-1", path, digest(path))
+
     def test_rejects_reordered_roster(self):
         self.roster.write_text('["3-2","3-1"]')
         with self.assertRaisesRegex(ValueError, "SHA-256"):

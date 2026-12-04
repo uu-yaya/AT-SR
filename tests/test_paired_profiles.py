@@ -61,6 +61,25 @@ class ProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Experiment.read(self.save(dict(self.spec,repair=str(path))))
 
+    def test_inline_frozen_sample_cannot_claim_another_version(self):
+        # The shipped slice has valid bytes and digest for development/P5_s1.
+        sample = self.spec["perturbations"][1]["samples"]
+        for version in ("P6_s1", "P5_s2", "unknown"):
+            with self.subTest(version=version):
+                spec = dict(self.spec, perturbations=[dict(id=version, source="frozen", samples=sample)])
+                with self.assertRaisesRegex(ValueError, "frozen|Frozen"):
+                    exp = Experiment.read(self.save(spec))
+                    list(version_inputs(exp, self.clip()))
+
+    def test_known_portable_slice_rejects_wrong_identity_at_config_load(self):
+        binding = self.spec["perturbations"][1]["samples"]["3-25020"]
+        for version, sample in (("P6_s1", "3-25020"), ("P5_s1", "2-19915")):
+            with self.subTest(version=version, sample=sample):
+                spec = dict(self.spec, samples=[sample], perturbations=[
+                    dict(id=version, source="frozen", samples={sample: binding})])
+                with self.assertRaisesRegex(ValueError, "Frozen sample identity"):
+                    Experiment.read(self.save(spec))
+
     def test_absolute_frame_and_person_ids(self):
         self.assertEqual(indices([12,14,11,13],[11,12,13]).tolist(),[2,0,3])
         self.assertEqual(indices([2,0,1],[0,1,2]).tolist(),[1,2,0])

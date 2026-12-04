@@ -15,6 +15,7 @@ from urllib3.util.retry import Retry
 import yaml
 
 from atsr.recognizers.profiles import artifact, digest, resource, verify
+from evaluation.paired.pose_metadata import joint_metadata_root, prepare_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT_ARCHIVE = "1mtxdGH9ae8nCnbD3RPCoGw9_hsmNqVn6"
@@ -104,6 +105,17 @@ def acquire_zip(session, archive_id, members):
                     save_verified(path,sha,stream)
 
 
+def prepare_sample_observations(session, dataset):
+    raw = artifact(ROOT,dataset,"raw_root")
+    members = [("volleyball/tracks_normalized.pkl",ROOT/dataset["boxes_file"],dataset["boxes_sha256"])]
+    for rel,sha in (("joints/3/25020.pickle","73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088"),
+                    ("volleyball_ball_annotation/3/25020.txt","0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01")):
+        members.append(("volleyball/"+rel,raw/rel,sha))
+    acquire_zip(session,DATA_ARCHIVE,members)
+    metadata_root = joint_metadata_root(ROOT, dataset)
+    prepare_metadata(raw/"joints/3/25020.pickle", metadata_root/"3/25020.npz", range(25010, 25030), 12)
+
+
 def main():
     model = yaml.safe_load(resource("composer_original.yaml").read_bytes())
     dataset = yaml.safe_load((ROOT/"config/datasets/volleyball_group.yaml").read_bytes())
@@ -123,15 +135,7 @@ def main():
         response.raise_for_status()
         save_verified(path,sha,io.BytesIO(base64.b64decode(response.json()["content"])))
     acquire_zip(session,CHECKPOINT_ARCHIVE,[("checkpoints/composer_volleyball.pth",artifact(ROOT,model,"weight"),model["weight_sha256"])])
-    raw = artifact(ROOT,dataset,"raw_root")
-    members = [("volleyball/tracks_normalized.pkl",ROOT/dataset["boxes_file"],dataset["boxes_sha256"])]
-    for rel,sha in (("joints/3/25020.pickle","73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088"),
-                    ("volleyball_ball_annotation/3/25020.txt","0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01")):
-        members.append(("volleyball/"+rel,raw/rel,sha))
-    acquire_zip(session,DATA_ARCHIVE,members)
-    from evaluation.paired.pose_metadata import prepare_metadata
-    metadata_root = Path(os.environ.get("ATSR_VOLLEYBALL_JOINT_METADATA", ROOT / dataset["joint_metadata_root"]))
-    prepare_metadata(raw/"joints/3/25020.pickle", metadata_root/"3/25020.npz", range(25010, 25030), 12)
+    prepare_sample_observations(session, dataset)
     print("Sample 3-25020 ready (COMPOSER source, observations and weight). Weight SHA-256:",digest(artifact(ROOT,model,"weight")))
 
 

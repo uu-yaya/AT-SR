@@ -22,5 +22,9 @@ splits:
   development: [2, 3, 6, 30, 32, 40, 52, 54]
   official_test: [4, 5, 9, 11, 14, 20, 21, 25, 29, 34, 35, 37, 43, 44, 45, 47]
 frozen_manifests:
-  development: {path: data/volleyball/frozen_inputs/development/manifest.json, sha256: 29070c2d564befe331cb7a9053684829d8906909a3acc571393d3678867f3fa9}
+  development:
+    path: data/volleyball/frozen_inputs/development/manifest.json
+    sha256: 29070c2d564befe331cb7a9053684829d8906909a3acc571393d3678867f3fa9
+    sample_files:
+      8a07b0d11f43ac1f18be76e737fc4f7d0f08b91f53961c3e74d9dda268a8335a: {version: P5_s1, sample: 3-25020}
   official_test: {path: data/volleyball/frozen_inputs/official_test/manifest.json, sha256: b74b6b2665c13d0614438e37b3b3b5b88c508c64c4fb679eb172883b6b876c45}

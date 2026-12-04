@@ -12,10 +12,15 @@ import yaml
 
 from atsr.recognizers.profiles import digest, verify
 from evaluation.paired.frozen import FrozenSplit
-from evaluation.paired.pose_metadata import prepare_metadata
+from evaluation.paired.pose_metadata import joint_metadata_root, prepare_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/volleyball"
+RAW_SHA256 = {
+    "joints": "01a688d86c1746616d36deb42e3d420a348edc27e834fc3e212cb1a688ff8135",
+    "volleyball_ball_annotation": "119f8e4f87795f86268935a0c06c4ab12258496390862ca09b646ba3e0fc23fa",
+}
+ANNOTATIONS_SHA256 = "75cd900fcec5f217ef616786b0a02800d035086966f7053a950a706177644905"
 
 
 def read(path):
@@ -50,7 +55,8 @@ def install(src, dst, expected=None, link=False):
     return expected
 
 
-def raw_inventory(history, names):
+def raw_inventory(history, names, dataset):
+    metadata_root = joint_metadata_root(ROOT, dataset)
     raw = history / "data/raw/volleyball"
     result = {}
     for directory, suffix in (("joints", ".pickle"), ("volleyball_ball_annotation", ".txt")):
@@ -61,25 +67,27 @@ def raw_inventory(history, names):
         hashes = {name: digest(src) for name, src in paths.items()}
         for name, sha in sorted(hashes.items()):
             identity.update(f"{name} {sha}\n".encode())
-        pins = {"joints": "01a688d86c1746616d36deb42e3d420a348edc27e834fc3e212cb1a688ff8135",
-                "volleyball_ball_annotation": "119f8e4f87795f86268935a0c06c4ab12258496390862ca09b646ba3e0fc23fa"}
-        if identity.hexdigest() != pins[directory]:
+        if identity.hexdigest() != RAW_SHA256[directory]:
             raise ValueError(f"Historical raw {directory} differs from baseline")
         for name, src in paths.items():
             dst = DATA / "raw" / src.relative_to(raw)
             install(src, dst, hashes[name])
             if directory == "joints":
                 video, anchor = map(int, name.split("-"))
-                metadata = DATA / "derived/joint_types" / str(video) / f"{anchor}.npz"
+                metadata = metadata_root / str(video) / f"{anchor}.npz"
                 prepare_metadata(dst, metadata, range(anchor-10, anchor+10), 12)
         result[directory] = {"clips": len(paths), "ordered_id_and_sha256": identity.hexdigest()}
     annotations = {v: Path("videos", v, "annotations.txt") for v in {i.split("-")[0] for i in names}}
     labels = hashlib.sha256()
+    source_hashes = {}
     for video, rel in sorted(annotations.items()):
-        sha = install(raw / rel, DATA / "raw" / rel)
+        sha = digest(raw / rel)
         labels.update(f"{video} {sha}\n".encode())
-    if labels.hexdigest() != "75cd900fcec5f217ef616786b0a02800d035086966f7053a950a706177644905":
+        source_hashes[rel] = sha
+    if labels.hexdigest() != ANNOTATIONS_SHA256:
         raise ValueError("Historical group annotation fingerprint differs")
+    for rel, expected in source_hashes.items():
+        install(raw / rel, DATA / "raw" / rel, expected)
     result["offline_annotations"] = {"videos": len(annotations), "ordered_video_and_sha256": labels.hexdigest()}
     name = "tracks_normalized_with_person_action_label.pkl"
     result[name] = install(raw / name, DATA / "raw" / name,
@@ -122,13 +130,13 @@ def prepare(history):
         if len(names) != len(set(names)) or (len(names), len(videos)) != (n_clips, n_videos):
             raise ValueError(f"Invalid inventory: {split}")
         counts[split] = dict(clips=len(names), videos=videos, sha256=digest(DATA / "splits" / f"{split}.json"))
-    raw = raw_inventory(history, train | test)
+    dataset = yaml.safe_load((ROOT / "config/datasets/volleyball_group.yaml").read_bytes())
+    raw = raw_inventory(history, train | test, dataset)
     derived = {}
     for record in generated:
         src = history / record["path"]
         derived[src.name] = install(src, DATA / "derived/mpgcn" / src.name, record["sha256"])
     archives = {}
-    dataset = yaml.safe_load((ROOT / "config/datasets/volleyball_group.yaml").read_bytes())
     for split, source in (("development", history / "PAD-Pilot/runs/e1_v1/inputs/observations"),
                           ("official_test", history / "AT-SR/official_eval/runs/official_eval_v1/inputs")):
         frozen = FrozenSplit(ROOT, dataset["id"], split, dataset["frozen_manifests"][split])

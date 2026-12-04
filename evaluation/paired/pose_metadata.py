@@ -5,6 +5,15 @@ from tempfile import NamedTemporaryFile
 
 import numpy as np
 
+from atsr.recognizers.profiles import artifact
+
+
+def joint_metadata_root(project_root, dataset):
+    return artifact(project_root, {
+        "joint_metadata_root": dataset.get("joint_metadata_root", "data/volleyball/derived/joint_types"),
+        "joint_metadata_root_env": "ATSR_VOLLEYBALL_JOINT_METADATA",
+    }, "joint_metadata_root")
+
 
 def native_pose(path, expected_frames, people):
     with path.open("rb") as stream:

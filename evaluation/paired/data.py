@@ -6,7 +6,7 @@ import numpy as np
 
 from atsr.recognizers.profiles import artifact, digest, verify
 from .config import frame_offsets
-from .pose_metadata import native_pose
+from .pose_metadata import joint_metadata_root, native_pose
 
 
 def indices(source, requested):
@@ -40,8 +40,7 @@ class Volleyball:
     def __init__(self, exp):
         self.cfg = exp.dataset
         self.root = artifact(exp.root, self.cfg, "raw_root")
-        self.metadata_root = artifact(exp.root, {"metadata": self.cfg.get("joint_metadata_root", "data/volleyball/derived/joint_types"),
-                                                "metadata_env": "ATSR_VOLLEYBALL_JOINT_METADATA"}, "metadata")
+        self.metadata_root = joint_metadata_root(exp.root, self.cfg)
         self.with_xy = any(v["source"] in {"clean", "generated"} for v in exp.spec["perturbations"])
         self.need_types = any("joint_types" in model["requires"] for model in exp.models)
         self.tracks = None

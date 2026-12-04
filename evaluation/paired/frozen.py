@@ -23,6 +23,7 @@ class FrozenSplit:
         self.versions = manifest["versions"]
         self.roster_sha256 = manifest["roster_sha256"]
         self.arrays = {}
+        self.sample_files = binding.get("sample_files", {})
 
     def array(self, version):
         if version not in self.arrays:
@@ -38,3 +39,22 @@ class FrozenSplit:
 
     def row(self, version, sample):
         return self.array(version)[self.indices[sample]]
+
+    def registered_sample(self, version, sample, sha256):
+        identity = self.sample_files.get(sha256)
+        if identity is None:
+            return False
+        if (identity["version"], identity["sample"]) != (version, sample):
+            raise ValueError(f"Frozen sample identity mismatch: {version}/{sample}")
+        return True
+
+    def sample_file(self, version, sample, path, expected_sha256):
+        """Verify an extracted window against its registered identity or its batch row."""
+        verify(path, expected_sha256)
+        window = np.load(path, allow_pickle=False)
+        if not self.registered_sample(version, sample, expected_sha256):
+            reference = self.row(version, sample)
+            if (window.shape != reference.shape or window.dtype != reference.dtype
+                    or window.tobytes() != reference.tobytes()):
+                raise ValueError(f"Frozen sample differs from its registered row: {version}/{sample}")
+        return window
