@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 
-def run(wheel, weights, output):
+def run(wheel, weights, output, reference_repair=None):
     project = Path(__file__).resolve().parents[1]
     examples = project/"examples/volleyball"
     clean_env = dict(os.environ)
@@ -33,6 +33,16 @@ def run(wheel, weights, output):
         if not all(Path(name).resolve().is_relative_to(root/"env") for name in info["modules"]):
             raise ValueError(f"独立环境 {root / 'env'} 实际导入 {info['modules']}")
         call([bin_dir/"atsr-repair",examples/"human.npy",root/"repaired.npz"])
+        match = {}
+        if reference_repair:
+            import numpy as np
+            with np.load(reference_repair, allow_pickle=False) as before, np.load(root/"repaired.npz", allow_pickle=False) as after:
+                if set(before.files) != set(after.files):
+                    raise ValueError("Unexpected repair output fields")
+                for field in before.files:
+                    if before[field].dtype != after[field].dtype or not np.array_equal(before[field], after[field]):
+                        raise ValueError(f"Different repair output: {field}")
+                    match[field] = hashlib.sha256(before[field].tobytes()).hexdigest()
         call([bin_dir/"atsr-evaluate","--help"])
         call([bin_dir/"mpgcn","--help"])
         prediction = json.loads(call([bin_dir/"atsr-predict",examples/"human.npy",examples/"ball.npy","--weights",weights]))
@@ -43,7 +53,7 @@ def run(wheel, weights, output):
         result = dict(success=True, wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
             python=sys.version.split()[0], wheel_isolated=True, installed_modules=["atsr","mpgcn","evaluation","experiments.f1"],
             commands=["atsr-repair","atsr-evaluate","atsr-predict","mpgcn"], release=info["release"], versions=info["versions"],
-            threshold=info["threshold"], prediction=prediction, max_abs_logit=error)
+            repair_fields_equal=match, threshold=info["threshold"], prediction=prediction, max_abs_logit=error)
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
         print(f"{wheel.name}: isolated inference passed, max logit difference {error:g}")
 
@@ -53,5 +63,6 @@ if __name__ == "__main__":
     p.add_argument("--wheel",type=Path,required=True)
     p.add_argument("--weights",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--reference-repair",type=Path)
     a=p.parse_args()
-    run(a.wheel.resolve(),a.weights.resolve(),a.output.resolve())
+    run(a.wheel.resolve(),a.weights.resolve(),a.output.resolve(), a.reference_repair)

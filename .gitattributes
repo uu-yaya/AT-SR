@@ -5,8 +5,10 @@
 *.gz binary
 *.zip binary
 *.png binary
-src/mpgcn/** -text
-src/atsr/resources/volleyball/** -text
+models/mpgcn/** -text
+atsr/resources/volleyball/** -text
 experiments/f1/protocol/** -text
 results/volleyball/group/F1-V1.0.1/** -text
 results/volleyball/group/f1_recomputed/** -text
+data/volleyball/splits/*.json -text
+data/volleyball/frozen_inputs/*/manifest.json -text

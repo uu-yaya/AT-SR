@@ -1,0 +1,16 @@
+{
+  "commit": "309fb0f8c0a4ef6f6771d5d7eaff7076aa7fcbc0",
+  "sha256": {
+    "pyproject.toml": "dd4f591cffc3c24c4cd9aeb75135743d12ed6610a156532baf47a6703467cca9",
+    "src/atsr/pipeline.py": "a038c9363246e627b1243ab163ed3b0bdf3728044e8eb28ab93bde6e7c3c8e98",
+    "src/atsr/resources/volleyball/atsr_1.0.0.yaml": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+    "src/atsr/resources/volleyball/provenance.json": "203ebc4b380affc6b36fef82f5b0affdc3251b4396ab5401e9a9e940d41aeda6",
+    "src/atsr/resources/volleyball/composer_original.yaml": "12354acde497a631f014d0da0fef94758eaadcc4f6239700cc1042e152e83522",
+    "src/atsr/resources/volleyball/mpgcn_epoch50.yaml": "f1c8e76e2c19e8ec658331439d09e665ffd649e73419b9850f820e470bb6802d",
+    "weights/volleyball/epoch50.pth.tar": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e",
+    "weights/composer/composer_volleyball.pth": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa",
+    "results/volleyball/group/cross_model_dev/acceptance.json": "c29baa76bfd159504a05f18fa51014d6ca6fffb7eaacb4a3107ee64b2ca54ca1",
+    "results/volleyball/group/cross_model_dev/paired_run/predictions.json": "d5123a0691b2e12b8ce346d495a5e4dc4a92ee10795701627ef7adfa280580e5",
+    "examples/volleyball/human.npy": "8a07b0d11f43ac1f18be76e737fc4f7d0f08b91f53961c3e74d9dda268a8335a"
+  }
+}

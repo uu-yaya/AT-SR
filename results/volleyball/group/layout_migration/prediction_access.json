@@ -1,0 +1,20 @@
+{
+  "phase": "prediction",
+  "dataset_files_opened": [
+    "data/volleyball/derived/joint_types/3/25020.npz",
+    "data/volleyball/frozen_inputs/development/P0.npy",
+    "data/volleyball/frozen_inputs/development/P5_s1.npy",
+    "data/volleyball/frozen_inputs/development/manifest.json",
+    "data/volleyball/raw/tracks_normalized.pkl",
+    "data/volleyball/raw/volleyball_ball_annotation/3/25020.txt",
+    "data/volleyball/splits/development.json"
+  ],
+  "samples": 1,
+  "versions": [
+    "P0",
+    "P5_s1"
+  ],
+  "rows": 10,
+  "reference_scores_or_labels_opened": false,
+  "sha256": "d5123a0691b2e12b8ce346d495a5e4dc4a92ee10795701627ef7adfa280580e5"
+}

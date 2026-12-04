@@ -13,10 +13,13 @@ def version_inputs(exp, clip):
         if mode == "clean":
             xy = clip.xy
         elif mode == "frozen":
-            record = spec["samples"][clip.name]
-            path = exp.root / record["path"]
-            verify(path,record["sha256"])
-            archived = np.load(path,allow_pickle=False)
+            if "samples" in spec:
+                record = spec["samples"][clip.name]
+                path = exp.root / record["path"]
+                verify(path, record["sha256"])
+                archived = np.load(path, allow_pickle=False)
+            else:
+                archived = exp.frozen.row(spec["id"], clip.name)
             xy = archived[:,clip.persons]
         else:
             _, matrix, frozen = protocol()
@@ -39,6 +42,6 @@ def version_inputs(exp, clip):
                 draws[draw] = native,conditions,gaps,units
             native,conditions,gaps,units = draws[draw]
             xy = reconstruct(native,conditions[row["condition"]],gaps,units)[:,clip.persons]
-        if xy.shape != clip.xy.shape or not np.isfinite(xy).all():
+        if xy.shape != (len(clip.frames), len(clip.persons), 17, 2) or not np.isfinite(xy).all():
             raise ValueError(f"Invalid pose observations for {clip.name}, {spec['id']}")
         yield spec["id"],xy

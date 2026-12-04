@@ -48,7 +48,7 @@ def run(config, directory, only=None):
         dataset = DATASETS[exp.dataset["adapter"]](exp)
         models = [Recognizer(exp,spec) for spec in exp.models]
         implementation = {}
-        for package,names in (("evaluation.paired",("config.py","data.py","perturbations.py","runner.py")),
+        for package,names in (("evaluation.paired",("config.py","data.py","frozen.py","pose_metadata.py","perturbations.py","runner.py")),
                               ("atsr",("pipeline.py","recognition.py")),
                               ("atsr.recognizers",("profiles.py","mpgcn.py","composer.py","registry.py"))):
             for name in names:

@@ -30,11 +30,13 @@ requires = ["setuptools>=74", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.recognizers", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "evaluation", "evaluation.paired", "evaluation.perturbations", "experiments", "experiments.f1", "experiments.volleyball_cross_model"]
+packages = ["atsr_recognizer_configs", "atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.recognizers", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "evaluation", "evaluation.paired", "evaluation.perturbations", "experiments", "experiments.f1", "experiments.volleyball_cross_model"]
 [tool.setuptools.package-dir]
-"" = "src"
+mpgcn = "models/mpgcn"
+atsr_recognizer_configs = "config/recognizers"
 evaluation = "evaluation"
 experiments = "experiments"
 [tool.setuptools.package-data]
+atsr_recognizer_configs = ["*.yaml"]
 "atsr.resources.volleyball" = ["*.json", "*.yaml"]
 "experiments.f1" = ["protocol/*.csv", "protocol/*.yaml", "protocol/*.json"]

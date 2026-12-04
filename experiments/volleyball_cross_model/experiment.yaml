@@ -1,10 +1,10 @@
 schema: atsr.experiment.v1
 project_root: ../..
 dataset: ../../config/datasets/volleyball_group.yaml
-repair: ../../src/atsr/resources/volleyball/atsr_1.0.0.yaml
+repair: ../../atsr/resources/volleyball/atsr_1.0.0.yaml
 recognizers:
-  - ../../src/atsr/resources/volleyball/mpgcn_epoch50.yaml
-  - ../../src/atsr/resources/volleyball/composer_original.yaml
+  - ../../config/recognizers/mpgcn_epoch50.yaml
+  - ../../config/recognizers/composer_original.yaml
 split: development
 samples: [3-25020]
 perturbations:

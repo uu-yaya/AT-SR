@@ -1,5 +1,8 @@
 # 四层配置与跨模型开发样本验收
 
+历史预测及回执记录基线提交 `309fb0f` 所使用的路径。当前目录的复现结果和输入覆盖见[迁移验收](../layout_migration/README.md)。
+
+
 2026-12-02，Volleyball 全监督群体识别，开发样本 `3-25020`。同一份实验文件先单独运行 MP-GCN，通过 C2 对照后再运行双模型。两次都使用冻结的 AT-SR 1.0.0。实际运行环境为 Python 3.11.9、NumPy 1.26.4、PyTorch 2.11.0。[实验配置](../../../../experiments/volleyball_cross_model/experiment.yaml) · [四层配置、权重和实现指纹](paired_run/run.json)
 
 | 验收项 | 参照 | 实测最大绝对差 |
@@ -27,11 +30,12 @@ MP-GCN 读取原始帧 25010–25029。COMPOSER 从原始姿态字典取第 6 �
 
 - MP-GCN 采用历史全监督含球 Epoch 50 权重，SHA-256 为 `0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e`。该检查点历史上参考过官方测试表现，当前单样本用于工程复现。[安装后旧入口验收](installed_legacy.json)
 - COMPOSER 采用作者常规划分的 `composer_volleyball.pth`，SHA-256 为 `1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa`。源码提交为 `02825e44dd15c83c72938ec3ca1e97c4e01ebc45`。原生参照直接调用作者读取器和网络，单独将 CUDA 张量放置映射到 CPU。作者读取器接口中仅随样本返回的两个标签字段使用占位值。网络输入只有关节和球特征。[作者测试入口和权重](https://github.com/hongluzhou/composer/blob/02825e44dd15c83c72938ec3ca1e97c4e01ebc45/README.md#test)
-- 作者规定测试前从训练数据生成标准化统计。此次按作者阶段一的统计程序，使用 39 个训练视频、3,493 个片段及其 5 组处理，共 17,465 个版本。为便于重建，固定随机种子 1，在每个视频内按片段编号排序，按 64 个片段分块合并总体均值和方差。由此得到的统计供两个 COMPOSER 入口共用。权重发布包未附作者训练当天的统计，此项对齐针对本次固定的统计和运行设备。[冻结统计及来源](../../../../src/atsr/resources/volleyball/composer_training_stats.json)
+- 作者规定测试前从训练数据生成标准化统计。此次按作者阶段一的统计程序，使用 39 个训练视频、3,493 个片段及其 5 组处理，共 17,465 个版本。为便于重建，固定随机种子 1，在每个视频内按片段编号排序，按 64 个片段分块合并总体均值和方差。由此得到的统计供两个 COMPOSER 入口共用。权重发布包未附作者训练当天的统计，此项对齐针对本次固定的统计和运行设备。[冻结统计及来源](../../../../atsr/resources/volleyball/composer_training_stats.json)
 
 以下命令在正式项目根目录运行。准备 MP-GCN 权重后，执行以下命令可复现两个模型的预测及独立验收。换一次运行时使用新的输出目录。历史对照路径指向原预实验仓库。
 
 ```bash
+python3 scripts/prepare_mpgcn_source.py
 uv run --locked python scripts/prepare_composer_assets.py
 uv run --locked atsr-predict --experiment experiments/volleyball_cross_model/experiment.yaml --run-dir workdir/replay_models
 uv run --locked python -m evaluation.paired.score workdir/replay_models --labels examples/volleyball/evaluation_only/development_labels.csv
@@ -43,5 +47,5 @@ uv run --locked python -m unittest discover -s tests -v
 原版 COMPOSER 的模型文件在导入时加载 `kmeans-pytorch`。上面的独立验收加载该依赖，Volleyball 的实际预测使用作者的排球分组。重建训练侧统计时，在 `--raw` 后提供完整官方训练姿态及球文件目录。单片段验收直接使用已核验的随包统计。[实测测试日志](tests.log)
 
 ```bash
-uv run --locked python scripts/prepare_composer_stats.py --source workdir/sources/hongluzhou-composer-02825e4 --raw ../../pre-experiment/data/raw/volleyball --output workdir/composer_training_stats_replay.json --seed 1
+uv run --locked python scripts/prepare_composer_stats.py --source models/composer --raw ../../pre-experiment/data/raw/volleyball --output workdir/composer_training_stats_replay.json --seed 1
 ```

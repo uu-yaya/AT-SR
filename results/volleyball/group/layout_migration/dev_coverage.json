@@ -1,0 +1,49 @@
+{
+  "samples": 773,
+  "versions": 22,
+  "sample_versions": 17006,
+  "roster_sha256": "68c3bb9a50eebf2f9c69651d3e4e56a70eebf5fefd4ffa8f7f226def4393894f",
+  "identified_rows": {
+    "3-25020": 0,
+    "2-19915": 605
+  },
+  "video_ids": [
+    2,
+    3,
+    6,
+    30,
+    32,
+    40,
+    52,
+    54
+  ],
+  "native_pose_ball_and_box_frames": 15460,
+  "all_clean_rows_equal_native": true,
+  "single_example_equals_batch": true,
+  "indexed_and_ordered_access_equal": true,
+  "network_predictions": 0,
+  "files": {
+    "P0": "4ff49230e411caf0bc562494cbca0aee651129afa3687029c870dd2e0e918e04",
+    "P1_s1": "774d4e9acff8587baf64de38e35bfc7f0b30ac768ef4e5a58a024ab3d12097f5",
+    "P1_s2": "5a3bac18a98234ce3208fd8fbdbf81696c713ef819ac6ff8026e05733bc3a8e1",
+    "P1_s3": "bc0ad177d9d35bfb3f1e35ca402dc63b13ed965a42c8ce0efd2e64389f517811",
+    "P2_s1": "1a30711a5e3b3e9543e1e905c8bbdf805a3c006521fa25407d3fe141a119a5ed",
+    "P2_s2": "faa1fc3dc9e1a7ae20d4c745f80ec6032e6dd357aa99d85987f35b1e74729a6a",
+    "P2_s3": "258430cff1a90be733f31bf7818aad2836a780a8bd6518624a8741b5d0464e15",
+    "P3_s1": "5ca1fa04c7dcc77ba03c2653713571c53dca81303a657b17247d966efce7f2ea",
+    "P3_s2": "75f8e92d950fad9201c6d6551a4f8c9b9b8e1eeff76ffce76755bc550d75c70f",
+    "P3_s3": "0d0a6ec695d1fdcff83455f254a904186197c808a9f79cf7e62060ea4a0f83dc",
+    "P4_s1": "a1b8ea7fddeab8a48dd89dc974abe9c06b94bc6012fba76e96665b5a2ba61550",
+    "P4_s2": "c0eea7be777d2b311fdf913e5f9c2b307759c8c3ee29b5ed0daa4de9864a03fb",
+    "P4_s3": "ecf4cf55d9aa9c806ecdd5c91ff076c4ac436f6cc535a4cc54af3de4aa2a3a8d",
+    "P5_s1": "3572bc497862a7fd72b7448f48f8f28f6642507b738abac8d4c98d13ad1d2aef",
+    "P5_s2": "ffb8c2a305aac9155ad09f2ecb1784d475643f30b35d4cca9b974ec4e00603b7",
+    "P5_s3": "745c36f4152981f433c99eac4bbee62bbe1b9d87092b311ea9f4bbddc8f3de62",
+    "P6_s1": "5ff26e557a029998bf6a5a5891b40818609dbc29abab921da6588b123e62e681",
+    "P6_s2": "c384a74b218d509f75402b10f6b835cf391b31d0cc5e4d111337c299659f9164",
+    "P6_s3": "67bc142e4848e71b0e9d04e18a55f26f38ceb51425c9558ea477a3031620caf2",
+    "P7_s1": "bdf71d8dfe6e052a99b737514478c227419a696a269872f067e9220d0a762dc2",
+    "P7_s2": "d65cda91d23eb91db52aeacda98b55f503c2e4b6059b68cdfac1d7c6904237f3",
+    "P7_s3": "1dad78f3cdda02634d42d88cdec4dd270aee5efb40a9a668853bbe90892ced5f"
+  }
+}

@@ -129,7 +129,10 @@ def main():
                     ("volleyball_ball_annotation/3/25020.txt","0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01")):
         members.append(("volleyball/"+rel,raw/rel,sha))
     acquire_zip(session,DATA_ARCHIVE,members)
-    print("Verified COMPOSER author inputs and weights:",digest(artifact(ROOT,model,"weight")))
+    from evaluation.paired.pose_metadata import prepare_metadata
+    metadata_root = Path(os.environ.get("ATSR_VOLLEYBALL_JOINT_METADATA", ROOT / dataset["joint_metadata_root"]))
+    prepare_metadata(raw/"joints/3/25020.pickle", metadata_root/"3/25020.npz", range(25010, 25030), 12)
+    print("Sample 3-25020 ready (COMPOSER source, observations and weight). Weight SHA-256:",digest(artifact(ROOT,model,"weight")))
 
 
 if __name__=="__main__":

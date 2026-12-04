@@ -9,8 +9,24 @@ workdir/*
 !workdir/.gitkeep
 data/*
 !data/README.md
+!data/volleyball/
+data/volleyball/*
+!data/volleyball/splits/
+data/volleyball/splits/*
+!data/volleyball/splits/*.json
+!data/volleyball/frozen_inputs/
+data/volleyball/frozen_inputs/*
+!data/volleyball/frozen_inputs/development/
+!data/volleyball/frozen_inputs/official_test/
+data/volleyball/frozen_inputs/*/*
+!data/volleyball/frozen_inputs/*/manifest.json
 weights/*
 !weights/README.md
-!weights/volleyball/
-weights/volleyball/*
-!weights/volleyball/README.md
+
+# Author files are acquired at the pinned revision on each machine.
+models/composer/*
+!models/composer/INTEGRATION.md
+# Acquired from the pinned upstream commit. Publish only project-owned integration.
+models/mpgcn/**/*.py
+models/mpgcn/*.py
+!models/mpgcn/dataset/atsr_feeders/*.py

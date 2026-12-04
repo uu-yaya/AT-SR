@@ -4,6 +4,8 @@ import re
 
 import yaml
 
+from .frozen import FrozenSplit
+
 from atsr.pipeline import CONFIG_SHA256, repair_window
 from atsr.recognizers.profiles import digest, verify
 
@@ -33,6 +35,7 @@ class Experiment:
     repair: dict
     models: tuple
     fingerprints: dict
+    frozen: FrozenSplit | None = None
 
     @property
     def repair_window(self):
@@ -95,7 +98,21 @@ class Experiment:
                 raise ValueError("Model and dataset class identities differ")
             if model["adapter"] not in RECOGNIZERS:
                 raise ValueError(f"Unregistered recognizer: {model['adapter']}")
+        root = (path.parent / spec["project_root"]).resolve()
+        split = spec["split"]
+        frozen = None
+        binding = dataset.get("frozen_manifests", {}).get(split)
+        if binding:
+            frozen = FrozenSplit(root, dataset["id"], split, binding)
+            fingerprints[binding["path"]] = binding["sha256"]
+            fingerprints["sample_roster"] = frozen.roster_sha256
+        if spec["samples"] == "all":
+            if frozen is None:
+                raise ValueError("samples: all requires an ordered split roster")
+            spec["samples"] = list(frozen.samples)
         samples = distinct(spec["samples"], "sample IDs")
+        if frozen is not None and not set(samples) <= frozen.indices.keys():
+            raise ValueError("Sample outside the selected split roster")
         videos = set(dataset["splits"][spec["split"]])
         if any(not re.fullmatch(r"[0-9]+-[0-9]+", s) or int(s.split("-")[0]) not in videos for s in samples):
             raise ValueError("Sample outside the selected split")
@@ -120,6 +137,10 @@ class Experiment:
                 raise ValueError("Unknown perturbation source")
             if version["source"] == "generated" and spec["split"] != "development":
                 raise ValueError("This generator is registered for the development split")
-            if version["source"] == "frozen" and not set(samples) <= set(version["samples"]):
-                raise ValueError("Missing frozen sample binding")
-        return cls((path.parent/spec["project_root"]).resolve(), spec, dataset, repair, models, fingerprints)
+            if version["source"] == "frozen":
+                if "samples" in version:
+                    if not set(samples) <= set(version["samples"]):
+                        raise ValueError("Missing frozen sample binding")
+                elif frozen is None or version["id"] not in frozen.versions:
+                    raise ValueError(f"Unregistered frozen version in {split}: {version['id']}")
+        return cls(root, spec, dataset, repair, models, fingerprints, frozen)
