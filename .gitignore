@@ -13,7 +13,10 @@ data/*
 data/volleyball/*
 !data/volleyball/splits/
 data/volleyball/splits/*
-!data/volleyball/splits/*.json
+!data/volleyball/splits/development.json
+!data/volleyball/splits/calibration.json
+!data/volleyball/splits/official_test.json
+!data/volleyball/splits/official_train.json
 !data/volleyball/frozen_inputs/
 data/volleyball/frozen_inputs/*
 !data/volleyball/frozen_inputs/development/

@@ -1,0 +1,33 @@
+{
+  "migrated_implementation": "c02f31c992e3ed2ba8354d7a4cf828cf57f1d94a",
+  "tracked_model_and_asset_paths": [
+    "data/README.md",
+    "data/volleyball/frozen_inputs/development/manifest.json",
+    "data/volleyball/frozen_inputs/official_test/manifest.json",
+    "data/volleyball/splits/calibration.json",
+    "data/volleyball/splits/development.json",
+    "data/volleyball/splits/official_test.json",
+    "data/volleyball/splits/official_train.json",
+    "models/composer/INTEGRATION.md",
+    "models/mpgcn/INTEGRATION.md",
+    "models/mpgcn/dataset/atsr_feeders/__init__.py",
+    "models/mpgcn/dataset/atsr_feeders/volleyball.py",
+    "models/mpgcn/upstream.json",
+    "weights/README.md"
+  ],
+  "rebuilt_author_files": 25,
+  "mpgcn_commit": "341740a1572fa608862799112d921d6e5979af5d",
+  "clean_checkout_install": "uv sync --locked --offline",
+  "clean_checkout_predictions": 10,
+  "clean_checkout_prediction_sha256": "d5123a0691b2e12b8ce346d495a5e4dc4a92ee10795701627ef7adfa280580e5",
+  "clean_checkout_scored_seal_sha256": "f8154a6e0f58815d4a1f961a4fdff9ae225680189c9053d2b3a8690d90aefb75",
+  "line_ending_checkout_hashes": {
+    "data/volleyball/splits/official_train.json": "54a132d183a1319ae4cee9cdf630607ed9cae729fef6a023179b6b8872c1b93b",
+    "data/volleyball/splits/calibration.json": "d112e3a63703a77aa2786abd484ac057bccb7dfa4626e9faec23d1e9e0b124ec",
+    "data/volleyball/splits/development.json": "68c3bb9a50eebf2f9c69651d3e4e56a70eebf5fefd4ffa8f7f226def4393894f",
+    "data/volleyball/splits/official_test.json": "3c894c23e943868308eda68f27e4d74b4d81b79735a7a70631ad48cd198c7da6",
+    "data/volleyball/frozen_inputs/development/manifest.json": "29070c2d564befe331cb7a9053684829d8906909a3acc571393d3678867f3fa9",
+    "data/volleyball/frozen_inputs/official_test/manifest.json": "b74b6b2665c13d0614438e37b3b3b5b88c508c64c4fb679eb172883b6b876c45"
+  },
+  "tests": 30
+}
