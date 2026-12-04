@@ -82,7 +82,7 @@ uv run --locked python -m evaluation.paired.score workdir/archive_pair --labels 
 | 已保存的受扰坐标，精确回放 | 例如 `id: P5_s1`、`source: frozen` | 在此项内增加 `samples`，将每个片段 ID 对应到 `path` 和 `sha256`。完整写法见下。 |
 | 按登记条件现场生成 | 例如 `{id: P5_s2, source: generated}` | 开发集可用 `P1_s1` 至 `P7_s3`，即 P1–P7 各三次抽样。相同片段、相同 `s1`、`s2` 或 `s3` 会复用对应抽样。已占用人物槽的原始轨迹须完整。 |
 
-每项的 `id` 会出现在预测记录中，可使用字母、数字、下划线和连字符。使用 `generated` 时，按下表的已登记条件拼写。下面这段可以替换实验 YAML 里的整个 `perturbations` 段，用于复用随项目提供的示例坐标。外层 `samples` 选这次要跑的片段，内层 `samples` 为此条件下的每个片段指定一份文件。冻结输入的版本 ID 必须在当前划分的清单中。随库样例的 SHA-256 已绑定到开发集 `P5_s1 / 3-25020`，可单独回放。其他单片段文件须与该版本批量数组中的对应行逐字节一致。
+每项的 `id` 会出现在预测记录中，可使用字母、数字、下划线和连字符。使用 `generated` 时，按下表的已登记条件拼写。下面这段可以替换实验 YAML 里的整个 `perturbations` 段，用于复用随项目提供的示例坐标。外层 `samples` 选这次要跑的片段，内层 `samples` 为此条件下的每个片段指定一份文件。冻结输入的版本 ID 必须在当前划分的清单中。[随库样例清单](../../atsr/resources/volleyball/portable_inputs.json)有独立的 SHA-256 校验，将文件绑定到开发集 `P5_s1 / 3-25020`，可单独回放。其他单片段文件须与该版本批量数组中的对应行逐字节一致。
 
 ```yaml
 perturbations:

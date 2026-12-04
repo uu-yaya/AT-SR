@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 import numpy as np
 
 from atsr.recognizers.profiles import digest
-from evaluation.paired.frozen import FrozenSplit
+from evaluation.paired.frozen import FrozenSplit, read_sample_file
 
 
 class FrozenSplitTests(unittest.TestCase):
@@ -34,18 +35,23 @@ class FrozenSplitTests(unittest.TestCase):
         np.testing.assert_array_equal(frozen.row("P5_s1","3-2"), np.load(self.batch)[1])
 
     def test_extracted_window_matches_only_its_registered_row_and_dtype(self):
-        frozen = self.open()
+        exp = SimpleNamespace(root=self.root, frozen=self.open(), dataset={"id": "volleyball_group"},
+                              spec={"split": "development"})
         path = self.root / "window.npy"
+
+        def read_window(sample):
+            return read_sample_file(exp, "P5_s1", sample, dict(path=path.name, sha256=digest(path)))
+
         original = np.load(self.batch)[0]
         np.save(path, original)
-        np.testing.assert_array_equal(frozen.sample_file("P5_s1", "3-1", path, digest(path)), original)
+        np.testing.assert_array_equal(read_window("3-1"), original)
         with self.assertRaisesRegex(ValueError, "registered row"):
-            frozen.sample_file("P5_s1", "3-2", path, digest(path))
+            read_window("3-2")
         for replacement in (original.astype("float32"), original.copy()):
             replacement.flat[0] = -0.0
             np.save(path, replacement)
             with self.assertRaisesRegex(ValueError, "registered row"):
-                frozen.sample_file("P5_s1", "3-1", path, digest(path))
+                read_window("3-1")
 
     def test_rejects_reordered_roster(self):
         self.roster.write_text('["3-2","3-1"]')

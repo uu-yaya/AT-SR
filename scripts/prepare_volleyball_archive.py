@@ -21,6 +21,10 @@ RAW_SHA256 = {
     "volleyball_ball_annotation": "119f8e4f87795f86268935a0c06c4ab12258496390862ca09b646ba3e0fc23fa",
 }
 ANNOTATIONS_SHA256 = "75cd900fcec5f217ef616786b0a02800d035086966f7053a950a706177644905"
+TRACKS_SHA256 = {
+    "tracks_normalized_with_person_action_label.pkl": "e8d5497fd382b62594c6d7e7b6ce1df4777619eb963d2985dbaf985add5d1499",
+    "tracks_normalized.pkl": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578",
+}
 
 
 def read(path):
@@ -90,10 +94,9 @@ def raw_inventory(history, names, dataset):
         install(raw / rel, DATA / "raw" / rel, expected)
     result["offline_annotations"] = {"videos": len(annotations), "ordered_video_and_sha256": labels.hexdigest()}
     name = "tracks_normalized_with_person_action_label.pkl"
-    result[name] = install(raw / name, DATA / "raw" / name,
-                           "e8d5497fd382b62594c6d7e7b6ce1df4777619eb963d2985dbaf985add5d1499")
+    result[name] = install(raw / name, DATA / "raw" / name, TRACKS_SHA256[name])
     boxes = DATA / "raw/tracks_normalized.pkl"
-    result[boxes.name] = verify(boxes, "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578")
+    result[boxes.name] = verify(boxes, TRACKS_SHA256[boxes.name])
     return result
 
 

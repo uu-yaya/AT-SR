@@ -24,26 +24,32 @@ class ArchiveTests(unittest.TestCase):
         self.history = Path(temp.name) / "history"
         self.data = self.project / "data/volleyball"
         self.raw = self.history / "data/raw/volleyball"
-        self.names = {"3-20"}
+        self.names = {"2-20", "3-20"}
         self.cfg = dict(raw_root="data/volleyball/raw", joint_metadata_root="configured",
                         pose_file="joints/{video}/{clip}.pickle",
                         ball_file="volleyball_ball_annotation/{video}/{clip}.txt",
                         person_ids=list(range(12)), frame_offsets=[-10, 10],
                         ball_first_offset=-20, ball_frame_count=41)
-        joints = self.raw / "joints/3/20.pickle"
-        joints.parent.mkdir(parents=True)
-        joints.write_bytes(pickle.dumps({i: np.ones((12, 17, 3)) for i in range(10, 30)}))
-        ball = self.raw / "volleyball_ball_annotation/3/20.txt"
-        ball.parent.mkdir(parents=True)
-        np.savetxt(ball, np.zeros((41, 2)), fmt="%d")
+        raw_pins = {}
+        annotation_hashes = []
+        for video in ("2", "3"):
+            joints = self.raw / f"joints/{video}/20.pickle"
+            joints.parent.mkdir(parents=True)
+            joints.write_bytes(pickle.dumps({i: np.ones((12, 17, 3)) for i in range(10, 30)}))
+            ball = self.raw / f"volleyball_ball_annotation/{video}/20.txt"
+            ball.parent.mkdir(parents=True)
+            np.savetxt(ball, np.zeros((41, 2)), fmt="%d")
+            for path in (joints, ball):
+                raw_pins.setdefault(path.parent.parent.name, []).append(f"{video}-20 {digest(path)}\n")
+            annotation = self.raw / f"videos/{video}/annotations.txt"
+            annotation.parent.mkdir(parents=True)
+            annotation.write_bytes(f"historical annotation {video}".encode())
+            annotation_hashes.append(f"{video} {digest(annotation)}\n")
         self.annotation = self.raw / "videos/3/annotations.txt"
-        self.annotation.parent.mkdir(parents=True)
-        self.annotation.write_bytes(b"historical annotation")
-        def pin(key, path):
-            return hashlib.sha256(f"{key} {digest(path)}\n".encode()).hexdigest()
-        self.enterContext(patch.object(archive, "RAW_SHA256", {
-            "joints": pin("3-20", joints), "volleyball_ball_annotation": pin("3-20", ball)}))
-        self.enterContext(patch.object(archive, "ANNOTATIONS_SHA256", pin("3", self.annotation)))
+        def fingerprint(lines):
+            return hashlib.sha256("".join(lines).encode()).hexdigest()
+        self.enterContext(patch.object(archive, "RAW_SHA256", {k: fingerprint(v) for k, v in raw_pins.items()}))
+        self.enterContext(patch.object(archive, "ANNOTATIONS_SHA256", fingerprint(annotation_hashes)))
         self.enterContext(patch.object(archive, "DATA", self.data))
         self.enterContext(patch.object(archive, "ROOT", self.project))
         # Use fixture bytes for the two unrelated, already verified tracking artifacts.
@@ -51,12 +57,8 @@ class ArchiveTests(unittest.TestCase):
                      self.data / "raw/tracks_normalized.pkl"):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"fixture tracks")
-        verify_file = archive.verify
-        def verify_fixture(path, expected):
-            if path.name.startswith("tracks_normalized"):
-                expected = hashlib.sha256(b"fixture tracks").hexdigest()
-            return verify_file(path, expected)
-        self.enterContext(patch.object(archive, "verify", side_effect=verify_fixture))
+        tracks_sha = hashlib.sha256(b"fixture tracks").hexdigest()
+        self.enterContext(patch.object(archive, "TRACKS_SHA256", {name: tracks_sha for name in archive.TRACKS_SHA256}))
         self.enterContext(chdir(self.history))
         self.enterContext(patch.dict(os.environ, {"ATSR_VOLLEYBALL_JOINT_METADATA": "external/meta"}))
 
@@ -90,9 +92,11 @@ class ArchiveTests(unittest.TestCase):
             self.prepare()
         dest = self.data / "raw/videos/3/annotations.txt"
         self.assertFalse(dest.exists())
+        self.assertFalse((self.data / "raw/videos/2/annotations.txt").exists())
         self.annotation.write_bytes(good)
         self.prepare()
         self.assertEqual(dest.read_bytes(), good)
+        self.assertEqual((self.data / "raw/videos/2/annotations.txt").read_bytes(), b"historical annotation 2")
 
 
 class FormalReadTests(unittest.TestCase):

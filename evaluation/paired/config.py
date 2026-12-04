@@ -4,7 +4,7 @@ import re
 
 import yaml
 
-from .frozen import FrozenSplit
+from .frozen import FrozenSplit, PORTABLE_INPUTS_SHA256, verify_sample_binding
 
 from atsr.pipeline import CONFIG_SHA256, repair_window
 from atsr.recognizers.profiles import digest, verify
@@ -129,6 +129,7 @@ class Experiment:
             raise ValueError("Unsupported metric")
         if set(spec["metrics"]) & {"prediction_changed","paired_flips"} and set(spec["methods"]) != {"input","repaired"}:
             raise ValueError("Paired metrics require both coordinate arms")
+        experiment = cls(root, spec, dataset, repair, models, fingerprints, frozen)
         distinct([v["id"] for v in spec["perturbations"]], "versions")
         for version in spec["perturbations"]:
             if not re.fullmatch(r"[A-Za-z0-9_-]+", version["id"]):
@@ -138,11 +139,12 @@ class Experiment:
             if version["source"] == "generated" and spec["split"] != "development":
                 raise ValueError("This generator is registered for the development split")
             if version["source"] == "frozen":
-                if frozen is None or version["id"] not in frozen.versions:
-                    raise ValueError(f"Unregistered frozen version in {split}: {version['id']}")
                 if "samples" in version:
                     if not set(samples) <= version["samples"].keys():
                         raise ValueError("Missing frozen sample binding")
+                    fingerprints["portable_inputs"] = PORTABLE_INPUTS_SHA256
                     for sample in samples:
-                        frozen.registered_sample(version["id"], sample, version["samples"][sample]["sha256"])
-        return cls(root, spec, dataset, repair, models, fingerprints, frozen)
+                        verify_sample_binding(experiment, version["id"], sample, version["samples"][sample]["sha256"])
+                elif frozen is None or version["id"] not in frozen.versions:
+                    raise ValueError(f"Unregistered frozen version in {split}: {version['id']}")
+        return experiment

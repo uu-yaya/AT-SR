@@ -80,6 +80,43 @@ class ProfileTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Frozen sample identity"):
                     Experiment.read(self.save(spec))
 
+    def test_dataset_copy_cannot_relabel_published_slice(self):
+        data = yaml.safe_load(Path(self.spec["dataset"]).read_bytes())
+        record = self.spec["perturbations"][1]["samples"]["3-25020"]
+        data["frozen_manifests"]["development"]["sample_files"] = {
+            record["sha256"]: dict(version="P6_s1", sample="3-25020")}
+        cfg = self.folder / "dataset.yaml"
+        cfg.write_text(yaml.safe_dump(data))
+        spec = dict(self.spec, dataset=str(cfg), perturbations=[
+            dict(self.spec["perturbations"][1], id="P6_s1")])
+        with self.assertRaisesRegex(ValueError, "Frozen sample identity"):
+            exp = Experiment.read(self.save(spec))
+            list(version_inputs(exp, self.clip()))
+
+    def test_portable_example_with_legacy_dataset_does_not_need_batch(self):
+        data = yaml.safe_load(Path(self.spec["dataset"]).read_bytes())
+        # Only publishable inputs exist in this project; no batch .npy is present.
+        for name in ("examples/volleyball/human.npy", "data/volleyball/splits/development.json",
+                     "data/volleyball/frozen_inputs/development/manifest.json"):
+            target = self.folder / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to(ROOT / name)
+        cfg = self.folder / "legacy_dataset.yaml"
+        spec = dict(self.spec, project_root=str(self.folder), dataset=str(cfg),
+                    perturbations=[self.spec["perturbations"][1]])
+        for use_manifest in (True, False):
+            with self.subTest(use_manifest=use_manifest):
+                if not use_manifest:
+                    del data["frozen_manifests"]
+                cfg.write_text(yaml.safe_dump(data))
+                exp = Experiment.read(self.save(spec))
+                [(version, xy)] = version_inputs(exp, self.clip())
+                self.assertEqual(version, "P5_s1")
+                np.testing.assert_array_equal(xy, np.load(self.folder / "examples/volleyball/human.npy"))
+                unknown = dict(self.spec["perturbations"][1], id="P6_s1")
+                with self.assertRaisesRegex(ValueError, "Frozen sample identity"):
+                    Experiment.read(self.save(dict(spec, perturbations=[unknown])))
+
     def test_absolute_frame_and_person_ids(self):
         self.assertEqual(indices([12,14,11,13],[11,12,13]).tolist(),[2,0,3])
         self.assertEqual(indices([2,0,1],[0,1,2]).tolist(),[1,2,0])

@@ -1,5 +1,7 @@
 import numpy as np
 
+from .frozen import read_sample_file
+
 from experiments.f1.config import protocol
 from experiments.f1.sampling import draw_shared, reconstruct
 
@@ -14,8 +16,7 @@ def version_inputs(exp, clip):
         elif mode == "frozen":
             if "samples" in spec:
                 record = spec["samples"][clip.name]
-                path = exp.root / record["path"]
-                archived = exp.frozen.sample_file(spec["id"], clip.name, path, record["sha256"])
+                archived = read_sample_file(exp, spec["id"], clip.name, record)
             else:
                 archived = exp.frozen.row(spec["id"], clip.name)
             xy = archived[:,clip.persons]
