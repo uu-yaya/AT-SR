@@ -1,0 +1,594 @@
+{
+  "baseline": "c6ad1c9a17383ba19851644f50ab9aec12cc9c92",
+  "cases": {
+    "A": {
+      "calibration_sha256": "0c45b30586e440cfac39d2cc984392001039b8ba9766e5eec1a587bdfbc6c4fd",
+      "draw": 1,
+      "master_seed": 27001,
+      "roster_sha256": "68c3bb9a50eebf2f9c69651d3e4e56a70eebf5fefd4ffa8f7f226def4393894f",
+      "sample": "3-25020",
+      "truth_sha256": "0218caecc747bc79cae5745672dc5f151aba790ba1025463aa4f0bcd344ceb64",
+      "versions": {
+        "P4_s1": {
+          "differences": {
+            "direction": 0,
+            "missing": 0,
+            "offset": 0,
+            "xy": 0
+          },
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "input_identity": "80f8ac34807a8f0d60fa722a8399ce67fedcc378d109ec06ecc84117c9244ba9",
+          "missing": 0,
+          "observable": {
+            "fields": [
+              "human_xy",
+              "frame_ids",
+              "person_ids",
+              "observed",
+              "occupied",
+              "joint_types",
+              "ball_xy",
+              "boxes"
+            ],
+            "observable": "8c310c08496605dc1a636748951de455b4efddf0f25f935b61d7ccf3a5cfe3a7",
+            "sources": {
+              "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+              "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+              "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+            },
+            "truth": "283479a62d2702f30c7698798cc817fcce5adf8ccacaa732a9b2506d16c8e5e1"
+          },
+          "offset": 163,
+          "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+          "xy_sha256": "50880a86679a62c7cc8d19779c4db949b47a8fcec18ebe2415d01eec45fd5854"
+        },
+        "P5_s1": {
+          "differences": {
+            "direction": 0,
+            "missing": 0,
+            "offset": 0,
+            "xy": 0
+          },
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "input_identity": "28e3b44e74ccef75fdfb3b7fc02bf330564d48fc2dfc05edeb5239099974d67a",
+          "missing": 412,
+          "observable": {
+            "fields": [
+              "human_xy",
+              "frame_ids",
+              "person_ids",
+              "observed",
+              "occupied",
+              "joint_types",
+              "ball_xy",
+              "boxes"
+            ],
+            "observable": "6964d5f2a12a177e24e5543b4a3e59a961c5bf40de3f551ef2c1117f3b7ca286",
+            "sources": {
+              "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+              "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+              "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+            },
+            "truth": "f7182fdea621e190b7c9e3cd201cf0afc3147c51d8bbdfb46c429ac14401b39c"
+          },
+          "offset": 163,
+          "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+          "xy_sha256": "85e81b75d57b1d196190a7aabfd66532c75af79d7381d0661eb5ebf43008af12"
+        },
+        "P6_s1": {
+          "differences": {
+            "direction": 0,
+            "missing": 0,
+            "offset": 0,
+            "xy": 0
+          },
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "input_identity": "ae78d18442132db2eb8c70a513415330fdbc448a91c5fa0d28c766265362e1f2",
+          "missing": 200,
+          "observable": {
+            "fields": [
+              "human_xy",
+              "frame_ids",
+              "person_ids",
+              "observed",
+              "occupied",
+              "joint_types",
+              "ball_xy",
+              "boxes"
+            ],
+            "observable": "d73656590e4dbd7b7d6d5ec7e1b8793e19f1d4449d45a2a1189ec9d4831f37c4",
+            "sources": {
+              "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+              "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+              "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+            },
+            "truth": "b80ebdc7d935fa035896679828f18078c1446dd3cd262483f0e8986f96e7b8a5"
+          },
+          "offset": 163,
+          "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+          "xy_sha256": "83208b77c58008effdabc9580f6bcb299cddd40d9652225ad8e22eb686a441a6"
+        }
+      }
+    },
+    "B": {
+      "draws": {
+        "P4_s1": {
+          "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+          "missing": "9d4e9038bfe86a9c97688e56ccd91c848bbef20d631a7cce970645162bd478ef",
+          "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+        },
+        "P4_s2": {
+          "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+          "missing": "9d4e9038bfe86a9c97688e56ccd91c848bbef20d631a7cce970645162bd478ef",
+          "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+        },
+        "P5_s1": {
+          "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+          "missing": "1ddad106bab922b0e9bad680ba579f683fb46092d411ad0aace0762cdd86197f",
+          "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+        },
+        "P5_s2": {
+          "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+          "missing": "387c86123bd8c016d4feda91c70a2fce94679369b171e2033c531490100dce4e",
+          "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+        },
+        "P6_s1": {
+          "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+          "missing": "23f1d7fa934ea57b6858c3572150992b82ea0844a0b27d863487326d325b9052",
+          "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+        },
+        "P6_s2": {
+          "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+          "missing": "89090359e4b33261fedc6af321ab0e5e30eb832cfd8298f2e1c0d33601a9a20d",
+          "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+        }
+      },
+      "fresh_reversed_ids_equal": true,
+      "insufficient": "ValueError: 3-25020/weighted draw 1: target 163, common positions 0; 候选已用尽，要求 163 个单帧位置，实际只选到 0 个"
+    },
+    "C": {
+      "archive_sha256": "946f00703ea945431bea30cdd65e6f6ae1c47587e7f3e3526ed44f041ab4b9e0",
+      "comparisons": [
+        {
+          "baseline": "input",
+          "both_correct": 0,
+          "both_wrong": 0,
+          "candidate": "repaired_rmfm",
+          "correct_to_wrong": 0,
+          "net_correct": 1,
+          "prediction_changed": 1,
+          "prediction_unchanged": 0,
+          "wrong_to_correct": 1,
+          "wrong_to_different_wrong": 0
+        },
+        {
+          "baseline": "repaired",
+          "both_correct": 0,
+          "both_wrong": 0,
+          "candidate": "repaired_rmfm",
+          "correct_to_wrong": 0,
+          "net_correct": 1,
+          "prediction_changed": 1,
+          "prediction_unchanged": 0,
+          "wrong_to_correct": 1,
+          "wrong_to_different_wrong": 0
+        },
+        {
+          "baseline": "input",
+          "both_correct": 0,
+          "both_wrong": 1,
+          "candidate": "repaired",
+          "correct_to_wrong": 0,
+          "net_correct": 0,
+          "prediction_changed": 0,
+          "prediction_unchanged": 1,
+          "wrong_to_correct": 0,
+          "wrong_to_different_wrong": 0
+        }
+      ],
+      "label": "r_set",
+      "missing_side": "ValueError: Incomplete or misordered prediction matrix (sample/version/model/method): missing=[('3-81940', 'wrist', 'mpgcn_epoch50', 'repaired_rmfm')], unexpected=[]",
+      "model": "mpgcn_epoch50",
+      "predictions": {
+        "input": 6,
+        "repaired": 6,
+        "repaired_rmfm": 0
+      },
+      "raw_sha256": "e87f6515fded3f6d2e2514234f1c16344a9ff5c2d7923f80cfd73a0d3b99f001",
+      "remaining": 240,
+      "sample": "3-81940",
+      "seal_sha256": "02dcee0d911182fe5d24ee4f50895d60235b48720d0f0fe68c0729520bc7e4f8",
+      "unsupported": "ValueError: composer_original: invalid or unavailable comparison ('input', 'repaired_rmfm'), available ['input', 'repaired']",
+      "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+    },
+    "D": {
+      "diagnostic": "ValueError: 3-25020/P5_s1: unchanged marked offset at (2, 0, 7)",
+      "forged_archive_sha256": "bd99f0d11ff73ff3366d048535dafd702e2d967268465e02a3702fce446a0b65",
+      "published_manifest_count": 1,
+      "rejected_at": [
+        2,
+        0,
+        7
+      ],
+      "valid_archive_sha256": "269250b95bbeabc03224eefaa0ca6723abdb350014ce14d2dc77c4c54ee28fef"
+    },
+    "E": {
+      "changed_missing_rule": {
+        "P4_s1": "f62cdd9e158d53823c69abd529e31a52cbb5bff5982cb8099b7b1ac03a19e39f",
+        "P5_s1": "869370375a532469144731e386215c00d996124c31cc715e174cf04e37d75401",
+        "P6_s1": "5252487ef498488e689e482dfdd472e1d10f886c3c8526c759f81157fa4f6cd7"
+      },
+      "independent_coordinate_score": true,
+      "old_manifests_intact": true,
+      "original": {
+        "P4_s1": "80f8ac34807a8f0d60fa722a8399ce67fedcc378d109ec06ecc84117c9244ba9",
+        "P5_s1": "28e3b44e74ccef75fdfb3b7fc02bf330564d48fc2dfc05edeb5239099974d67a",
+        "P6_s1": "ae78d18442132db2eb8c70a513415330fdbc448a91c5fa0d28c766265362e1f2"
+      },
+      "predictions_sha256": "3708dd67204ad62c8b7f637baab02ce122f04cfb52cd23364d57f8ae650f6b82",
+      "prepared_and_prediction_ids": {
+        "P4_s1": {
+          "directory": "P4_s1-552049722b98818c",
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "identity": "4dd1c189ac46b0e47585949145cdaaa3dff23e0be4bc849a2e0e74ae1f2abedf",
+          "manifest_sha256": "85af4736dbe7456a145f5be82dcafd10bcc00c6c591b55e69e242e7ac3827633"
+        },
+        "P5_s1": {
+          "directory": "P5_s1-ac661857d34a55c3",
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "identity": "a8ec05a4c99afb8cc178935093fdbf4055fefbf07983447e62d164100551e868",
+          "manifest_sha256": "6244d8766718da20aedb8c91106f6f98cfa66bff69d923843dbddc7a9f0a4730"
+        },
+        "P6_s1": {
+          "directory": "P6_s1-f745d1a14161e5f3",
+          "generator": {
+            "implementation_sha256": {
+              "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+              "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+              "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+              "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+              "__init__.py": "23ce2ba8f0aaaf2fea154eea5cdecd59a4f0fe397e0baea7f4a5f2a281f8f68c",
+              "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+              "build.py": "239f9b39a4b08abc7a6116b3dfb7d6c88a19d116b3c4c1a14562433381c0e967",
+              "missing.py": "17a952493003086fe27062606858ade5fdc7716dd33f79f1f52488e1805dc512",
+              "offset.py": "6cadb4406cb890c3512b32283024c85877d07a8d9358e9f94ff2f20ab0404cce",
+              "pairing.py": "27dfb27e9930b7e000a0d8393cdc6a374c1d76acdbdc074b268ca76bd5265f7d"
+            },
+            "kind": "generated",
+            "numpy_version": "1.26.4",
+            "version": 1
+          },
+          "identity": "dfce8d2c517aed490e4af29fc18cf62190fd3bbf4917b77030392171fad8e711",
+          "manifest_sha256": "2218cef91259d4296aef791b3472dbefcb6bf220a97664d100b24df99919a959"
+        }
+      },
+      "reuse_identical": true,
+      "second_implementation": {
+        "P4_s1": "4dd1c189ac46b0e47585949145cdaaa3dff23e0be4bc849a2e0e74ae1f2abedf",
+        "P5_s1": "a8ec05a4c99afb8cc178935093fdbf4055fefbf07983447e62d164100551e868",
+        "P6_s1": "dfce8d2c517aed490e4af29fc18cf62190fd3bbf4917b77030392171fad8e711"
+      }
+    },
+    "F": {
+      "archived_rows_equal": 5,
+      "historical_generator_sha256": null,
+      "historical_manifest_schema": 3,
+      "imported_input": {
+        "P5_s1": "1ffabbd10d79c21940b794c935bd0f3d1cb31850b4a3eee9eb5742ccfaa899a9"
+      },
+      "independent_arrays": {
+        "missing": "bdb1328368d82295135db92a4feebeb509612ee76337043f669825f78060d6ef",
+        "offset": "90161474e718caf755a910715a86fa66faebb0d48910ef56c411ecf223fb3c73",
+        "xy": "67c63f6a78fabe4d8258062c2ece17065c38936afe85e96c76725608b32cd635"
+      },
+      "max_logit_difference": 0,
+      "original_seal_sha256": "03a5292d28d6bbd76c6fe5e87742342858e94b15c6c0d68049089dbc1b6a956b",
+      "pad_parameters_sha256": "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6",
+      "repair_config_sha256": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+      "weight_sha256": {
+        "composer_original": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa",
+        "mpgcn_epoch50": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+      }
+    }
+  },
+  "evidence_sha256": {
+    "A.json": "d45c4ddb1bf3941148ca9bbb472e1c250e902f539e30aa66c9d64f6f05cf6882",
+    "B.json": "51f52cc5807086de4284e7a46890f1f3c9429bdf86ca12903425e965c2823f6d",
+    "C.json": "6962291f50300981ad066fb3efdf7260cb6504d7db679225c87d78053addd131",
+    "D.json": "6a1e7df82dc4b558835da769d43761ee4c18a382192d83949558778f01625815",
+    "E.json": "4c39fd673feac084f81d4ccaa5784ac5093e38717c7215dc51769d1da515168f",
+    "F.json": "0d6c9870cc87ee4e3944b3946cc55143bef24b63640f2305a7bae52536dbfb1f"
+  },
+  "implementation_commit": "aa01b6fe796a03444a895f6af21a95708e4a59d3",
+  "issue": 18,
+  "scope": "development fixtures",
+  "sealed_clip_predictions": {
+    "classes": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "rows": [
+      {
+        "ball_sha256": "c02331b3da5b8d30faa9ea0d5ac7fc2722375404740000489b82b7cf7b78f806",
+        "boxes_sha256": null,
+        "coordinate_sha256": "b4afd780fc3df8231932ffc2b219eca71a2318be795eb0c227dbdba2830f66d9",
+        "features_sha256": {
+          "B": "503d35370c69ad70bd2a7191726a46b5ce830044a8266a683d2662322777a862",
+          "J": "317f3038243873942b0df2ea063ba94617bf2d2cc802cf978de4600cff179b8d",
+          "M": "1a7cc35aa28b812f705440ecba8fc9c645f5f6ba6bfafa1c982d89ca89c4ec02",
+          "V": "40e3bebadc9be490de670a592d49e8bd8db0277f39400357be8efe03c5aa1a1a"
+        },
+        "frames": [
+          81930,
+          81931,
+          81932,
+          81933,
+          81934,
+          81935,
+          81936,
+          81937,
+          81938,
+          81939,
+          81940,
+          81941,
+          81942,
+          81943,
+          81944,
+          81945,
+          81946,
+          81947,
+          81948,
+          81949
+        ],
+        "logits": [
+          2.879920244216919,
+          -4.294492721557617,
+          2.1787610054016113,
+          -4.7674384117126465,
+          -0.1517428457736969,
+          -1.6392635107040405,
+          5.4689764976501465,
+          0.3282497823238373
+        ],
+        "method": "input",
+        "model": "mpgcn_epoch50",
+        "persons": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "prediction": 6,
+        "sample": "3-81940",
+        "version": "wrist"
+      },
+      {
+        "ball_sha256": "c02331b3da5b8d30faa9ea0d5ac7fc2722375404740000489b82b7cf7b78f806",
+        "boxes_sha256": null,
+        "coordinate_sha256": "b4afd780fc3df8231932ffc2b219eca71a2318be795eb0c227dbdba2830f66d9",
+        "features_sha256": {
+          "B": "503d35370c69ad70bd2a7191726a46b5ce830044a8266a683d2662322777a862",
+          "J": "317f3038243873942b0df2ea063ba94617bf2d2cc802cf978de4600cff179b8d",
+          "M": "1a7cc35aa28b812f705440ecba8fc9c645f5f6ba6bfafa1c982d89ca89c4ec02",
+          "V": "40e3bebadc9be490de670a592d49e8bd8db0277f39400357be8efe03c5aa1a1a"
+        },
+        "frames": [
+          81930,
+          81931,
+          81932,
+          81933,
+          81934,
+          81935,
+          81936,
+          81937,
+          81938,
+          81939,
+          81940,
+          81941,
+          81942,
+          81943,
+          81944,
+          81945,
+          81946,
+          81947,
+          81948,
+          81949
+        ],
+        "logits": [
+          2.879920244216919,
+          -4.294492721557617,
+          2.1787610054016113,
+          -4.7674384117126465,
+          -0.1517428457736969,
+          -1.6392635107040405,
+          5.4689764976501465,
+          0.3282497823238373
+        ],
+        "method": "repaired",
+        "model": "mpgcn_epoch50",
+        "persons": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "prediction": 6,
+        "sample": "3-81940",
+        "version": "wrist"
+      },
+      {
+        "ball_sha256": "c02331b3da5b8d30faa9ea0d5ac7fc2722375404740000489b82b7cf7b78f806",
+        "boxes_sha256": null,
+        "coordinate_sha256": "b4afd780fc3df8231932ffc2b219eca71a2318be795eb0c227dbdba2830f66d9",
+        "features_sha256": {
+          "B": "ea1e49a1ca12105a4e3f7ecd1d3b98d4d45cd1c97009657d56a57f36c1875112",
+          "J": "f4bb17c1b3ac33def1f2fa10ff6a45423650d311c56a8920ac9b344ecac5a0c2",
+          "M": "955b8d44a3cdb74d2f1c6b4c0ac14f4ab686ddc9d6beb137edc5de6b708ec403",
+          "V": "40e3bebadc9be490de670a592d49e8bd8db0277f39400357be8efe03c5aa1a1a"
+        },
+        "frames": [
+          81930,
+          81931,
+          81932,
+          81933,
+          81934,
+          81935,
+          81936,
+          81937,
+          81938,
+          81939,
+          81940,
+          81941,
+          81942,
+          81943,
+          81944,
+          81945,
+          81946,
+          81947,
+          81948,
+          81949
+        ],
+        "logits": [
+          13.7042818069458,
+          -0.34914708137512207,
+          4.00253438949585,
+          -3.3840818405151367,
+          1.8889275789260864,
+          -2.425424575805664,
+          -4.623138427734375,
+          -8.808751106262207
+        ],
+        "method": "repaired_rmfm",
+        "model": "mpgcn_epoch50",
+        "persons": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "prediction": 0,
+        "sample": "3-81940",
+        "version": "wrist"
+      }
+    ]
+  },
+  "typecheck": "Success: no issues found in 31 source files",
+  "unit_tests": 41,
+  "wheel": {
+    "historical_comparisons": 10,
+    "max_abs_logit_difference": 0,
+    "migration_receipt_sha256": "c4eed02156f1976f42302d4bcf53f55e5178dcc45f5df9a2f24389112fe9b6ec",
+    "sha256": "a25a3ddf97e445f750ed9b3a06b0154bed29044670e791c5769c3dc3252cfe53",
+    "single_and_joint_runs_equal": true
+  }
+}
