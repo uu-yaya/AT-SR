@@ -27,3 +27,16 @@ git bundle verify ../archives/issue-8_71ce4a1/baseline.bundle
 对照使用官方训练划分中的 3-25020。用原始观测和同片段已有的受扰坐标各比对五条预测，核对帧窗、人物顺序、模型输入特征、类序、八类得分、修复坐标及剩余掩码。另用 2-19915 检查按片段保存，用混合扰动检查坐标统计。在四种调试开关组合下逐元素对照正式输出。历史 MPS MP-GCN 容差为 0.0002，原生 CPU COMPOSER 容差为 0.00001。[安装与实测回执](acceptance.json) · [验收程序](../../tests/verify_migration.py)
 
 复查需提供一份新的输出目录，以及安装本次 wheel 的独立 Python 3.11 环境。运行程序仅在本机夹具准备阶段读取历史对照；识别子进程从仓库外启动，读取实验目录的共享观测。验收结果适用于工程迁移和单片段等价性。历史权重的选模条件见[权重说明](../../weights/README.md)。
+
+在项目根目录准备作者源码后，可用以下命令复查。将 `A` 指向本机归档，工作目录名应为新的空闲名称。每次执行会在验收目录中保留逐次预测及评分。
+
+```bash
+A=../archives/issue-8_71ce4a1
+uv build --wheel --out-dir "$A/recheck-wheels"
+uv venv "$A/recheck-env" --python 3.11
+uv export --locked --no-emit-project --no-hashes --output-file "$A/recheck-constraints.txt"
+uv pip install --python "$A/recheck-env/bin/python" --constraint "$A/recheck-constraints.txt" "$A"/recheck-wheels/*.whl
+uv run --locked python -m tests.verify_migration --project . --baseline "$A/baseline" --independent "$A/tree/results/volleyball/group/cross_model_dev/acceptance.json" --envdir "$A/recheck-env" --output "$A/recheck"
+```
+
+复核还包括三项边界检查。仅运行 input 时修复调用次数为 0，坐标指标归在 input 名下。将全部 4,080 个位置置为缺失时，实际恢复数为 0。重复拼写同一片段，如同时给出 3-25020 与 03-25020，会在读数前被拒绝。两种基准输入的独立数值对照、调试开关、逐方法评分复算和工单清单均见本页回执。

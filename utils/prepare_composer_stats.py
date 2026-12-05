@@ -25,6 +25,7 @@ def verified(path, digest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--raw", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -37,7 +38,7 @@ def main():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     cfg = SimpleNamespace(**yaml.safe_load(verified(source / "configs/volleyball_stage_1.yml", STAGE1_SHA)))
-    dataset = yaml.safe_load((Path(__file__).resolve().parents[1]/"config/datasets/volleyball_group.yaml").read_bytes())
+    dataset = yaml.safe_load((opts.project.resolve()/"config/datasets/volleyball_group.yaml").read_bytes())
     videos = dataset["splits"]["official_train"]
     clips = [p for v in videos for p in sorted((raw/"joints"/str(v)).glob("*.pickle"), key=lambda p: int(p.stem))]
     if len(clips) != 3493:

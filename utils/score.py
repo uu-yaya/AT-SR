@@ -66,7 +66,12 @@ def validate(run):
             raise ValueError("Invalid sealed class scores")
     verify_files(run, {k: seal["files"][k] for k in artifacts - set(metadata)})
     inputs = {}
-    for version, entry in setup["input_versions"].items():
+    conditions = spec["conditions"]
+    if set(setup["input_versions"]) != {c["id"] for c in conditions}:
+        raise ValueError("Input version coverage differs")
+    for condition in conditions:
+        version = condition["id"]
+        entry = setup["input_versions"][version]
         folder = run.parent / "inputs" / entry["directory"]
         if folder.resolve().parent != (run.parent / "inputs").resolve():
             raise ValueError("Input manifest outside shared directory")
@@ -75,16 +80,14 @@ def validate(run):
         if (
             manifest["identity"] != entry["identity"]
             or manifest["request"]["samples"] != spec["samples"]
-            or manifest["request"]["condition"] != next(c for c in spec["conditions"] if c["id"] == version)
+            or manifest["request"]["condition"] != condition
         ):
             raise ValueError("Mismatched input identities")
         inputs[version] = folder, manifest
-    if set(inputs) != {c["id"] for c in spec["conditions"]}:
-        raise ValueError("Input version coverage differs")
     return setup, pred, inputs
 
 
-def coordinate_metrics(run, samples, version, folder, manifest):
+def coordinate_metrics(run, samples, version, folder, manifest, arm):
     n_offset = n_missing = n_recovered = n_background = n_modified = 0
     before_error = after_error = recovered_error = 0.0
     for sample in samples:
@@ -96,8 +99,14 @@ def coordinate_metrics(run, samples, version, folder, manifest):
             np.load(run / sample / version / "coordinates.npz", allow_pickle=False) as coord,
         ):
             ref, offset, missing = labels["reference"], labels["offset"], labels["missing"]
-            raw, final = coord["input"], coord["repaired"]
-            recovered = missing & ~coord["remaining"]
+            raw, final = coord["input"], coord[arm]
+            if arm == "input":
+                recovered = np.zeros_like(missing)
+            elif "recovered" in coord:
+                recovered = missing & coord["recovered"]
+            else:
+                # Earlier sealed bundles retained occupancy and remaining-missing masks.
+                recovered = missing & coord["occupied"][None, :, None] & ~coord["remaining"]
             background = observed(raw) & ~offset
             n_offset += int(offset.sum())
             before_error += float(np.linalg.norm(raw[offset] - ref[offset], axis=-1).sum())
@@ -152,7 +161,15 @@ def score(run, labels_path=None):
         for version, (folder, manifest) in inputs.items():
             entry = dict(version=version, identity=manifest["identity"], models={})
             if "coordinates" in metrics:
-                entry["coordinates"] = coordinate_metrics(run, samples, version, folder, manifest)
+                coordinate_arms = {
+                    "input" if row["method"] == "input" else "repaired"
+                    for row in pred["rows"]
+                    if row["version"] == version
+                }
+                entry["coordinates"] = {
+                    arm: coordinate_metrics(run, samples, version, folder, manifest, arm)
+                    for arm in sorted(coordinate_arms)
+                }
             for model in setup["recognizers"]:
                 name = model["profile"]["id"]
                 rows = [r for r in pred["rows"] if r["model"] == name and r["version"] == version]
@@ -160,7 +177,7 @@ def score(run, labels_path=None):
                     arm: np.array([r["prediction"] for r in rows if r["method"] == arm])
                     for arm in dict.fromkeys(r["method"] for r in rows)
                 }
-                values = {}
+                values: dict[str, object] = {}
                 for arm, predictions in arms.items():
                     if group_metrics:
                         m, cm = measures(y, predictions, num_classes=len(pred["classes"]))

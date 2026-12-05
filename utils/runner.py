@@ -9,7 +9,7 @@ import torch
 from atsr.access import install_blind_guard
 from atsr.recognizers.profiles import artifact, digest, resource
 from atsr.recognizers.registry import RECOGNIZERS
-from .io import bits, now, save
+from .io import bits, now, observed, save
 from .config import Experiment
 from .volleyball import indices
 from .inputs import check_manifest, load_clip, location
@@ -45,6 +45,19 @@ class Recognizer:
             boxes=clip.boxes[times][:, people] if "boxes" in inputs_needed else None,
         )
         return scores[self.class_indices], dict(zip(self.spec["features"], inputs, strict=True))
+
+
+def coordinate_stages(exp, clip):
+    raw = clip.xy
+    obs = observed(raw)
+    occupied = obs.any(axis=(0, 2))
+    arrays = dict(input=raw, observed=obs, occupied=occupied, frames=clip.frames, persons=clip.persons)
+    if not exp.uses_repair:
+        arrays["remaining"] = occupied[None, :, None] & ~obs
+        return arrays, {}
+    result = exp.repair_window(raw, observed=obs, occupied=occupied)
+    arrays.update(repaired=result.coordinates, remaining=result.M_remain, recovered=result.missing_recovered)
+    return arrays, {"temporary": result.pad.temporary, "after_offsets": result.after_offsets}
 
 
 def run(config, run_name, only=None):
@@ -110,28 +123,13 @@ def run(config, run_name, only=None):
             for version, (folder, manifest) in versions.items():
                 clip = load_clip(folder, manifest, sample_id)
                 receipt["samples"][sample_id] = clip.sources
-                xy = clip.xy
-                observed = np.isfinite(xy).all(axis=-1) & np.any(xy != 0, axis=-1)
-                occupied = observed.any(axis=(0, 2))
-                result = exp.repair_window(xy, observed=observed, occupied=occupied)
+                arrays, debug = coordinate_stages(exp, clip)
                 case = out / sample_id / version
                 case.mkdir(parents=True)
                 coord_path = case / "coordinates.npz"
-                np.savez_compressed(
-                    coord_path,
-                    input=xy,
-                    repaired=result.coordinates,
-                    remaining=result.M_remain,
-                    observed=result.pad.observed,
-                    occupied=result.pad.occupied,
-                    frames=clip.frames,
-                    persons=clip.persons,
-                )
+                np.savez_compressed(coord_path, **arrays)
                 files[str(coord_path.relative_to(out))] = digest(coord_path)
-                for field, values in (
-                    ("temporary", result.pad.temporary),
-                    ("after_offsets", result.after_offsets),
-                ):
+                for field, values in debug.items():
                     if sample_id in exp.spec.get("debug", {}).get(field, []):
                         path = case / (field + ".npz")
                         np.savez_compressed(
@@ -144,7 +142,7 @@ def run(config, run_name, only=None):
                             config_sha256=exp.fingerprints["experiment"],
                         )
                         files[str(path.relative_to(out))] = digest(path)
-                hashes = {"input": bits(xy), "repaired": bits(result.coordinates)}
+                hashes = {arm: bits(arrays[arm]) for arm in ("input", "repaired") if arm in arrays}
                 receipt["shared"].append(
                     dict(
                         sample=sample_id,
@@ -152,9 +150,9 @@ def run(config, run_name, only=None):
                         coordinate_sha256=hashes,
                         frames=clip.frames.tolist(),
                         persons=clip.persons.tolist(),
-                        repairs=1,
-                        observed=int(result.pad.observed.sum()),
-                        remaining=int(result.M_remain.sum()),
+                        repairs=int(exp.uses_repair),
+                        observed=int(arrays["observed"].sum()),
+                        remaining=int(arrays["remaining"].sum()),
                     )
                 )
                 for model in models:
@@ -166,8 +164,8 @@ def run(config, run_name, only=None):
                         xy_key = "input" if before else "repaired"
                         scores, features = model.predict(
                             clip,
-                            xy if before else result.coordinates,
-                            result.M_remain if method == "repaired_rmfm" else None,
+                            arrays[xy_key],
+                            arrays["remaining"] if method == "repaired_rmfm" else None,
                             times,
                             people,
                         )

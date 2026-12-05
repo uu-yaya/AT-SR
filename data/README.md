@@ -19,4 +19,4 @@ uv run --locked python -m utils.volleyball_archive /path/to/volleyball --destina
 cmp /tmp/volleyball.json docs/migration/volleyball-sha256.json
 ```
 
-批量派生数组可用 `uv run --locked python -m utils.prepare_mpgcn_data --source data/volleyball --destination /path/to/new-output --phase train`。eval 同样指定新的输出目录。两种识别器的单片段实验直接使用原包，准备和封存入口见[实验指南](../experiments/README.md)。
+批量派生数组可用 `uv run --locked python -m utils.prepare_mpgcn_data --source data/volleyball --destination /path/to/new-output --phase train`。如需在同一目的地准备两个划分，传入 `--phase train eval`。两种识别器的单片段实验直接使用原包，准备和封存入口见[实验指南](../experiments/README.md)。

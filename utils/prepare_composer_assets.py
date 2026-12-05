@@ -1,4 +1,5 @@
 """Acquire the pinned author files and the two native observations for the acceptance clip."""
+import argparse
 import base64
 from collections import OrderedDict
 import hashlib
@@ -16,7 +17,6 @@ import yaml
 
 from atsr.recognizers.profiles import artifact, digest, resource, verify
 
-ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT_ARCHIVE = "1mtxdGH9ae8nCnbD3RPCoGw9_hsmNqVn6"
 DATA_ARCHIVE = "1iey8R5ZgDLGMqWdJ9vJBb3VH6dT5joMY"
 
@@ -104,8 +104,8 @@ def acquire_zip(session, archive_id, members):
                     save_verified(path,sha,stream)
 
 
-def prepare_sample_observations(session, dataset):
-    raw = artifact(ROOT,dataset,"raw_root")
+def prepare_sample_observations(session, dataset, project):
+    raw = artifact(project,dataset,"raw_root")
     members = [("volleyball/tracks_normalized.pkl",raw/dataset["boxes_file"],dataset["boxes_sha256"])]
     for rel,sha in (("joints/3/25020.pickle","73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088"),
                     ("volleyball_ball_annotation/3/25020.txt","0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01")):
@@ -114,11 +114,14 @@ def prepare_sample_observations(session, dataset):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project",type=Path,default=Path.cwd(),help="AT-SR checkout with configuration and local assets")
+    project = parser.parse_args().project.resolve()
     model = yaml.safe_load(resource("composer_original.yaml").read_bytes())
-    dataset = yaml.safe_load((ROOT/"config/datasets/volleyball_group.yaml").read_bytes())
+    dataset = yaml.safe_load((project/"config/datasets/volleyball_group.yaml").read_bytes())
     session = requests.Session()
     session.mount("https://",HTTPAdapter(max_retries=Retry(total=3,backoff_factor=1,status_forcelist=[429,502,503,504])))
-    source = artifact(ROOT,model,"source")
+    source = artifact(project,model,"source")
     hashes = dict(model["source_hashes"])
     hashes[model["model_config"]] = model["model_config_sha256"]
     hashes["configs/volleyball_stage_1.yml"] = "4b8d87092d720ce9b970fbc5d91387bf644dd8c9f9cbc0f6e3f53360974a6413"
@@ -131,9 +134,9 @@ def main():
         response = session.get(url,params={"ref":model["commit"]},timeout=(12,45))
         response.raise_for_status()
         save_verified(path,sha,io.BytesIO(base64.b64decode(response.json()["content"])))
-    acquire_zip(session,CHECKPOINT_ARCHIVE,[("checkpoints/composer_volleyball.pth",artifact(ROOT,model,"weight"),model["weight_sha256"])])
-    prepare_sample_observations(session, dataset)
-    print("Sample 3-25020 ready (COMPOSER source, observations and weight). Weight SHA-256:",digest(artifact(ROOT,model,"weight")))
+    acquire_zip(session,CHECKPOINT_ARCHIVE,[("checkpoints/composer_volleyball.pth",artifact(project,model,"weight"),model["weight_sha256"])])
+    prepare_sample_observations(session, dataset, project)
+    print("Sample 3-25020 ready (COMPOSER source, observations and weight). Weight SHA-256:",digest(artifact(project,model,"weight")))
 
 
 if __name__=="__main__":

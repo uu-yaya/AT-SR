@@ -40,6 +40,10 @@ class Experiment:
     def repair_window(self):
         return REPAIR_VERSIONS[(self.repair["name"], self.repair["version"])][1]
 
+    @property
+    def uses_repair(self):
+        return any(arm != "input" for model in self.models for arm in self.methods_for(model))
+
     def methods_for(self, model):
         return self.spec["methods"] + self.spec.get("model_controls", {}).get(model["adapter"], [])
 
@@ -110,8 +114,11 @@ class Experiment:
         root = (path.parent / spec["project_root"]).resolve()
         samples = distinct(spec["samples"], "sample IDs")
         videos = set(dataset["splits"][spec["split"]])
-        if any(not re.fullmatch(r"[0-9]+-[0-9]+", s) or int(s.split("-")[0]) not in videos for s in samples):
-            raise ValueError("Sample outside the selected split")
+        if any(
+            not re.fullmatch(r"(?:0|[1-9][0-9]*)-(?:0|[1-9][0-9]*)", s) or int(s.split("-")[0]) not in videos
+            for s in samples
+        ):
+            raise ValueError("Expected canonical video-frame IDs within the selected split")
         if not set(distinct(spec["methods"], "methods")) <= {"input", "repaired"}:
             raise ValueError("Unknown coordinate method")
         controls = spec.get("model_controls", {})
@@ -148,4 +155,7 @@ class Experiment:
                 or not set(names) <= set(samples)
             ):
                 raise ValueError("Invalid debug stage or sample selection")
-        return cls(root, spec, dataset, repair, models, fingerprints, path.parent)
+        exp = cls(root, spec, dataset, repair, models, fingerprints, path.parent)
+        if any(spec.get("debug", {}).values()) and not exp.uses_repair:
+            raise ValueError("Debug repair stages require a repaired arm")
+        return exp

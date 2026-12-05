@@ -17,6 +17,7 @@ import yaml
 
 def check(project, baseline, independent, envdir, output):
     from utils.new_experiment import create
+    from tests.migration_scoring import recount
 
     output.mkdir(parents=True, exist_ok=False)
     env = {
@@ -47,6 +48,7 @@ def check(project, baseline, independent, envdir, output):
         "assert all(m.__file__.startswith(sys.prefix) for m in (atsr,mpgcn,utils));"
         "assert find_spec('experiments') is None and find_spec('evaluation') is None",
     )
+    cmd("python", "-I", "-m", "utils.prepare_composer_assets", "--project", project)
     assert not (envdir / "bin/atsr-evaluate").exists()
     name = "3-25020"
     archive_xy = np.load(baseline / name / "P5_s1/coordinates.npz")["input"]
@@ -86,6 +88,19 @@ def check(project, baseline, independent, envdir, output):
             )
         config.write_text(yaml.safe_dump(spec))
         cmd("atsr-inputs", "--experiment", config, ATSR_VOLLEYBALL_RAW=str(root))
+        observable = next((directory / "workdir/inputs").glob("original-*/" + name + ".npz"))
+        with (root / "joints/3/25020.pickle").open("rb") as stream:
+            joints = pickle.load(stream, encoding="latin1")
+        with (root / "tracks_normalized.pkl").open("rb") as stream:
+            tracks = pickle.load(stream, encoding="latin1")[(3, 25020)]
+        with np.load(observable) as clip:
+            frames = sorted(joints)
+            np.testing.assert_array_equal(clip["frames"], frames)
+            np.testing.assert_array_equal(clip["persons"], np.arange(12))
+            np.testing.assert_array_equal(clip["joint_types"], [joints[t][..., 2] for t in frames])
+            np.testing.assert_array_equal(clip["boxes"], [tracks[t] for t in frames])
+            ball = np.loadtxt(root / "volleyball_ball_annotation/3/25020.txt", dtype=np.int64)
+            np.testing.assert_array_equal(clip["ball"], ball[np.array(frames) - 25000])
         expected = np.load(baseline / name / version / "coordinates.npz")
         ids = None
         for mode in ("off", "temporary", "after_offsets", "both") if version == "P0" else ("off",):
@@ -196,18 +211,35 @@ def check(project, baseline, independent, envdir, output):
                 writer.writerow([sample, classes.index(code)])
         cmd("atsr-score", directory / "workdir/off", "--labels", label_path)
         scores = read(directory / "results/off.json")
-        for result in scores["rows"]:
-            for model in result["models"].values():
-                assert np.sum(model["input"]["confusion"]) == len(spec["samples"])
-                assert model["paired_flips"]["n"] == len(spec["samples"])
-            if result["version"] == "mixed":
-                assert (
-                    result["coordinates"]["offset_positions"] > 0
-                    and result["coordinates"]["missing_positions"] > 0
-                )
+        recount(directory / "workdir/off", label_path, scores)
+        if version == "P0":
+            spec.update(
+                methods=["input"],
+                model_controls={},
+                debug={},
+                metrics=["coordinates", "top1", "confusion", "mpca"],
+            )
+            config.write_text(yaml.safe_dump(spec))
+            cmd(
+                "atsr-predict",
+                "--experiment",
+                config,
+                "--run-name",
+                "baseline-only",
+                ATSR_VOLLEYBALL_RAW=str(output / "absent"),
+            )
+            raw_run = directory / "workdir/baseline-only"
+            assert all(s["repairs"] == 0 for s in read(raw_run / "run.json")["shared"])
+            cmd("atsr-score", raw_run, "--labels", label_path)
+            raw_scores = read(directory / "results/baseline-only.json")
+            recount(raw_run, label_path, raw_scores)
+            assert all(set(g["coordinates"]) == {"input"} for g in raw_scores["rows"])
     return dict(
         sample=name,
         coordinate_arrays_equal=True,
+        native_types_boxes_ball_equal=True,
+        independently_recounted_coordinates_confusions_flips=True,
+        input_only_repairs=0,
         all_debug_combinations_equal=True,
         debug_selected_clips=1,
         scope_check_clips=2,

@@ -100,3 +100,61 @@ class SealedScoringTests(unittest.TestCase):
             results = Path(temp) / "results"
             self.assertFalse((results / "trial.json").exists())
             self.assertEqual(len(list(results.glob("*failure*.json"))), 2)
+
+
+class RecoveryCoverageTests(unittest.TestCase):
+    def test_entirely_erased_players_have_no_successful_recoveries(self):
+        import tempfile
+        from pathlib import Path
+        from atsr import repair_window
+        from utils.io import sha
+        from utils.score import coordinate_metrics
+
+        ref = np.ones((20, 12, 17, 2))
+        xy, missing, offset = perturb(ref, {"missing": {"mode": "point", "percent": 100}}, 0)
+        repaired = repair_window(xy)
+        self.assertEqual(int(missing.sum()), 4080)
+        self.assertFalse(repaired.missing_recovered.any())
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            case = root / "run" / "3-25020" / "gap"
+            case.mkdir(parents=True)
+            (root / "evaluation_only").mkdir()
+            truth = root / "evaluation_only/3-25020.npz"
+            np.savez(truth, reference=ref, missing=missing, offset=offset)
+            np.savez(
+                case / "coordinates.npz",
+                input=xy,
+                repaired=repaired.coordinates,
+                recovered=repaired.missing_recovered,
+                occupied=repaired.pad.occupied,
+                remaining=repaired.M_remain,
+            )
+            scores = coordinate_metrics(
+                root / "run",
+                ["3-25020"],
+                "gap",
+                root,
+                {"files": {"3-25020": {"truth": sha(truth)}}},
+                "repaired",
+            )
+            self.assertEqual(scores["missing_positions"], 4080)
+            self.assertEqual(scores["recovered"], 0)
+            self.assertIsNone(scores["recovered_mean_px"])
+
+
+class ArmIdentityTests(unittest.TestCase):
+    def test_reject_alias_of_same_clip(self):
+        import tempfile
+        from pathlib import Path
+        import yaml
+        from utils.new_experiment import create
+        from utils.config import Experiment
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = create(Path(tmp) / "e", Path(__file__).resolve().parents[1], "3-25020", "official_train")
+            spec = yaml.safe_load(path.read_bytes())
+            spec["samples"].append("03-25020")
+            path.write_text(yaml.safe_dump(spec))
+            with self.assertRaises(ValueError):
+                Experiment.read(path)

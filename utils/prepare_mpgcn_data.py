@@ -10,14 +10,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", required=True, type=Path)
     p.add_argument("--destination", required=True, type=Path)
-    p.add_argument("--phase", required=True, choices=["train", "eval"])
+    p.add_argument("--phase", required=True, nargs="+", choices=["train", "eval"])
     args = p.parse_args()
     args.destination.parent.mkdir(parents=True, exist_ok=True)
     if args.destination.exists():
         raise FileExistsError(args.destination)
     with TemporaryDirectory(dir=args.destination.parent) as directory:
         generated = Path(directory) / "arrays"
-        VolleyBall_Reader(args.source, generated).gendata(args.phase)
+        reader = VolleyBall_Reader(args.source, generated)
+        for phase in dict.fromkeys(args.phase):
+            reader.gendata(phase)
         generated.rename(args.destination)
 
 
