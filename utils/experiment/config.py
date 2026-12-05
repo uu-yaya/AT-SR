@@ -21,6 +21,38 @@ def distinct(values, name, *, allow_empty=False):
     return values
 
 
+def prediction_comparisons(spec, models):
+    paired_metrics = set(spec["metrics"]) & {"paired_flips", "prediction_changed"}
+    declared = spec.get("comparisons")
+    if declared is None and not paired_metrics:
+        return {}
+    if declared is not None and (not isinstance(declared, dict) or
+                                 set(declared) - {m["id"] for m in models}):
+        raise ValueError(f"Unknown recognizer in comparisons: {declared}")
+    result = {}
+    for model in models:
+        name = model["id"]
+        methods = spec["methods"] + spec.get("model_controls", {}).get(model["adapter"], [])
+        default = "repaired_rmfm" if "repaired_rmfm" in methods else "repaired"
+        choices = ([dict(baseline="input", candidate=default)] if declared is None
+                   else declared.get(name, []))
+        if not isinstance(choices, list):
+            raise ValueError(f"{name}: expected a list of prediction comparisons")
+        seen = set()
+        for pair in choices:
+            if not isinstance(pair, dict) or set(pair) != {"baseline", "candidate"}:
+                raise ValueError(f"{name}: a comparison requires baseline and candidate")
+            arms = pair["baseline"], pair["candidate"]
+            if (not all(isinstance(a, str) and a in methods for a in arms)
+                    or arms[0] == arms[1] or arms in seen):
+                raise ValueError(f"{name}: invalid or unavailable comparison {arms}, available {methods}")
+            seen.add(arms)
+        result[name] = choices
+    if paired_metrics and not any(result.values()):
+        raise ValueError("Paired metrics require a selected baseline and candidate")
+    return result
+
+
 @dataclass(frozen=True)
 class Experiment:
     root: Path
@@ -70,12 +102,15 @@ class Experiment:
         ids = distinct([m["id"] for m in models], "recognizer IDs", allow_empty=True)
         if any(not re.fullmatch(r"[a-zA-Z0-9_-]+", name) for name in ids):
             raise ValueError("Invalid recognizer ID")
+        comparisons = prediction_comparisons(spec, models)
         if only is not None:
             selected = distinct(list(only), "selected recognizers")
             if not set(selected) <= set(ids):
                 raise ValueError("Requested recognizer is absent from this experiment")
             spec["recognizers"] = [ref for ref, m in zip(refs, models) if m["id"] in selected]
             models = tuple(m for m in models if m["id"] in selected)
+        if comparisons:
+            spec["comparisons"] = {m["id"]: comparisons[m["id"]] for m in models}
         reader = reader_type(dataset["adapter"])
         if hasattr(reader, "validate_config"):
             reader.validate_config(dataset)
@@ -87,6 +122,8 @@ class Experiment:
             or any("pixels" in c.get("operations", {}).get("offset", {}) for c in spec["conditions"])
         ):
             raise ValueError("Pixel offsets and coordinate error metrics require pixel coordinates")
+        from .inputs.pairing import validate_groups
+        validate_groups(spec, dataset, names)
         for condition in spec["conditions"]:
             ops = condition.get("operations", {})
             if ops.get("missing", {}).get("mode") == "part":
@@ -148,11 +185,6 @@ class Experiment:
             "coordinates",
         }:
             raise ValueError("Unsupported metric")
-        if set(spec["metrics"]) & {"prediction_changed", "paired_flips"} and set(spec["methods"]) != {
-            "input",
-            "repaired",
-        }:
-            raise ValueError("Paired metrics require both coordinate arms")
         versions = distinct([v["id"] for v in spec["conditions"]], "condition IDs")
         for name in versions:
             if not re.fullmatch(r"[A-Za-z0-9_-]+", name):

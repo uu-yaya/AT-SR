@@ -1,0 +1,92 @@
+schema: atsr.experiment.v2
+project_root: ../..
+dataset: ../../config/datasets/volleyball_group.yaml
+repair: ../../atsr/resources/volleyball/atsr_1.0.0.yaml
+recognizers:
+- ../../config/recognizers/mpgcn_epoch50.yaml
+- ../../config/recognizers/composer_original.yaml
+split: official_train
+conditions:
+- id: P4_s1
+  pair_group: weighted
+  draw: 1
+  magnitude: 2
+  operations: {}
+- id: P5_s1
+  pair_group: weighted
+  draw: 1
+  magnitude: 2
+  operations:
+    missing:
+      mode: point
+      percent: 10
+- id: P6_s1
+  pair_group: weighted
+  draw: 1
+  magnitude: 2
+  operations:
+    missing:
+      mode: part
+      percent: 20
+      length: 5
+methods:
+- input
+- repaired
+model_controls:
+  mpgcn_volleyball:
+  - repaired_rmfm
+metrics:
+- top1
+- mpca
+- confusion
+- paired_flips
+- coordinates
+keep_features: false
+debug:
+  temporary: []
+  after_offsets: []
+samples:
+- 3-25020
+pair_groups:
+  weighted:
+    seed: 27001
+    split_stream: 1
+    unit: torso_lengths
+    percent: 5
+    sampling: weighted
+    weights:
+    - 0.05758984242149417
+    - 0.0640516948191815
+    - 0.06019725654687678
+    - 0.050901258360730076
+    - 0.05418886747534293
+    - 0.033102822809205304
+    - 0.033669651966897175
+    - 0.06688584060764086
+    - 0.06484525563995013
+    - 0.14374787439065867
+    - 0.1298038771114386
+    - 0.034916676113819295
+    - 0.04047160185919964
+    - 0.020972678834599252
+    - 0.022106337149982995
+    - 0.05781657408457091
+    - 0.06473188980841174
+    frame_range:
+    - 2
+    - 18
+    min_scale_px: 5
+    min_gap: 2
+    origin_guard_px: 1
+    guard_magnitudes:
+    - 1
+    - 2
+comparisons:
+  mpgcn_epoch50:
+  - baseline: input
+    candidate: repaired_rmfm
+  - baseline: repaired
+    candidate: repaired_rmfm
+  composer_original:
+  - baseline: input
+    candidate: repaired

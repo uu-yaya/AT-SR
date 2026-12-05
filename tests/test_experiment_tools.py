@@ -53,14 +53,14 @@ class InputBindingTests(unittest.TestCase):
             folder = location(exp, condition)
             with patch("numpy.savez_compressed", side_effect=AssertionError("Input was rebuilt")):
                 prepare(exp)
-                original_ball = ball.read_bytes()
-                ball.write_bytes(original_ball + b"\n")
-                with self.assertRaises(ValueError):
-                    prepare(exp)
-                ball.write_bytes(original_ball)
-                (folder / "evaluation_only/3-25020.npz").write_bytes(b"damaged")
-                with self.assertRaises(ValueError):
-                    prepare(exp)
+            original_ball = ball.read_bytes()
+            ball.write_bytes(original_ball + b"\n")
+            prepare(exp)
+            self.assertNotEqual(folder, location(exp, condition))
+            ball.write_bytes(original_ball)
+            (folder / "evaluation_only/3-25020.npz").write_bytes(b"damaged")
+            with self.assertRaises(ValueError):
+                prepare(exp)
 
     def test_input_identity_ignores_method_but_binds_order_seed_and_condition(self):
         from pathlib import Path

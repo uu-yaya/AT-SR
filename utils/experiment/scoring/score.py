@@ -15,6 +15,8 @@ import numpy as np
 
 from atsr.recognizers.profiles import digest, verify
 from ..config import frame_offsets
+from ..inputs.pairing import members
+from ..inputs.build import fingerprint
 from utils.io import bits, read, save, verify_files
 from .coordinates import coordinate_metrics
 from .recognition import measures, paired
@@ -125,7 +127,10 @@ def validate(run):
         raise ValueError("Inconsistent sealed artifact inventory")
     keys = [(r["sample"], r["version"], r["model"], r["method"]) for r in pred["rows"]]
     if keys != expected or len(set(keys)) != len(keys) or len(keys) != seal["rows"]:
-        raise ValueError("Incomplete or misordered prediction matrix")
+        missing = sorted(set(expected) - set(keys))
+        extra = sorted(set(keys) - set(expected))
+        raise ValueError(f"Incomplete or misordered prediction matrix (sample/version/model/method): "
+                         f"missing={missing[:4]}, unexpected={extra[:4]}")
     if pred["classes"] != setup["dataset"].get("classes", []):
         raise ValueError("Different class order")
     for row in pred["rows"]:
@@ -149,17 +154,50 @@ def validate(run):
             raise ValueError("Input manifest outside shared directory")
         verify(folder / "manifest.json", entry["manifest_sha256"])
         manifest = read(folder / "manifest.json")
+        if manifest["request"].get("schema", 0) >= 4:
+            definition = manifest["request"]
+            expected_pairing = (dict(rule=spec["pair_groups"][condition["pair_group"]],
+                                     members=members(spec, condition)) if "pair_group" in condition else None)
+            if (definition.get("pairing") != expected_pairing
+                    or manifest["identity"] != fingerprint({k:v for k,v in manifest.items() if k != "identity"})
+                    or definition["source_sha256"] != fingerprint({k:v["sources"] for k,v in manifest["files"].items()})):
+                raise ValueError(f"{version}: inconsistent sealed input provenance")
         if (
             manifest["identity"] != entry["identity"]
             or manifest["request"]["samples"] != spec["samples"]
             or manifest["request"]["condition"] != condition
             or manifest["request"]["dataset"] != setup["dataset"]
             or manifest["request"]["split"] != spec["split"]
+            or entry.get("generator") != manifest["request"].get("generator")
         ):
             raise ValueError("Mismatched input identities")
         inputs[version] = folder, manifest
     verify_coordinate_bindings(run, setup, pred["rows"], inputs)
     return setup, pred, inputs
+
+
+def compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sha, n):
+    condition = manifest["request"]["condition"]
+    identity = manifest["identity"]
+    # Seals made before declarative comparisons used input -> repaired.
+    choices = spec.get("comparisons", {}).get(name, [dict(baseline="input", candidate="repaired")])
+    comparisons = []
+    for pair in choices:
+        left, right = pair["baseline"], pair["candidate"]
+        if left not in arms or right not in arms:
+            raise ValueError(f"{name}/{version}: missing prediction for {left} -> {right}")
+        detail = dict(**pair, model=name, version=version, draw=condition.get("draw"),
+                      input_identity=identity, n=n, seal_sha256=seal_sha)
+        if "paired_flips" in metrics:
+            detail["paired_flips"] = paired(y, arms[left], arms[right])
+        if "prediction_changed" in metrics:
+            detail["prediction_changed"] = int(np.sum(arms[left] != arms[right]))
+        comparisons.append(detail)
+    values = {"comparisons": comparisons}
+    if len(comparisons) == 1:  # Retain the single-comparison report fields.
+        for field in metrics & {"paired_flips", "prediction_changed"}:
+            values[field] = comparisons[0][field]
+    return values
 
 
 def score(run, labels_path=None):
@@ -189,6 +227,7 @@ def score(run, labels_path=None):
                 raise ValueError("Missing or duplicate scoring sample")
             y = np.asarray([labels[s] for s in samples])
             label_sha = digest(Path(labels_path))
+        seal_sha = digest(run / "predictions_frozen.json")
         summary = []
         for version, (folder, manifest) in inputs.items():
             entry = dict(version=version, identity=manifest["identity"], models={})
@@ -225,15 +264,13 @@ def score(run, labels_path=None):
                         if "confusion" in metrics:
                             out["confusion"] = cm.tolist()
                         values[arm] = out
-                if "paired_flips" in metrics:
-                    values["paired_flips"] = paired(y, arms["input"], arms["repaired"])
-                if "prediction_changed" in metrics:
-                    values["prediction_changed"] = int(np.sum(arms["input"] != arms["repaired"]))
+                if metrics & {"paired_flips", "prediction_changed"}:
+                    values.update(compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sha, len(samples)))
                 entry["models"][name] = values
             summary.append(entry)
         report = dict(
             run=f"workdir/{run.name}",
-            seal_sha256=digest(run / "predictions_frozen.json"),
+            seal_sha256=seal_sha,
             labels_sha256=label_sha,
             classes=pred["classes"],
             metrics=spec["metrics"],

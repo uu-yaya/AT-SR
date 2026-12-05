@@ -12,6 +12,7 @@ from filelock import FileLock
 from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
 from utils.io import observed, read, save
+from . import pairing
 from .missing import missing_mask
 from .replay import replay_clip, replay_file
 from .offset import add_offsets
@@ -26,16 +27,21 @@ def fingerprint(value):
     ).hexdigest()
 
 
-def perturb(raw, operations, seed, *, names=COCO, valid=None):
-    if set(operations) - {"missing", "offset"}:
-        raise ValueError("Unknown perturbation")
-    valid = observed(raw) if valid is None else valid
+def observed_coordinates(raw, valid):
     # Hide finite placeholders excluded by the native observation mask; preserve PAD's nonfinite state.
     reference = np.asarray(raw, dtype=np.float64)
     masked = ~valid & np.isfinite(reference).all(axis=-1) & np.any(reference != 0, axis=-1)
     if masked.any():
         reference = reference.copy()
         reference[masked] = 0
+    return reference
+
+
+def perturb(raw, operations, seed, *, names=COCO, valid=None):
+    if set(operations) - {"missing", "offset"}:
+        raise ValueError("Unknown perturbation")
+    valid = observed(raw) if valid is None else valid
+    reference = observed_coordinates(raw, valid)
     xy = reference.copy()
     mask_rng, pick_rng, angle_rng = np.random.SeedSequence(seed).spawn(3)
     missing = missing_mask(xy, valid, operations.get("missing"), mask_rng)
@@ -46,10 +52,25 @@ def perturb(raw, operations, seed, *, names=COCO, valid=None):
     return xy, missing, offset
 
 
-def request(exp, condition):
+def generator_identity(archived):
+    base = Path(__file__).resolve().parent
+    names = ["__init__.py", "build.py", "replay.py" if archived else "pairing.py"]
+    if not archived:
+        names += ["offset.py", "missing.py", "../../readers/registry.py"]
+    names += ["../../readers/anatomy.py", "../../io.py"]
+    return dict(kind="archive_import" if archived else "generated", version=1,
+                implementation_sha256={p: digest(base / p) for p in sorted(names)},
+                **({"historical_generator_sha256": None} if archived else {}))
+
+
+def request(exp, condition, *, generator, source_sha256):
+    extra = {}
     if "replay" in condition:
         if set(condition) != {"id", "replay"} or set(condition["replay"]) != set(exp.spec["samples"]):
             raise ValueError("Archived inputs require one bound file per selected sample")
+    elif "pair_group" in condition:
+        extra["pairing"] = dict(rule=exp.spec["pair_groups"][condition["pair_group"]],
+                            members=pairing.members(exp.spec, condition))
     elif (
         set(condition) - {"id", "seed", "operations"}
         or type(condition.get("seed")) is not int
@@ -57,7 +78,10 @@ def request(exp, condition):
     ):
         raise ValueError("Invalid input version specification")
     return dict(
-        schema=3,
+        schema=4,
+        generator=generator,
+        source_sha256=source_sha256,
+        **extra,
         reader=reader_identity(exp.dataset["adapter"], reader_type(exp.dataset["adapter"])),
         dataset=exp.dataset,
         samples=exp.spec["samples"],
@@ -66,16 +90,25 @@ def request(exp, condition):
     )
 
 
+def version_folder(root, definition):
+    return root / (definition["condition"]["id"] + "-" + fingerprint(definition)[:16])
+
+
 def location(exp, condition):
-    key = fingerprint(request(exp, condition))
-    return exp.directory / "workdir" / "inputs" / (condition["id"] + "-" + key[:16])
+    pointer = binding_path(exp, condition)
+    if pointer.exists():
+        return prepared_version(exp, condition)[0]
+    # There is no published version yet. Allow callers to compare prospective specifications.
+    definition = request(exp, condition, generator=generator_identity("replay" in condition), source_sha256=None)
+    return version_folder(pointer.parent.parent, definition)
 
 
-def check_manifest(exp, condition, folder):
+def check_manifest(definition, folder):
     manifest = read(folder / "manifest.json")
     if (
-        manifest["request"] != request(exp, condition)
-        or set(manifest["files"]) != set(exp.spec["samples"])
+        manifest["request"] != definition
+        or set(manifest["files"]) != set(definition["samples"])
+        or fingerprint({s: f["sources"] for s, f in manifest["files"].items()}) != definition["source_sha256"]
         or manifest["identity"] != fingerprint({k: v for k, v in manifest.items() if k != "identity"})
     ):
         raise ValueError(f"Input version mismatch: {folder}")
@@ -109,28 +142,79 @@ def prepare(exp):
     exp.spec["samples"] = roster
     check_debug_samples(exp)
     print(f"{exp.spec['split']}: {len(roster)} samples")
+    sources = {sample: dataset.source_hashes(sample) for sample in roster}
+    seen: set[str] = set()
     for cond in exp.spec["conditions"]:
-        target = location(exp, cond)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        locks = target.parent / ".locks"
-        locks.mkdir(exist_ok=True)
-        with FileLock(str(locks / (target.name + ".lock"))):
-            if target.exists():
-                manifest = check_manifest(exp, cond, target)
-                for sample, record in manifest["files"].items():
-                    if "replay" in cond:
-                        replay_file(exp, cond, sample)
-                    if dataset.source_hashes(sample) != record["sources"]:
-                        raise ValueError(f"Source changed for {sample} in {target}")
-                    verify(target / (sample + ".npz"), record["observable"])
-                    verify(target / "evaluation_only" / (sample + ".npz"), record["truth"])
-            else:
-                build_version(exp, cond, dataset, target)
-        print(target)
+        if cond["id"] in seen:
+            continue
+        group = pairing.members(exp.spec, cond) if "pair_group" in cond else [cond]
+        prepare_group(exp, dataset, group, sources)
+        seen.update(c["id"] for c in group)
     if selected is None:
         path = roster_path(exp)
         path.parent.mkdir(exist_ok=True)
         save(path, {"samples": roster})
+
+
+def binding_path(exp, condition):
+    # Predictions resolve the implementation recorded by preparation, without opening raw data.
+    definition = request(exp, condition, generator=None, source_sha256=None)
+    if "pairing" in definition:
+        del definition["condition"]  # All members share a single atomic publication pointer.
+    return exp.directory / "workdir" / "inputs" / ".prepared" / (fingerprint(definition) + ".json")
+
+
+def prepared_version(exp, condition, pointer=None):
+    if pointer is None:
+        pointer = read(binding_path(exp, condition))
+    entry = pointer[condition["id"]]
+    definition = request(exp, condition, generator=entry["generator"], source_sha256=entry["source_sha256"])
+    folder = version_folder(exp.directory / "workdir" / "inputs", definition)
+    verify(folder / "manifest.json", entry["manifest_sha256"])
+    return folder, check_manifest(definition, folder)
+
+
+def prepared_versions(exp):
+    snapshots = {}
+    versions = {}
+    for condition in exp.spec["conditions"]:
+        path = binding_path(exp, condition)
+        if path not in snapshots:
+            snapshots[path] = read(path)
+        versions[condition["id"]] = prepared_version(exp, condition, snapshots[path])
+    return versions
+
+
+def prepare_group(exp, dataset, group, sources):
+    root = exp.directory / "workdir" / "inputs"
+    locks = root / ".locks"
+    locks.mkdir(parents=True, exist_ok=True)
+    source_sha = fingerprint(sources)
+    generator = generator_identity("replay" in group[0])
+    definitions = {c["id"]: request(exp, c, generator=generator, source_sha256=source_sha) for c in group}
+    targets = {key: version_folder(root, definition) for key, definition in definitions.items()}
+    pointer = binding_path(exp, group[0])
+    with FileLock(str(locks / (pointer.stem + ".lock"))):
+        pending = {}
+        for c in group:
+            target = targets[c["id"]]
+            if not target.exists():
+                pending[c["id"]] = target
+                continue
+            manifest = check_manifest(definitions[c["id"]], target)
+            for sample, record in manifest["files"].items():
+                if "replay" in c:
+                    replay_file(exp, c, sample)
+                verify(target / (sample + ".npz"), record["observable"])
+                verify(target / "evaluation_only" / (sample + ".npz"), record["truth"])
+        if pending:
+            build_versions(exp, dataset, group, pending, definitions, sources)
+        pointer.parent.mkdir(exist_ok=True)
+        save(pointer, {k: dict(generator=generator, source_sha256=source_sha,
+                               manifest_sha256=digest(folder / "manifest.json"))
+                       for k, folder in targets.items()})
+        for target in targets.values():
+            print(target)
 
 
 def validate_clip(exp, clip):
@@ -180,63 +264,88 @@ def validate_clip(exp, clip):
                 raise ValueError(f"{clip.name}: {model['id']} requires aligned {field}")
 
 
-def build_version(exp, cond, dataset, target):
-    with TemporaryDirectory(dir=target.parent) as temp:
-        stage = Path(temp) / "version"
-        (stage / "evaluation_only").mkdir(parents=True)
-        records = {}
+def store_clip(stage, clip, valid, xy, missing, offset, unit):
+    sample = clip.name
+    obs = valid & ~missing
+    occupied = obs.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
+    path = stage / (sample + ".npz")
+    extra = {
+        key: getattr(clip, key)
+        for key in ("joint_types", "ball", "boxes")
+        if getattr(clip, key) is not None
+    }
+    np.savez_compressed(
+        path,
+        xy=xy,
+        frames=clip.frames,
+        persons=clip.persons,
+        anchor=clip.anchor,
+        observed=obs,
+        occupied=occupied,
+        **extra,
+    )
+    truth = stage / "evaluation_only" / path.name
+    np.savez_compressed(
+        truth, reference=clip.xy, reference_observed=valid, missing=missing, offset=offset,
+        **({"direction": unit} if unit is not None else {})
+    )
+    fields = [
+        "human_xy",
+        "frame_ids",
+        "person_ids",
+        "observed",
+        "occupied",
+        *("ball_xy" if k == "ball" else k for k in extra),
+    ]
+    return dict(
+        observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields
+    )
+
+
+def build_versions(exp, dataset, group, pending, definitions, sources):
+    root = next(iter(pending.values())).parent
+    native = joint_names(exp.dataset)
+    names = canonical_names(native)
+    with TemporaryDirectory(dir=root) as temp:
+        stages = {key: Path(temp) / key for key in pending}
+        records: dict[str, dict] = {key: {} for key in pending}
+        for stage in stages.values():
+            (stage / "evaluation_only").mkdir(parents=True)
         for sample in exp.spec["samples"]:
-            native = joint_names(exp.dataset)
             clip = normalize(dataset.read(sample), native)
             if clip.name != sample:
                 raise ValueError(f"Dataset reader returned {clip.name} for {sample}")
+            if clip.sources != sources[sample]:
+                raise ValueError(f"Source changed during preparation: {sample}")
             validate_clip(exp, clip)
             valid = observed(clip.xy) if clip.observed is None else clip.observed
-            if "replay" in cond:
-                xy, missing, offset = replay_clip(exp, cond, clip, valid)
-                xy[~valid & np.isfinite(xy).all(axis=-1)] = 0
+            cond = group[0]
+            if "pair_group" in cond:
+                raw = observed_coordinates(clip.xy, valid)
+                for member, xy, missing, offset, unit in pairing.draw_group(
+                    exp, dataset, group, clip, raw, valid, names
+                ):
+                    key = member["id"]
+                    if key in stages:
+                        records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit)
             else:
-                seed = sample_seed(dataset, sample, cond["seed"])
-                xy, missing, offset = perturb(
-                    clip.xy, cond.get("operations", {}), seed, names=canonical_names(native), valid=valid
-                )
-            obs = valid & ~missing
-            occupied = obs.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
-            path = stage / (sample + ".npz")
-            extra = {
-                key: getattr(clip, key)
-                for key in ("joint_types", "ball", "boxes")
-                if getattr(clip, key) is not None
-            }
-            np.savez_compressed(
-                path,
-                xy=xy,
-                frames=clip.frames,
-                persons=clip.persons,
-                anchor=clip.anchor,
-                observed=obs,
-                occupied=occupied,
-                **extra,
-            )
-            truth = stage / "evaluation_only" / path.name
-            np.savez_compressed(
-                truth, reference=clip.xy, reference_observed=valid, missing=missing, offset=offset
-            )
-            fields = [
-                "human_xy",
-                "frame_ids",
-                "person_ids",
-                "observed",
-                "occupied",
-                *("ball_xy" if k == "ball" else k for k in extra),
-            ]
-            records[sample] = dict(
-                observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields
-            )
-        manifest = dict(request=request(exp, cond), files=records)
-        manifest["identity"] = fingerprint(manifest)
-        save(stage / "manifest.json", manifest)
-        stage.rename(target)
+                if "replay" in cond:
+                    xy, missing, offset = replay_clip(exp, cond, clip, valid)
+                    xy[~valid & np.isfinite(xy).all(axis=-1)] = 0
+                else:
+                    seed = sample_seed(dataset, sample, cond["seed"])
+                    xy, missing, offset = perturb(clip.xy, cond.get("operations", {}), seed,
+                                                  names=names, valid=valid)
+                key = cond["id"]
+                records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, None)
+        for cond in group:
+            key = cond["id"]
+            if key in stages:
+                manifest = dict(request=definitions[key], files=records[key])
+                manifest["identity"] = fingerprint(manifest)
+                save(stages[key] / "manifest.json", manifest)
+        for key, stage in stages.items():
+            stage.rename(pending[key])
 
 
 def load_clip(folder, manifest, sample):

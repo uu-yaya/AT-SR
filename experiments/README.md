@@ -33,7 +33,7 @@ debug:
   after_offsets: []
 ```
 
-生成器将受扰人体、原球、真实帧号、关节类型和人物框保存到本实验的 `workdir/inputs/<条件名-摘要>/`。再次执行输入准备时，程序核验原始文件、共享观测和评分真值的指纹，核验通过即复用。条件或种子变化会产生另一目录。原始数据有意更新时，请为新材料设置新的条件 ID。评分专用参考及注入掩码位于该版本的 `evaluation_only/`。
+生成器将受扰人体、原球、真实帧号、关节类型和人物框保存到本实验的 `workdir/inputs/<条件名-摘要>/`。再次执行输入准备时，程序核验原始文件、共享观测和评分真值的指纹，核验通过即复用。条件或种子变化会产生另一目录。同一条件的原始文件指纹改变时，准备工具会为新材料登记独立输入版本。评分专用参考及注入掩码位于该版本的 `evaluation_only/`。
 
 每次预测在 `workdir/<运行名>/` 中保存生效 YAML、算法和模型指纹、每个片段的正式修复坐标与剩余掩码、预测、日志和封存回执。按片段启用的中间骨架以真实帧号、球员槽位和关节编号标识。使用 `--recognizer mpgcn_epoch50` 或 `--recognizer composer_original` 可单独运行一个模型。
 
@@ -83,3 +83,31 @@ metrics: [coordinates]
 读取器若显式标记非零位置为未观测，准备工具将有限占位值归零，评分目录另存原始数值和观测状态。像素偏移和以像素报告的坐标误差均要求输入单位为 pixels。清单登记实际读取器的实现指纹；已安装插件另登记可获取的发行版本与文件清单指纹。
 
 已有归档扰动可用条件 `{id: P5_s1, replay: {3-25020: {path: evaluation_only/P5_s1.npz, sha256: …}}}`。每个样本的 NPZ 绑定 sample、version、split、adapter、reference_sha256、frames 和 persons，并提供受扰 xy 与布尔 missing、offset 掩码。reference_sha256 为共享关节顺序下原始坐标连续字节的 SHA-256。此入口在准备阶段核对原始观测及归档指纹。预测仍只接触可观测的共享输入。真实片段的归档生成与分母复算见[迁移验收程序](../tests/verify_migration.py)。
+
+## 跨条件配对与指定预测对照
+
+研究缺失对偏移修复的影响时，将需要共用偏移点的条件放在同一 `pair_group`，用 `draw` 标识一次随机重复。偏移比例的分母是施加人工缺失之前、在指定帧段且满足尺度要求的原始可注入位置数。实际偏移中心在各组均可见。目标数按 `floor(N × percent / 100 + 0.5)` 取整；共同位置或帧间距不能满足目标数时，输入准备报告片段、重复及数量。
+
+```yaml
+pair_groups:
+  comparison: {seed: 42, unit: pixels, percent: 5, frame_range: [2, 18], min_gap: 2}
+conditions:
+  - {id: clear, pair_group: comparison, draw: 1, magnitude: 20}
+  - id: gap
+    pair_group: comparison
+    draw: 1
+    magnitude: 20
+    operations: {missing: {mode: point, percent: 10}}
+comparisons:
+  mpgcn_epoch50:
+    - {baseline: input, candidate: repaired_rmfm}
+    - {baseline: repaired, candidate: repaired_rmfm}
+  composer_original:
+    - {baseline: input, candidate: repaired}
+```
+
+同组同次重复使用相同偏移位置和方向。不同的 `magnitude` 仅改变位移距离。通常按数据集、划分、组名、片段及重复派生随机流。历史回放所用的 `split_stream` 是已登记的数值划分编号；`guard_magnitudes` 可补入原协议同时检查的其他幅度。开发片段的可运行示例含原始 17 关节权重、半开帧段和登记种子。[完整示例](examples/paired-volleyball.yaml)
+
+共享输入清单记录生成器或归档导入器的版本、实现文件 SHA-256、源文件及同组抽样条件。重新准备时，来源、实现或共同抽样条件的变化会生成新版本。预测从准备阶段发布的指针读取输入，封存记录保留该次使用的目录、清单指纹及生成来源。评分真值中的 `direction` 是逐点单位方向，仅供配对扰动的事后核对。
+
+`comparisons` 以识别器配置的 `id` 为键，每项按基线到候选的方向统计。预测先封存，再按同一片段、输入版本和识别器连接。评分报告的 `comparisons` 保存双方名称、样本数、输入身份和预测封存 SHA-256。仅计算坐标指标时可使用空识别器清单。历史封存按其原有对照复查。

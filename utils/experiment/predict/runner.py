@@ -12,7 +12,7 @@ from .predict import Recognizer
 from .skeletons import coordinate_stages
 from utils.io import bits, now, save
 from ..config import Experiment
-from ..inputs.build import check_manifest, load_clip, location, resolve_prepared_samples
+from ..inputs.build import load_clip, prepared_versions, resolve_prepared_samples
 import re
 import yaml
 
@@ -26,10 +26,7 @@ def run(config, run_name, only=None):
     out = exp.directory / "workdir" / run_name
     out.mkdir(parents=True, exist_ok=False)
     try:
-        versions = {}
-        for condition in exp.spec["conditions"]:
-            folder = location(exp, condition)
-            versions[condition["id"]] = (folder, check_manifest(exp, condition, folder))
+        versions = prepared_versions(exp)
         for version, (_, manifest) in versions.items():
             for sample, record in manifest["files"].items():
                 for profile in exp.models:
@@ -43,7 +40,7 @@ def run(config, run_name, only=None):
         for package, names in (
             ("utils.experiment", ("config.py",)),
             ("utils.readers", ("registry.py", "volleyball.py", "clip.py", "anatomy.py")),
-            ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py", "replay.py")),
+            ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py", "pairing.py", "replay.py")),
             ("utils.experiment.predict", ("runner.py", "skeletons.py", "predict.py")),
             ("atsr", ("pipeline.py", "recognition.py")),
             ("atsr.recognizers", ("profiles.py", "mpgcn.py", "composer.py", "registry.py")),
@@ -59,6 +56,7 @@ def run(config, run_name, only=None):
                 name: dict(
                     directory=folder.name,
                     identity=m["identity"],
+                    generator=m["request"]["generator"],
                     manifest_sha256=digest(folder / "manifest.json"),
                 )
                 for name, (folder, m) in versions.items()
