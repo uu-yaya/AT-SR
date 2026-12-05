@@ -13,11 +13,12 @@ from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
 from utils.io import observed, read, save
 from . import pairing
-from .missing import missing_mask
+from .streams import independent_seed
+from .missing import check_inferred_occupancy, missing_mask
 from .replay import replay_clip, replay_file
 from .offset import add_offsets
 from utils.readers.clip import Clip, frame_offsets
-from utils.readers.registry import checked_samples, reader_type, reader_identity, sample_seed
+from utils.readers.registry import checked_samples, reader_type, reader_identity
 from utils.readers.anatomy import COCO, joint_names, canonical_names, normalize
 
 
@@ -38,6 +39,11 @@ def observed_coordinates(raw, valid):
 
 
 def perturb(raw, operations, seed, *, names=COCO, valid=None):
+    xy, missing, offset, _, _ = perturb_record(raw, operations, seed, names, valid, "independent")
+    return xy, missing, offset
+
+
+def perturb_record(raw, operations, seed, names, valid, context, *, clip=None):
     if set(operations) - {"missing", "offset"}:
         raise ValueError("Unknown perturbation")
     valid = observed(raw) if valid is None else valid
@@ -45,23 +51,25 @@ def perturb(raw, operations, seed, *, names=COCO, valid=None):
     xy = reference.copy()
     mask_rng, pick_rng, angle_rng = np.random.SeedSequence(seed).spawn(3)
     missing = missing_mask(xy, valid, operations.get("missing"), mask_rng)
-    offset = add_offsets(
-        xy, reference, valid & ~missing, operations.get("offset"), names, pick_rng, angle_rng
+    if clip is not None:
+        check_inferred_occupancy(valid, missing, clip.occupied, context)
+    offset, direction, audit = add_offsets(
+        xy, reference, valid, valid & ~missing, operations.get("offset"), names, pick_rng, angle_rng, context
     )
     xy[missing] = 0
-    return xy, missing, offset
+    return xy, missing, offset, direction, audit
 
 
 def generator_identity(archived):
     base = Path(__file__).resolve().parent
     names = ["__init__.py", "build.py", "replay.py" if archived else "pairing.py"]
     if not archived:
-        names += ["offset.py", "missing.py", "../../readers/registry.py"]
+        names += ["offset.py", "missing.py", "streams.py", "../../readers/registry.py"]
     names += ["../../readers/anatomy.py", "../../readers/clip.py", "../../io.py"]
     implementations = {p: digest(base / p) for p in sorted(names)}
     import atsr.recognizers.profiles as profiles
     implementations["atsr/recognizers/profiles.py"] = digest(Path(profiles.__file__))
-    return dict(kind="archive_import" if archived else "generated", version=1,
+    return dict(kind="archive_import" if archived else "generated", version=2,
                 implementation_sha256=implementations, numpy_version=np.__version__,
                 **({"historical_generator_sha256": None} if archived else {}))
 
@@ -279,7 +287,7 @@ def validate_clip(exp, clip):
                 raise ValueError(f"{clip.name}: {model['id']} requires aligned {field}")
 
 
-def store_clip(stage, clip, valid, xy, missing, offset, unit):
+def store_clip(stage, clip, valid, xy, missing, offset, unit, audit):
     sample = clip.name
     unchanged = offset & (xy == clip.xy).all(axis=-1)
     if unchanged.any():
@@ -288,7 +296,7 @@ def store_clip(stage, clip, valid, xy, missing, offset, unit):
     if not np.isfinite(xy[offset]).all() or np.any((xy[offset] == 0).all(axis=-1)):
         raise ValueError(f"{sample}/{stage.name}: offset produced an invalid observation")
     obs = valid & ~missing
-    occupied = obs.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
+    occupied = valid.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
     path = stage / (sample + ".npz")
     extra = {
         key: getattr(clip, key)
@@ -319,7 +327,8 @@ def store_clip(stage, clip, valid, xy, missing, offset, unit):
         *("ball_xy" if k == "ball" else k for k in extra),
     ]
     return dict(
-        observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields
+        observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields,
+        **({"injection": audit} if audit else {})
     )
 
 
@@ -343,22 +352,26 @@ def build_versions(exp, dataset, group, pending, definitions, sources):
             cond = group[0]
             if "pair_group" in cond:
                 raw = observed_coordinates(clip.xy, valid)
-                for member, xy, missing, offset, unit in pairing.draw_group(
+                for member, xy, missing, offset, unit, audit in pairing.draw_group(
                     exp, dataset, group, clip, raw, valid, names
                 ):
                     key = member["id"]
                     if key in stages:
-                        records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit)
+                        records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit, audit)
             else:
+                unit, audit = None, {}
                 if "replay" in cond:
                     xy, missing, offset = replay_clip(exp, cond, clip, valid)
+                    check_inferred_occupancy(valid, missing, clip.occupied, f"{sample}/{cond['id']} replay")
                     xy[~valid & np.isfinite(xy).all(axis=-1)] = 0
                 else:
-                    seed = sample_seed(dataset, sample, cond["seed"])
-                    xy, missing, offset = perturb(clip.xy, cond.get("operations", {}), seed,
-                                                  names=names, valid=valid)
+                    seed = independent_seed(exp, dataset, clip, cond)
+                    xy, missing, offset, unit, audit = perturb_record(
+                        clip.xy, cond.get("operations", {}), seed, names, valid,
+                        f"{sample}/{cond['id']} seed {cond['seed']}", clip=clip
+                    )
                 key = cond["id"]
-                records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, None)
+                records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit, audit)
         for cond in group:
             key = cond["id"]
             if key in stages:

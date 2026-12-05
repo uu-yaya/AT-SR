@@ -1,7 +1,5 @@
 """One shared draw per clip and repeat, with missingness-specific observations."""
 
-import hashlib
-import json
 import math
 
 import numpy as np
@@ -9,8 +7,9 @@ import numpy as np
 from utils.readers.anatomy import TORSO, require_joints
 from utils.readers.registry import sample_seed
 from . import percent
-from .missing import missing_mask
-from .offset import draw_direction, ordered_positions, person_scale
+from .streams import anonymous_scope, domain_words
+from .missing import check_inferred_occupancy, missing_mask
+from .offset import draw_direction, ordered_positions, injection_population
 
 
 def members(spec, condition):
@@ -89,10 +88,9 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         # Historical PAD-Pilot registered a numeric split namespace before the clip ID.
         namespace = [rule["split_stream"]]
     else:
-        dataset_scope = exp.dataset.get("id") or {"config": exp.dataset, "sources": clip.sources}
+        dataset_scope = exp.dataset.get("id") or anonymous_scope(exp.dataset, dataset, clip)
         domain = [dataset_scope, exp.dataset["adapter"], exp.spec["split"], key]
-        encoded = json.dumps(domain, sort_keys=True, allow_nan=False).encode()
-        namespace = list(map(int, np.frombuffer(hashlib.sha256(encoded).digest(), "<u4")))
+        namespace = domain_words(domain)
     master, *clip_words = sample_seed(dataset, clip.name, rule["seed"])
     seed = [master, *namespace, *clip_words, draw]
     masks = {}
@@ -111,15 +109,17 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         or gap_size < 1
     ):
         raise ValueError(f"{key}: invalid offset frame range or spacing")
-    scale = np.ones(raw.shape[1])
-    eligible = valid[lo:stop].copy()
-    if rule["unit"] == "torso_lengths" or "min_scale_px" in rule:
-        torso = person_scale(raw, [names.index(j) for j in TORSO])
-        eligible &= (np.isfinite(torso) & (torso > 0) & (torso >= rule.get("min_scale_px", 0)))[None, :, None]
-        if rule["unit"] == "torso_lengths":
-            scale = torso
+    scale, eligible, selectable, audit = injection_population(
+        raw, valid, common, slice(lo, stop), names, rule, rule["unit"], f"{clip.name}/{key} draw {draw}"
+    )
     target = math.floor(int(eligible.sum()) * percent(rule) / 100 + 0.5)
-    available = (eligible & common[lo:stop]).transpose(1, 2, 0)
+    available = selectable.transpose(1, 2, 0)
+    audit.update(target_denominator=int(eligible.sum()), available_positions=int(available.sum()))
+    for member in conditions:
+        check_inferred_occupancy(
+            valid, masks[member["id"]], clip.occupied,
+            f"{clip.name}/{member['id']} ({key}) draw {draw}: target {target}, common positions {int(available.sum())}"
+        )
     mode = rule.get("sampling", "uniform")
     stream = 4 if mode == "weighted" else 3
     if mode == "weighted" and len(rule["weights"]) != raw.shape[2]:
@@ -147,4 +147,4 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         xy[off] += delta[off]
         mask = masks[member["id"]]
         xy[mask] = 0
-        yield member, xy, mask, off, unit
+        yield member, xy, mask, off, unit, audit

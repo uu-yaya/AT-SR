@@ -69,3 +69,11 @@ def missing_mask(xy, valid, gap, mask_rng):
                 & valid
             )
     return missing
+
+
+def check_inferred_occupancy(valid, missing, occupied, context):
+    if occupied is None:
+        lost = valid.any(axis=(0, 2)) & ~(valid & ~missing).any(axis=(0, 2))
+        if lost.any():
+            raise ValueError(f"{context}: slots {np.flatnonzero(lost).tolist()} lost their last observation; "
+                             "the reader must provide explicit occupancy")

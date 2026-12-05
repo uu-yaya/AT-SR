@@ -7,11 +7,35 @@ import math
 import numpy as np
 
 
-def person_scale(coords, joints=(5, 6, 11, 12)):
-    ls, rs, lh, rh = joints
-    shoulders = (coords[:, :, ls] + coords[:, :, rs]) * 0.5
-    hips = (coords[:, :, lh] + coords[:, :, rh]) * 0.5
-    return np.median(np.linalg.norm(shoulders - hips, axis=-1), axis=0)
+def injection_population(raw, valid, available, frames, names, rule, unit, context):
+    """Select measured players before counting the target and sampling population."""
+    needs_scale = unit == "torso_lengths" or "min_scale_px" in rule
+    scales = np.ones(raw.shape[1])
+    eligible_players = np.ones(raw.shape[1], dtype=bool)
+    audit = {}
+    if needs_scale:
+        joints = [names.index(name) for name in TORSO]
+        ls, rs, lh, rh = joints
+        complete = valid[:, :, joints].all(axis=-1)
+        with np.errstate(invalid="ignore", over="ignore"):
+            shoulders = (raw[:, :, ls] + raw[:, :, rs]) * 0.5
+            hips = (raw[:, :, lh] + raw[:, :, rh]) * 0.5
+            lengths = np.linalg.norm(shoulders - hips, axis=-1)
+        measured = complete & np.isfinite(lengths) & (lengths > 0)
+        torso = np.zeros(raw.shape[1])
+        for slot in np.flatnonzero(measured.any(axis=0)):
+            torso[slot] = np.median(lengths[measured[:, slot], slot])
+        eligible_players = (torso > 0) & (torso >= rule.get("min_scale_px", 0))
+        audit.update(valid_scale_frames=measured.sum(axis=0).tolist(),
+                     scale_px=[float(v) if v > 0 else None for v in torso],
+                     excluded_scale_slots=np.flatnonzero(~eligible_players).tolist())
+        if percent(rule) and not eligible_players.any():
+            raise ValueError(f"{context}: no eligible torso scale; {audit}")
+        if unit == "torso_lengths":
+            scales = torso
+    eligible = valid[frames] & eligible_players[None, :, None]
+    selectable = eligible & available[frames]
+    return scales, eligible, selectable, audit
 
 
 def ordered_positions(eligible, mode, rng, weights, requested, gap):
@@ -63,8 +87,10 @@ def draw_direction(rng, point, lengths, guard):
         retries += 1
 
 
-def add_offsets(xy, raw, available, displacement, names, pick_rng, angle_rng):
+def add_offsets(xy, raw, valid, available, displacement, names, pick_rng, angle_rng, context):
     offset = np.zeros_like(available)
+    direction = np.zeros_like(xy, dtype=np.float64)
+    audit = {}
     if displacement:
         allowed = {"percent", "pixels", "torso_lengths", "sampling", "weights", "min_gap", "frame_range"}
         if set(displacement) - allowed or len({"pixels", "torso_lengths"} & displacement.keys()) != 1:
@@ -76,11 +102,6 @@ def add_offsets(xy, raw, available, displacement, names, pick_rng, angle_rng):
         magnitude = displacement[unit]
         if not np.isfinite(magnitude) or magnitude <= 0:
             raise ValueError("Offset magnitude must be positive")
-        scale = (
-            person_scale(raw, [names.index(n) for n in TORSO])
-            if unit == "torso_lengths"
-            else np.ones(xy.shape[1])
-        )
         lo, stop = displacement.get("frame_range", [2, len(xy) - 2])
         spacing = displacement.get("min_gap", 1)
         if (
@@ -89,7 +110,10 @@ def add_offsets(xy, raw, available, displacement, names, pick_rng, angle_rng):
             or spacing < 1
         ):
             raise ValueError("Invalid offset frame range or spacing")
-        eligible = available[lo:stop] & (np.isfinite(scale) & (scale > 0))[None, :, None]
+        scale, _, eligible, audit = injection_population(
+            raw, valid, available, slice(lo, stop), names, displacement, unit, context
+        )
+        audit.update(target_denominator=int(eligible.sum()), available_positions=int(eligible.sum()))
         count = math.floor(eligible.sum() * percent(displacement) / 100 + 0.5)
         selected = ordered_positions(
             eligible.transpose(1, 2, 0),
@@ -105,5 +129,6 @@ def add_offsets(xy, raw, available, displacement, names, pick_rng, angle_rng):
             length = magnitude * scale[person]
             _, dx, dy, _ = draw_direction(rng, raw[frame, person, joint], [length], 1e-8)
             xy[frame, person, joint] += length * np.array([dx, dy])
+            direction[frame, person, joint] = dx, dy
             offset[frame, person, joint] = True
-    return offset
+    return offset, direction, audit
