@@ -26,13 +26,12 @@ class Volleyball:
     def __init__(self, exp):
         self.cfg = exp.dataset
         self.root = artifact(exp.root, self.cfg, "raw_root")
-        self.needs_ball = any("ball_xy" in m["requires"] for m in exp.models)
+        self.consumers = {
+            field: [m["id"] for m in exp.models if field in m["requires"]] for field in ("ball_xy", "boxes")
+        }
         self.tracks = None
         self.track_hash = None
-        if "boxes" in self.cfg["fields"] and (
-            (self.root / self.cfg["boxes_file"]).is_file()
-            or any("boxes" in model["requires"] for model in exp.models)
-        ):
+        if "boxes" in self.cfg["fields"] and (self.root / self.cfg["boxes_file"]).is_file():
             path = self.root / self.cfg["boxes_file"]
             self.track_hash = verify(path, self.cfg["boxes_sha256"])
 
@@ -86,12 +85,18 @@ class Volleyball:
             if absent:
                 raise ValueError(f"Samples outside the annotated {split} roster: {sorted(absent)}")
             roster = selected
-        missing = [
-            f"{sample}: {path}"
-            for sample in roster
-            for path in self.source_paths(sample).values()
-            if not path.is_file()
-        ]
+        missing = []
+        if self.consumers["boxes"] and self.track_hash is None:
+            missing.append(
+                f"{self.consumers['boxes']} require boxes for {len(roster)} samples: {self.root / self.cfg['boxes_file']}"
+            )
+        for sample in roster:
+            for key, path in self.source_paths(sample).items():
+                if not path.is_file():
+                    field = "ball_xy" if key == "ball" else "human_xy"
+                    missing.append(
+                        f"{sample}: {field} {path} required by {self.consumers.get(field) or 'experiment'}"
+                    )
         if missing:
             raise FileNotFoundError(
                 f"{split}: expected {len(roster)} samples; missing files: " + ", ".join(missing)
@@ -105,7 +110,7 @@ class Volleyball:
             for key in (("pose", "ball") if "ball_xy" in self.cfg["fields"] else ("pose",))
         }
 
-        if "ball" in paths and not self.needs_ball and not paths["ball"].exists():
+        if "ball" in paths and not self.consumers["ball_xy"] and not paths["ball"].exists():
             del paths["ball"]
         return paths
 

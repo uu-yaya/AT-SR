@@ -43,7 +43,7 @@ def run(config, run_name, only=None):
         for package, names in (
             ("utils.experiment", ("config.py",)),
             ("utils.readers", ("registry.py", "volleyball.py", "clip.py", "anatomy.py")),
-            ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py")),
+            ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py", "replay.py")),
             ("utils.experiment.predict", ("runner.py", "skeletons.py", "predict.py")),
             ("atsr", ("pipeline.py", "recognition.py")),
             ("atsr.recognizers", ("profiles.py", "mpgcn.py", "composer.py", "registry.py")),

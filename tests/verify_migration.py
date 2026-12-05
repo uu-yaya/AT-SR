@@ -37,7 +37,7 @@ def check_swapped_coordinates(run, score_command):
             raise AssertionError(f"Swapped coordinates reached label scoring: {proc.stderr}")
 
 
-def check(project, baseline, independent, envdir, output):
+def check(project, baseline, independent, envdir, output, pilot_inputs=None):
     from utils.experiment.new_experiment import create
     from tests.migration_scoring import recount
 
@@ -78,24 +78,35 @@ def check(project, baseline, independent, envdir, output):
     name = "3-25020"
     archive_xy = np.load(baseline / name / "P5_s1/coordinates.npz")["input"]
     original = project / "data/volleyball"
-    # Keep only native-format observations in this isolated fixture.
-    fixture = output / "fixture"
-    (fixture / "joints/3").mkdir(parents=True)
-    for file in ("videos/3/annotations.txt", "tracks_normalized.pkl", "volleyball_ball_annotation/3/25020.txt"):
-        dst = fixture / file
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(original / file, dst)
-    with (original / "joints/3/25020.pickle").open("rb") as stream:
-        joint = pickle.load(stream, encoding="latin1")
-    for i, t in enumerate(sorted(joint)):
-        joint[t] = np.array(joint[t], dtype=np.float64, copy=True)
-        joint[t][..., :2] = archive_xy[i, : len(joint[t])]
-    with (fixture / "joints/3/25020.pickle").open("wb") as stream:
-        pickle.dump(joint, stream)
+    # Read the independently registered development masks, retaining the historical sample binding.
+    if pilot_inputs is None:
+        pilot_inputs = project.parent.parent / "pre-experiment/PAD-Pilot/runs/e1_v1/inputs"
+    roster = pilot_inputs / "samples.json"
+    masks = pilot_inputs / "evaluation_only/s1.npz"
+    assert sha(roster) == "68c3bb9a50eebf2f9c69651d3e4e56a70eebf5fefd4ffa8f7f226def4393894f"
+    assert sha(masks) == "0218caecc747bc79cae5745672dc5f151aba790ba1025463aa4f0bcd344ceb64"
+    row_id = read(roster).index(name)
+    with np.load(masks) as registered:
+        missing = registered["S10"][row_id]
+        offset = registered["weighted"][row_id].any(axis=-1) & ~missing
+    with np.load(baseline / name / "P0/coordinates.npz") as original_case:
+        reference = original_case["input"]
+        reference_sha = hashlib.sha256(reference.tobytes()).hexdigest()
+        frames, persons = original_case["frames"], original_case["persons"]
+    assert missing.sum() == 412 and offset.sum() == 163
+    np.testing.assert_array_equal(missing, np.any(reference != 0, axis=-1) & np.all(archive_xy == 0, axis=-1))
+    np.testing.assert_array_equal(offset, (~missing) & (reference != archive_xy).any(axis=-1))
+    replay = output / "evaluation_only" / "P5_s1.npz"
+    replay.parent.mkdir()
+    np.savez_compressed(replay, sample=name, version="P5_s1", split="official_train", adapter="volleyball_hrnet",
+                        reference_sha256=reference_sha, frames=frames, persons=persons, xy=archive_xy,
+                        missing=missing, offset=offset)
     comparisons = []
     independent_checks = read(independent)["checks"]
     independent_diffs = {}
-    for version, root in (("P0", original), ("P5_s1", fixture)):
+    for version in ("P0", "P5_s1"):
+        root = original
+        condition_id = "original" if version == "P0" else version
         directory = output / version
         config = create(directory, project, name, "official_train")
         spec = yaml.safe_load(config.read_bytes())
@@ -111,9 +122,12 @@ def check(project, baseline, independent, envdir, output):
                     ),
                 )
             )
+        else:
+            spec["conditions"] = [{"id": version, "replay": {name: {
+                "path": os.path.relpath(replay, directory), "sha256": sha(replay)}}}]
         config.write_text(yaml.safe_dump(spec))
         cmd("atsr-inputs", "--experiment", config, ATSR_VOLLEYBALL_RAW=str(root))
-        observable = next((directory / "workdir/inputs").glob("original-*/" + name + ".npz"))
+        observable = next((directory / "workdir/inputs").glob(condition_id + "-*/" + name + ".npz"))
         with (root / "joints/3/25020.pickle").open("rb") as stream:
             joints = pickle.load(stream, encoding="latin1")
         with (root / "tracks_normalized.pkl").open("rb") as stream:
@@ -161,7 +175,7 @@ def check(project, baseline, independent, envdir, output):
                                     np.testing.assert_array_equal(co[k], first[k])
             if mode != "off":
                 assert rows == read(directory / "workdir/off/predictions.json")
-            case = run / name / "original"
+            case = run / name / condition_id
             with np.load(case / "coordinates.npz") as actual:
                 for k in expected.files:
                     np.testing.assert_array_equal(actual[k], expected[k])
@@ -177,7 +191,7 @@ def check(project, baseline, independent, envdir, output):
                     r
                     for r in rows["rows"]
                     if r["sample"] == name
-                    and r["version"] == "original"
+                    and r["version"] == condition_id
                     and (r["model"], r["method"]) == (ref["model"], ref["method"])
                 )
                 for key in (
@@ -248,6 +262,14 @@ def check(project, baseline, independent, envdir, output):
             for arm in condition_result["coordinates"].values():
                 assert {"actual_missing_pct", "original_observed_positions"} <= arm.keys()
         recount(directory / "workdir/off", label_path, scores)
+        if version == "P5_s1":
+            p5_scores = scores["rows"][0]["coordinates"]
+            for arm, metrics in p5_scores.items():
+                assert metrics["missing_positions"] == 412 and metrics["offset_positions"] == 163
+                assert metrics["recovered"] == (412 if arm == "repaired" else 0)
+                expected_xy = expected[arm]
+                np.testing.assert_allclose(metrics["offset_after_mean_px"],
+                    np.linalg.norm(expected_xy[offset] - reference[offset], axis=-1).mean())
         if version == "P0":
             check_swapped_coordinates(directory / "workdir/off", [str(envdir / "bin/atsr-score")])
             spec.update(
@@ -275,6 +297,8 @@ def check(project, baseline, independent, envdir, output):
         sample=name,
         separate_and_joint_model_rows_equal=True,
         installed_preparation_help_entries=5,
+        historical_P5_coordinates=p5_scores,
+        historical_scoring_masks_sha256=sha(masks),
         coordinate_arrays_equal=True,
         native_types_boxes_ball_equal=True,
         independently_recounted_coordinates_confusions_flips=True,
@@ -293,6 +317,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("project", "baseline", "independent", "envdir", "output"):
         p.add_argument("--" + arg, type=lambda s: Path(s).resolve(), required=True)
+    p.add_argument("--pilot-inputs", type=lambda s: Path(s).resolve())
     args = p.parse_args()
     report = check(**vars(args))
     (args.output / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n")

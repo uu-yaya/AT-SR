@@ -82,6 +82,11 @@ class Experiment:
         classes = distinct(dataset.get("classes", []), "dataset classes", allow_empty=True)
         frames = frame_offsets(dataset)
         names = joint_names(dataset)
+        if dataset["units"] != "pixels" and (
+            "coordinates" in spec["metrics"]
+            or any("pixels" in c.get("operations", {}).get("offset", {}) for c in spec["conditions"])
+        ):
+            raise ValueError("Pixel offsets and coordinate error metrics require pixel coordinates")
         for condition in spec["conditions"]:
             ops = condition.get("operations", {})
             if ops.get("missing", {}).get("mode") == "part":

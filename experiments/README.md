@@ -80,3 +80,6 @@ metrics: [coordinates]
 | `source_hashes(sample)` | 提供与 Clip.sources 相同的源文件指纹，用于重跑时核对。 |
 
 在数据 YAML 的 fields 中声明实际字段。按帧偏移配置读取器的真实帧窗。可用 COCO17 原序，或在 joint_names 中依原生顺序给出关节英文名称。准备时依据名称统一关节顺序，缺少部位或肩髋映射会报告具体条件。模型取帧依据已保存的锚点、帧号及人物顺序。MP-GCN 需要球；COMPOSER 另需关节类型及人物框。正式坐标、调试中间骨架、评分参考及人工注入掩码分别保存。
+读取器若显式标记非零位置为未观测，准备工具将有限占位值归零，评分目录另存原始数值和观测状态。像素偏移和以像素报告的坐标误差均要求输入单位为 pixels。清单登记实际读取器的实现指纹；已安装插件另登记可获取的发行版本与文件清单指纹。
+
+已有归档扰动可用条件 `{id: P5_s1, replay: {3-25020: {path: evaluation_only/P5_s1.npz, sha256: …}}}`。每个样本的 NPZ 绑定 sample、version、split、adapter、reference_sha256、frames 和 persons，并提供受扰 xy 与布尔 missing、offset 掩码。reference_sha256 为共享关节顺序下原始坐标连续字节的 SHA-256。此入口在准备阶段核对原始观测及归档指纹。预测仍只接触可观测的共享输入。真实片段的归档生成与分母复算见[迁移验收程序](../tests/verify_migration.py)。

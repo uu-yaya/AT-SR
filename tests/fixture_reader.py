@@ -21,6 +21,8 @@ class Reader:
         from utils.readers.anatomy import COCO
 
         order = [COCO.index(n) for n in self.dataset.get("joint_names", COCO)]
+        valid = np.ones(xy.shape[:-1], dtype=bool)
+        valid[0, 0, 0] = False
         xy = xy[:, :, order]
         return Clip(
             sample,
@@ -32,6 +34,7 @@ class Reader:
             None,
             None,
             {"fixture": hashlib.sha256(xy.tobytes()).hexdigest()},
+            observed=valid[:, :, order],
         )
 
     def source_hashes(self, sample):

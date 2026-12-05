@@ -68,7 +68,7 @@ class InputBindingTests(unittest.TestCase):
         from utils.experiment.inputs.build import location
 
         exp = SimpleNamespace(
-            dataset={"units": "pixels"},
+            dataset={"units": "pixels", "adapter": "volleyball_hrnet"},
             directory=Path("."),
             spec={"split": "official_train", "samples": ["3-25020", "2-19915"], "methods": ["input"]},
         )

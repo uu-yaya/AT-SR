@@ -141,3 +141,84 @@ class ReaderContractTests(unittest.TestCase):
                 path.write_text(yaml.safe_dump(dict(spec, recognizers=[ref])))
                 with self.assertRaisesRegex(ValueError, f"{Path(ref).stem}.*{missing}"):
                     Experiment.read(path)
+
+    def test_integer_pixel_torso_preserves_geometry(self):
+        from utils.experiment.inputs.build import perturb
+
+        xy = np.full((20, 1, 17, 2), 50, dtype=np.uint8)
+        xy[:, :, [5, 6], 1] = 200
+        changed, _, offset = perturb(xy, {"offset": {"torso_lengths": 1, "percent": 5}}, 123)
+        self.assertTrue(offset.any())
+        np.testing.assert_allclose(np.linalg.norm(changed[offset] - xy[offset], axis=-1), 150)
+
+    def test_pixel_metrics_reject_unconverted_coordinates(self):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch("utils.experiment.config.reader_type", return_value=Reader),
+        ):
+            path = create(Path(temp) / "trial", ROOT, None, "dev")
+            spec = yaml.safe_load(path.read_bytes())
+            spec.update(recognizers=[], methods=["input"], metrics=["coordinates"], dataset="dataset.yaml")
+            path.write_text(yaml.safe_dump(spec))
+            (path.parent / "dataset.yaml").write_text(
+                yaml.safe_dump(
+                    dict(
+                        adapter="fixture",
+                        layout="COCO17",
+                        units="meters",
+                        frame_offsets=[-10, 10],
+                        fields=["human_xy", "observed", "occupied", "person_ids", "frame_ids"],
+                    )
+                )
+            )
+            with self.assertRaisesRegex(ValueError, "pixel"):
+                Experiment.read(path)
+
+    def test_missing_model_assets_name_models_and_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "videos/3").mkdir(parents=True)
+            (root / "videos/3/annotations.txt").write_text("9.jpg activity\n")
+            (root / "3-9.pickle").touch()
+            reader = Volleyball(
+                SimpleNamespace(
+                    root=root,
+                    dataset=dict(
+                        raw_root=".",
+                        splits={"dev": [3]},
+                        fields=["boxes", "ball_xy"],
+                        boxes_file="boxes.pkl",
+                        pose_file="{video}-{clip}.pickle",
+                        ball_file="{video}-{clip}.txt",
+                    ),
+                    models=[
+                        dict(id="composer_original", requires=["boxes", "ball_xy"]),
+                        dict(id="mpgcn_epoch50", requires=["ball_xy"]),
+                    ],
+                )
+            )
+            with self.assertRaises(FileNotFoundError) as caught:
+                reader.samples("dev", ["3-9"])
+            for item in ("3-9", "boxes", "ball_xy", "mpgcn_epoch50", "composer_original"):
+                self.assertIn(item, str(caught.exception))
+
+    def test_replay_rejects_another_version_with_the_same_file_hash(self):
+        from utils.experiment.inputs.replay import replay_clip
+        from utils.io import bits, sha
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            exp = SimpleNamespace(directory=root, dataset={"adapter": "fixture"}, spec={"split": "dev"})
+            clip = Reader(exp).read("clip_A")
+            path = root / "archive.npz"
+            np.savez(
+                path,
+                sample=clip.name,
+                version="P5",
+                split="dev",
+                adapter="fixture",
+                reference_sha256=bits(clip.xy),
+            )
+            cond = dict(id="P6", replay={clip.name: {"path": path.name, "sha256": sha(path)}})
+            with self.assertRaisesRegex(ValueError, "identity.*clip_A/P6"):
+                replay_clip(exp, cond, clip, clip.observed)

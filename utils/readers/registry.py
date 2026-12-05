@@ -1,6 +1,7 @@
 """Dataset adapters are discovered by name, including installed atsr.readers entry points."""
 
 import hashlib
+import inspect
 from importlib.metadata import entry_points
 from pathlib import Path
 
@@ -16,6 +17,23 @@ def reader_type(name):
     if len(matches) != 1:
         raise ValueError(f"Expected one registered dataset reader for {name!r}, found {len(matches)}")
     return matches[0].load()
+
+
+def reader_identity(name, adapter):
+    source = Path(inspect.getfile(adapter))
+    with source.open("rb") as stream:
+        source_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+    identity = dict(
+        adapter=name, implementation=f"{adapter.__module__}.{adapter.__qualname__}", sha256=source_sha
+    )
+    matches = list(entry_points(group="atsr.readers", name=name))
+    if name != "volleyball_hrnet" and len(matches) == 1 and matches[0].dist is not None:
+        dist = matches[0].dist
+        identity.update(distribution=dist.metadata["Name"], version=dist.version)
+        record = dist.read_text("RECORD")
+        if record is not None:
+            identity["distribution_record_sha256"] = hashlib.sha256(record.encode()).hexdigest()
+    return identity
 
 
 def checked_samples(samples):

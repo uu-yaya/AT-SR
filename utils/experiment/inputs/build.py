@@ -13,9 +13,10 @@ from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
 from utils.io import observed, read, save
 from .missing import missing_mask
+from .replay import replay_clip, replay_file
 from .offset import add_offsets
 from utils.readers.clip import Clip, frame_offsets
-from utils.readers.registry import checked_samples, reader_type, sample_seed
+from utils.readers.registry import checked_samples, reader_type, reader_identity, sample_seed
 from utils.readers.anatomy import COCO, joint_names, canonical_names, normalize
 
 
@@ -28,24 +29,36 @@ def fingerprint(value):
 def perturb(raw, operations, seed, *, names=COCO, valid=None):
     if set(operations) - {"missing", "offset"}:
         raise ValueError("Unknown perturbation")
-    xy = np.array(raw, dtype=np.float64, copy=True)
     valid = observed(raw) if valid is None else valid
+    # Hide finite placeholders excluded by the native observation mask; preserve PAD's nonfinite state.
+    reference = np.asarray(raw, dtype=np.float64)
+    masked = ~valid & np.isfinite(reference).all(axis=-1) & np.any(reference != 0, axis=-1)
+    if masked.any():
+        reference = reference.copy()
+        reference[masked] = 0
+    xy = reference.copy()
     mask_rng, pick_rng, angle_rng = np.random.SeedSequence(seed).spawn(3)
     missing = missing_mask(xy, valid, operations.get("missing"), mask_rng)
-    offset = add_offsets(xy, raw, valid & ~missing, operations.get("offset"), names, pick_rng, angle_rng)
+    offset = add_offsets(
+        xy, reference, valid & ~missing, operations.get("offset"), names, pick_rng, angle_rng
+    )
     xy[missing] = 0
     return xy, missing, offset
 
 
 def request(exp, condition):
-    if (
+    if "replay" in condition:
+        if set(condition) != {"id", "replay"} or set(condition["replay"]) != set(exp.spec["samples"]):
+            raise ValueError("Archived inputs require one bound file per selected sample")
+    elif (
         set(condition) - {"id", "seed", "operations"}
-        or type(condition["seed"]) is not int
+        or type(condition.get("seed")) is not int
         or condition["seed"] < 0
     ):
         raise ValueError("Invalid input version specification")
     return dict(
-        schema=2,
+        schema=3,
+        reader=reader_identity(exp.dataset["adapter"], reader_type(exp.dataset["adapter"])),
         dataset=exp.dataset,
         samples=exp.spec["samples"],
         split=exp.spec["split"],
@@ -105,6 +118,8 @@ def prepare(exp):
             if target.exists():
                 manifest = check_manifest(exp, cond, target)
                 for sample, record in manifest["files"].items():
+                    if "replay" in cond:
+                        replay_file(exp, cond, sample)
                     if dataset.source_hashes(sample) != record["sources"]:
                         raise ValueError(f"Source changed for {sample} in {target}")
                     verify(target / (sample + ".npz"), record["observable"])
@@ -177,10 +192,14 @@ def build_version(exp, cond, dataset, target):
                 raise ValueError(f"Dataset reader returned {clip.name} for {sample}")
             validate_clip(exp, clip)
             valid = observed(clip.xy) if clip.observed is None else clip.observed
-            seed = sample_seed(dataset, sample, cond["seed"])
-            xy, missing, offset = perturb(
-                clip.xy, cond.get("operations", {}), seed, names=canonical_names(native), valid=valid
-            )
+            if "replay" in cond:
+                xy, missing, offset = replay_clip(exp, cond, clip, valid)
+                xy[~valid & np.isfinite(xy).all(axis=-1)] = 0
+            else:
+                seed = sample_seed(dataset, sample, cond["seed"])
+                xy, missing, offset = perturb(
+                    clip.xy, cond.get("operations", {}), seed, names=canonical_names(native), valid=valid
+                )
             obs = valid & ~missing
             occupied = obs.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
             path = stage / (sample + ".npz")

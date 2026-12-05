@@ -22,6 +22,7 @@ class DatasetExperimentTests(unittest.TestCase):
             base = Path(temp)
             plugins = base / "fixture_reader-1.dist-info"
             plugins.mkdir()
+            (plugins / "METADATA").write_text("Metadata-Version: 2.1\nName: fixture-reader\nVersion: 1\n")
             (plugins / "entry_points.txt").write_text(
                 "[atsr.readers]\nfixture = tests.fixture_reader:Reader\n"
             )
@@ -67,6 +68,10 @@ class DatasetExperimentTests(unittest.TestCase):
                 self.assertEqual(completed.returncode, 0, completed.stderr)
 
             command("atsr-inputs", "--experiment", path)
+            manifest = json.loads(next(path.parent.glob("workdir/inputs/original-*/manifest.json")).read_bytes())
+            reader_identity = manifest["request"]["reader"]
+            self.assertEqual((reader_identity["distribution"], reader_identity["version"]), ("fixture-reader", "1"))
+            self.assertEqual(len(reader_identity["sha256"]), 64)
             command("atsr-predict", "--experiment", path, "--run-name", "check")
             run = path.parent / "workdir/check"
             command("atsr-score", run)
@@ -82,6 +87,8 @@ class DatasetExperimentTests(unittest.TestCase):
                     next(path.parent.glob("workdir/inputs/mixed-*/evaluation_only/clip_A.npz"))
                 ) as truth,
             ):
+                np.testing.assert_array_equal(coords["input"][0, 0, 0], [0, 0])
+                np.testing.assert_array_equal(truth["reference"][0, 0, 0], [1, 2])
                 np.testing.assert_array_equal(coords["frames"], np.arange(70, 90))
                 np.testing.assert_array_equal(coords["persons"], [12, 5])
                 for arm, stats in group["coordinates"].items():
