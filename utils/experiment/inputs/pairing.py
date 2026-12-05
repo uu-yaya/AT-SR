@@ -89,8 +89,10 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         # Historical PAD-Pilot registered a numeric split namespace before the clip ID.
         namespace = [rule["split_stream"]]
     else:
-        domain = [exp.dataset.get("id", exp.dataset["adapter"]), exp.dataset["adapter"], exp.spec["split"], key]
-        namespace = list(map(int, np.frombuffer(hashlib.sha256(json.dumps(domain).encode()).digest(), "<u4")))
+        dataset_scope = exp.dataset.get("id") or {"config": exp.dataset, "sources": clip.sources}
+        domain = [dataset_scope, exp.dataset["adapter"], exp.spec["split"], key]
+        encoded = json.dumps(domain, sort_keys=True, allow_nan=False).encode()
+        namespace = list(map(int, np.frombuffer(hashlib.sha256(encoded).digest(), "<u4")))
     master, *clip_words = sample_seed(dataset, clip.name, rule["seed"])
     seed = [master, *namespace, *clip_words, draw]
     masks = {}

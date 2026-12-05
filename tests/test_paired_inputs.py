@@ -152,6 +152,25 @@ class InputCases(unittest.TestCase):
                 masks.append(data["offset"])
         self.assertFalse(np.array_equal(*masks))
 
+    def test_unnamed_datasets_use_their_source_in_the_draw_namespace(self):
+        self.paired()
+        ds_path = self.path.parent / "dataset.yaml"
+        dataset = yaml.safe_load(ds_path.read_text())
+        dataset.pop("id", None)
+        ds_path.write_text(yaml.safe_dump(dataset))
+        pose = self.root / "pose.pickle"
+        frames = pickle.loads(pose.read_bytes())
+        hashes = []
+        for shift in (1, 2):
+            frames[int(self.frames[4])][1, 2, 0] += shift
+            pose.write_bytes(pickle.dumps(frames))
+            exp = self.experiment()
+            prepare(exp)
+            folder = location(exp, self.spec["conditions"][0])
+            with np.load(folder / "evaluation_only" / (SAMPLE + ".npz")) as data:
+                hashes.append(bits(data["direction"]))
+        self.assertNotEqual(*hashes)
+
     def test_positive_offset_that_rounds_to_zero_is_not_published(self):
         self.paired()
         self.spec["conditions"][0]["magnitude"] = 1e-20
