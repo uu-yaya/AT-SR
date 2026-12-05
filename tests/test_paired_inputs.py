@@ -122,6 +122,43 @@ class InputCases(unittest.TestCase):
             prepare(exp)
         self.assertEqual(list(self.path.parent.glob("workdir/inputs/*/manifest.json")), [])
 
+    def test_two_cached_conditions_must_share_the_same_source_revision(self):
+        from utils.experiment.inputs.build import prepared_versions
+
+        a, b = [dict(id=name, seed=1, operations={}) for name in ("a", "b")]
+        self.spec["conditions"] = [a, b]
+        prepare(self.experiment())
+        self.spec["conditions"] = [a]
+        pose = self.root / "pose.pickle"
+        frames = pickle.loads(pose.read_bytes())
+        frames[int(self.frames[4])][1, 2, 0] += 1
+        pose.write_bytes(pickle.dumps(frames))
+        prepare(self.experiment())
+        self.spec["conditions"] = [a, b]
+        with self.assertRaisesRegex(ValueError, "source.*a.*b"):
+            prepared_versions(self.experiment())
+
+    def test_named_datasets_have_independent_default_streams(self):
+        self.paired()
+        ds_path = self.path.parent / "dataset.yaml"
+        dataset = yaml.safe_load(ds_path.read_text())
+        masks = []
+        for name in ("source-one", "source-two"):
+            ds_path.write_text(yaml.safe_dump({**dataset, "id": name}))
+            exp = self.experiment()
+            prepare(exp)
+            folder = location(exp, self.spec["conditions"][0])
+            with np.load(folder / "evaluation_only" / (SAMPLE + ".npz")) as data:
+                masks.append(data["offset"])
+        self.assertFalse(np.array_equal(*masks))
+
+    def test_positive_offset_that_rounds_to_zero_is_not_published(self):
+        self.paired()
+        self.spec["conditions"][0]["magnitude"] = 1e-20
+        with self.assertRaisesRegex(ValueError, "unchanged marked offset"):
+            prepare(self.experiment())
+        self.assertEqual(list(self.path.parent.glob("workdir/inputs/*/manifest.json")), [])
+
 
 class ComparisonDeclarations(unittest.TestCase):
     def test_composer_cannot_select_mpgcn_mask_arm(self):
@@ -132,3 +169,19 @@ class ComparisonDeclarations(unittest.TestCase):
             path.write_text(yaml.safe_dump(spec))
             with self.assertRaisesRegex(ValueError, "composer_original.*repaired_rmfm"):
                 Experiment.read(path)
+
+    def test_single_recognizer_must_have_its_requested_pair(self):
+        with TemporaryDirectory() as tmp:
+            path = create(Path(tmp) / "trial", ROOT, SAMPLE, "official_train")
+            spec = yaml.safe_load(path.read_text())
+            spec["comparisons"] = {"mpgcn_epoch50": [dict(baseline="input", candidate="repaired_rmfm")]}
+            path.write_text(yaml.safe_dump(spec))
+            with self.assertRaisesRegex(ValueError, "missing a prediction comparison.*composer_original"):
+                Experiment.read(path, ["composer_original"])
+            spec.pop("comparisons")
+            spec["model_controls"] = {}
+            path.write_text(yaml.safe_dump(spec))
+            with self.assertRaisesRegex(ValueError, "mpgcn_epoch50.*repaired_rmfm"):
+                Experiment.read(path, ["mpgcn_epoch50"])
+            self.assertEqual(Experiment.read(path, ["composer_original"]).spec["comparisons"]["composer_original"],
+                             [dict(baseline="input", candidate="repaired")])

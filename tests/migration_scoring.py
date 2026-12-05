@@ -39,7 +39,13 @@ def recount(run, label_file, report):
                     )
                 else:
                     assert model[arm]["mpca_pct"] is None
-            if "paired_flips" in model:
+            comparisons = model.get("comparisons")
+            if comparisons is None:
+                comparisons = ([dict(baseline="input", candidate="repaired", paired_flips=model["paired_flips"])]
+                               if "paired_flips" in model else [])
+            for comparison in comparisons:
+                if "paired_flips" not in comparison:
+                    continue
                 counts = dict.fromkeys(
                     (
                         "wrong_to_correct",
@@ -53,7 +59,7 @@ def recount(run, label_file, report):
                     0,
                 )
                 for sample in samples:
-                    left, right = lookup[sample, "input"], lookup[sample, "repaired"]
+                    left, right = (lookup[sample, comparison[arm]] for arm in ("baseline", "candidate"))
                     before, after = left == labels[sample], right == labels[sample]
                     categories = [["both_wrong", "wrong_to_correct"], ["correct_to_wrong", "both_correct"]]
                     counts[categories[before][after]] += 1
@@ -61,7 +67,7 @@ def recount(run, label_file, report):
                     counts["wrong_to_different_wrong"] += int(left != right and not before and not after)
                 counts["net_correct"] = counts["wrong_to_correct"] - counts["correct_to_wrong"]
                 for key, n in counts.items():
-                    assert model["paired_flips"][key] == n
+                    assert comparison["paired_flips"][key] == n
         for arm, scores in group["coordinates"].items():
             before_errors, after_errors, recovery_errors = [], [], []
             n_missing = n_background = n_changed = 0

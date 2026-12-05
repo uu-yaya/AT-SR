@@ -16,7 +16,7 @@ import numpy as np
 from atsr.recognizers.profiles import digest, verify
 from ..config import frame_offsets
 from ..inputs.pairing import members
-from ..inputs.build import fingerprint
+from ..inputs.build import require_common_source, validate_manifest_identity
 from utils.io import bits, read, save, verify_files
 from .coordinates import coordinate_metrics
 from .recognition import measures, paired
@@ -158,9 +158,8 @@ def validate(run):
             definition = manifest["request"]
             expected_pairing = (dict(rule=spec["pair_groups"][condition["pair_group"]],
                                      members=members(spec, condition)) if "pair_group" in condition else None)
-            if (definition.get("pairing") != expected_pairing
-                    or manifest["identity"] != fingerprint({k:v for k,v in manifest.items() if k != "identity"})
-                    or definition["source_sha256"] != fingerprint({k:v["sources"] for k,v in manifest["files"].items()})):
+            validate_manifest_identity(manifest)
+            if definition.get("pairing") != expected_pairing:
                 raise ValueError(f"{version}: inconsistent sealed input provenance")
         if (
             manifest["identity"] != entry["identity"]
@@ -172,6 +171,7 @@ def validate(run):
         ):
             raise ValueError("Mismatched input identities")
         inputs[version] = folder, manifest
+    require_common_source(inputs)
     verify_coordinate_bindings(run, setup, pred["rows"], inputs)
     return setup, pred, inputs
 

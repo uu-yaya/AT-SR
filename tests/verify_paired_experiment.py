@@ -137,7 +137,8 @@ def scoring_case(out):
     }
     spec["metrics"] += ["prediction_changed"]
     exp = Experiment.read(path)
-    clip = Volleyball(exp).read(sample)
+    reader = Volleyball(exp)
+    clip = reader.read(sample)
     mask = np.zeros(clip.xy.shape[:-1], bool)
     mask[:, :, 9] = np.any(clip.xy[:, :, 9] != 0, axis=-1)
     xy = clip.xy.copy()
@@ -167,7 +168,7 @@ def scoring_case(out):
     with np.load(run / sample / "wrist/coordinates.npz") as coords:
         assert coords["remaining"].sum() == mask.sum() > 0
     assert rows[1]["coordinate_sha256"] == rows[2]["coordinate_sha256"]
-    annotation = ROOT / "data/volleyball/videos/3/annotations.txt"
+    annotation = reader.root / "videos/3/annotations.txt"
     label_name = next(
         line.split()[1] for line in annotation.read_text().splitlines() if line.split()[0] == "81940.jpg"
     ).replace("-", "_")
@@ -176,6 +177,8 @@ def scoring_case(out):
     labels.write_text(f"sample,label\n{sample},{label}\n")
     cli(path, "atsr-score", run, "--labels", labels)
     report = read(path.parent / "results/check.json")["rows"][0]
+    actual_pairs = report["models"][MODEL]["comparisons"]
+    assert [{k: p[k] for k in ("baseline", "candidate")} for p in actual_pairs] == spec["comparisons"][MODEL]
     checks = []
     for pair in report["models"][MODEL]["comparisons"]:
         l, r = preds[pair["baseline"]], preds[pair["candidate"]]
@@ -288,7 +291,7 @@ def cache_cases(out, path):
     # A second installation represents a generator release with the same numerical output.
     package = out / "source-copy" / "utils"
     shutil.copytree(ROOT / "utils", package, ignore=shutil.ignore_patterns("__pycache__"))
-    with (package / "experiment/inputs/offset.py").open("a") as source:
+    with (package / "readers/clip.py").open("a") as source:
         source.write("\n# Reproducibility fixture: a separately fingerprinted implementation.\n")
     env = {**os.environ, "PYTHONPATH": str(package.parent)}
     prepare(path, env=env)
@@ -325,6 +328,21 @@ def cache_cases(out, path):
 def import_cases(out, original_spec, archive17):
     # Use the already accepted #17 input, bound to actual masks and original sample identity.
     archive_file = archive17 / "real-clip/evaluation_only/P5_s1.npz"
+    historic = archive17 / "real-clip/P5_s1/workdir/off"
+    registration = read(ROOT / "docs/migration/issue-17/acceptance.json")
+    assert (
+        sha(historic / "predictions_frozen.json")
+        == registration["prediction_seals"]["P5_s1/workdir/off/predictions_frozen.json"]
+    )
+    assert (
+        sha(historic / "predictions.json")
+        == read(historic / "predictions_frozen.json")["files"]["predictions.json"]
+    )
+    from utils.experiment.scoring.score import validate
+
+    _, old_predictions, old_inputs = validate(historic)
+    condition = old_inputs["P5_s1"][1]["request"]["condition"]
+    assert sha(archive_file) == condition["replay"][SAMPLE]["sha256"]
     path = create(out / "import", ROOT, SAMPLE, "official_train")
     spec = yaml.safe_load(path.read_bytes())
     spec["conditions"] = [
@@ -336,12 +354,7 @@ def import_cases(out, original_spec, archive17):
     prepare(path)
     assert snapshot(path) == identity
     run = predict(path, "imported")
-    historic = archive17 / "real-clip/P5_s1/workdir/off"
-    assert (
-        sha(historic / "predictions.json")
-        == read(historic / "predictions_frozen.json")["files"]["predictions.json"]
-    )
-    before = read(historic / "predictions.json")["rows"]
+    before = old_predictions["rows"]
     after = read(run / "predictions.json")["rows"]
     assert len(after) == len(before) == 5 and before == after
     frozen = read(run / "run.json")
@@ -391,6 +404,8 @@ def import_cases(out, original_spec, archive17):
         dict(
             imported_input=identity,
             archived_rows_equal=len(after),
+            original_seal_sha256=sha(historic / "predictions_frozen.json"),
+            historical_manifest_schema=old_inputs["P5_s1"][1]["request"]["schema"],
             max_logit_difference=0,
             independent_arrays=hashes,
             weight_sha256=weights,

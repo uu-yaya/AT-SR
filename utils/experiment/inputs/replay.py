@@ -49,8 +49,4 @@ def replay_clip(exp, condition, clip, valid):
         or np.any((xy[offset] == 0).all(axis=-1))
     ):
         raise ValueError(f"Archived injection contradicts its mask: {clip.name}")
-    unchanged = offset & (xy == clip.xy).all(axis=-1)
-    if unchanged.any():
-        point = tuple(map(int, np.argwhere(unchanged)[0]))
-        raise ValueError(f"{clip.name}/{condition['id']}: unchanged marked offset at {point}")
     return xy, missing, offset

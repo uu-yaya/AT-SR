@@ -21,7 +21,7 @@ def distinct(values, name, *, allow_empty=False):
     return values
 
 
-def prediction_comparisons(spec, models):
+def prediction_comparisons(spec, models, only=None):
     paired_metrics = set(spec["metrics"]) & {"paired_flips", "prediction_changed"}
     declared = spec.get("comparisons")
     if declared is None and not paired_metrics:
@@ -32,8 +32,10 @@ def prediction_comparisons(spec, models):
     result = {}
     for model in models:
         name = model["id"]
+        if only is not None and name not in only:
+            continue
         methods = spec["methods"] + spec.get("model_controls", {}).get(model["adapter"], [])
-        default = "repaired_rmfm" if "repaired_rmfm" in methods else "repaired"
+        default = "repaired_rmfm" if model["adapter"] == "mpgcn_volleyball" else "repaired"
         choices = ([dict(baseline="input", candidate=default)] if declared is None
                    else declared.get(name, []))
         if not isinstance(choices, list):
@@ -48,8 +50,10 @@ def prediction_comparisons(spec, models):
                 raise ValueError(f"{name}: invalid or unavailable comparison {arms}, available {methods}")
             seen.add(arms)
         result[name] = choices
-    if paired_metrics and not any(result.values()):
-        raise ValueError("Paired metrics require a selected baseline and candidate")
+    if paired_metrics:
+        missing_pairs = [name for name, pairs in result.items() if not pairs]
+        if missing_pairs:
+            raise ValueError(f"Selected recognizers missing a prediction comparison: {missing_pairs}")
     return result
 
 
@@ -102,7 +106,7 @@ class Experiment:
         ids = distinct([m["id"] for m in models], "recognizer IDs", allow_empty=True)
         if any(not re.fullmatch(r"[a-zA-Z0-9_-]+", name) for name in ids):
             raise ValueError("Invalid recognizer ID")
-        comparisons = prediction_comparisons(spec, models)
+        comparisons = prediction_comparisons(spec, models, only)
         if only is not None:
             selected = distinct(list(only), "selected recognizers")
             if not set(selected) <= set(ids):

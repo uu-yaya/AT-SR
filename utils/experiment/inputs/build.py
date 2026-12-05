@@ -57,9 +57,12 @@ def generator_identity(archived):
     names = ["__init__.py", "build.py", "replay.py" if archived else "pairing.py"]
     if not archived:
         names += ["offset.py", "missing.py", "../../readers/registry.py"]
-    names += ["../../readers/anatomy.py", "../../io.py"]
+    names += ["../../readers/anatomy.py", "../../readers/clip.py", "../../io.py"]
+    implementations = {p: digest(base / p) for p in sorted(names)}
+    import atsr.recognizers.profiles as profiles
+    implementations["atsr/recognizers/profiles.py"] = digest(Path(profiles.__file__))
     return dict(kind="archive_import" if archived else "generated", version=1,
-                implementation_sha256={p: digest(base / p) for p in sorted(names)},
+                implementation_sha256=implementations, numpy_version=np.__version__,
                 **({"historical_generator_sha256": None} if archived else {}))
 
 
@@ -105,14 +108,25 @@ def location(exp, condition):
 
 def check_manifest(definition, folder):
     manifest = read(folder / "manifest.json")
-    if (
-        manifest["request"] != definition
-        or set(manifest["files"]) != set(definition["samples"])
-        or fingerprint({s: f["sources"] for s, f in manifest["files"].items()}) != definition["source_sha256"]
-        or manifest["identity"] != fingerprint({k: v for k, v in manifest.items() if k != "identity"})
-    ):
+    if manifest["request"] != definition:
         raise ValueError(f"Input version mismatch: {folder}")
+    validate_manifest_identity(manifest)
     return manifest
+
+
+def validate_manifest_identity(manifest):
+    definition = manifest["request"]
+    if (set(manifest["files"]) != set(definition["samples"])
+            or fingerprint({s: f["sources"] for s, f in manifest["files"].items()}) != definition["source_sha256"]
+            or manifest["identity"] != fingerprint({k: v for k,v in manifest.items() if k != "identity"})):
+        raise ValueError(f"Input identity or source mismatch: {definition['condition']['id']}")
+
+
+def require_common_source(versions):
+    sources = {name: manifest["request"]["source_sha256"] for name, (_,manifest) in versions.items()
+               if manifest["request"].get("schema", 0) >= 4}
+    if len(set(sources.values())) > 1:
+        raise ValueError(f"Different source revisions across conditions: {sources}")
 
 
 def roster_path(exp):
@@ -182,6 +196,7 @@ def prepared_versions(exp):
         if path not in snapshots:
             snapshots[path] = read(path)
         versions[condition["id"]] = prepared_version(exp, condition, snapshots[path])
+    require_common_source(versions)
     return versions
 
 
@@ -266,6 +281,12 @@ def validate_clip(exp, clip):
 
 def store_clip(stage, clip, valid, xy, missing, offset, unit):
     sample = clip.name
+    unchanged = offset & (xy == clip.xy).all(axis=-1)
+    if unchanged.any():
+        point = tuple(map(int, np.argwhere(unchanged)[0]))
+        raise ValueError(f"{sample}/{stage.name}: unchanged marked offset at {point}")
+    if not np.isfinite(xy[offset]).all() or np.any((xy[offset] == 0).all(axis=-1)):
+        raise ValueError(f"{sample}/{stage.name}: offset produced an invalid observation")
     obs = valid & ~missing
     occupied = obs.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
     path = stage / (sample + ".npz")
