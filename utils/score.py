@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from itertools import product
+from itertools import groupby, product
 from pathlib import Path
 from uuid import uuid4
 from tempfile import TemporaryDirectory
@@ -13,8 +13,50 @@ import yaml
 import numpy as np
 
 from atsr.recognizers.profiles import digest, verify
-from .io import observed, read, save, verify_files
+from .config import frame_offsets
+from .io import bits, observed, read, save, verify_files
 from .metrics import measures, paired
+
+
+def verify_coordinate_bindings(run, setup, rows, inputs):
+    models = {model["profile"]["id"]: model for model in setup["recognizers"]}
+    dataset = setup["dataset"]
+    grouped = groupby(rows, key=lambda row: (row["sample"], row["version"]))
+    for ((sample, version), predictions), record in zip(grouped, setup["shared"], strict=True):
+        error = f"Invalid coordinate binding for {sample}/{version}"
+        if (record["sample"], record["version"]) != (sample, version):
+            raise ValueError(error)
+        folder, manifest = inputs[version]
+        source = folder / (sample + ".npz")
+        verify(source, manifest["files"][sample]["observable"])
+        anchor = int(sample.split("-")[1])
+        frames = [anchor + offset for offset in frame_offsets(dataset)]
+        persons = dataset["person_ids"]
+        with (np.load(source, allow_pickle=False) as shared,
+              np.load(run / sample / version / "coordinates.npz", allow_pickle=False) as coords):
+            xy = shared["xy"]
+            for key, expected_ids in (("frames", frames), ("persons", persons)):
+                if (record[key] != expected_ids or not np.array_equal(coords[key], expected_ids)
+                        or not np.array_equal(shared[key], expected_ids)):
+                    raise ValueError(f"{error}: {key}")
+            hashes = {}
+            for arm in ("input", "repaired"):
+                if arm in coords:
+                    values = coords[arm]
+                    if values.shape != xy.shape:
+                        raise ValueError(f"{error}: {arm} shape")
+                    hashes[arm] = bits(values)
+            if hashes != record["coordinate_sha256"] or hashes.get("input") != bits(xy):
+                raise ValueError(f"{error}: run or shared input digest")
+        for row in predictions:
+            model = models[row["model"]]
+            model_frames = [anchor + offset for offset in frame_offsets(model["profile"])]
+            # Both adapters in older receipts used the native ascending Volleyball slot order.
+            model_persons = model.get("person_ids", sorted(persons))
+            arm = "input" if row["method"] == "input" else "repaired"
+            if (row["frames"] != model_frames or row["persons"] != model_persons
+                    or arm not in hashes or row["coordinate_sha256"] != hashes[arm]):
+                raise ValueError(f"{error}: prediction {row['model']}/{row['method']}")
 
 
 def validate(run):
@@ -81,14 +123,18 @@ def validate(run):
             manifest["identity"] != entry["identity"]
             or manifest["request"]["samples"] != spec["samples"]
             or manifest["request"]["condition"] != condition
+            or manifest["request"]["dataset"] != setup["dataset"]
+            or manifest["request"]["split"] != spec["split"]
         ):
             raise ValueError("Mismatched input identities")
         inputs[version] = folder, manifest
+    verify_coordinate_bindings(run, setup, pred["rows"], inputs)
     return setup, pred, inputs
 
 
 def coordinate_metrics(run, samples, version, folder, manifest, arm):
     n_offset = n_missing = n_recovered = n_background = n_modified = 0
+    n_original_observed = 0
     before_error = after_error = recovered_error = 0.0
     for sample in samples:
         meta = manifest["files"][sample]
@@ -112,6 +158,7 @@ def coordinate_metrics(run, samples, version, folder, manifest, arm):
             before_error += float(np.linalg.norm(raw[offset] - ref[offset], axis=-1).sum())
             after_error += float(np.linalg.norm(final[offset] - ref[offset], axis=-1).sum())
             n_missing += int(missing.sum())
+            n_original_observed += int(observed(ref).sum())
             n_recovered += int(recovered.sum())
             recovered_error += float(np.linalg.norm(final[recovered] - ref[recovered], axis=-1).sum())
             n_background += int(background.sum())
@@ -121,6 +168,8 @@ def coordinate_metrics(run, samples, version, folder, manifest, arm):
         offset_before_mean_px=before_error / n_offset if n_offset else None,
         offset_after_mean_px=after_error / n_offset if n_offset else None,
         missing_positions=n_missing,
+        original_observed_positions=n_original_observed,
+        actual_missing_pct=100 * n_missing / n_original_observed if n_original_observed else None,
         recovered=n_recovered,
         recovery_rate=n_recovered / n_missing if n_missing else None,
         recovered_mean_px=recovered_error / n_recovered if n_recovered else None,
@@ -161,6 +210,7 @@ def score(run, labels_path=None):
         for version, (folder, manifest) in inputs.items():
             entry = dict(version=version, identity=manifest["identity"], models={})
             if "coordinates" in metrics:
+                entry["missing_sampling"] = manifest["request"]["condition"].get("operations", {}).get("missing")
                 coordinate_arms = {
                     "input" if row["method"] == "input" else "repaired"
                     for row in pred["rows"]

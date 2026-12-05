@@ -101,7 +101,11 @@ def run(config, run_name, only=None):
             pad_parameters_sha256=digest(resource("parameters.json")),
             implementation_sha256=implementation,
             recognizers=[
-                dict(profile=m.spec, actual_weight_sha256=digest(m.source), device=m.device) for m in models
+                dict(
+                    profile=m.spec, actual_weight_sha256=digest(m.source),
+                    device=m.device, person_ids=list(m.adapter.person_ids),
+                )
+                for m in models
             ],
             env=dict(python=platform.python_version(), numpy=np.__version__, torch=str(torch.__version__)),
             samples={},

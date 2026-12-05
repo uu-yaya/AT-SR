@@ -10,6 +10,7 @@ dependencies = [
   "numpy==1.26.4",
   "scipy==1.17.1",
   "PyYAML==6.0.2",
+  "filelock>=3,<5",
   "tqdm>=4.67,<5",
   "tensorboardX>=2.6,<3",
   "fvcore==0.1.5.post20221221",

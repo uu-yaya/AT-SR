@@ -23,6 +23,42 @@ class ExperimentInputTests(unittest.TestCase):
 
 
 class InputBindingTests(unittest.TestCase):
+    def test_prepared_version_is_verified_without_rebuilding_arrays(self):
+        import pickle
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from utils.inputs import prepare, location
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "3-25020.pickle"
+            joints = np.ones((12, 17, 3))
+            source.write_bytes(pickle.dumps({t: joints for t in range(25010, 25030)}))
+            ball = root / "3-25020.txt"
+            np.savetxt(ball, np.ones((41, 2)), fmt="%d")
+            condition = dict(id="gap", seed=42, operations={"missing": {"mode": "point", "percent": 10}})
+            exp = SimpleNamespace(
+                root=root, directory=root, models=[],
+                spec=dict(samples=["3-25020"], split="train", conditions=[condition]),
+                dataset=dict(raw_root=".", pose_file="{video}-{clip}.pickle", ball_file="{video}-{clip}.txt",
+                             boxes_file="boxes.pkl", frame_offsets=[-10, 10], person_ids=list(range(12)),
+                             ball_frame_count=41, ball_first_offset=-20),
+            )
+            prepare(exp)
+            folder = location(exp, condition)
+            with patch("numpy.savez_compressed", side_effect=AssertionError("Input was rebuilt")):
+                prepare(exp)
+                original_ball = ball.read_bytes()
+                ball.write_bytes(original_ball + b"\n")
+                with self.assertRaises(ValueError):
+                    prepare(exp)
+                ball.write_bytes(original_ball)
+                (folder / "evaluation_only/3-25020.npz").write_bytes(b"damaged")
+                with self.assertRaises(ValueError):
+                    prepare(exp)
+
     def test_input_identity_ignores_method_but_binds_order_seed_and_condition(self):
         from pathlib import Path
         from types import SimpleNamespace
@@ -111,9 +147,10 @@ class RecoveryCoverageTests(unittest.TestCase):
         from utils.score import coordinate_metrics
 
         ref = np.ones((20, 12, 17, 2))
+        ref[:, -1] = 0  # This slot was empty before the experiment.
         xy, missing, offset = perturb(ref, {"missing": {"mode": "point", "percent": 100}}, 0)
         repaired = repair_window(xy)
-        self.assertEqual(int(missing.sum()), 4080)
+        self.assertEqual(int(missing.sum()), 3740)
         self.assertFalse(repaired.missing_recovered.any())
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
@@ -138,7 +175,9 @@ class RecoveryCoverageTests(unittest.TestCase):
                 {"files": {"3-25020": {"truth": sha(truth)}}},
                 "repaired",
             )
-            self.assertEqual(scores["missing_positions"], 4080)
+            self.assertEqual(scores["missing_positions"], 3740)
+            self.assertEqual(scores["original_observed_positions"], 3740)
+            self.assertEqual(scores["actual_missing_pct"], 100.0)
             self.assertEqual(scores["recovered"], 0)
             self.assertIsNone(scores["recovered_mean_px"])
 

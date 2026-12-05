@@ -58,15 +58,22 @@ class Volleyball:
         if with_boxes or any("boxes" in model["requires"] for model in exp.models):
             path = self.root / self.cfg["boxes_file"]
             self.track_hash = verify(path, self.cfg["boxes_sha256"])
-            with path.open("rb") as stream:
-                self.tracks = pickle.load(stream, encoding="latin1")
+
+    def source_paths(self, name):
+        video, anchor = map(int, name.split("-"))
+        return {
+            key: self.root / self.cfg[key + "_file"].format(video=video, clip=anchor)
+            for key in ("pose", "ball")
+        }
+
+    def source_hashes(self, name):
+        return {**{k: digest(p) for k, p in self.source_paths(name).items()}, "tracks": self.track_hash}
 
     def read(self, name):
         video, anchor = map(int, name.split("-"))
         cfg = self.cfg
-        pose, ball_file = [
-            self.root / cfg[k].format(video=video, clip=anchor) for k in ("pose_file", "ball_file")
-        ]
+        paths = self.source_paths(name)
+        pose, ball_file = paths["pose"], paths["ball"]
         expected = anchor + np.asarray(frame_offsets(cfg))
         persons = np.asarray(cfg["person_ids"], dtype=int)
         native_order = indices(range(len(persons)), persons)
@@ -75,7 +82,10 @@ class Volleyball:
         types = joints[..., 2][:, native_order]
         sources = {"pose": digest(pose)}
         boxes = None
-        if self.tracks is not None:
+        if self.track_hash is not None:
+            if self.tracks is None:
+                with (self.root / cfg["boxes_file"]).open("rb") as stream:
+                    self.tracks = pickle.load(stream, encoding="latin1")
             boxes = np.empty((len(frames), len(persons), 4), dtype=np.float64)
             for row, frame in enumerate(frames):
                 tracks = self.tracks[(video, anchor)][int(frame)]

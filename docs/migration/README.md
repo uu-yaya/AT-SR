@@ -28,11 +28,12 @@ git bundle verify ../archives/issue-8_71ce4a1/baseline.bundle
 
 复查需提供一份新的输出目录，以及安装本次 wheel 的独立 Python 3.11 环境。运行程序仅在本机夹具准备阶段读取历史对照；识别子进程从仓库外启动，读取实验目录的共享观测。验收结果适用于工程迁移和单片段等价性。历史权重的选模条件见[权重说明](../../weights/README.md)。
 
-在项目根目录准备作者源码后，可用以下命令复查。将 `A` 指向本机归档，工作目录名应为新的空闲名称。每次执行会在验收目录中保留逐次预测及评分。
+在项目根目录准备作者源码后，可用以下命令复查。将 `A` 指向本机归档，工作目录名应为新的空闲名称。wheel 的打包过程使用独立的临时构建目录。安装前直接检查 wheel 文件清单、必需模块以及命令入口。每次执行会在验收目录中保留逐次预测及评分。
 
 ```bash
 A=../archives/issue-8_71ce4a1
 uv build --wheel --out-dir "$A/recheck-wheels"
+python3 -m tests.verify_wheel "$A"/recheck-wheels/*.whl
 uv venv "$A/recheck-env" --python 3.11
 uv export --locked --no-emit-project --no-hashes --output-file "$A/recheck-constraints.txt"
 uv pip install --python "$A/recheck-env/bin/python" --constraint "$A/recheck-constraints.txt" "$A"/recheck-wheels/*.whl

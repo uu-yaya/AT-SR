@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from filelock import FileLock
 
 from atsr.recognizers.profiles import artifact, digest, verify
 from .config import Experiment
@@ -130,40 +131,48 @@ def prepare(exp):
     for cond in exp.spec["conditions"]:
         target = location(exp, cond)
         target.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(dir=target.parent) as temp:
-            stage = Path(temp) / "version"
-            (stage / "evaluation_only").mkdir(parents=True)
-            records = {}
-            for sample in exp.spec["samples"]:
-                clip = dataset.read(sample)
-                seed = [cond["seed"], *map(int, sample.split("-"))]
-                xy, missing, offset = perturb(clip.xy, cond.get("operations", {}), seed)
-                path = stage / (sample + ".npz")
-                extra = {} if clip.boxes is None else {"boxes": clip.boxes}
-                np.savez_compressed(
-                    path,
-                    xy=xy,
-                    frames=clip.frames,
-                    persons=clip.persons,
-                    joint_types=clip.joint_types,
-                    ball=clip.ball,
-                    **extra,
-                )
-                truth = stage / "evaluation_only" / path.name
-                np.savez_compressed(truth, reference=clip.xy, missing=missing, offset=offset)
-                records[sample] = dict(observable=digest(path), truth=digest(truth), sources=clip.sources)
-            manifest = dict(request=request(exp, cond), files=records)
-            manifest["identity"] = fingerprint(manifest)
-            save(stage / "manifest.json", manifest)
-            try:
-                stage.rename(target)
-            except OSError:
-                if not target.is_dir() or check_manifest(exp, cond, target) != manifest:
-                    raise
-                for sample, record in records.items():
+        locks = target.parent / ".locks"
+        locks.mkdir(exist_ok=True)
+        with FileLock(str(locks / (target.name + ".lock"))):
+            if target.exists():
+                manifest = check_manifest(exp, cond, target)
+                for sample, record in manifest["files"].items():
+                    if dataset.source_hashes(sample) != record["sources"]:
+                        raise ValueError(f"Source changed for {sample} in {target}")
                     verify(target / (sample + ".npz"), record["observable"])
                     verify(target / "evaluation_only" / (sample + ".npz"), record["truth"])
+            else:
+                build_version(exp, cond, dataset, target)
         print(target)
+
+
+def build_version(exp, cond, dataset, target):
+    with TemporaryDirectory(dir=target.parent) as temp:
+        stage = Path(temp) / "version"
+        (stage / "evaluation_only").mkdir(parents=True)
+        records = {}
+        for sample in exp.spec["samples"]:
+            clip = dataset.read(sample)
+            seed = [cond["seed"], *map(int, sample.split("-"))]
+            xy, missing, offset = perturb(clip.xy, cond.get("operations", {}), seed)
+            path = stage / (sample + ".npz")
+            extra = {} if clip.boxes is None else {"boxes": clip.boxes}
+            np.savez_compressed(
+                path,
+                xy=xy,
+                frames=clip.frames,
+                persons=clip.persons,
+                joint_types=clip.joint_types,
+                ball=clip.ball,
+                **extra,
+            )
+            truth = stage / "evaluation_only" / path.name
+            np.savez_compressed(truth, reference=clip.xy, missing=missing, offset=offset)
+            records[sample] = dict(observable=digest(path), truth=digest(truth), sources=clip.sources)
+        manifest = dict(request=request(exp, cond), files=records)
+        manifest["identity"] = fingerprint(manifest)
+        save(stage / "manifest.json", manifest)
+        stage.rename(target)
 
 
 def load_clip(folder, manifest, sample):

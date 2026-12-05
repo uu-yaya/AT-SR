@@ -11,6 +11,7 @@ name = "atsr-mpgcn"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "filelock" },
     { name = "fvcore" },
     { name = "gdown" },
     { name = "matplotlib" },
@@ -27,6 +28,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "filelock", specifier = ">=3,<5" },
     { name = "fvcore", specifier = "==0.1.5.post20221221" },
     { name = "gdown", specifier = ">=5.2,<7" },
     { name = "matplotlib", specifier = "==3.11.2" },

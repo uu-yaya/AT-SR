@@ -20,6 +20,9 @@ def recount(run, label_file, report):
     for group in report["rows"]:
         version = group["version"]
         folder = run.parent / "inputs" / setup["input_versions"][version]["directory"]
+        condition = next(c for c in setup["experiment"]["conditions"] if c["id"] == version)
+        if "missing_sampling" in group:  # Earlier reports predate the sampling summary.
+            assert group["missing_sampling"] == condition.get("operations", {}).get("missing")
         for name, model in group["models"].items():
             rows = [r for r in predictions["rows"] if r["model"] == name and r["version"] == version]
             lookup = {(r["sample"], r["method"]): int(np.argmax(r["logits"])) for r in rows}
@@ -62,6 +65,7 @@ def recount(run, label_file, report):
         for arm, scores in group["coordinates"].items():
             before_errors, after_errors, recovery_errors = [], [], []
             n_missing = n_background = n_changed = 0
+            n_original_observed = 0
             for sample in samples:
                 with (
                     np.load(folder / "evaluation_only" / (sample + ".npz")) as truth,
@@ -70,6 +74,8 @@ def recount(run, label_file, report):
                     original, raw, final = truth["reference"], case["input"], case[arm]
                     for t, p, j in np.ndindex(raw.shape[:-1]):
                         idx = (t, p, j)
+                        if np.isfinite(original[idx]).all() and np.any(original[idx] != 0):
+                            n_original_observed += 1
                         if truth["offset"][idx]:
                             before_errors.append(float(np.linalg.norm(original[idx] - raw[idx])))
                             after_errors.append(float(np.linalg.norm(original[idx] - final[idx])))
@@ -88,6 +94,12 @@ def recount(run, label_file, report):
                 background_changed=n_changed,
             ).items():
                 assert scores[key] == value
+            if "actual_missing_pct" in scores:
+                assert scores["original_observed_positions"] == n_original_observed
+                if n_original_observed:
+                    np.testing.assert_allclose(scores["actual_missing_pct"], 100 * n_missing / n_original_observed)
+                else:
+                    assert scores["actual_missing_pct"] is None
             for key, values in (
                 ("offset_before_mean_px", before_errors),
                 ("offset_after_mean_px", after_errors),

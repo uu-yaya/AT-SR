@@ -9,10 +9,32 @@ from pathlib import Path
 import pickle
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 
 
 import numpy as np
 import yaml
+
+
+def check_swapped_coordinates(run, score_command):
+    """A new, internally sealed run must still match the clips used for inference."""
+    with TemporaryDirectory() as temp:
+        trial = Path(temp) / "workdir" / "swapped"
+        shutil.copytree(run, trial)
+        (trial.parent / "inputs").symlink_to(run.parent / "inputs", target_is_directory=True)
+        paths = [trial / sample / "mixed/coordinates.npz" for sample in ("3-25020", "2-19915")]
+        first, second = (path.read_bytes() for path in paths)
+        paths[0].write_bytes(second)
+        paths[1].write_bytes(first)
+        receipt = trial / "predictions_frozen.json"
+        seal = json.loads(receipt.read_bytes())
+        for path in paths:
+            seal["files"][str(path.relative_to(trial))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        receipt.write_text(json.dumps(seal))
+        proc = subprocess.run([*score_command, str(trial), "--labels", str(trial / "absent.csv")],
+                              capture_output=True, text=True)
+        if proc.returncode == 0 or "coordinate binding" not in proc.stderr:
+            raise AssertionError(f"Swapped coordinates reached label scoring: {proc.stderr}")
 
 
 def check(project, baseline, independent, envdir, output):
@@ -204,15 +226,20 @@ def check(project, baseline, independent, envdir, output):
             for sample in spec["samples"]:
                 vid, frame = sample.split("-")
                 code = next(
-                    l.split()[1]
-                    for l in (original / "videos" / vid / "annotations.txt").read_text().splitlines()
-                    if l.split()[0] == frame + ".jpg"
+                    line.split()[1]
+                    for line in (original / "videos" / vid / "annotations.txt").read_text().splitlines()
+                    if line.split()[0] == frame + ".jpg"
                 ).replace("-", "_")
                 writer.writerow([sample, classes.index(code)])
         cmd("atsr-score", directory / "workdir/off", "--labels", label_path)
         scores = read(directory / "results/off.json")
+        for condition_result in scores["rows"]:
+            assert "missing_sampling" in condition_result
+            for arm in condition_result["coordinates"].values():
+                assert {"actual_missing_pct", "original_observed_positions"} <= arm.keys()
         recount(directory / "workdir/off", label_path, scores)
         if version == "P0":
+            check_swapped_coordinates(directory / "workdir/off", [str(envdir / "bin/atsr-score")])
             spec.update(
                 methods=["input"],
                 model_controls={},
@@ -239,6 +266,8 @@ def check(project, baseline, independent, envdir, output):
         coordinate_arrays_equal=True,
         native_types_boxes_ball_equal=True,
         independently_recounted_coordinates_confusions_flips=True,
+        swapped_coordinates_rejected_before_labels=True,
+        original_observation_denominators_checked=True,
         input_only_repairs=0,
         all_debug_combinations_equal=True,
         debug_selected_clips=1,
