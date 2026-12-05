@@ -5,6 +5,9 @@ import re
 import yaml
 
 
+from utils.readers.clip import frame_offsets
+from utils.readers.registry import checked_samples, reader_type
+from utils.readers.anatomy import COCO, TORSO, joint_names, require_joints
 from atsr.pipeline import CONFIG_SHA256, repair_window
 from atsr.recognizers.profiles import digest, verify
 
@@ -12,18 +15,10 @@ from atsr.recognizers.profiles import digest, verify
 REPAIR_VERSIONS = {("AT-SR", "1.0.0"): (CONFIG_SHA256, repair_window)}
 
 
-def distinct(values, name):
-    if not isinstance(values, list) or not values or len(values) != len(set(values)):
+def distinct(values, name, *, allow_empty=False):
+    if not isinstance(values, list) or (not allow_empty and not values) or len(values) != len(set(values)):
         raise ValueError(f"{name} must be a nonempty list of unique values")
     return values
-
-
-def frame_offsets(spec):
-    start, stop = spec["frame_offsets"]
-    stride = spec.get("stride", 1)
-    if not all(type(v) is int for v in (start, stop, stride)) or stride < 1 or start >= stop:
-        raise ValueError("Invalid half-open frame range")
-    return list(range(start, stop, stride))
 
 
 @dataclass(frozen=True)
@@ -42,7 +37,9 @@ class Experiment:
 
     @property
     def uses_repair(self):
-        return any(arm != "input" for model in self.models for arm in self.methods_for(model))
+        return "repaired" in self.spec["methods"] or any(
+            self.spec.get("model_controls", {}).get(model["adapter"]) for model in self.models
+        )
 
     def methods_for(self, model):
         return self.spec["methods"] + self.spec.get("model_controls", {}).get(model["adapter"], [])
@@ -50,7 +47,6 @@ class Experiment:
     @classmethod
     def read(cls, filename, only=None):
         from atsr.recognizers.registry import RECOGNIZERS
-        from .volleyball import DATASETS
 
         path = Path(filename).resolve()
         spec = yaml.safe_load(path.read_text())
@@ -69,9 +65,9 @@ class Experiment:
         if registered is None:
             raise ValueError("Unregistered repair version")
         verify((path.parent / spec["repair"]).resolve(), registered[0])
-        refs = distinct(spec["recognizers"], "recognizers")
+        refs = distinct(spec["recognizers"], "recognizers", allow_empty=True)
         models = tuple(load(ref) for ref in refs)
-        ids = distinct([m["id"] for m in models], "recognizer IDs")
+        ids = distinct([m["id"] for m in models], "recognizer IDs", allow_empty=True)
         if any(not re.fullmatch(r"[a-zA-Z0-9_-]+", name) for name in ids):
             raise ValueError("Invalid recognizer ID")
         if only is not None:
@@ -80,31 +76,41 @@ class Experiment:
                 raise ValueError("Requested recognizer is absent from this experiment")
             spec["recognizers"] = [ref for ref, m in zip(refs, models) if m["id"] in selected]
             models = tuple(m for m in models if m["id"] in selected)
-        classes = distinct(dataset["classes"], "dataset classes")
-        if dataset["adapter"] not in DATASETS or dataset["task"] != "group_activity":
-            raise ValueError("Unregistered dataset adapter/task")
-        if dataset["layout"] != repair["layout"] or dataset["units"] != repair["coordinate_units"]:
-            raise ValueError("Repair and dataset coordinate contracts differ")
+        reader = reader_type(dataset["adapter"])
+        if hasattr(reader, "validate_config"):
+            reader.validate_config(dataset)
+        classes = distinct(dataset.get("classes", []), "dataset classes", allow_empty=True)
         frames = frame_offsets(dataset)
-        if len(frames) != repair["frames"] or frames != list(range(frames[0], frames[0] + len(frames))):
-            raise ValueError("Frozen repair requires contiguous original frames")
-        persons = distinct(dataset["person_ids"], "track IDs")
-        if sorted(persons) != list(range(len(persons))):
-            raise ValueError("Unsupported Volleyball person slots")
-        if (dataset["observation_policy"], dataset["occupancy_policy"]) != (
-            "finite_nonzero_xy",
-            "any_observation_in_window",
-        ):
-            raise ValueError("Unknown Volleyball observation convention")
+        names = joint_names(dataset)
+        for condition in spec["conditions"]:
+            ops = condition.get("operations", {})
+            if ops.get("missing", {}).get("mode") == "part":
+                require_joints(names, COCO, condition["id"] + " part missing")
+            if "torso_lengths" in ops.get("offset", {}):
+                require_joints(names, TORSO, condition["id"] + " torso offset")
+        needs_repair = "repaired" in spec["methods"] or any(
+            spec.get("model_controls", {}).get(m["adapter"]) for m in models
+        )
+        if needs_repair:
+            require_joints(names, COCO, "AT-SR")
+            if (
+                len(names) != 17
+                or dataset["units"] != repair["coordinate_units"]
+                or len(frames) != repair["frames"]
+                or frames != list(range(frames[0], frames[0] + len(frames)))
+            ):
+                raise ValueError("Frozen AT-SR requires 20 contiguous frames, COCO17 and pixel coordinates")
         fields = set(distinct(dataset["fields"], "dataset fields"))
         if not {"observed", "occupied", "human_xy", "frame_ids", "person_ids"} <= fields:
             raise ValueError("Missing pose observation fields")
         for model in models:
+            missing = set(model["requires"]) - fields
+            if missing:
+                raise ValueError(f"{model['id']} requires missing fields: {sorted(missing)}")
             if (
-                not set(model["requires"]) <= fields
-                or not set(frame_offsets(model)) <= set(frames)
+                not set(frame_offsets(model)) <= set(frames)
                 or model["units"] != dataset["units"]
-                or model["layout"] != dataset["layout"]
+                or model["layout"] != ("COCO17" if set(names) == set(COCO) else dataset.get("layout"))
             ):
                 raise ValueError(f"Incompatible input for {model['id']}")
             if set(distinct(model["classes"], "model classes")) != set(classes):
@@ -112,13 +118,11 @@ class Experiment:
             if model["adapter"] not in RECOGNIZERS:
                 raise ValueError(f"Unregistered recognizer: {model['adapter']}")
         root = (path.parent / spec["project_root"]).resolve()
-        samples = distinct(spec["samples"], "sample IDs")
-        videos = set(dataset["splits"][spec["split"]])
-        if any(
-            not re.fullmatch(r"(?:0|[1-9][0-9]*)-(?:0|[1-9][0-9]*)", s) or int(s.split("-")[0]) not in videos
-            for s in samples
-        ):
-            raise ValueError("Expected canonical video-frame IDs within the selected split")
+        samples = checked_samples(spec["samples"]) if "samples" in spec else None
+        if samples is not None and hasattr(reader, "validate_ids"):
+            reader.validate_ids(dataset, spec["split"], samples)
+        if not models and spec["metrics"] != ["coordinates"]:
+            raise ValueError("Without recognizers the available metric is coordinates")
         if not set(distinct(spec["methods"], "methods")) <= {"input", "repaired"}:
             raise ValueError("Unknown coordinate method")
         controls = spec.get("model_controls", {})
@@ -152,7 +156,7 @@ class Experiment:
             if (
                 name not in {"temporary", "after_offsets"}
                 or not isinstance(names, list)
-                or not set(names) <= set(samples)
+                or (samples is not None and not set(names) <= set(samples))
             ):
                 raise ValueError("Invalid debug stage or sample selection")
         exp = cls(root, spec, dataset, repair, models, fingerprints, path.parent)

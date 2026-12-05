@@ -35,6 +35,8 @@ def main():
     impl = source / "datasets/volleyball.py"
     verified(impl, DATASET_SHA)
     spec = importlib.util.spec_from_file_location("official_volleyball_stats", impl)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load the verified dataset module: {impl}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     cfg = SimpleNamespace(**yaml.safe_load(verified(source / "configs/volleyball_stage_1.yml", STAGE1_SHA)))
@@ -49,7 +51,7 @@ def main():
     random.seed(opts.seed)
     np.random.seed(opts.seed)
     groups = ("original", "horizontal_flip", "horizontal_move", "vertical_move", "agent_dropout")
-    moments = {}
+    moments: dict[str, tuple[np.longdouble, np.longdouble]] = {}
     count = 0
     roster = [f"{p.parent.name}-{p.stem}" for p in clips]
     old_cwd = Path.cwd()

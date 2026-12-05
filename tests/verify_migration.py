@@ -38,7 +38,7 @@ def check_swapped_coordinates(run, score_command):
 
 
 def check(project, baseline, independent, envdir, output):
-    from utils.new_experiment import create
+    from utils.experiment.new_experiment import create
     from tests.migration_scoring import recount
 
     output.mkdir(parents=True, exist_ok=False)
@@ -70,7 +70,10 @@ def check(project, baseline, independent, envdir, output):
         "assert all(m.__file__.startswith(sys.prefix) for m in (atsr,mpgcn,utils));"
         "assert find_spec('experiments') is None and find_spec('evaluation') is None",
     )
-    cmd("python", "-I", "-m", "utils.prepare_composer_assets", "--project", project)
+    for module in ("volleyball.import_dataset", "mpgcn.prepare_source", "mpgcn.build_arrays",
+                   "composer.prepare_model", "composer.build_training_stats"):
+        cmd("python", "-I", "-m", "utils.prepare." + module, "--help")
+    cmd("python", "-I", "-m", "utils.prepare.composer.prepare_model", "--project", project)
     assert not (envdir / "bin/atsr-evaluate").exists()
     name = "3-25020"
     archive_xy = np.load(baseline / name / "P5_s1/coordinates.npz")["input"]
@@ -78,7 +81,7 @@ def check(project, baseline, independent, envdir, output):
     # Keep only native-format observations in this isolated fixture.
     fixture = output / "fixture"
     (fixture / "joints/3").mkdir(parents=True)
-    for file in ("tracks_normalized.pkl", "volleyball_ball_annotation/3/25020.txt"):
+    for file in ("videos/3/annotations.txt", "tracks_normalized.pkl", "volleyball_ball_annotation/3/25020.txt"):
         dst = fixture / file
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(original / file, dst)
@@ -216,6 +219,13 @@ def check(project, baseline, independent, envdir, output):
                             features=row["features_sha256"],
                         )
                     )
+        for model_id in ("mpgcn_epoch50", "composer_original"):
+            cmd("atsr-predict", "--experiment", config, "--run-name", model_id,
+                "--recognizer", model_id, ATSR_VOLLEYBALL_RAW=str(output / "absent"))
+            solo = directory / "workdir" / model_id
+            assert read(solo / "run.json")["input_versions"] == ids
+            assert read(solo / "predictions.json")["rows"] == [
+                row for row in rows["rows"] if row["model"] == model_id]
         # Read activity labels only after predictions have been sealed.
         label_path = directory / "evaluation_only" / "labels.csv"
         label_path.parent.mkdir()
@@ -263,6 +273,8 @@ def check(project, baseline, independent, envdir, output):
             assert all(set(g["coordinates"]) == {"input"} for g in raw_scores["rows"])
     return dict(
         sample=name,
+        separate_and_joint_model_rows_equal=True,
+        installed_preparation_help_entries=5,
         coordinate_arrays_equal=True,
         native_types_boxes_ball_equal=True,
         independently_recounted_coordinates_confusions_flips=True,

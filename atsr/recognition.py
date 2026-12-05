@@ -104,7 +104,7 @@ def main():
         if any((args.human, args.ball, args.weights, args.observed, args.occupied, args.output, args.device,
                 args.method != "Full")) or args.run_name is None:
             parser.error("实验模式使用 --experiment 和 --run-name，模型和输入由配置指定")
-        from utils.runner import run
+        from utils.experiment.predict.runner import run
         print(run(args.experiment, args.run_name, args.recognizer))
         return
     if args.human is None or args.ball is None or args.run_name or args.recognizer:

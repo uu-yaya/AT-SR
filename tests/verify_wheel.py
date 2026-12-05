@@ -9,9 +9,16 @@ def verify_wheel(path):
     with ZipFile(path) as wheel:
         names = set(wheel.namelist())
         retired = sorted(name for name in names if name.startswith(("evaluation/", "experiments/")))
+        legacy = {"utils/" + stem + ".py" for stem in (
+            "volleyball_archive", "prepare_mpgcn_source", "prepare_mpgcn_data",
+            "prepare_composer_assets", "prepare_composer_stats")}
+        retired += sorted(names & legacy)
         if retired:
             raise ValueError(f"Retired paths in {path.name} ({len(retired)}): {retired[:5]}")
-        required = {"atsr/pipeline.py", "utils/inputs.py", "utils/score.py", "mpgcn/model/MPGCN/nets.py"}
+        required = {"atsr/pipeline.py", "utils/experiment/inputs/build.py", "utils/experiment/scoring/score.py", "mpgcn/model/MPGCN/nets.py"}
+        required.update("utils/prepare/" + path + ".py" for path in (
+            "volleyball/import_dataset", "mpgcn/prepare_source", "mpgcn/build_arrays",
+            "composer/prepare_model", "composer/build_training_stats"))
         if missing := required - names:
             raise ValueError(f"Missing implementation in {path.name}: {sorted(missing)}")
         (entry_points,) = (name for name in names if name.endswith(".dist-info/entry_points.txt"))

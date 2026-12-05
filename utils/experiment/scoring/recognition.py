@@ -1,7 +1,7 @@
 """Metrics on arrays and per-draw rows, independent of any run directory."""
 
 import numpy as np
-from .io import need as require
+from utils.io import need as require
 
 
 def percent(num,den):

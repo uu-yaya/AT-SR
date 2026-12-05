@@ -12,11 +12,11 @@
 
 完整数据共 55 个视频，姿态与球各 4,830 个片段，另有 55 份标注和两份轨迹文件。官方 39 个训练视频含 3,493 个片段，16 个测试视频含 1,337 个片段。视频 ID 列表与作者读取器对应。[数据配置](../config/datasets/volleyball_group.yaml) · [作者 MP-GCN](https://github.com/mgiant/MP-GCN) · [COMPOSER 数据来源](https://github.com/hongluzhou/composer#readme)
 
-已有完整原包时，在项目根目录运行以下命令。先核对源文件及目标重名文件，再安装并重读目标全部文件。校验清单包含每个相对路径和 SHA-256。[登记清单](../docs/migration/volleyball-sha256.json)
+仅校验已有原包时，运行 `python -m utils.prepare.volleyball.import_dataset data/volleyball --manifest /tmp/volleyball.json`。需要复制导入时，在项目根目录运行以下命令。先核对源文件及目标重名文件，再安装并重读目标全部文件。校验清单包含每个相对路径和 SHA-256。[登记清单](../docs/migration/volleyball-sha256.json)
 
 ```bash
-uv run --locked python -m utils.volleyball_archive /path/to/volleyball --destination data/volleyball --manifest /tmp/volleyball.json
+uv run --locked python -m utils.prepare.volleyball.import_dataset /path/to/volleyball --destination data/volleyball --manifest /tmp/volleyball.json
 cmp /tmp/volleyball.json docs/migration/volleyball-sha256.json
 ```
 
-批量派生数组可用 `uv run --locked python -m utils.prepare_mpgcn_data --source data/volleyball --destination /path/to/new-output --phase train`。如需在同一目的地准备两个划分，传入 `--phase train eval`。两种识别器的单片段实验直接使用原包，准备和封存入口见[实验指南](../experiments/README.md)。
+批量派生数组可用 `uv run --locked python -m utils.prepare.mpgcn.build_arrays --source data/volleyball --destination /path/to/new-output --phase train`。如需在同一目的地准备两个划分，传入 `--phase train eval`。两种识别器的单片段实验直接使用原包，准备和封存入口见[实验指南](../experiments/README.md)。

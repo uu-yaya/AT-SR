@@ -3,7 +3,7 @@
 每个实验包含自己的 README 和 experiment.yaml。README 记录研究问题、对照方法、抽样单位与指标分母。例如运行以下命令建立一个真实片段的工程验收实验，然后按自己的实验设计编辑 YAML。
 
 ```bash
-uv run --locked python -m utils.new_experiment experiments/clip-check --sample 3-25020 --split official_train
+uv run --locked python -m utils.experiment.new_experiment experiments/clip-check --sample 3-25020 --split official_train
 uv run --locked atsr-inputs --experiment experiments/clip-check/experiment.yaml
 uv run --locked atsr-predict --experiment experiments/clip-check/experiment.yaml --run-name first
 ```
@@ -11,7 +11,7 @@ uv run --locked atsr-predict --experiment experiments/clip-check/experiment.yaml
 | YAML 字段 | 作用 |
 |---|---|
 | project_root、dataset、repair、recognizers | 相对 experiment.yaml 指定项目根、数据配置、冻结修复配置和识别器配置。权重与网络路径从项目根解析。 |
-| split、samples | 指定官方划分和有序片段 ID。模型使用同一行序。 |
+| split、samples | 省略 samples 时读取整划分；显式列表按给定顺序读取，各条件及模型共用行序。 |
 | conditions | 每项包含独立 id、整数 seed、operations。相同条件和种子在同片段上复现同一输入。 |
 | methods、model_controls | input 直接识别共享观测，repaired 识别正式修复坐标。MP-GCN 可加 repaired_rmfm，使用剩余缺失掩码屏蔽派生特征。 |
 | debug、keep_features | temporary 和 after_offsets 分别列出要保存的片段 ID，空列表表示关闭。keep_features 控制原生识别特征的保存。 |
@@ -50,3 +50,33 @@ uv run --locked atsr-score experiments/clip-check/workdir/first --labels experim
 选择坐标指标时，每个条件的 `missing_sampling` 记录配置的缺失模式和设定比例。各坐标组的 `actual_missing_pct` 等于人工缺失位置数（`missing_positions`）除以扰动前有效观测位置数（`original_observed_positions`）再乘以 100。多个片段先合计点数，分母为零时记为 `null`。
 
 `results/first.json` 记录来源运行、输入版本与封存指纹。Top-1 以全部评分片段为分母。MPCA 对八类分别计算召回率再平均，类别缺席时记为 null 并列出实际类别数。混淆矩阵按真实类别分行，配对翻转按同一模型、条件和有序样本计数。坐标统计按 input 和 repaired 分列。repaired_rmfm 与 repaired 共用正式修复坐标。input 单独运行时保留受扰坐标，恢复数和修改量均为零。坐标统计覆盖全部人工偏移点，包括未检出点；缺失恢复同时报告人工缺失总数、恢复率和已恢复点平均像素误差。背景修改率以受扰输入中仍有观测且未注入偏移的位置为分母。
+
+
+## 整划分与坐标实验
+
+`python -m utils.experiment.new_experiment experiments/train-check --split official_train` 建立整划分模板。Volleyball 依配置的视频顺序，按标注中的片段号数值排序。准备时报告样本数，缺件会列出应有数量、样本和路径。整划分的有序清单保存在 `workdir/inputs/rosters/`，每个条件的 manifest 都保存实际顺序。预测从共享产物重载，无需打开标注。
+
+先与 Codex 确认数据集、划分或子集、条件、种子、骨架、识别器和指标，再将选择写入实验 YAML。例如确认比较原样与 5%、10%、20% 逐点缺失对坐标的影响，可采用以下配置。依次运行 `atsr-inputs`、`atsr-predict` 和 `atsr-score workdir/<运行名>`，评分路径从实验目录解析。
+
+```yaml
+conditions:
+  - {id: original, seed: 42, operations: {}}
+  - {id: missing05, seed: 42, operations: {missing: {mode: point, percent: 5}}}
+  - {id: missing10, seed: 42, operations: {missing: {mode: point, percent: 10}}}
+  - {id: missing20, seed: 42, operations: {missing: {mode: point, percent: 20}}}
+methods: [input, repaired]
+recognizers: []
+metrics: [coordinates]
+```
+
+## 接入其他数据集
+
+在数据集包的 `[project.entry-points."atsr.readers"]` 中将 YAML 的 `adapter` 名登记为 `"包.模块:读取器类"`，安装在执行三个命令的同一环境中。构造函数接受实验对象。实现下列三个方法，示例见[仅含姿态的测试读取器](../tests/fixture_reader.py)。
+
+| 方法 | 读取器的职责 |
+|---|---|
+| `samples(split, selected)` | 核对划分归属、所需文件，返回非空、有序、唯一的原始样本 ID。selected 为 None 时枚举整个划分。ID 须能作为单个文件名使用。 |
+| `read(sample)` | 返回 [Clip](../utils/readers/clip.py)，含真实有序帧号、时间锚点、固定人物/轨迹顺序及二维姿态。可选字段包括逐点观测掩码、人物占用、关节类型、逐帧球坐标和人物框。 |
+| `source_hashes(sample)` | 提供与 Clip.sources 相同的源文件指纹，用于重跑时核对。 |
+
+在数据 YAML 的 fields 中声明实际字段。按帧偏移配置读取器的真实帧窗。可用 COCO17 原序，或在 joint_names 中依原生顺序给出关节英文名称。准备时依据名称统一关节顺序，缺少部位或肩髋映射会报告具体条件。模型取帧依据已保存的锚点、帧号及人物顺序。MP-GCN 需要球；COMPOSER 另需关节类型及人物框。正式坐标、调试中间骨架、评分参考及人工注入掩码分别保存。

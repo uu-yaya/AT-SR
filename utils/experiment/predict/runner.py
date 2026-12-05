@@ -7,62 +7,20 @@ import numpy as np
 import torch
 
 from atsr.access import install_blind_guard
-from atsr.recognizers.profiles import artifact, digest, resource
-from atsr.recognizers.registry import RECOGNIZERS
-from .io import bits, now, observed, save
-from .config import Experiment
-from .volleyball import indices
-from .inputs import check_manifest, load_clip, location
+from atsr.recognizers.profiles import digest, resource
+from .predict import Recognizer
+from .skeletons import coordinate_stages
+from utils.io import bits, now, save
+from ..config import Experiment
+from ..inputs.build import check_manifest, load_clip, location, resolve_prepared_samples
 import re
 import yaml
-
-
-class Recognizer:
-    def __init__(self, exp, spec):
-        self.spec = spec
-        self.source = artifact(exp.root, spec, "weight")
-        self.adapter = RECOGNIZERS[spec["adapter"]](exp.root, spec)
-        self.device = self.adapter.device
-        self.class_indices = indices(spec["classes"], exp.dataset["classes"])
-
-    def select(self, clip):
-        times = clip.select(self.spec)
-        self.adapter.check_frames(clip.frames, clip.frames[times])
-        return times, indices(clip.persons, self.adapter.person_ids)
-
-    def predict(self, clip, xy, remaining, times, people):
-        crop = xy[times][:, people]
-        ball = clip.ball[times]
-        mask = remaining[times][:, people] if remaining is not None else None
-        inputs_needed = self.spec["requires"]
-        if "boxes" in inputs_needed and clip.boxes is None:
-            raise ValueError("The shared input lacks aligned COMPOSER person boxes")
-        scores, inputs = self.adapter.predict(
-            crop,
-            ball,
-            remaining=mask,
-            joint_types=clip.joint_types[times][:, people] if "joint_types" in inputs_needed else None,
-            boxes=clip.boxes[times][:, people] if "boxes" in inputs_needed else None,
-        )
-        return scores[self.class_indices], dict(zip(self.spec["features"], inputs, strict=True))
-
-
-def coordinate_stages(exp, clip):
-    raw = clip.xy
-    obs = observed(raw)
-    occupied = obs.any(axis=(0, 2))
-    arrays = dict(input=raw, observed=obs, occupied=occupied, frames=clip.frames, persons=clip.persons)
-    if not exp.uses_repair:
-        arrays["remaining"] = occupied[None, :, None] & ~obs
-        return arrays, {}
-    result = exp.repair_window(raw, observed=obs, occupied=occupied)
-    arrays.update(repaired=result.coordinates, remaining=result.M_remain, recovered=result.missing_recovered)
-    return arrays, {"temporary": result.pad.temporary, "after_offsets": result.after_offsets}
 
 
 def run(config, run_name, only=None):
     install_blind_guard()
     exp = Experiment.read(config, only)
+    resolve_prepared_samples(exp)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_name) or run_name == "inputs":
         raise ValueError("Use a distinct run name within this experiment")
     out = exp.directory / "workdir" / run_name
@@ -72,10 +30,21 @@ def run(config, run_name, only=None):
         for condition in exp.spec["conditions"]:
             folder = location(exp, condition)
             versions[condition["id"]] = (folder, check_manifest(exp, condition, folder))
+        for version, (_, manifest) in versions.items():
+            for sample, record in manifest["files"].items():
+                for profile in exp.models:
+                    missing = set(profile["requires"]).difference(record["fields"])
+                    if missing:
+                        raise ValueError(
+                            f"{version}/{sample}: {profile['id']} requires missing fields {sorted(missing)}"
+                        )
         models = [Recognizer(exp, spec) for spec in exp.models]
         implementation = {}
         for package, names in (
-            ("utils", ("config.py", "volleyball.py", "inputs.py", "runner.py")),
+            ("utils.experiment", ("config.py",)),
+            ("utils.readers", ("registry.py", "volleyball.py", "clip.py", "anatomy.py")),
+            ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py")),
+            ("utils.experiment.predict", ("runner.py", "skeletons.py", "predict.py")),
             ("atsr", ("pipeline.py", "recognition.py")),
             ("atsr.recognizers", ("profiles.py", "mpgcn.py", "composer.py", "registry.py")),
         ):
@@ -102,8 +71,10 @@ def run(config, run_name, only=None):
             implementation_sha256=implementation,
             recognizers=[
                 dict(
-                    profile=m.spec, actual_weight_sha256=digest(m.source),
-                    device=m.device, person_ids=list(m.adapter.person_ids),
+                    profile=m.spec,
+                    actual_weight_sha256=digest(m.source),
+                    device=m.device,
+                    person_ids=list(m.adapter.person_ids),
                 )
                 for m in models
             ],
@@ -116,7 +87,10 @@ def run(config, run_name, only=None):
         effective.write_text(
             yaml.safe_dump(
                 dict(
-                    experiment=exp.spec, dataset=exp.dataset, repair=exp.repair, recognizers=list(exp.models)
+                    experiment=exp.spec,
+                    dataset=exp.dataset,
+                    repair=exp.repair,
+                    recognizers=list(exp.models),
                 ),
                 sort_keys=False,
             )
@@ -152,6 +126,7 @@ def run(config, run_name, only=None):
                         sample=sample_id,
                         version=version,
                         coordinate_sha256=hashes,
+                        anchor=clip.anchor,
                         frames=clip.frames.tolist(),
                         persons=clip.persons.tolist(),
                         repairs=int(exp.uses_repair),
@@ -195,9 +170,11 @@ def run(config, run_name, only=None):
                                 prediction=int(scores.argmax()),
                             )
                         )
-        save(out / "predictions.json", dict(classes=exp.dataset["classes"], rows=rows))
+        save(out / "predictions.json", dict(classes=exp.dataset.get("classes", []), rows=rows))
         save(out / "run.json", receipt)
-        (out / "run.log").write_text(f"{receipt['started']} start\n{now()} sealed {len(rows)} predictions\n")
+        (out / "run.log").write_text(
+            f"{receipt['started']} start\n{now()} sealed {len(rows)} predictions\n"
+        )
         for name in ("predictions.json", "run.json", "effective.yaml", "run.log"):
             files[name] = digest(out / name)
         save(out / "predictions_frozen.json", dict(files=files, rows=len(rows), finished=now()))

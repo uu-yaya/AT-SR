@@ -24,15 +24,15 @@ dependencies = [
 mpgcn = "mpgcn.cli:main"
 atsr-repair = "atsr.__main__:main"
 atsr-predict = "atsr.recognition:main"
-atsr-inputs = "utils.inputs:main"
-atsr-score = "utils.score:main"
+atsr-inputs = "utils.experiment.inputs.build:main"
+atsr-score = "utils.experiment.scoring.score:main"
 
 [build-system]
 requires = ["setuptools>=74", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["atsr_recognizer_configs", "atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.recognizers", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "utils", "utils.perturbations"]
+packages = ["atsr_recognizer_configs", "atsr", "atsr.msfe", "atsr.ofmr", "atsr.pad", "atsr.recognizers", "atsr.resources", "atsr.resources.volleyball", "atsr.sor", "mpgcn", "mpgcn.dataset", "mpgcn.dataset.atsr_feeders", "mpgcn.model", "mpgcn.model.MPGCN", "mpgcn.reader", "mpgcn.scheduler", "utils", "utils.experiment", "utils.experiment.inputs", "utils.experiment.predict", "utils.experiment.scoring", "utils.prepare", "utils.prepare.composer", "utils.prepare.mpgcn", "utils.prepare.volleyball", "utils.readers"]
 [tool.setuptools.package-dir]
 mpgcn = "models/mpgcn"
 atsr_recognizer_configs = "config/recognizers"

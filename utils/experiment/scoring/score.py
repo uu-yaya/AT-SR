@@ -2,7 +2,8 @@
 
 import argparse
 import csv
-from itertools import groupby, product
+from collections import defaultdict
+from itertools import product
 from pathlib import Path
 from uuid import uuid4
 from tempfile import TemporaryDirectory
@@ -13,31 +14,51 @@ import yaml
 import numpy as np
 
 from atsr.recognizers.profiles import digest, verify
-from .config import frame_offsets
-from .io import bits, observed, read, save, verify_files
-from .metrics import measures, paired
+from ..config import frame_offsets
+from utils.io import bits, read, save, verify_files
+from .coordinates import coordinate_metrics
+from .recognition import measures, paired
 
 
 def verify_coordinate_bindings(run, setup, rows, inputs):
     models = {model["profile"]["id"]: model for model in setup["recognizers"]}
     dataset = setup["dataset"]
-    grouped = groupby(rows, key=lambda row: (row["sample"], row["version"]))
-    for ((sample, version), predictions), record in zip(grouped, setup["shared"], strict=True):
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["sample"], row["version"]].append(row)
+    spec = setup["experiment"]
+    cases = product(spec["samples"], [c["id"] for c in spec["conditions"]])
+    for (sample, version), record in zip(cases, setup["shared"], strict=True):
+        predictions = grouped[sample, version]
         error = f"Invalid coordinate binding for {sample}/{version}"
         if (record["sample"], record["version"]) != (sample, version):
             raise ValueError(error)
         folder, manifest = inputs[version]
         source = folder / (sample + ".npz")
         verify(source, manifest["files"][sample]["observable"])
-        anchor = int(sample.split("-")[1])
-        frames = [anchor + offset for offset in frame_offsets(dataset)]
-        persons = dataset["person_ids"]
-        with (np.load(source, allow_pickle=False) as shared,
-              np.load(run / sample / version / "coordinates.npz", allow_pickle=False) as coords):
+        with (
+            np.load(source, allow_pickle=False) as shared,
+            np.load(run / sample / version / "coordinates.npz", allow_pickle=False) as coords,
+        ):
             xy = shared["xy"]
+            frames, persons = shared["frames"].tolist(), shared["persons"].tolist()
+            if "anchor" in shared:
+                anchor = int(shared["anchor"])
+                if record["anchor"] != anchor:
+                    raise ValueError(f"{error}: anchor")
+            else:
+                # Pre-migration receipts stored the native frame window and its configured offsets.
+                anchor = frames[0] - frame_offsets(dataset)[0]
+
             for key, expected_ids in (("frames", frames), ("persons", persons)):
-                if (record[key] != expected_ids or not np.array_equal(coords[key], expected_ids)
-                        or not np.array_equal(shared[key], expected_ids)):
+                if (
+                    record[key] != expected_ids
+                    or not np.array_equal(coords[key], expected_ids)
+                    or not np.array_equal(shared[key], expected_ids)
+                ):
+                    raise ValueError(f"{error}: {key}")
+            for key in ("observed", "occupied"):
+                if key in shared and not np.array_equal(coords[key], shared[key]):
                     raise ValueError(f"{error}: {key}")
             hashes = {}
             for arm in ("input", "repaired"):
@@ -46,6 +67,11 @@ def verify_coordinate_bindings(run, setup, rows, inputs):
                     if values.shape != xy.shape:
                         raise ValueError(f"{error}: {arm} shape")
                     hashes[arm] = bits(values)
+            expected_arms = {"input", *spec["methods"]}
+            if any(spec.get("model_controls", {}).get(m["profile"]["adapter"]) for m in models.values()):
+                expected_arms.add("repaired")
+            if set(hashes) != expected_arms:
+                raise ValueError(f"{error}: sealed skeleton inventory")
             if hashes != record["coordinate_sha256"] or hashes.get("input") != bits(xy):
                 raise ValueError(f"{error}: run or shared input digest")
         for row in predictions:
@@ -54,8 +80,12 @@ def verify_coordinate_bindings(run, setup, rows, inputs):
             # Both adapters in older receipts used the native ascending Volleyball slot order.
             model_persons = model.get("person_ids", sorted(persons))
             arm = "input" if row["method"] == "input" else "repaired"
-            if (row["frames"] != model_frames or row["persons"] != model_persons
-                    or arm not in hashes or row["coordinate_sha256"] != hashes[arm]):
+            if (
+                row["frames"] != model_frames
+                or row["persons"] != model_persons
+                or arm not in hashes
+                or row["coordinate_sha256"] != hashes[arm]
+            ):
                 raise ValueError(f"{error}: prediction {row['model']}/{row['method']}")
 
 
@@ -96,7 +126,7 @@ def validate(run):
     keys = [(r["sample"], r["version"], r["model"], r["method"]) for r in pred["rows"]]
     if keys != expected or len(set(keys)) != len(keys) or len(keys) != seal["rows"]:
         raise ValueError("Incomplete or misordered prediction matrix")
-    if pred["classes"] != setup["dataset"]["classes"]:
+    if pred["classes"] != setup["dataset"].get("classes", []):
         raise ValueError("Different class order")
     for row in pred["rows"]:
         logits = np.asarray(row["logits"])
@@ -132,53 +162,6 @@ def validate(run):
     return setup, pred, inputs
 
 
-def coordinate_metrics(run, samples, version, folder, manifest, arm):
-    n_offset = n_missing = n_recovered = n_background = n_modified = 0
-    n_original_observed = 0
-    before_error = after_error = recovered_error = 0.0
-    for sample in samples:
-        meta = manifest["files"][sample]
-        truth = folder / "evaluation_only" / (sample + ".npz")
-        verify(truth, meta["truth"])
-        with (
-            np.load(truth, allow_pickle=False) as labels,
-            np.load(run / sample / version / "coordinates.npz", allow_pickle=False) as coord,
-        ):
-            ref, offset, missing = labels["reference"], labels["offset"], labels["missing"]
-            raw, final = coord["input"], coord[arm]
-            if arm == "input":
-                recovered = np.zeros_like(missing)
-            elif "recovered" in coord:
-                recovered = missing & coord["recovered"]
-            else:
-                # Earlier sealed bundles retained occupancy and remaining-missing masks.
-                recovered = missing & coord["occupied"][None, :, None] & ~coord["remaining"]
-            background = observed(raw) & ~offset
-            n_offset += int(offset.sum())
-            before_error += float(np.linalg.norm(raw[offset] - ref[offset], axis=-1).sum())
-            after_error += float(np.linalg.norm(final[offset] - ref[offset], axis=-1).sum())
-            n_missing += int(missing.sum())
-            n_original_observed += int(observed(ref).sum())
-            n_recovered += int(recovered.sum())
-            recovered_error += float(np.linalg.norm(final[recovered] - ref[recovered], axis=-1).sum())
-            n_background += int(background.sum())
-            n_modified += int((np.any(final != raw, axis=-1) & background).sum())
-    return dict(
-        offset_positions=n_offset,
-        offset_before_mean_px=before_error / n_offset if n_offset else None,
-        offset_after_mean_px=after_error / n_offset if n_offset else None,
-        missing_positions=n_missing,
-        original_observed_positions=n_original_observed,
-        actual_missing_pct=100 * n_missing / n_original_observed if n_original_observed else None,
-        recovered=n_recovered,
-        recovery_rate=n_recovered / n_missing if n_missing else None,
-        recovered_mean_px=recovered_error / n_recovered if n_recovered else None,
-        background_observations=n_background,
-        background_changed=n_modified,
-        background_change_rate=n_modified / n_background if n_background else None,
-    )
-
-
 def score(run, labels_path=None):
     run = Path(run).resolve()
     if run.parent.name != "workdir" or not run.is_dir():
@@ -210,12 +193,15 @@ def score(run, labels_path=None):
         for version, (folder, manifest) in inputs.items():
             entry = dict(version=version, identity=manifest["identity"], models={})
             if "coordinates" in metrics:
-                entry["missing_sampling"] = manifest["request"]["condition"].get("operations", {}).get("missing")
-                coordinate_arms = {
-                    "input" if row["method"] == "input" else "repaired"
-                    for row in pred["rows"]
-                    if row["version"] == version
-                }
+                entry["missing_sampling"] = (
+                    manifest["request"]["condition"].get("operations", {}).get("missing")
+                )
+                coordinate_arms = set(spec["methods"])
+                if any(
+                    spec.get("model_controls", {}).get(m["profile"]["adapter"])
+                    for m in setup["recognizers"]
+                ):
+                    coordinate_arms.add("repaired")
                 entry["coordinates"] = {
                     arm: coordinate_metrics(run, samples, version, folder, manifest, arm)
                     for arm in sorted(coordinate_arms)

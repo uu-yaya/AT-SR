@@ -7,8 +7,7 @@ from pathlib import Path
 import subprocess
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "models/mpgcn"
+
 
 FEEDER_SELECTION = b'''    feeder = data_args['feeder']
     preprocessing = kwargs.pop("pose_preprocessing", "official")
@@ -29,11 +28,12 @@ def adapted(name, raw):
     return raw
 
 
-def prepare(checkout=None):
-    meta = json.loads((DEST / "upstream.json").read_bytes())
+def prepare(project, checkout=None):
+    destination = project.resolve() / "models/mpgcn"
+    meta = json.loads((destination / "upstream.json").read_bytes())
     with TemporaryDirectory() as temp:
         for name, entry in meta["files"].items():
-            path = DEST / name
+            path = destination / name
             if path.exists():
                 if hashlib.sha256(path.read_bytes()).hexdigest() != entry["installed_sha256"]:
                     raise ValueError(f"Existing source differs: {path}")
@@ -60,4 +60,6 @@ def prepare(checkout=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, help="existing Git checkout containing the upstream commit")
-    print(f"Verified {prepare(parser.parse_args().checkout)} MP-GCN files")
+    parser.add_argument("--project", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    print(f"Verified {prepare(args.project, args.checkout)} MP-GCN files")

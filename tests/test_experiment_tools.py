@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from utils.inputs import perturb
+from utils.experiment.inputs.build import perturb
 
 
 class ExperimentInputTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class InputBindingTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace
         from unittest.mock import patch
-        from utils.inputs import prepare, location
+        from utils.experiment.inputs.build import prepare, location
 
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -46,6 +46,9 @@ class InputBindingTests(unittest.TestCase):
                              boxes_file="boxes.pkl", frame_offsets=[-10, 10], person_ids=list(range(12)),
                              ball_frame_count=41, ball_first_offset=-20),
             )
+            (root / "videos/3").mkdir(parents=True)
+            (root / "videos/3/annotations.txt").write_text("25020.jpg label\n")
+            exp.dataset.update(adapter="volleyball_hrnet", layout="COCO17", splits={"train": [3]}, fields=["ball_xy"])
             prepare(exp)
             folder = location(exp, condition)
             with patch("numpy.savez_compressed", side_effect=AssertionError("Input was rebuilt")):
@@ -62,7 +65,7 @@ class InputBindingTests(unittest.TestCase):
     def test_input_identity_ignores_method_but_binds_order_seed_and_condition(self):
         from pathlib import Path
         from types import SimpleNamespace
-        from utils.inputs import location
+        from utils.experiment.inputs.build import location
 
         exp = SimpleNamespace(
             dataset={"units": "pixels"},
@@ -95,7 +98,7 @@ class SealedScoringTests(unittest.TestCase):
         from pathlib import Path
         import yaml
         from utils.io import save, sha
-        from utils.score import score
+        from utils.experiment.scoring.score import score
 
         with tempfile.TemporaryDirectory() as temp:
             run = Path(temp) / "workdir" / "trial"
@@ -144,7 +147,7 @@ class RecoveryCoverageTests(unittest.TestCase):
         from pathlib import Path
         from atsr import repair_window
         from utils.io import sha
-        from utils.score import coordinate_metrics
+        from utils.experiment.scoring.coordinates import coordinate_metrics
 
         ref = np.ones((20, 12, 17, 2))
         ref[:, -1] = 0  # This slot was empty before the experiment.
@@ -187,8 +190,8 @@ class ArmIdentityTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         import yaml
-        from utils.new_experiment import create
-        from utils.config import Experiment
+        from utils.experiment.new_experiment import create
+        from utils.experiment.config import Experiment
 
         with tempfile.TemporaryDirectory() as tmp:
             path = create(Path(tmp) / "e", Path(__file__).resolve().parents[1], "3-25020", "official_train")

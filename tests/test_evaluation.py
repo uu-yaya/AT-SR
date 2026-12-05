@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from utils.metrics import measures
+from utils.experiment.scoring.recognition import measures
 
 
 class SharedEvaluationTests(unittest.TestCase):
@@ -14,8 +14,8 @@ class SharedEvaluationTests(unittest.TestCase):
         env.pop("ATSR_EVAL_RUN", None)
         probe = (
             "import sys\n"
-            "from utils import io, metrics\n"
-            "from utils.perturbations import generate_mask, ordered_positions\n"
+            "from utils import io\n"
+            "from utils.experiment.inputs.missing import generate_mask\nfrom utils.experiment.inputs.offset import ordered_positions\n"
             "assert 'experiments.f1' not in sys.modules\n"
         )
         subprocess.run([sys.executable, "-c", probe], env=env, check=True)

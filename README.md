@@ -6,13 +6,13 @@
 
 ## 从真实片段开始
 
-在项目根目录准备模型。MP-GCN 的固定第 50 轮权重需按权重说明单独放置。COMPOSER 准备工具同时获取这个片段的人体、球和人物框。完整数据另见数据指南。[权重来源](weights/README.md) · [数据准备](data/README.md)
+在项目根目录准备模型。MP-GCN 的固定第 50 轮权重需按权重说明单独放置。人体、球和人物框均从已准备的 Volleyball 原包读取。COMPOSER 准备命令校验或获取作者源码、配置和权重。[权重来源](weights/README.md) · [数据准备](data/README.md)
 
 ```bash
-python3 utils/prepare_mpgcn_source.py
+python3 -m utils.prepare.mpgcn.prepare_source
 uv sync --locked
-uv run --locked python -m utils.prepare_composer_assets
-uv run --locked python -m utils.new_experiment experiments/clip-check --sample 3-25020 --split official_train
+uv run --locked python -m utils.prepare.composer.prepare_model
+uv run --locked python -m utils.experiment.new_experiment experiments/clip-check --sample 3-25020 --split official_train
 uv run --locked atsr-inputs --experiment experiments/clip-check/experiment.yaml
 uv run --locked atsr-predict --experiment experiments/clip-check/experiment.yaml --run-name first
 ```
@@ -25,6 +25,10 @@ uv run --locked atsr-predict --experiment experiments/clip-check/experiment.yaml
 uv run --locked python -c 'import numpy as np; from pathlib import Path; p=next(Path("experiments/clip-check/workdir/inputs").glob("original-*/3-25020.npz")); np.save("experiments/clip-check/workdir/human.npy",np.load(p)["xy"])'
 uv run --locked atsr-repair experiments/clip-check/workdir/human.npy experiments/clip-check/workdir/repair.npz
 ```
+
+## 按研究问题选择实验
+
+新模板只包含 `original`。省略 `--sample` 可建立整划分模板，保留 `samples` 列表可按指定顺序运行子集。只评价坐标时，设置 `recognizers: []`、`methods: [input, repaired]`、`metrics: [coordinates]`。输入准备、预测封存之后执行 `atsr-score experiments/clip-check/workdir/first` 即可得到两组坐标指标。识别指标所需标签、四种条件的配置示例与读取器接入契约见[实验指南](experiments/README.md)。
 
 ## 代码与数据
 
