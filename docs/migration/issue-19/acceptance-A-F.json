@@ -1,0 +1,518 @@
+{
+  "A": {
+    "calibration_sha256": "0c45b30586e440cfac39d2cc984392001039b8ba9766e5eec1a587bdfbc6c4fd",
+    "draw": 1,
+    "master_seed": 27001,
+    "roster_sha256": "68c3bb9a50eebf2f9c69651d3e4e56a70eebf5fefd4ffa8f7f226def4393894f",
+    "sample": "3-25020",
+    "truth_sha256": "0218caecc747bc79cae5745672dc5f151aba790ba1025463aa4f0bcd344ceb64",
+    "versions": {
+      "P4_s1": {
+        "differences": {
+          "direction": 0,
+          "missing": 0,
+          "offset": 0,
+          "xy": 0
+        },
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "input_identity": "d210cd2aa6295f643a13e4f7ddb21eebb88dcd039edcc4039c52fc8ae4e63217",
+        "missing": 0,
+        "observable": {
+          "fields": [
+            "human_xy",
+            "frame_ids",
+            "person_ids",
+            "observed",
+            "occupied",
+            "joint_types",
+            "ball_xy",
+            "boxes"
+          ],
+          "injection": {
+            "available_positions": 2784,
+            "available_positions_per_slot": [
+              220,
+              227,
+              222,
+              245,
+              213,
+              243,
+              253,
+              226,
+              248,
+              244,
+              244,
+              199
+            ],
+            "excluded_scale_slots": [],
+            "scale_px": [
+              37.18400314345807,
+              37.56623053955613,
+              24.08875327522602,
+              36.02314349664694,
+              28.991906720422996,
+              18.35113865574057,
+              28.866768423646988,
+              28.164936183875092,
+              37.10315488342994,
+              35.49146297809179,
+              25.779690307360212,
+              26.28271455671733
+            ],
+            "target_denominator": 3264,
+            "valid_scale_frames": [
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20
+            ]
+          },
+          "observable": "8c310c08496605dc1a636748951de455b4efddf0f25f935b61d7ccf3a5cfe3a7",
+          "sources": {
+            "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+            "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+            "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+          },
+          "truth": "283479a62d2702f30c7698798cc817fcce5adf8ccacaa732a9b2506d16c8e5e1"
+        },
+        "offset": 163,
+        "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+        "xy_sha256": "50880a86679a62c7cc8d19779c4db949b47a8fcec18ebe2415d01eec45fd5854"
+      },
+      "P5_s1": {
+        "differences": {
+          "direction": 0,
+          "missing": 0,
+          "offset": 0,
+          "xy": 0
+        },
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "input_identity": "a7d00ca3dc2668c12ee6b6cc99e81439134cd35d1991c2d7958c47ffb657478f",
+        "missing": 412,
+        "observable": {
+          "fields": [
+            "human_xy",
+            "frame_ids",
+            "person_ids",
+            "observed",
+            "occupied",
+            "joint_types",
+            "ball_xy",
+            "boxes"
+          ],
+          "injection": {
+            "available_positions": 2784,
+            "available_positions_per_slot": [
+              220,
+              227,
+              222,
+              245,
+              213,
+              243,
+              253,
+              226,
+              248,
+              244,
+              244,
+              199
+            ],
+            "excluded_scale_slots": [],
+            "scale_px": [
+              37.18400314345807,
+              37.56623053955613,
+              24.08875327522602,
+              36.02314349664694,
+              28.991906720422996,
+              18.35113865574057,
+              28.866768423646988,
+              28.164936183875092,
+              37.10315488342994,
+              35.49146297809179,
+              25.779690307360212,
+              26.28271455671733
+            ],
+            "target_denominator": 3264,
+            "valid_scale_frames": [
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20
+            ]
+          },
+          "observable": "6964d5f2a12a177e24e5543b4a3e59a961c5bf40de3f551ef2c1117f3b7ca286",
+          "sources": {
+            "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+            "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+            "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+          },
+          "truth": "f7182fdea621e190b7c9e3cd201cf0afc3147c51d8bbdfb46c429ac14401b39c"
+        },
+        "offset": 163,
+        "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+        "xy_sha256": "85e81b75d57b1d196190a7aabfd66532c75af79d7381d0661eb5ebf43008af12"
+      },
+      "P6_s1": {
+        "differences": {
+          "direction": 0,
+          "missing": 0,
+          "offset": 0,
+          "xy": 0
+        },
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "input_identity": "981146c4a160b11f0cff61acfd52544afa22ee50f63fd2d91a2b2c91adc0c142",
+        "missing": 200,
+        "observable": {
+          "fields": [
+            "human_xy",
+            "frame_ids",
+            "person_ids",
+            "observed",
+            "occupied",
+            "joint_types",
+            "ball_xy",
+            "boxes"
+          ],
+          "injection": {
+            "available_positions": 2784,
+            "available_positions_per_slot": [
+              220,
+              227,
+              222,
+              245,
+              213,
+              243,
+              253,
+              226,
+              248,
+              244,
+              244,
+              199
+            ],
+            "excluded_scale_slots": [],
+            "scale_px": [
+              37.18400314345807,
+              37.56623053955613,
+              24.08875327522602,
+              36.02314349664694,
+              28.991906720422996,
+              18.35113865574057,
+              28.866768423646988,
+              28.164936183875092,
+              37.10315488342994,
+              35.49146297809179,
+              25.779690307360212,
+              26.28271455671733
+            ],
+            "target_denominator": 3264,
+            "valid_scale_frames": [
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              20
+            ]
+          },
+          "observable": "d73656590e4dbd7b7d6d5ec7e1b8793e19f1d4449d45a2a1189ec9d4831f37c4",
+          "sources": {
+            "ball": "0edd5aad5e9ff95237d708d6a849e2da76c40dc913c3ac60a4bacf3851f71c01",
+            "pose": "73e307a49e0fdda974f90b9cb233f1b33429b0453b0874a89025a48fbb72e088",
+            "tracks": "0194e5923546a1d9c0c5bd50c702c565a73cccfda9c17f04f862b420bbf73578"
+          },
+          "truth": "b80ebdc7d935fa035896679828f18078c1446dd3cd262483f0e8986f96e7b8a5"
+        },
+        "offset": 163,
+        "raw_sha256": "35ddf9cb3e2ebee9437a0b83ecd27a05a5a93b298095834a787250666f4486cb",
+        "xy_sha256": "83208b77c58008effdabc9580f6bcb299cddd40d9652225ad8e22eb686a441a6"
+      }
+    }
+  },
+  "B": {
+    "draws": {
+      "P4_s1": {
+        "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+        "missing": "9d4e9038bfe86a9c97688e56ccd91c848bbef20d631a7cce970645162bd478ef",
+        "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+      },
+      "P4_s2": {
+        "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+        "missing": "9d4e9038bfe86a9c97688e56ccd91c848bbef20d631a7cce970645162bd478ef",
+        "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+      },
+      "P5_s1": {
+        "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+        "missing": "1ddad106bab922b0e9bad680ba579f683fb46092d411ad0aace0762cdd86197f",
+        "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+      },
+      "P5_s2": {
+        "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+        "missing": "387c86123bd8c016d4feda91c70a2fce94679369b171e2033c531490100dce4e",
+        "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+      },
+      "P6_s1": {
+        "direction": "93b08d0432246362c147d49c4a308a54feead71f89147d56f9e3114526adf1e5",
+        "missing": "23f1d7fa934ea57b6858c3572150992b82ea0844a0b27d863487326d325b9052",
+        "offset": "44620000bd50e583864745de4aaff6cc747a449f0ecfb5b68585a1c960d8bf90"
+      },
+      "P6_s2": {
+        "direction": "b8fe188e4bc2badcb42bd7ed36a1a94d062c751d4bc4de66749c00ac78bd0939",
+        "missing": "89090359e4b33261fedc6af321ab0e5e30eb832cfd8298f2e1c0d33601a9a20d",
+        "offset": "256127e2653c5bd0a31a24bc9b532e7ad66e356a9b57eb08ff0cc1931bdbb2ae"
+      }
+    },
+    "fresh_reversed_ids_equal": true,
+    "insufficient": "ValueError: 3-25020/P5_s1 (weighted) draw 1: target 163, common positions 0: slots [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] lost their last observation; the reader must provide explicit occupancy"
+  },
+  "C": {
+    "archive_sha256": "946f00703ea945431bea30cdd65e6f6ae1c47587e7f3e3526ed44f041ab4b9e0",
+    "comparisons": [
+      {
+        "baseline": "input",
+        "both_correct": 0,
+        "both_wrong": 0,
+        "candidate": "repaired_rmfm",
+        "correct_to_wrong": 0,
+        "net_correct": 1,
+        "prediction_changed": 1,
+        "prediction_unchanged": 0,
+        "wrong_to_correct": 1,
+        "wrong_to_different_wrong": 0
+      },
+      {
+        "baseline": "repaired",
+        "both_correct": 0,
+        "both_wrong": 0,
+        "candidate": "repaired_rmfm",
+        "correct_to_wrong": 0,
+        "net_correct": 1,
+        "prediction_changed": 1,
+        "prediction_unchanged": 0,
+        "wrong_to_correct": 1,
+        "wrong_to_different_wrong": 0
+      },
+      {
+        "baseline": "input",
+        "both_correct": 0,
+        "both_wrong": 1,
+        "candidate": "repaired",
+        "correct_to_wrong": 0,
+        "net_correct": 0,
+        "prediction_changed": 0,
+        "prediction_unchanged": 1,
+        "wrong_to_correct": 0,
+        "wrong_to_different_wrong": 0
+      }
+    ],
+    "label": "r_set",
+    "missing_side": "ValueError: Incomplete or misordered prediction matrix (sample/version/model/method): missing=[('3-81940', 'wrist', 'mpgcn_epoch50', 'repaired_rmfm')], unexpected=[]",
+    "model": "mpgcn_epoch50",
+    "predictions": {
+      "input": 6,
+      "repaired": 6,
+      "repaired_rmfm": 0
+    },
+    "raw_sha256": "e87f6515fded3f6d2e2514234f1c16344a9ff5c2d7923f80cfd73a0d3b99f001",
+    "remaining": 240,
+    "sample": "3-81940",
+    "seal_sha256": "f91cccacd1bedb97411a3cc7897f50e1de532cd875411f17a179dadb5eeaff1d",
+    "unsupported": "ValueError: composer_original: invalid or unavailable comparison ('input', 'repaired_rmfm'), available ['input', 'repaired']",
+    "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+  },
+  "D": {
+    "diagnostic": "ValueError: 3-25020/P5_s1: unchanged marked offset at (2, 0, 7)",
+    "forged_archive_sha256": "bd99f0d11ff73ff3366d048535dafd702e2d967268465e02a3702fce446a0b65",
+    "published_manifest_count": 1,
+    "rejected_at": [
+      2,
+      0,
+      7
+    ],
+    "valid_archive_sha256": "269250b95bbeabc03224eefaa0ca6723abdb350014ce14d2dc77c4c54ee28fef"
+  },
+  "E": {
+    "changed_missing_rule": {
+      "P4_s1": "bc20faeb8e6a7c6f54d36bf91d81000d83e69c6766d3de9a0d918722e66c36ad",
+      "P5_s1": "acc82ca2d76c92b5a404406ee4ac7b36211cce64b5302c54362ba0098554ac1d",
+      "P6_s1": "eecac585020dd84fb015fee4d1bb6082278f61085c24df6c2162b3dbbd7e838f"
+    },
+    "independent_coordinate_score": true,
+    "old_manifests_intact": true,
+    "original": {
+      "P4_s1": "d210cd2aa6295f643a13e4f7ddb21eebb88dcd039edcc4039c52fc8ae4e63217",
+      "P5_s1": "a7d00ca3dc2668c12ee6b6cc99e81439134cd35d1991c2d7958c47ffb657478f",
+      "P6_s1": "981146c4a160b11f0cff61acfd52544afa22ee50f63fd2d91a2b2c91adc0c142"
+    },
+    "predictions_sha256": "263601a79dbf5cfaa3e2c414b9e241b48dc9f5ef95d70534f3625ca265756e24",
+    "prepared_and_prediction_ids": {
+      "P4_s1": {
+        "directory": "P4_s1-c020e3e45bfa18f7",
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "identity": "a338e2283ddf8c0a4a67b0451b577da0bdfe186c6c4074832eec77e9e04453a9",
+        "manifest_sha256": "07035031d44b1dec17e7be21395e042f8d164e596aa487387c69ca6053b8ef9e"
+      },
+      "P5_s1": {
+        "directory": "P5_s1-716480c35958d719",
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "identity": "bb521a78151d6a3207b9ea74f01a8b702f26c2c2247269b5e526ed714ea809f1",
+        "manifest_sha256": "a141005cda56beb2dda56d079a6729ae24ae2e5825dccd980c4da2bd0ba188a6"
+      },
+      "P6_s1": {
+        "directory": "P6_s1-60381ed1271da9e6",
+        "generator": {
+          "implementation_sha256": {
+            "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+            "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+            "../../readers/clip.py": "08e091abf0a12f4af257988f317eb101abd950f73f1aa627f7800d313146fdcc",
+            "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+            "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+            "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+            "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+            "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+            "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+            "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+            "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+          },
+          "kind": "generated",
+          "numpy_version": "1.26.4",
+          "version": 2
+        },
+        "identity": "fd8c5f4591f1197ab52c33dd751bf2a5d159d9f07f03b8a900118962542324a2",
+        "manifest_sha256": "bc0f6a50fe1d99488c0af6cc752879d9b6d494674683079e96521011e545792c"
+      }
+    },
+    "reuse_identical": true,
+    "second_implementation": {
+      "P4_s1": "a338e2283ddf8c0a4a67b0451b577da0bdfe186c6c4074832eec77e9e04453a9",
+      "P5_s1": "bb521a78151d6a3207b9ea74f01a8b702f26c2c2247269b5e526ed714ea809f1",
+      "P6_s1": "fd8c5f4591f1197ab52c33dd751bf2a5d159d9f07f03b8a900118962542324a2"
+    }
+  },
+  "F": {
+    "archived_rows_equal": 5,
+    "historical_generator_sha256": null,
+    "historical_manifest_schema": 3,
+    "imported_input": {
+      "P5_s1": "e663544f78b7d5b0bcf1b314206f4fbe7c14b6ef04e249a8de9417275fc70705"
+    },
+    "independent_arrays": {
+      "missing": "bdb1328368d82295135db92a4feebeb509612ee76337043f669825f78060d6ef",
+      "offset": "90161474e718caf755a910715a86fa66faebb0d48910ef56c411ecf223fb3c73",
+      "xy": "67c63f6a78fabe4d8258062c2ece17065c38936afe85e96c76725608b32cd635"
+    },
+    "max_logit_difference": 0,
+    "original_seal_sha256": "03a5292d28d6bbd76c6fe5e87742342858e94b15c6c0d68049089dbc1b6a956b",
+    "pad_parameters_sha256": "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6",
+    "repair_config_sha256": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+    "weight_sha256": {
+      "composer_original": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa",
+      "mpgcn_epoch50": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+    }
+  }
+}

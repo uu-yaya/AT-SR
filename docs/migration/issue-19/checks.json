@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-05",
+  "generators": {
+    "archive_import": {
+      "historical_generator_sha256": null,
+      "implementation_sha256": {
+        "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+        "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+        "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+        "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+        "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+        "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+        "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+        "replay.py": "a6a653b9ca5859f9f63ffea74d1cde383d0bacc2624a33c8c4ce87b760cf799b"
+      },
+      "kind": "archive_import",
+      "numpy_version": "1.26.4",
+      "version": 2
+    },
+    "generated": {
+      "implementation_sha256": {
+        "../../io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+        "../../readers/anatomy.py": "7f03aee70079db3a92dd806c18a327aefef3f35d7194da7802012f1a2d6916af",
+        "../../readers/clip.py": "bf897c2c6976cf58b861c8fc04d74842765c7818de102651f7ea03f27192c180",
+        "../../readers/registry.py": "ba79ac3509e55c8895e7e7b551663cdd706cac1572acfded9e769075e4dc4fce",
+        "__init__.py": "4e4df7adb42511c894d6fbe45ecb7512d873501822232fa0fc2cbd233578de58",
+        "atsr/recognizers/profiles.py": "d2749515ce87eaf3f34f50eb3c1ddbd60815c27881cca97d8d8ccfbd9a1995db",
+        "build.py": "1ead5d5ebbc644ddfb7a504e9f0cc41a95cb5046bd48e637ea6835ef0e87f7b5",
+        "missing.py": "5045e37e44b8f7210a618a264f9feee2123de91ac9df491587baac76ba05e52a",
+        "offset.py": "693bff7c8476f999f6764e327018e49047c8b416931fed2b09c46d7213e1cc2e",
+        "pairing.py": "1418f95d6668161b09488d2efc8dc7dbf8ab19c9993b41580e7564a8f513ea0e",
+        "streams.py": "647c3524e59c71c779bb9f273be0fbd759f74ca8d8f4c54bef57ce55a189f9eb"
+      },
+      "kind": "generated",
+      "numpy_version": "1.26.4",
+      "version": 2
+    }
+  },
+  "implementation_commit": "3cb945516400a8ad62a2581ffd35ed29ceea3e38",
+  "sha256": {
+    "acceptance-A-F.json": "9ce62983be32c1c804448b7a3590e72868150ef2fa0eb1b8ceeb2ad9606847e6",
+    "replay.json": "344771f90b00cea711f10eabf45ecf80f68d26c4ae1435daa84526eebe9f29b0",
+    "synthetic.json": "277dc5031a4ddb37762a9719fab60d0c649c9db06e4b31402ba16812b852fb6b"
+  },
+  "tests": {
+    "fixtures": {
+      "passed": true,
+      "tests": 10
+    },
+    "mypy": {
+      "checked_sources": 34,
+      "command": "mypy --python-executable .venv/bin/python --follow-imports=silent --ignore-missing-imports utils",
+      "pyyaml_stubs": "available via MYPYPATH"
+    },
+    "unit": {
+      "passed": true,
+      "tests": 51
+    }
+  }
+}

@@ -1,0 +1,1396 @@
+{
+  "test_anonymous_split_stream_still_depends_on_source": {
+    "0": {
+      "arrays_sha256": {
+        "direction": "3e58d280e1c8846464067e05e4a0e1396a5a36f2806a6164bc3d36d297b0ece9",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "879762d2589444c26724c0f2fada4dcacf59d295fd4e3df10687e329a4d5b61c",
+        "xy": "06afa3ff311ebdab3bc273a6112e6e66a4d715ff7767c2ffaa00c08906383313"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999982,
+        2.0000000000000018
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 544,
+        "available_positions_per_slot": [
+          272,
+          272
+        ],
+        "target_denominator": 544
+      },
+      "missing": 0,
+      "observations": 680,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        13,
+        14
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "split_stream": 1,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "d828c9c6d91ddce8fb6f8cb88f553fa1e0ea5ff386220c3db050c600e88098f2"
+      }
+    },
+    "1": {
+      "arrays_sha256": {
+        "direction": "0ef98400c33c718f83295603c3135d432cfd781c641946474b483e12ef9d9491",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "8fd0428ce2c6a50c8a4793283b2a2bd8c0e558f89b57a9b77cf0ada2b176c782",
+        "xy": "cd092f96b174692de11e8e51d0cf4c4ab033ed94eeab94c4154720ff4246ef47"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999982,
+        2.0000000000000018
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 544,
+        "available_positions_per_slot": [
+          272,
+          272
+        ],
+        "target_denominator": 544
+      },
+      "missing": 0,
+      "observations": 680,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        12,
+        15
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "split_stream": 1,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "73589fa1e496208ab975b2984bac0f8b185722fd06cf0d8e368463f5b44d0170"
+      }
+    }
+  },
+  "test_another_observed_joint_keeps_the_inferred_slot": {
+    "retained": {
+      "arrays_sha256": {
+        "direction": "feb437983b98ec099a99c40f62b62ec59704b956d4be4ba59ac0925749b9d761",
+        "missing": "f412587be73ee0a4a88fbb5266ad40c537f417af14a6e808b8c4496df87026dc",
+        "offset": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "xy": "75aee402d657a5cf43441dafd122fc6a078733585a1fba484200bf468143abbf"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 50
+            },
+            "offset": {
+              "percent": 0,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 0,
+        "available_positions_per_slot": [
+          0,
+          0
+        ],
+        "target_denominator": 0
+      },
+      "missing": 1,
+      "observations": 1,
+      "occupancy": [
+        true,
+        false
+      ],
+      "offsets_per_slot": [
+        0,
+        0
+      ],
+      "pair_groups": {},
+      "seed_source": "two-joints",
+      "sources": {
+        "pose": "b3106e7632179eb6611ee7acb8cebbda9ada70d037901609a59e736ce2ccdf46"
+      }
+    }
+  },
+  "test_copy_and_symlink_preserve_anonymous_draws": {
+    "False-alias": {
+      "arrays_sha256": {
+        "direction": "5516640156cacf8c96993d7a37182e6e8bed9ae4e1539b74662f240e816e1627",
+        "missing": "d0f18e6aa53975b127b8f0534913a77abf77b4830dfe8bbc1794d6dc6afeb371",
+        "offset": "ed219072470fe19690954be18e5b4f7f01a02bdd61dee8751298de630e325d74",
+        "xy": "a786f9fdf4046c981a95dbd3c954a4dac8af99ec910650917757205079cea2ff"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            },
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999483,
+        2.000000000000067
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 489,
+        "available_positions_per_slot": [
+          242,
+          247
+        ],
+        "target_denominator": 489
+      },
+      "missing": 68,
+      "observations": 612,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        13,
+        11
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    },
+    "False-changed": {
+      "arrays_sha256": {
+        "direction": "8a4e97187c588584bfb9f66cd3e4f751626488a31c5b96e04e0a1b82ebcc49c8",
+        "missing": "1e87b2eb766a22a59b1c741b58408ebeecae3aa9c1bd3b3af1afe5a66b65b927",
+        "offset": "abc6ab29ae15d1d27d86dd897655e117946f6d371deacad52534d39f04f41050",
+        "xy": "867bc02a1a652bb2ff919af46bf4f46142dd7f3032718ae039d2c60b9435901e"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            },
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999074,
+        2.000000000000084
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 491,
+        "available_positions_per_slot": [
+          244,
+          247
+        ],
+        "target_denominator": 491
+      },
+      "missing": 65,
+      "observations": 615,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        12,
+        13
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "b492e0cee80f35e0200bad1697123fdcfaa5295aad8a26c644540abad924afa7"
+      }
+    },
+    "False-original": {
+      "arrays_sha256": {
+        "direction": "5516640156cacf8c96993d7a37182e6e8bed9ae4e1539b74662f240e816e1627",
+        "missing": "d0f18e6aa53975b127b8f0534913a77abf77b4830dfe8bbc1794d6dc6afeb371",
+        "offset": "ed219072470fe19690954be18e5b4f7f01a02bdd61dee8751298de630e325d74",
+        "xy": "a786f9fdf4046c981a95dbd3c954a4dac8af99ec910650917757205079cea2ff"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            },
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999483,
+        2.000000000000067
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 489,
+        "available_positions_per_slot": [
+          242,
+          247
+        ],
+        "target_denominator": 489
+      },
+      "missing": 68,
+      "observations": 612,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        13,
+        11
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    },
+    "False-other-disk": {
+      "arrays_sha256": {
+        "direction": "5516640156cacf8c96993d7a37182e6e8bed9ae4e1539b74662f240e816e1627",
+        "missing": "d0f18e6aa53975b127b8f0534913a77abf77b4830dfe8bbc1794d6dc6afeb371",
+        "offset": "ed219072470fe19690954be18e5b4f7f01a02bdd61dee8751298de630e325d74",
+        "xy": "a786f9fdf4046c981a95dbd3c954a4dac8af99ec910650917757205079cea2ff"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            },
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999483,
+        2.000000000000067
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 489,
+        "available_positions_per_slot": [
+          242,
+          247
+        ],
+        "target_denominator": 489
+      },
+      "missing": 68,
+      "observations": 612,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        13,
+        11
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    },
+    "True-alias": {
+      "arrays_sha256": {
+        "direction": "f401494244448363071e78eb672b21a1b33c5351a35f316671266570fa2cc84a",
+        "missing": "6b061d1f5ee365482ffafd4a86057537c88da2046b96ae298813bbb71f18c6d7",
+        "offset": "510dc48d4ae515aef12f568d841964dbeaefcb083cdfdaea37131c42e82f0644",
+        "xy": "8ad6e537f75238d15657c3e1523bd15b97eb81276c8c3fed84ed950d29f74c5b"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999998954,
+        2.0000000000000777
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 490,
+        "available_positions_per_slot": [
+          243,
+          247
+        ],
+        "target_denominator": 544
+      },
+      "missing": 78,
+      "observations": 602,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        15,
+        12
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    },
+    "True-changed": {
+      "arrays_sha256": {
+        "direction": "9aafa62847d58b538314b82540a480d693fb21274bcbb15374788305f8a023ec",
+        "missing": "458113ae7966d3fb3b4e85691ec4525cf0d089919b3d45f223b971a629c04b57",
+        "offset": "875008d8184062f04c14e6afcbb162f99a5e21d2bc8834a38dfe072e9566e684",
+        "xy": "52822aa02d37804a2cdf67abab81338b2119e1f1301806e8d7ed9f533008ded9"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999252,
+        2.0000000000000857
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 499,
+        "available_positions_per_slot": [
+          248,
+          251
+        ],
+        "target_denominator": 544
+      },
+      "missing": 61,
+      "observations": 619,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        8,
+        19
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "b492e0cee80f35e0200bad1697123fdcfaa5295aad8a26c644540abad924afa7"
+      }
+    },
+    "True-original": {
+      "arrays_sha256": {
+        "direction": "f401494244448363071e78eb672b21a1b33c5351a35f316671266570fa2cc84a",
+        "missing": "6b061d1f5ee365482ffafd4a86057537c88da2046b96ae298813bbb71f18c6d7",
+        "offset": "510dc48d4ae515aef12f568d841964dbeaefcb083cdfdaea37131c42e82f0644",
+        "xy": "8ad6e537f75238d15657c3e1523bd15b97eb81276c8c3fed84ed950d29f74c5b"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999998954,
+        2.0000000000000777
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 490,
+        "available_positions_per_slot": [
+          243,
+          247
+        ],
+        "target_denominator": 544
+      },
+      "missing": 78,
+      "observations": 602,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        15,
+        12
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    },
+    "True-other-disk": {
+      "arrays_sha256": {
+        "direction": "f401494244448363071e78eb672b21a1b33c5351a35f316671266570fa2cc84a",
+        "missing": "6b061d1f5ee365482ffafd4a86057537c88da2046b96ae298813bbb71f18c6d7",
+        "offset": "510dc48d4ae515aef12f568d841964dbeaefcb083cdfdaea37131c42e82f0644",
+        "xy": "8ad6e537f75238d15657c3e1523bd15b97eb81276c8c3fed84ed950d29f74c5b"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 10
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999998954,
+        2.0000000000000777
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 490,
+        "available_positions_per_slot": [
+          243,
+          247
+        ],
+        "target_denominator": 544
+      },
+      "missing": 78,
+      "observations": 602,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        15,
+        12
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "ccb53281a69a4f9ef6984696c6ff80beab92d4c4fd872e930cf16a68b165bdba"
+      }
+    }
+  },
+  "test_empty_source_digests_cannot_publish_an_anonymous_input": {
+    "missing-hash": {
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "error": "ValueError: sample: anonymous sampling requires source hashes keyed by logical role",
+      "exit_code": 1,
+      "pair_groups": {},
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    }
+  },
+  "test_failed_reprepare_retires_the_binding_and_keeps_the_archive": {
+    "retry": {
+      "active_bindings_after_rejection": 0,
+      "archived_manifest_sha256": "8cd21fd4595894bdd724c1402461e36e5d9c27ef4cc4aab608c636ba30afc771",
+      "arrays_sha256": {
+        "direction": "feb437983b98ec099a99c40f62b62ec59704b956d4be4ba59ac0925749b9d761",
+        "missing": "f412587be73ee0a4a88fbb5266ad40c537f417af14a6e808b8c4496df87026dc",
+        "offset": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "xy": "75aee402d657a5cf43441dafd122fc6a078733585a1fba484200bf468143abbf"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 50
+            },
+            "offset": {
+              "percent": 0,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 0,
+        "available_positions_per_slot": [
+          0,
+          0
+        ],
+        "target_denominator": 0
+      },
+      "missing": 1,
+      "observations": 1,
+      "occupancy": [
+        true,
+        false
+      ],
+      "offsets_per_slot": [
+        0,
+        0
+      ],
+      "pair_groups": {},
+      "retry_error": "ValueError: sample/case seed 91: slots [0] lost their last observation; the reader must provide explicit occupancy",
+      "seed_source": "two-joints",
+      "sources": {
+        "pose": "b3106e7632179eb6611ee7acb8cebbda9ada70d037901609a59e736ce2ccdf46"
+      }
+    }
+  },
+  "test_last_observation_needs_explicit_occupancy": {
+    "False": {
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 100
+            },
+            "offset": {
+              "percent": 0,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "error": "ValueError: sample/case seed 91: slots [0] lost their last observation; the reader must provide explicit occupancy",
+      "exit_code": 1,
+      "pair_groups": {},
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    },
+    "True": {
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 100
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "error": "ValueError: sample/case (pair) draw 2: target 0, common positions 0: slots [0] lost their last observation; the reader must provide explicit occupancy",
+      "exit_code": 1,
+      "pair_groups": {
+        "pair": {
+          "percent": 0,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    },
+    "both-problems": {
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 100
+            }
+          },
+          "pair_group": "pair"
+        }
+      ],
+      "error": "ValueError: sample/case (pair) draw 2: target 0, common positions 0: slots [0] lost their last observation; the reader must provide explicit occupancy",
+      "exit_code": 1,
+      "pair_groups": {
+        "pair": {
+          "percent": 3,
+          "seed": 91,
+          "unit": "torso_lengths"
+        }
+      },
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    },
+    "explicit": {
+      "arrays_sha256": {
+        "direction": "feb437983b98ec099a99c40f62b62ec59704b956d4be4ba59ac0925749b9d761",
+        "missing": "f412587be73ee0a4a88fbb5266ad40c537f417af14a6e808b8c4496df87026dc",
+        "offset": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "xy": "feb437983b98ec099a99c40f62b62ec59704b956d4be4ba59ac0925749b9d761"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 100
+            },
+            "offset": {
+              "percent": 0,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [],
+      "exit_code": 0,
+      "explicit_missing": [
+        340,
+        0
+      ],
+      "injection": {
+        "available_positions": 0,
+        "available_positions_per_slot": [
+          0,
+          0
+        ],
+        "target_denominator": 0
+      },
+      "missing": 1,
+      "observations": 0,
+      "occupancy": [
+        true,
+        false
+      ],
+      "offsets_per_slot": [
+        0,
+        0
+      ],
+      "pad_reject_code": 1,
+      "pair_groups": {},
+      "remaining_missing": [
+        340,
+        0
+      ],
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "2893d6e686a63513f014a6b6f1c9154818048b2b9649c0b0906bd6bbe8df9d03"
+      }
+    },
+    "incompatible": {
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "missing": {
+              "mode": "point",
+              "percent": 100
+            },
+            "offset": {
+              "percent": 0,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "error": "ValueError: sample/case seed 91: incompatible occupied slots [0]",
+      "exit_code": 1,
+      "pair_groups": {},
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    }
+  },
+  "test_only_measurable_torsos_contribute_to_the_target": {
+    "False": {
+      "arrays_sha256": {
+        "direction": "004a68e8fb7fb0540019b8e3eced2b4134f7a5470e850deae7a6714f6e283e20",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "2f7845c58059418d3c87a7a017437f54b76eb4bcb40169b837104d989310f6c0",
+        "xy": "9cedc0b3481649651fad85fef2be1a2bb05c0734ae6de038d3f45fd8e997c00b"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 5,
+              "torso_lengths": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        59.99999999999999,
+        60.00000000000002
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 244,
+        "available_positions_per_slot": [
+          0,
+          244
+        ],
+        "excluded_scale_slots": [
+          0
+        ],
+        "scale_px": [
+          null,
+          30.0
+        ],
+        "target_denominator": 244,
+        "valid_scale_frames": [
+          0,
+          4
+        ]
+      },
+      "missing": 0,
+      "observations": 608,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        0,
+        12
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "68b08cb47481deb79756abc1a34e2fee2c0b56c8b90f164c65ba0342c2279f0d"
+      }
+    },
+    "True": {
+      "arrays_sha256": {
+        "direction": "a0ae5e81956e595f6692a56cdfa647aca9f7058fe4e950bbad229081a67fb87e",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "a86306587b3135cab4599771c2d7ebbffaaa8b50cc999bcf303a68e4c04b7f41",
+        "xy": "d2521219f9b737ac496ca1e6db70c39268ead62eca0a8aa88831619985f06dbb"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        59.999999999999986,
+        60.00000000000001
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 244,
+        "available_positions_per_slot": [
+          0,
+          244
+        ],
+        "excluded_scale_slots": [
+          0
+        ],
+        "scale_px": [
+          null,
+          30.0
+        ],
+        "target_denominator": 244,
+        "valid_scale_frames": [
+          0,
+          4
+        ]
+      },
+      "missing": 0,
+      "observations": 608,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        0,
+        12
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "torso_lengths"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "68b08cb47481deb79756abc1a34e2fee2c0b56c8b90f164c65ba0342c2279f0d"
+      }
+    }
+  },
+  "test_positive_relative_rate_requires_a_scale_but_pixels_do_not": {
+    "False-pixels": {
+      "arrays_sha256": {
+        "direction": "052ee8adc495b8e49ce3795936c49cf1560948bb33ecd9a95f14ba08775a79e5",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "f5973630fe206ede7e615a514d9157a9b5aacb4ebd2f0bec16526eb49c4c3f56",
+        "xy": "e9a18fce46aee007ada4c9c325b3305eb787a5a04f1542186552f47c3439dab8"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 5,
+              "pixels": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999942,
+        2.0000000000000075
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 480,
+        "available_positions_per_slot": [
+          240,
+          240
+        ],
+        "target_denominator": 480
+      },
+      "missing": 0,
+      "observations": 600,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        11,
+        13
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "4f19149929331cd2651623ad81ce0e3b257eab232addae99819223682ca97e1a"
+      }
+    },
+    "False-torso_lengths": {
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 5,
+              "torso_lengths": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "error": "ValueError: sample/case seed 91: no eligible torso scale; {'valid_scale_frames': [0, 0], 'scale_px': [None, None], 'excluded_scale_slots': [0, 1], 'available_positions_per_slot': [0, 0], 'available_positions': 0}",
+      "exit_code": 1,
+      "pair_groups": {},
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    },
+    "True-pixels": {
+      "arrays_sha256": {
+        "direction": "0777742227a198d61969de8a4a573067aa188f4909d21545dfce112604109b89",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "a1f7abd06819e7d0aa955dcf5d8b8a80c3e8b6d4fd5f3969dc6943ecacc51449",
+        "xy": "a1b48c4da2a2724967c1611de67e37691c52a5050e3b66e4aaa0b0c085122daa"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999931,
+        2.000000000000006
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 480,
+        "available_positions_per_slot": [
+          240,
+          240
+        ],
+        "target_denominator": 480
+      },
+      "missing": 0,
+      "observations": 600,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        13,
+        11
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "4f19149929331cd2651623ad81ce0e3b257eab232addae99819223682ca97e1a"
+      }
+    },
+    "True-torso_lengths": {
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "error": "ValueError: sample/pair draw 2: no eligible torso scale; {'valid_scale_frames': [0, 0], 'scale_px': [None, None], 'excluded_scale_slots': [0, 1], 'available_positions_per_slot': [0, 0], 'available_positions': 0, 'target_denominator': 0}",
+      "exit_code": 1,
+      "pair_groups": {
+        "pair": {
+          "percent": 5,
+          "seed": 91,
+          "unit": "torso_lengths"
+        }
+      },
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    },
+    "pixel-floor": {
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "error": "ValueError: sample/pair draw 2: no eligible torso scale; {'valid_scale_frames': [0, 0], 'scale_px': [None, None], 'excluded_scale_slots': [0, 1], 'available_positions_per_slot': [0, 0], 'available_positions': 0, 'target_denominator': 0}",
+      "exit_code": 1,
+      "pair_groups": {
+        "pair": {
+          "min_scale_px": 5,
+          "percent": 5,
+          "seed": 91,
+          "unit": "pixels"
+        }
+      },
+      "published_versions": 0,
+      "seed_source": "anonymous"
+    }
+  },
+  "test_scale_respects_explicit_observation_mask": {
+    "mask": {
+      "arrays_sha256": {
+        "direction": "68495bf5b6e26f4ccc13d22efb068933981f65964245758f9aa4ba1ce26251ef",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "349c227cf761d40b0ae74e63541301d3e68da62425cce8f149d9bdee7f7e762e",
+        "xy": "77cfdfa4609825756aee926f003c6c93e385ed3034f7b57be2c317c68a6c6da2"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 5,
+              "torso_lengths": 2
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        60.0,
+        60.00000000000001
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 272,
+        "available_positions_per_slot": [
+          0,
+          272
+        ],
+        "excluded_scale_slots": [
+          0
+        ],
+        "scale_px": [
+          null,
+          30.0
+        ],
+        "target_denominator": 272,
+        "valid_scale_frames": [
+          0,
+          18
+        ]
+      },
+      "missing": 0,
+      "observations": 659,
+      "occupancy": [
+        true,
+        true
+      ],
+      "offsets_per_slot": [
+        0,
+        14
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "7270cf9c25e493ac67fd716f850504dc711b0e0fb806967a2b37926188994b67"
+      }
+    }
+  },
+  "test_zero_weight_joints_are_outside_the_available_position_count": {
+    "False": {
+      "arrays_sha256": {
+        "direction": "4456c79192f630abe6ea567690c6223a906f56da9101238b7337ae0fcc25ba91",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "1c5e99ffcd0c99dcf9836d3cb5570a7a402b8cbb3708e6ee7719125929042ff0",
+        "xy": "cb586ffabfc01fe0b552881424afaa1a57f2b8077161514a49a839d11d8d51e2"
+      },
+      "conditions": [
+        {
+          "id": "case",
+          "operations": {
+            "offset": {
+              "percent": 1,
+              "pixels": 2,
+              "sampling": "weighted",
+              "weights": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "seed": 91
+        }
+      ],
+      "displacement_px_range": [
+        2.0,
+        2.0000000000000004
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 16,
+        "available_positions_per_slot": [
+          16,
+          0
+        ],
+        "target_denominator": 272
+      },
+      "missing": 0,
+      "observations": 340,
+      "occupancy": [
+        true,
+        false
+      ],
+      "offsets_per_slot": [
+        3,
+        0
+      ],
+      "pair_groups": {},
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "0032f25f5c97f9476a578b1a917d8b6818badd3621d77dd30b10669edb953544"
+      }
+    },
+    "True": {
+      "arrays_sha256": {
+        "direction": "3245b4b916caf1d481f54274dbb978d57bc76cb73f1d2f3da6d71bddb78617aa",
+        "missing": "3893c122a235d76ac34b7853ae88aae7b72c2785f12e0e5ba05506aa89f4cf6c",
+        "offset": "5a655d503524bb01795abeb744a270244ae2c86d2157c93b80e5dc275410a45a",
+        "xy": "7cb39ae2c733d32777483f85e81612ed8e01826dc047122ebae78267f1ab678d"
+      },
+      "conditions": [
+        {
+          "draw": 2,
+          "id": "control",
+          "magnitude": 1,
+          "pair_group": "pair"
+        },
+        {
+          "draw": 2,
+          "id": "case",
+          "magnitude": 2,
+          "operations": {},
+          "pair_group": "pair"
+        }
+      ],
+      "displacement_px_range": [
+        1.9999999999999993,
+        2.0
+      ],
+      "exit_code": 0,
+      "injection": {
+        "available_positions": 16,
+        "available_positions_per_slot": [
+          16,
+          0
+        ],
+        "target_denominator": 272
+      },
+      "missing": 0,
+      "observations": 340,
+      "occupancy": [
+        true,
+        false
+      ],
+      "offsets_per_slot": [
+        3,
+        0
+      ],
+      "pair_groups": {
+        "pair": {
+          "percent": 1,
+          "sampling": "weighted",
+          "seed": 91,
+          "unit": "pixels",
+          "weights": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "seed_source": "anonymous",
+      "sources": {
+        "pose": "0032f25f5c97f9476a578b1a917d8b6818badd3621d77dd30b10669edb953544"
+      }
+    }
+  }
+}
