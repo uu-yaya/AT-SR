@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 
-def injection_population(raw, valid, available, frames, names, rule, unit, context):
+def injection_population(raw, valid, available, frames, names, rule, unit):
     """Select measured players before counting the target and sampling population."""
     needs_scale = unit == "torso_lengths" or "min_scale_px" in rule
     scales = np.ones(raw.shape[1])
@@ -29,13 +29,25 @@ def injection_population(raw, valid, available, frames, names, rule, unit, conte
         audit.update(valid_scale_frames=measured.sum(axis=0).tolist(),
                      scale_px=[float(v) if v > 0 else None for v in torso],
                      excluded_scale_slots=np.flatnonzero(~eligible_players).tolist())
-        if percent(rule) and not eligible_players.any():
-            raise ValueError(f"{context}: no eligible torso scale; {audit}")
         if unit == "torso_lengths":
             scales = torso
     eligible = valid[frames] & eligible_players[None, :, None]
     selectable = eligible & available[frames]
+    counts = selectable.sum(axis=0)
+    if "weights" in rule:
+        weights = np.asarray(rule["weights"], dtype=float)
+        if weights.shape != (counts.shape[1],) or not np.isfinite(weights).all() or (weights < 0).any():
+            raise ValueError("Weighted sampling requires one finite nonnegative weight per joint")
+        counts = counts[:, weights > 0]
+    audit["available_positions_per_slot"] = counts.sum(axis=1).tolist()
+    audit["available_positions"] = int(counts.sum())
     return scales, eligible, selectable, audit
+
+
+def require_scale(audit, rule, context):
+    if ("scale_px" in audit and len(audit["excluded_scale_slots"]) == len(audit["scale_px"])
+            and percent(rule)):
+        raise ValueError(f"{context}: no eligible torso scale; {audit}")
 
 
 def ordered_positions(eligible, mode, rng, weights, requested, gap):
@@ -111,9 +123,10 @@ def add_offsets(xy, raw, valid, available, displacement, names, pick_rng, angle_
         ):
             raise ValueError("Invalid offset frame range or spacing")
         scale, _, eligible, audit = injection_population(
-            raw, valid, available, slice(lo, stop), names, displacement, unit, context
+            raw, valid, available, slice(lo, stop), names, displacement, unit
         )
-        audit.update(target_denominator=int(eligible.sum()), available_positions=int(eligible.sum()))
+        require_scale(audit, displacement, context)
+        audit["target_denominator"] = int(eligible.sum())
         count = math.floor(eligible.sum() * percent(displacement) / 100 + 0.5)
         selected = ordered_positions(
             eligible.transpose(1, 2, 0),

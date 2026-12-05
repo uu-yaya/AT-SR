@@ -12,8 +12,8 @@ from filelock import FileLock
 from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
 from utils.io import observed, read, save
-from . import pairing
-from .streams import independent_seed
+from . import PreparedPerturbation, pairing
+from .streams import independent_seed, validate_source_roles
 from .missing import check_inferred_occupancy, missing_mask
 from .replay import replay_clip, replay_file
 from .offset import add_offsets
@@ -39,8 +39,8 @@ def observed_coordinates(raw, valid):
 
 
 def perturb(raw, operations, seed, *, names=COCO, valid=None):
-    xy, missing, offset, _, _ = perturb_record(raw, operations, seed, names, valid, "independent")
-    return xy, missing, offset
+    record = perturb_record(raw, operations, seed, names, valid, "independent")
+    return record.xy, record.missing, record.offset
 
 
 def perturb_record(raw, operations, seed, names, valid, context, *, clip=None):
@@ -57,14 +57,14 @@ def perturb_record(raw, operations, seed, names, valid, context, *, clip=None):
         xy, reference, valid, valid & ~missing, operations.get("offset"), names, pick_rng, angle_rng, context
     )
     xy[missing] = 0
-    return xy, missing, offset, direction, audit
+    return PreparedPerturbation(xy=xy, missing=missing, offset=offset, direction=direction, audit=audit)
 
 
 def generator_identity(archived):
     base = Path(__file__).resolve().parent
-    names = ["__init__.py", "build.py", "replay.py" if archived else "pairing.py"]
+    names = ["__init__.py", "build.py", "missing.py", "replay.py" if archived else "pairing.py"]
     if not archived:
-        names += ["offset.py", "missing.py", "streams.py", "../../readers/registry.py"]
+        names += ["offset.py", "streams.py", "../../readers/registry.py"]
     names += ["../../readers/anatomy.py", "../../readers/clip.py", "../../io.py"]
     implementations = {p: digest(base / p) for p in sorted(names)}
     import atsr.recognizers.profiles as profiles
@@ -218,6 +218,13 @@ def prepare_group(exp, dataset, group, sources):
     targets = {key: version_folder(root, definition) for key, definition in definitions.items()}
     pointer = binding_path(exp, group[0])
     with FileLock(str(locks / (pointer.stem + ".lock"))):
+        if not exp.dataset.get("id") and "replay" not in group[0]:
+            try:
+                for sample, roles in sources.items():
+                    validate_source_roles(sample, roles)
+            except ValueError:
+                pointer.unlink(missing_ok=True)
+                raise
         pending = {}
         for c in group:
             target = targets[c["id"]]
@@ -231,7 +238,12 @@ def prepare_group(exp, dataset, group, sources):
                 verify(target / (sample + ".npz"), record["observable"])
                 verify(target / "evaluation_only" / (sample + ".npz"), record["truth"])
         if pending:
-            build_versions(exp, dataset, group, pending, definitions, sources)
+            try:
+                build_versions(exp, dataset, group, pending, definitions, sources)
+            except ValueError:
+                # Keep immutable archives, but a rejected group must not remain active.
+                pointer.unlink(missing_ok=True)
+                raise
         pointer.parent.mkdir(exist_ok=True)
         save(pointer, {k: dict(generator=generator, source_sha256=source_sha,
                                manifest_sha256=digest(folder / "manifest.json"))
@@ -240,7 +252,7 @@ def prepare_group(exp, dataset, group, sources):
             print(target)
 
 
-def validate_clip(exp, clip):
+def validate_clip(exp, clip, group):
     xy, frames, people = clip.xy, clip.frames, clip.persons
     if (
         xy.ndim != 4
@@ -269,12 +281,16 @@ def validate_clip(exp, clip):
     ):
         raise ValueError(f"{clip.name}: incompatible observed mask")
     valid = observed(xy) if clip.observed is None else clip.observed
-    if clip.occupied is not None and (
-        clip.occupied.shape != people.shape
-        or clip.occupied.dtype != bool
-        or np.any(valid.any(axis=(0, 2)) & ~clip.occupied)
-    ):
-        raise ValueError(f"{clip.name}: incompatible occupied slots")
+    if clip.occupied is not None:
+        if clip.occupied.shape != people.shape or clip.occupied.dtype != bool:
+            raise ValueError(f"{clip.name}: incompatible occupied mask shape or dtype")
+        conflicts = np.flatnonzero(valid.any(axis=(0, 2)) & ~clip.occupied)
+        if conflicts.size:
+            conditions = ", ".join(
+                f"{c['id']} draw {c['draw']}" if "draw" in c else
+                f"{c['id']} seed {c['seed']}" if "seed" in c else f"{c['id']} replay" for c in group
+            )
+            raise ValueError(f"{clip.name}/{conditions}: incompatible occupied slots {conflicts.tolist()}")
     shapes = {
         "ball_xy": (clip.ball, (len(frames), 2)),
         "boxes": (clip.boxes, (*xy.shape[:2], 4)),
@@ -287,7 +303,8 @@ def validate_clip(exp, clip):
                 raise ValueError(f"{clip.name}: {model['id']} requires aligned {field}")
 
 
-def store_clip(stage, clip, valid, xy, missing, offset, unit, audit):
+def store_clip(stage, clip, valid, record):
+    xy, missing, offset = record.xy, record.missing, record.offset
     sample = clip.name
     unchanged = offset & (xy == clip.xy).all(axis=-1)
     if unchanged.any():
@@ -316,7 +333,7 @@ def store_clip(stage, clip, valid, xy, missing, offset, unit, audit):
     truth = stage / "evaluation_only" / path.name
     np.savez_compressed(
         truth, reference=clip.xy, reference_observed=valid, missing=missing, offset=offset,
-        **({"direction": unit} if unit is not None else {})
+        **({"direction": record.direction} if record.direction is not None else {})
     )
     fields = [
         "human_xy",
@@ -328,7 +345,7 @@ def store_clip(stage, clip, valid, xy, missing, offset, unit, audit):
     ]
     return dict(
         observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields,
-        **({"injection": audit} if audit else {})
+        **({"injection": record.audit} if record.audit else {})
     )
 
 
@@ -347,31 +364,31 @@ def build_versions(exp, dataset, group, pending, definitions, sources):
                 raise ValueError(f"Dataset reader returned {clip.name} for {sample}")
             if clip.sources != sources[sample]:
                 raise ValueError(f"Source changed during preparation: {sample}")
-            validate_clip(exp, clip)
+            validate_clip(exp, clip, group)
             valid = observed(clip.xy) if clip.observed is None else clip.observed
             cond = group[0]
             if "pair_group" in cond:
                 raw = observed_coordinates(clip.xy, valid)
-                for member, xy, missing, offset, unit, audit in pairing.draw_group(
+                for member, record in pairing.draw_group(
                     exp, dataset, group, clip, raw, valid, names
                 ):
                     key = member["id"]
                     if key in stages:
-                        records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit, audit)
+                        records[key][sample] = store_clip(stages[key], clip, valid, record)
             else:
-                unit, audit = None, {}
                 if "replay" in cond:
                     xy, missing, offset = replay_clip(exp, cond, clip, valid)
                     check_inferred_occupancy(valid, missing, clip.occupied, f"{sample}/{cond['id']} replay")
                     xy[~valid & np.isfinite(xy).all(axis=-1)] = 0
+                    record = PreparedPerturbation(xy=xy, missing=missing, offset=offset)
                 else:
                     seed = independent_seed(exp, dataset, clip, cond)
-                    xy, missing, offset, unit, audit = perturb_record(
+                    record = perturb_record(
                         clip.xy, cond.get("operations", {}), seed, names, valid,
                         f"{sample}/{cond['id']} seed {cond['seed']}", clip=clip
                     )
                 key = cond["id"]
-                records[key][sample] = store_clip(stages[key], clip, valid, xy, missing, offset, unit, audit)
+                records[key][sample] = store_clip(stages[key], clip, valid, record)
         for cond in group:
             key = cond["id"]
             if key in stages:

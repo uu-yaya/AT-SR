@@ -6,10 +6,10 @@ import numpy as np
 
 from utils.readers.anatomy import TORSO, require_joints
 from utils.readers.registry import sample_seed
-from . import percent
+from . import PreparedPerturbation, percent
 from .streams import anonymous_scope, domain_words
 from .missing import check_inferred_occupancy, missing_mask
-from .offset import draw_direction, ordered_positions, injection_population
+from .offset import draw_direction, ordered_positions, injection_population, require_scale
 
 
 def members(spec, condition):
@@ -84,12 +84,14 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
     c = conditions[0]
     key, draw = c["pair_group"], c["draw"]
     rule = exp.spec["pair_groups"][key]
-    if "split_stream" in rule:
+    if "split_stream" in rule and exp.dataset.get("id"):
         # Historical PAD-Pilot registered a numeric split namespace before the clip ID.
         namespace = [rule["split_stream"]]
     else:
         dataset_scope = exp.dataset.get("id") or anonymous_scope(exp.dataset, dataset, clip)
         domain = [dataset_scope, exp.dataset["adapter"], exp.spec["split"], key]
+        if "split_stream" in rule:
+            domain.append(rule["split_stream"])
         namespace = domain_words(domain)
     master, *clip_words = sample_seed(dataset, clip.name, rule["seed"])
     seed = [master, *namespace, *clip_words, draw]
@@ -110,16 +112,17 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
     ):
         raise ValueError(f"{key}: invalid offset frame range or spacing")
     scale, eligible, selectable, audit = injection_population(
-        raw, valid, common, slice(lo, stop), names, rule, rule["unit"], f"{clip.name}/{key} draw {draw}"
+        raw, valid, common, slice(lo, stop), names, rule, rule["unit"]
     )
     target = math.floor(int(eligible.sum()) * percent(rule) / 100 + 0.5)
     available = selectable.transpose(1, 2, 0)
-    audit.update(target_denominator=int(eligible.sum()), available_positions=int(available.sum()))
+    audit["target_denominator"] = int(eligible.sum())
     for member in conditions:
         check_inferred_occupancy(
             valid, masks[member["id"]], clip.occupied,
-            f"{clip.name}/{member['id']} ({key}) draw {draw}: target {target}, common positions {int(available.sum())}"
+            f"{clip.name}/{member['id']} ({key}) draw {draw}: target {target}, common positions {audit['available_positions']}"
         )
+    require_scale(audit, rule, f"{clip.name}/{key} draw {draw}")
     mode = rule.get("sampling", "uniform")
     stream = 4 if mode == "weighted" else 3
     if mode == "weighted" and len(rule["weights"]) != raw.shape[2]:
@@ -130,7 +133,7 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         )
     except ValueError as exc:
         raise ValueError(
-            f"{clip.name}/{key} draw {draw}: target {target}, common positions {int(available.sum())}; {exc}"
+            f"{clip.name}/{key} draw {draw}: target {target}, common positions {audit['available_positions']}; {exc}"
         ) from exc
     magnitudes = sorted({m["magnitude"] for m in conditions} | set(rule.get("guard_magnitudes", [])))
     rng = np.random.default_rng([*seed, stream, 1])
@@ -147,4 +150,4 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
         xy[off] += delta[off]
         mask = masks[member["id"]]
         xy[mask] = 0
-        yield member, xy, mask, off, unit, audit
+        yield member, PreparedPerturbation(xy=xy, missing=mask, offset=off, direction=unit, audit=audit)
