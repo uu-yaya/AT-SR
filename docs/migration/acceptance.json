@@ -1,0 +1,228 @@
+{
+  "sample": "3-25020",
+  "coordinate_arrays_equal": true,
+  "all_debug_combinations_equal": true,
+  "debug_selected_clips": 1,
+  "scope_check_clips": 2,
+  "independent_max_abs": {
+    "composer_original": 0.0,
+    "mpgcn_epoch50": 0.0
+  },
+  "comparisons": [
+    {
+      "input": "P0",
+      "model": "mpgcn_epoch50",
+      "method": "input",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 5
+    },
+    {
+      "input": "P0",
+      "model": "mpgcn_epoch50",
+      "method": "repaired",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 5
+    },
+    {
+      "input": "P0",
+      "model": "mpgcn_epoch50",
+      "method": "repaired_rmfm",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 5
+    },
+    {
+      "input": "P0",
+      "model": "composer_original",
+      "method": "input",
+      "max_abs": 0.0,
+      "tolerance": 1e-05,
+      "prediction": 5
+    },
+    {
+      "input": "P0",
+      "model": "composer_original",
+      "method": "repaired",
+      "max_abs": 0.0,
+      "tolerance": 1e-05,
+      "prediction": 5
+    },
+    {
+      "input": "P5_s1",
+      "model": "mpgcn_epoch50",
+      "method": "input",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 2
+    },
+    {
+      "input": "P5_s1",
+      "model": "mpgcn_epoch50",
+      "method": "repaired",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 5
+    },
+    {
+      "input": "P5_s1",
+      "model": "mpgcn_epoch50",
+      "method": "repaired_rmfm",
+      "max_abs": 0.0,
+      "tolerance": 0.0002,
+      "prediction": 5
+    },
+    {
+      "input": "P5_s1",
+      "model": "composer_original",
+      "method": "input",
+      "max_abs": 0.0,
+      "tolerance": 1e-05,
+      "prediction": 3
+    },
+    {
+      "input": "P5_s1",
+      "model": "composer_original",
+      "method": "repaired",
+      "max_abs": 0.0,
+      "tolerance": 1e-05,
+      "prediction": 5
+    }
+  ],
+  "archive": {
+    "base": "71ce4a104e855d05b2574308759050d3abea50a8",
+    "tag": "archive/pre-issue8-f1-71ce4a1",
+    "manifest_entries": 73536,
+    "links": 899,
+    "inventory_sha256": "30bcff3e7868f29b6ae7e8276af1db9e075ed59e32f2564b44a099551cab518c",
+    "bundle_sha256": "de3b08a079ac08f07c82831e39767c05f93a195af92c70260d663967d4e63a4d",
+    "baseline_seal_sha256": "623a61dc0e11d2da502885535e7a93e0072bf1ed8b16dd50d617300b9d2791b1",
+    "baseline_predictions_sha256": "d5123a0691b2e12b8ce346d495a5e4dc4a92ee10795701627ef7adfa280580e5",
+    "baseline_matches_previous_receipt": true
+  },
+  "dataset": {
+    "clips": 4830,
+    "videos": 55,
+    "files": 9717,
+    "manifest_sha256": "61adef344ca08dc286615b13148109aa0d1b8daa1e74b2066591d48213b8fc10",
+    "source_and_destination_identical": true,
+    "external_links": 0
+  },
+  "clean_install": {
+    "wheel": "atsr_mpgcn-1.0.0-py3-none-any.whl",
+    "wheel_sha256": "6b2676d73e45dfc12b92d391f93e14d25d2eef222d5e7dc7b47586258e1509a4",
+    "commands": [
+      "atsr-repair",
+      "atsr-inputs",
+      "atsr-predict",
+      "atsr-score"
+    ],
+    "cwd_outside_project": true,
+    "f1_entry_absent": true
+  },
+  "runs": {
+    "P0/workdir/after_offsets": {
+      "seal_sha256": "5b1807503da530e0adaf3f51b18d8f6e1c2d21edaaa320d8fc638062f756f029",
+      "rows": 20,
+      "predictions_sha256": "662026e55da8e99c0c5748a8c9f4197c6a8ef40703abf35a89329f69ae08ebc1",
+      "models": [
+        {
+          "id": "mpgcn_epoch50",
+          "device": "mps",
+          "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+        },
+        {
+          "id": "composer_original",
+          "device": "cpu",
+          "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+        }
+      ]
+    },
+    "P0/workdir/both": {
+      "seal_sha256": "78d5532195964b9b615a32b4e4257bdc0222a2344a3b41add7259ec4c708b738",
+      "rows": 20,
+      "predictions_sha256": "662026e55da8e99c0c5748a8c9f4197c6a8ef40703abf35a89329f69ae08ebc1",
+      "models": [
+        {
+          "id": "mpgcn_epoch50",
+          "device": "mps",
+          "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+        },
+        {
+          "id": "composer_original",
+          "device": "cpu",
+          "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+        }
+      ]
+    },
+    "P0/workdir/off": {
+      "seal_sha256": "8d940e4edc8eebf9f1b8bd82fb3659b910522f8a379780109b1e03ae6af37e0f",
+      "rows": 20,
+      "predictions_sha256": "662026e55da8e99c0c5748a8c9f4197c6a8ef40703abf35a89329f69ae08ebc1",
+      "models": [
+        {
+          "id": "mpgcn_epoch50",
+          "device": "mps",
+          "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+        },
+        {
+          "id": "composer_original",
+          "device": "cpu",
+          "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+        }
+      ]
+    },
+    "P0/workdir/temporary": {
+      "seal_sha256": "221147f3545745a348486cf5aa29b7e6da5496d755f5de1d85255b8f19702bb1",
+      "rows": 20,
+      "predictions_sha256": "662026e55da8e99c0c5748a8c9f4197c6a8ef40703abf35a89329f69ae08ebc1",
+      "models": [
+        {
+          "id": "mpgcn_epoch50",
+          "device": "mps",
+          "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+        },
+        {
+          "id": "composer_original",
+          "device": "cpu",
+          "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+        }
+      ]
+    },
+    "P5_s1/workdir/off": {
+      "seal_sha256": "305fa8021c4b0f0b0239626e74c4347991123721e18e0d43413e738a88393e16",
+      "rows": 5,
+      "predictions_sha256": "c9a24a0b8dc24478575344318f92d6ed5a2fe0068a7c6ccba133664350cd79d5",
+      "models": [
+        {
+          "id": "mpgcn_epoch50",
+          "device": "mps",
+          "weight_sha256": "0f0440aa8373b38d8a69b3f48ad45048cc6b1d70553bb300b85181199e21e74e"
+        },
+        {
+          "id": "composer_original",
+          "device": "cpu",
+          "weight_sha256": "1a452136dc5e83c03fe9fe33235b99122f456a7dab0e28d4596ae83dd961b7fa"
+        }
+      ]
+    }
+  },
+  "scores": {
+    "P5_s1/results/off.json": "c780e0bc7584e63c48955cc864712d90371b1a14795fef57abefcc56af76e487",
+    "P0/results/off.json": "71a977d7b0226f84feadc8a9b63f75872966700eb8fecb3bcf778db84f7565b6"
+  },
+  "observed_changes": {
+    "background_change_rate": 0.0012254901960784314,
+    "background_changed": 10,
+    "background_observations": 8160,
+    "missing_positions": 0,
+    "offset_after_mean_px": null,
+    "offset_before_mean_px": null,
+    "offset_positions": 0,
+    "recovered": 0,
+    "recovered_mean_px": null,
+    "recovery_rate": null
+  },
+  "scope": "Engineering parity on original and archived perturbed clip; no training or full test-set inference."
+}

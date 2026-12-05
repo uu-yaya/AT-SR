@@ -1,0 +1,225 @@
+"""Run the installed wheel in an external temporary experiment against an archived real clip."""
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import pickle
+import shutil
+import subprocess
+
+
+import numpy as np
+import yaml
+
+
+def check(project, baseline, independent, envdir, output):
+    from utils.new_experiment import create
+
+    output.mkdir(parents=True, exist_ok=False)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "ATSR_VOLLEYBALL_RAW"}
+    }
+
+    def cmd(name, *args, **extra):
+        subprocess.run(
+            [str(envdir / "bin" / name), *map(str, args)], cwd=output, env={**env, **extra}, check=True
+        )
+
+    def read(path):
+        return json.loads(path.read_bytes())
+
+    def sha(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    before = read(baseline / "predictions.json")
+    for rel, expected in read(baseline / "predictions_frozen.json")["files"].items():
+        assert sha(baseline / rel) == expected, rel
+    cmd(
+        "python",
+        "-I",
+        "-c",
+        "import atsr,mpgcn,utils,sys; from importlib.util import find_spec;"
+        "assert all(m.__file__.startswith(sys.prefix) for m in (atsr,mpgcn,utils));"
+        "assert find_spec('experiments') is None and find_spec('evaluation') is None",
+    )
+    assert not (envdir / "bin/atsr-evaluate").exists()
+    name = "3-25020"
+    archive_xy = np.load(baseline / name / "P5_s1/coordinates.npz")["input"]
+    original = project / "data/volleyball"
+    # Keep only native-format observations in this isolated fixture.
+    fixture = output / "fixture"
+    (fixture / "joints/3").mkdir(parents=True)
+    for file in ("tracks_normalized.pkl", "volleyball_ball_annotation/3/25020.txt"):
+        dst = fixture / file
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original / file, dst)
+    with (original / "joints/3/25020.pickle").open("rb") as stream:
+        joint = pickle.load(stream, encoding="latin1")
+    for i, t in enumerate(sorted(joint)):
+        joint[t] = np.array(joint[t], dtype=np.float64, copy=True)
+        joint[t][..., :2] = archive_xy[i, : len(joint[t])]
+    with (fixture / "joints/3/25020.pickle").open("wb") as stream:
+        pickle.dump(joint, stream)
+    comparisons = []
+    independent_checks = read(independent)["checks"]
+    independent_diffs = {}
+    for version, root in (("P0", original), ("P5_s1", fixture)):
+        directory = output / version
+        config = create(directory, project, name, "official_train")
+        spec = yaml.safe_load(config.read_bytes())
+        spec["keep_features"] = True
+        if version == "P0":
+            spec["samples"].append("2-19915")
+            spec["conditions"].append(
+                dict(
+                    id="mixed",
+                    seed=19,
+                    operations=dict(
+                        missing=dict(mode="part", length=3, percent=12), offset=dict(percent=2, pixels=35)
+                    ),
+                )
+            )
+        config.write_text(yaml.safe_dump(spec))
+        cmd("atsr-inputs", "--experiment", config, ATSR_VOLLEYBALL_RAW=str(root))
+        expected = np.load(baseline / name / version / "coordinates.npz")
+        ids = None
+        for mode in ("off", "temporary", "after_offsets", "both") if version == "P0" else ("off",):
+            spec["debug"] = {k: [name] for k in ("temporary", "after_offsets") if mode in {k, "both"}}
+            config.write_text(yaml.safe_dump(spec))
+            # Deliberately hide the original source during prediction.
+            cmd(
+                "atsr-predict",
+                "--experiment",
+                config,
+                "--run-name",
+                mode,
+                ATSR_VOLLEYBALL_RAW=str(output / "absent"),
+            )
+            run = directory / "workdir" / mode
+            rec = read(run / "run.json")
+            if ids is not None:
+                assert ids == rec["input_versions"]
+            ids = rec["input_versions"]
+            rows = read(run / "predictions.json")
+            assert rows["classes"] == before["classes"]
+            for sample in spec["samples"]:
+                for cond in spec["conditions"]:
+                    case = run / sample / cond["id"]
+                    for field in ("temporary", "after_offsets"):
+                        assert (case / (field + ".npz")).is_file() == (sample in spec["debug"].get(field, []))
+                    with np.load(case / "coordinates.npz") as co:
+                        if mode != "off":
+                            with np.load(
+                                directory / "workdir/off" / sample / cond["id"] / "coordinates.npz"
+                            ) as first:
+                                for k in co.files:
+                                    np.testing.assert_array_equal(co[k], first[k])
+            if mode != "off":
+                assert rows == read(directory / "workdir/off/predictions.json")
+            case = run / name / "original"
+            with np.load(case / "coordinates.npz") as actual:
+                for k in expected.files:
+                    np.testing.assert_array_equal(actual[k], expected[k])
+                if mode == "off":
+                    np.save(directory / "observed.npy", actual["input"])
+            if mode == "off":
+                cmd("atsr-repair", directory / "observed.npy", directory / "repair.npz")
+                with np.load(directory / "repair.npz") as single:
+                    np.testing.assert_array_equal(single["coordinates"], expected["repaired"])
+                    np.testing.assert_array_equal(single["M_remain"], expected["remaining"])
+            for ref in (r for r in before["rows"] if r["version"] == version):
+                row = next(
+                    r
+                    for r in rows["rows"]
+                    if r["sample"] == name
+                    and r["version"] == "original"
+                    and (r["model"], r["method"]) == (ref["model"], ref["method"])
+                )
+                for key in (
+                    "frames",
+                    "persons",
+                    "ball_sha256",
+                    "boxes_sha256",
+                    "coordinate_sha256",
+                    "features_sha256",
+                    "prediction",
+                ):
+                    assert row[key] == ref[key], key
+                diff = float(np.max(np.abs(np.array(ref["logits"]) - row["logits"])))
+                tol = 0.0002 if row["model"] == "mpgcn_epoch50" else 0.00001
+                assert diff <= tol, (row, diff)
+                if mode == "off":
+                    if (version, row["model"], row["method"]) == ("P0", "composer_original", "input"):
+                        native = independent_checks["composer"]["native_logits"]
+                    elif (version, row["model"], row["method"]) == (
+                        "P5_s1",
+                        "mpgcn_epoch50",
+                        "repaired_rmfm",
+                    ):
+                        native = independent_checks["mpgcn"]["reference_logits"]
+                    else:
+                        native = None
+                    if native is not None:
+                        independent_diff = float(np.max(np.abs(np.asarray(native) - row["logits"])))
+                        assert independent_diff <= tol
+                        independent_diffs[row["model"]] = independent_diff
+                    comparisons.append(
+                        dict(
+                            input=version,
+                            model=row["model"],
+                            method=row["method"],
+                            max_abs=diff,
+                            tolerance=tol,
+                            prediction=row["prediction"],
+                            features=row["features_sha256"],
+                        )
+                    )
+        # Read activity labels only after predictions have been sealed.
+        label_path = directory / "evaluation_only" / "labels.csv"
+        label_path.parent.mkdir()
+        classes = before["classes"]
+        with label_path.open("w", newline="") as table:
+            writer = csv.writer(table)
+            writer.writerow(["sample", "label"])
+            for sample in spec["samples"]:
+                vid, frame = sample.split("-")
+                code = next(
+                    l.split()[1]
+                    for l in (original / "videos" / vid / "annotations.txt").read_text().splitlines()
+                    if l.split()[0] == frame + ".jpg"
+                ).replace("-", "_")
+                writer.writerow([sample, classes.index(code)])
+        cmd("atsr-score", directory / "workdir/off", "--labels", label_path)
+        scores = read(directory / "results/off.json")
+        for result in scores["rows"]:
+            for model in result["models"].values():
+                assert np.sum(model["input"]["confusion"]) == len(spec["samples"])
+                assert model["paired_flips"]["n"] == len(spec["samples"])
+            if result["version"] == "mixed":
+                assert (
+                    result["coordinates"]["offset_positions"] > 0
+                    and result["coordinates"]["missing_positions"] > 0
+                )
+    return dict(
+        sample=name,
+        coordinate_arrays_equal=True,
+        all_debug_combinations_equal=True,
+        debug_selected_clips=1,
+        scope_check_clips=2,
+        independent_max_abs=independent_diffs,
+        comparisons=comparisons,
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for arg in ("project", "baseline", "independent", "envdir", "output"):
+        p.add_argument("--" + arg, type=lambda s: Path(s).resolve(), required=True)
+    args = p.parse_args()
+    report = check(**vars(args))
+    (args.output / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n")

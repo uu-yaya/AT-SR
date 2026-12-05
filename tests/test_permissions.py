@@ -28,13 +28,3 @@ for name, callback in [('direct',lambda:open(root/'evaluation_only'/'s1.npz')),(
     raise AssertionError(name)
 """
             subprocess.run([sys.executable,"-c",code,tmp],check=True)
-
-    def test_no_label_join_before_prediction_freeze(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);(root/"receipts").mkdir()
-            (root/"receipts/inputs_frozen.json").write_text('{"n": 1}')
-            command=[sys.executable,"-m","evaluation.cli","score","--run",tmp,"--labels",str(root/"unavailable.csv")]
-            proc=subprocess.run(command,capture_output=True,text=True)
-            self.assertNotEqual(proc.returncode,0)
-            self.assertIn("必须先冻结全部预测",proc.stderr)
-            self.assertFalse((root/"scores/scored_roster.csv").exists())

@@ -91,7 +91,7 @@ def main():
     parser.add_argument("human", nargs="?", type=Path)
     parser.add_argument("ball", nargs="?", type=Path)
     parser.add_argument("--experiment", type=Path, help="运行包含数据集、修复及识别器引用的实验 YAML")
-    parser.add_argument("--run-dir", type=Path, help="实验输出的新目录")
+    parser.add_argument("--run-name", help="实验输出的新目录")
     parser.add_argument("--recognizer", action="append", help="仅运行实验 YAML 中选定的模型编号，可重复")
     parser.add_argument("--weights", type=Path)
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"))
@@ -102,13 +102,13 @@ def main():
     args = parser.parse_args()
     if args.experiment:
         if any((args.human, args.ball, args.weights, args.observed, args.occupied, args.output, args.device,
-                args.method != "Full")) or args.run_dir is None:
-            parser.error("实验模式使用 --experiment 和 --run-dir，模型和输入由配置指定")
-        from evaluation.paired.runner import run
-        print(run(args.experiment, args.run_dir, args.recognizer))
+                args.method != "Full")) or args.run_name is None:
+            parser.error("实验模式使用 --experiment 和 --run-name，模型和输入由配置指定")
+        from utils.runner import run
+        print(run(args.experiment, args.run_name, args.recognizer))
         return
-    if args.human is None or args.ball is None or args.run_dir or args.recognizer:
-        parser.error("请提供人体和球轨迹，或使用 --experiment 和 --run-dir")
+    if args.human is None or args.ball is None or args.run_name or args.recognizer:
+        parser.error("请提供人体和球轨迹，或使用 --experiment 和 --run-name")
     install_blind_guard()
     load = lambda path: np.load(path, allow_pickle=False) if path is not None else None
     weights = args.weights or os.environ.get(_DEFAULT["weight_env"], _DEFAULT["weight"])

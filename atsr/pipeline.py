@@ -46,6 +46,7 @@ class RepairResult:
     evidence: dict
     evidence_source: np.ndarray
     missing_endpoints: dict
+    after_offsets: np.ndarray
 
 
 def repair_window(coordinates, *, observed=None, occupied=None):
@@ -84,7 +85,7 @@ def repair_window(coordinates, *, observed=None, occupied=None):
     return RepairResult(coordinates=missing["coordinates"], post_valid=missing["post_valid"],
                         M_remain=missing["M_remain"], offset_accepted=accepted, offset_changed=changed,
                         missing_recovered=recovered, pad=pad, candidates=rows, evidence=evidence,
-                        evidence_source=branch, missing_endpoints=endpoints)
+                        evidence_source=branch, missing_endpoints=endpoints, after_offsets=after_offsets)
 
 
 def recognition_features(result, ball):

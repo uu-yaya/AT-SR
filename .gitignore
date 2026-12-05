@@ -5,24 +5,9 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-workdir/*
-!workdir/.gitkeep
+workdir/
 data/*
 !data/README.md
-!data/volleyball/
-data/volleyball/*
-!data/volleyball/splits/
-data/volleyball/splits/*
-!data/volleyball/splits/development.json
-!data/volleyball/splits/calibration.json
-!data/volleyball/splits/official_test.json
-!data/volleyball/splits/official_train.json
-!data/volleyball/frozen_inputs/
-data/volleyball/frozen_inputs/*
-!data/volleyball/frozen_inputs/development/
-!data/volleyball/frozen_inputs/official_test/
-data/volleyball/frozen_inputs/*/*
-!data/volleyball/frozen_inputs/*/manifest.json
 weights/*
 !weights/README.md
 
@@ -33,3 +18,5 @@ models/composer/*
 models/mpgcn/**/*.py
 models/mpgcn/*.py
 !models/mpgcn/dataset/atsr_feeders/*.py
+
+.ruff_cache/
