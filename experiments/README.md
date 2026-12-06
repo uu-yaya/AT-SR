@@ -117,6 +117,6 @@ comparisons:
 
 共享输入清单记录生成器或归档导入器的版本、实现文件 SHA-256、源文件及同组抽样条件。重新准备时，来源、实现或共同抽样条件的变化会生成新版本。预测从准备阶段发布的指针读取输入，封存记录保留该次使用的目录、清单指纹及生成来源。评分真值中的 `direction` 是逐点单位方向，供生成输入的事后核对。
 
-上例在每个输入版本上生成五组预测，得到四项配对结果。两个模型各自的 `input → repaired` 比较坐标修复收益。MP-GCN 的 `input → repaired_rmfm` 比较完整方法，`repaired → repaired_rmfm` 单独衡量剩余缺失特征屏蔽的贡献。单窗口的 `U` 和 `Full` 分别对应 `input` 和 `repaired_rmfm`。两入口都按有效状态清理有限占位坐标，修复后的有效性由 `post_valid` 和球员占用状态确定。
+上例在每个输入版本上生成五组预测，得到四项配对结果。两个模型各自的 `input → repaired` 比较坐标修复收益。MP-GCN 的 `input → repaired_rmfm` 比较完整方法，`repaired → repaired_rmfm` 单独衡量剩余缺失特征屏蔽的贡献。单窗口的 `U` 和 `Full` 分别对应 `input` 和 `repaired_rmfm`。两入口都按有效状态清理有限占位坐标，修复后的有效性由 `post_valid` 和球员占用状态确定。[开发片段验收记录](../docs/migration/issue-20/README.md)
 
 `comparisons` 以识别器配置的 `id` 为键，每项按基线到候选的方向统计。预测先封存，再按同一片段、输入版本和识别器连接。评分报告的 `comparisons` 保存双方名称、样本数、输入身份和预测封存 SHA-256。仅计算坐标指标时可使用空识别器清单。MP-GCN 的默认主比较要求已启用 `repaired_rmfm`。单独研究坐标修复时，可显式声明 `input → repaired`。历史封存按其原有对照复查。
