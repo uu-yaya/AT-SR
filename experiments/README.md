@@ -58,6 +58,8 @@ uv run --locked atsr-score experiments/clip-check/workdir/first --labels experim
 
 `python -m utils.experiment.new_experiment experiments/train-check --split official_train` 建立整划分模板。Volleyball 依配置的视频顺序，按已登记的片段号数值排序。内置清单取自核验过的原包姿态文件名，准备阶段可独立于活动标注运行。自定义片段清单可在数据集 YAML 设置 `clip_roster`，如 `{"3": [100, 200]}`。准备时报告样本数，缺件会列出应有数量、样本和路径。整划分的有序清单保存在 `workdir/inputs/rosters/`，每个条件的 manifest 都保存实际顺序。预测从共享产物重载，无需打开标注。
 
+视频编号 `3` 和 `"3"` 可以混用。例如，`clip_roster: {3: [100, 200], "3": [200, 300]}` 会选出 `3-100`、`3-200`、`3-300` 三个片段，并提示 `3-200` 重复登记、仅计一次。
+
 先与 Codex 确认数据集、划分或子集、条件、种子、骨架、识别器和指标，再将选择写入实验 YAML。例如确认比较原样与 5%、10%、20% 逐点缺失对坐标的影响，可采用以下配置。依次运行 `atsr-inputs`、`atsr-predict` 和 `atsr-score workdir/<运行名>`，评分路径从实验目录解析。
 
 ```yaml

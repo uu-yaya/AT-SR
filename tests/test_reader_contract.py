@@ -9,7 +9,7 @@ import yaml
 
 from tests.fixture_reader import Reader
 from utils.experiment.config import Experiment
-from utils.experiment.inputs.build import prepare
+from utils.experiment.inputs.build import prepare, prepared_versions, resolve_prepared_samples
 from utils.experiment.new_experiment import create
 from utils.readers.anatomy import COCO
 from utils.readers.volleyball import Volleyball
@@ -45,10 +45,22 @@ class ReaderContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "3-8"):
                 reader.samples("dev", ["3-8"])
 
+    def test_numeric_and_quoted_video_ids_select_the_same_clips(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for clip in (100, 200):
+                (root / f"3-{clip}.pickle").touch()
+            for roster in ('{3: [200, 100]}', '{"3": [200, 100]}', '{3: [100], "3": [200]}'):
+                with self.subTest(roster=roster):
+                    cfg = dict(raw_root=".", fields=["human_xy"], splits={"dev": [3]},
+                               pose_file="{video}-{clip}.pickle", clip_roster=yaml.safe_load(roster))
+                    reader = Volleyball(SimpleNamespace(root=root, dataset=cfg, models=[]))
+                    self.assertEqual(reader.samples("dev", None), ["3-100", "3-200"])
+                    self.assertEqual(reader.samples("dev", ["3-200", "3-100"]), ["3-200", "3-100"])
+
     def test_prepare_two_versions_in_identical_split_order(self):
         import contextlib
         import io
-        import json
         import pickle
 
         with tempfile.TemporaryDirectory() as temp:
@@ -58,12 +70,12 @@ class ReaderContractTests(unittest.TestCase):
             cfg.update(
                 raw_root=str(base),
                 splits={"official_train": [3]},
-                clip_roster={"3": [200, 100]},
+                clip_roster={3: [100, 200], "3": [200, 300]},
                 fields=["human_xy", "observed", "occupied", "frame_ids", "person_ids"],
             )
             (path.parent / "dataset.yaml").write_text(yaml.safe_dump(cfg))
             (base / "joints/3").mkdir(parents=True)
-            for anchor in (100, 200):
+            for anchor in (100, 200, 300):
                 joints = {t: np.ones((1, 17, 3)) for t in range(anchor - 10, anchor + 10)}
                 (base / f"joints/3/{anchor}.pickle").write_bytes(pickle.dumps(joints))
             spec = yaml.safe_load(path.read_bytes())
@@ -72,14 +84,17 @@ class ReaderContractTests(unittest.TestCase):
                 dict(id="gap", seed=42, operations={"missing": {"mode": "point", "percent": 5}})
             )
             path.write_text(yaml.safe_dump(spec))
-            with contextlib.redirect_stdout(io.StringIO()) as log:
+            with contextlib.redirect_stdout(io.StringIO()) as log, self.assertWarnsRegex(UserWarning, "3-200"):
                 prepare(Experiment.read(path))
-            self.assertIn("2 samples", log.getvalue())
-            for condition in ("original", "gap"):
-                (file,) = path.parent.glob(f"workdir/inputs/{condition}-*/manifest.json")
-                record = json.loads(file.read_bytes())
-                self.assertEqual(record["request"]["samples"], ["3-100", "3-200"])
-                self.assertEqual(set(record["files"]), {"3-100", "3-200"})
+            self.assertIn("3 samples", log.getvalue())
+            with self.assertWarnsRegex(UserWarning, "3-200"):
+                reloaded = Experiment.read(path)
+                resolve_prepared_samples(reloaded)
+                versions = prepared_versions(reloaded)
+            self.assertEqual(set(versions), {"original", "gap"})
+            for _, record in versions.values():
+                self.assertEqual(record["request"]["samples"], ["3-100", "3-200", "3-300"])
+                self.assertEqual(set(record["files"]), {"3-100", "3-200", "3-300"})
 
     def test_anatomical_order_and_missing_mappings(self):
         with (

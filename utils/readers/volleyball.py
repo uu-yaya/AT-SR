@@ -2,11 +2,34 @@ from importlib.resources import files
 import json
 import re
 import pickle
+import warnings
 
 import numpy as np
 
 from atsr.recognizers.profiles import artifact, digest, verify
 from .clip import Clip, frame_offsets, indices
+
+
+def _merged_clip_roster(catalog: object) -> dict[str, list[int]]:
+    """合并同一视频的数值与字符串键，保留首次登记的片段。"""
+    if not isinstance(catalog, dict):
+        raise ValueError("clip_roster must map video IDs to clip lists")
+    merged: dict[str, dict[int, None]] = {}
+    duplicates: set[str] = set()
+    for video, clips in catalog.items():
+        key = str(video)
+        if not re.fullmatch(r"0|[1-9][0-9]*", key):
+            raise ValueError(f"Invalid clip roster video ID: {video!r}")
+        if not isinstance(clips, list) or not clips or any(type(clip) is not int or clip < 0 for clip in clips):
+            raise ValueError(f"Missing or invalid clip roster for video {video}")
+        known = merged.setdefault(key, {})
+        for clip in clips:
+            if clip in known:
+                duplicates.add(f"{key}-{clip}")
+            known[clip] = None
+    if duplicates:
+        warnings.warn(f"片段重复登记，仅计一次：{', '.join(sorted(duplicates))}", stacklevel=2)
+    return {key: list(known) for key, known in merged.items()}
 
 
 def native_pose(path, expected_frames, people):
@@ -49,6 +72,9 @@ class Volleyball:
             raise ValueError("Unknown Volleyball observation convention")
         if cfg.get("task") != "group_activity":
             raise ValueError("Unsupported Volleyball task")
+        if cfg.get("clip_roster") is not None:
+            # 清单随生效配置写入 JSON，视频键在计算输入指纹前须统一。
+            cfg["clip_roster"] = _merged_clip_roster(cfg["clip_roster"])
 
     @staticmethod
     def validate_ids(cfg, split, selected):
@@ -75,12 +101,11 @@ class Volleyball:
         catalog = self.cfg.get("clip_roster")
         if catalog is None:
             catalog = json.loads(files("utils.readers").joinpath("volleyball_clips.json").read_bytes())
+        catalog = _merged_clip_roster(catalog)
         roster: list[str] = []
         for video in videos:
-            clips = catalog.get(str(video), catalog.get(video))
-            if (not isinstance(clips, list) or not clips
-                    or any(type(clip) is not int or clip < 0 for clip in clips)
-                    or len(clips) != len(set(clips))):
+            clips = catalog.get(str(video))
+            if clips is None:
                 raise ValueError(f"Missing or invalid clip roster for video {video}")
             roster.extend(f"{video}-{clip}" for clip in sorted(clips))
         if selected is not None:
