@@ -11,6 +11,6 @@ def coordinate_stages(exp, clip):
         return arrays, {}
     result = exp.repair_window(raw, observed=obs, occupied=occupied)
     arrays.update(
-        repaired=result.coordinates, remaining=result.M_remain, recovered=result.missing_recovered
+        repaired=result.model_coordinates, remaining=result.M_remain, recovered=result.missing_recovered
     )
     return arrays, {"temporary": result.pad.temporary, "after_offsets": result.after_offsets}

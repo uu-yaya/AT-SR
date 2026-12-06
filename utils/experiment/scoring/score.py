@@ -2,6 +2,8 @@
 
 import argparse
 import csv
+import hashlib
+import io
 from collections import defaultdict
 from itertools import product
 from pathlib import Path
@@ -200,7 +202,17 @@ def compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sh
     return values
 
 
-def score(run, labels_path=None):
+def scoring_implementations(group_metrics, metrics):
+    names = ["score"]
+    if group_metrics:
+        names.append("recognition")
+    if "coordinates" in metrics:
+        names.append("coordinates")
+    return {f"utils/experiment/scoring/{name}.py": digest(Path(__file__).with_name(f"{name}.py"))
+            for name in names}
+
+
+def score(run, labels_path=None, *, annotation_sources=()):
     run = Path(run).resolve()
     if run.parent.name != "workdir" or not run.is_dir():
         raise ValueError("Expected an experiment workdir/<run>")
@@ -217,16 +229,27 @@ def score(run, labels_path=None):
         group_metrics = metrics & {"confusion", "top1", "mpca", "paired_flips"}
         y = None
         label_sha = None
+        provenance = None
         if group_metrics:
             if labels_path is None:
                 raise ValueError("Selected metrics require a sample,label CSV")
-            with Path(labels_path).open(newline="") as stream:
-                rows = list(csv.DictReader(stream))
+            csv_path = Path(labels_path).resolve()
+            csv_bytes = csv_path.read_bytes()
+            rows = list(csv.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig"), newline="")))
             labels = {r["sample"]: int(r["label"]) for r in rows}
             if len(labels) != len(rows) or not set(samples) <= labels.keys():
                 raise ValueError("Missing or duplicate scoring sample")
             y = np.asarray([labels[s] for s in samples])
-            label_sha = digest(Path(labels_path))
+            label_sha = hashlib.sha256(csv_bytes).hexdigest()
+            sources = [dict(path=str(path), sha256=digest(path))
+                       for path in (Path(source).resolve() for source in annotation_sources)]
+            provenance = dict(
+                dataset_id=setup["dataset"].get("id"),
+                dataset_adapter=setup["dataset"]["adapter"],
+                csv=dict(path=str(csv_path), sha256=label_sha),
+                source_status="调用方提供原始标注" if sources else "原始标注来源未提供",
+                annotation_sources=sources,
+            )
         seal_sha = digest(run / "predictions_frozen.json")
         summary = []
         for version, (folder, manifest) in inputs.items():
@@ -272,6 +295,8 @@ def score(run, labels_path=None):
             run=f"workdir/{run.name}",
             seal_sha256=seal_sha,
             labels_sha256=label_sha,
+            label_provenance=provenance,
+            implementation_sha256=scoring_implementations(group_metrics, metrics),
             classes=pred["classes"],
             metrics=spec["metrics"],
             rows=summary,
@@ -291,8 +316,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("run", type=Path)
     p.add_argument("--labels", type=Path)
+    p.add_argument("--annotation-source", action="append", type=Path, default=[],
+                   help="用于生成评分标签的原始标注文件，可重复指定")
     args = p.parse_args()
-    print(score(args.run, args.labels))
+    print(score(args.run, args.labels, annotation_sources=args.annotation_source))
 
 
 if __name__ == "__main__":

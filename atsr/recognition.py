@@ -14,7 +14,9 @@ from mpgcn import model
 from mpgcn.reader.volleyball_reader import VolleyBall_Reader
 from mpgcn.dataset.atsr_feeders.volleyball import build_features, volleyball_graph
 from .access import install_blind_guard
-from .pipeline import repair_window
+from .observations import observed_coordinates
+from .pad.missing_state_parser import get_parameters, parse_observations
+from .pipeline import recognition_features, repair_window
 from .recognizers.profiles import default_mpgcn, resource, verify
 
 _DEFAULT = default_mpgcn()
@@ -78,9 +80,10 @@ def forward(network, device, features):
 def predict_window(human, ball, network, device, *, method="Full", observed=None, occupied=None):
     if method == "Full":
         result = repair_window(human, observed=observed, occupied=occupied)
-        features = build_features(result.coordinates, ball, result.M_remain)
+        features = recognition_features(result, ball)
     elif method == "U":
-        features = build_features(human, ball)
+        _, xy, _, valid, present, _ = parse_observations(human, observed, occupied, get_parameters())
+        features = build_features(observed_coordinates(xy, valid & present[None, :, None]), ball)
     else:
         raise ValueError(f"单窗口识别不支持 {method}")
     return forward(network, device, features[None])[0]

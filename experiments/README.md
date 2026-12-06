@@ -47,6 +47,8 @@ printf 'sample,label\n3-25020,5\n' > experiments/clip-check/workdir/evaluation_o
 uv run --locked atsr-score experiments/clip-check/workdir/first --labels experiments/clip-check/workdir/evaluation_only/labels.csv
 ```
 
+评分时可为每个原始标注文件传入一次 `--annotation-source PATH`。含标签的回执记录数据集、CSV 和调用方提供的标注文件及其 SHA-256。只提供 CSV 时，来源标为“原始标注来源未提供”。仅评价坐标时无需传入标签。评分回执的 `implementation_sha256` 列出本次评分入口和所用指标模块。使用 MP-GCN 的预测回执还登记四路特征适配器的实现指纹。
+
 选择坐标指标时，每个条件的 `missing_sampling` 记录配置的缺失模式和设定比例。各坐标组的 `actual_missing_pct` 等于人工缺失位置数（`missing_positions`）除以扰动前有效观测位置数（`original_observed_positions`）再乘以 100。多个片段先合计点数，分母为零时记为 `null`。
 
 `results/first.json` 记录来源运行、输入版本与封存指纹。Top-1 以全部评分片段为分母。MPCA 对八类分别计算召回率再平均，类别缺席时记为 null 并列出实际类别数。混淆矩阵按真实类别分行，配对翻转按同一模型、条件和有序样本计数。坐标统计按 input 和 repaired 分列。repaired_rmfm 与 repaired 共用正式修复坐标。input 单独运行时保留受扰坐标，恢复数和修改量均为零。坐标统计覆盖全部人工偏移点，包括未检出点；缺失恢复同时报告人工缺失总数、恢复率和已恢复点平均像素误差。背景修改率以受扰输入中仍有观测且未注入偏移的位置为分母。
@@ -100,6 +102,7 @@ conditions:
     operations: {missing: {mode: point, percent: 10}}
 comparisons:
   mpgcn_epoch50:
+    - {baseline: input, candidate: repaired}
     - {baseline: input, candidate: repaired_rmfm}
     - {baseline: repaired, candidate: repaired_rmfm}
   composer_original:
@@ -113,5 +116,7 @@ comparisons:
 同组同次重复使用相同偏移位置和方向。不同的 `magnitude` 仅改变位移距离。通常按数据集、划分、组名、片段及重复派生随机流。数据集省略 `id` 时，依据读取器、数据解释配置、规范关节顺序下的坐标和按角色登记的来源内容指纹派生随机流。读取器可通过 `sampling_config()` 补充影响数据解释的选项。根路径和文件别名仅用于定位。历史回放所用的 `split_stream` 是已登记的数值划分编号；`guard_magnitudes` 可补入原协议同时检查的其他幅度。开发片段的可运行示例含原始 17 关节权重、半开帧段和登记种子。[完整示例](examples/paired-volleyball.yaml)
 
 共享输入清单记录生成器或归档导入器的版本、实现文件 SHA-256、源文件及同组抽样条件。重新准备时，来源、实现或共同抽样条件的变化会生成新版本。预测从准备阶段发布的指针读取输入，封存记录保留该次使用的目录、清单指纹及生成来源。评分真值中的 `direction` 是逐点单位方向，供生成输入的事后核对。
+
+上例在每个输入版本上生成五组预测，得到四项配对结果。两个模型各自的 `input → repaired` 比较坐标修复收益。MP-GCN 的 `input → repaired_rmfm` 比较完整方法，`repaired → repaired_rmfm` 单独衡量剩余缺失特征屏蔽的贡献。单窗口的 `U` 和 `Full` 分别对应 `input` 和 `repaired_rmfm`。两入口都按有效状态清理有限占位坐标，修复后的有效性由 `post_valid` 和球员占用状态确定。
 
 `comparisons` 以识别器配置的 `id` 为键，每项按基线到候选的方向统计。预测先封存，再按同一片段、输入版本和识别器连接。评分报告的 `comparisons` 保存双方名称、样本数、输入身份和预测封存 SHA-256。仅计算坐标指标时可使用空识别器清单。MP-GCN 的默认主比较要求已启用 `repaired_rmfm`。单独研究坐标修复时，可显式声明 `input → repaired`。历史封存按其原有对照复查。

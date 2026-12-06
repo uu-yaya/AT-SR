@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from filelock import FileLock
 
+from atsr.observations import observed_coordinates
 from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
 from utils.io import observed, read, save
@@ -26,16 +27,6 @@ def fingerprint(value):
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
     ).hexdigest()
-
-
-def observed_coordinates(raw, valid):
-    # Hide finite placeholders excluded by the native observation mask; preserve PAD's nonfinite state.
-    reference = np.asarray(raw, dtype=np.float64)
-    masked = ~valid & np.isfinite(reference).all(axis=-1) & np.any(reference != 0, axis=-1)
-    if masked.any():
-        reference = reference.copy()
-        reference[masked] = 0
-    return reference
 
 
 def perturb(raw, operations, seed, *, names=COCO, valid=None):
@@ -67,6 +58,8 @@ def generator_identity(archived):
         names += ["offset.py", "streams.py", "../../readers/registry.py"]
     names += ["../../readers/anatomy.py", "../../readers/clip.py", "../../io.py"]
     implementations = {p: digest(base / p) for p in sorted(names)}
+    import atsr.observations as observations
+    implementations["atsr/observations.py"] = digest(Path(observations.__file__))
     import atsr.recognizers.profiles as profiles
     implementations["atsr/recognizers/profiles.py"] = digest(Path(profiles.__file__))
     return dict(kind="archive_import" if archived else "generated", version=2,

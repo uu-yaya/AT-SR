@@ -7,6 +7,7 @@ from importlib.resources import files
 import numpy as np
 import yaml
 
+from .observations import observed_coordinates
 from .pad import PADResult, detect_window, get_parameters
 
 from .sor.independent_temporal_reference_construction import apply_offsets, offset_candidates, prepare_offsets
@@ -47,6 +48,11 @@ class RepairResult:
     evidence_source: np.ndarray
     missing_endpoints: dict
     after_offsets: np.ndarray
+
+    @property
+    def model_coordinates(self):
+        """用修复后的有效状态准备人体坐标，保留合法的原点候选。"""
+        return observed_coordinates(self.coordinates, self.post_valid & self.pad.occupied[None, :, None])
 
 
 def repair_window(coordinates, *, observed=None, occupied=None):
@@ -90,4 +96,4 @@ def repair_window(coordinates, *, observed=None, occupied=None):
 
 def recognition_features(result, ball):
     from mpgcn.dataset.atsr_feeders.volleyball import build_features
-    return build_features(result.coordinates, ball, result.M_remain)
+    return build_features(result.model_coordinates, ball, result.M_remain)

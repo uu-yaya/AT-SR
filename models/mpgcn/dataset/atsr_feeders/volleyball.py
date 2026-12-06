@@ -68,6 +68,6 @@ class ATSRVolleyballFeeder(Volleyball_Feeder):
     def __getitem__(self, idx):
         nodes = self.data[idx].transpose(1, 3, 2, 0)
         result = repair_window(nodes[:, :, :17])
-        features = build_features(result.coordinates, nodes[:, 0, 17], result.M_remain)
+        features = build_features(result.model_coordinates, nodes[:, 0, 17], result.M_remain)
         label, name = self.label[idx]
         return features, label, name

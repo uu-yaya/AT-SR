@@ -42,11 +42,14 @@ def run(config, run_name, only=None):
             ("utils.readers", ("registry.py", "volleyball.py", "clip.py", "anatomy.py")),
             ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py", "pairing.py", "replay.py")),
             ("utils.experiment.predict", ("runner.py", "skeletons.py", "predict.py")),
-            ("atsr", ("pipeline.py", "recognition.py")),
+            ("atsr", ("observations.py", "pipeline.py", "recognition.py")),
             ("atsr.recognizers", ("profiles.py", "mpgcn.py", "composer.py", "registry.py")),
         ):
             for name in names:
                 implementation[package + "/" + name] = digest(package_files(package).joinpath(name))
+        if any(model.spec["adapter"] == "mpgcn_volleyball" for model in models):
+            package = "mpgcn.dataset.atsr_feeders"
+            implementation[f"{package}/volleyball.py"] = digest(package_files(package).joinpath("volleyball.py"))
         for package in ("atsr.pad", "atsr.sor", "atsr.ofmr", "atsr.msfe"):
             for code in package_files(package).iterdir():
                 if code.name.endswith(".py"):

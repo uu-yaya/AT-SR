@@ -77,6 +77,12 @@ class DatasetExperimentTests(unittest.TestCase):
             command("atsr-score", run)
             result = json.loads((path.parent / "results/check.json").read_bytes())
             self.assertIsNone(result["labels_sha256"])
+            self.assertIsNone(result["label_provenance"])
+            from utils.io import sha
+            for name in ("score", "coordinates"):
+                file = f"utils/experiment/scoring/{name}.py"
+                self.assertEqual(result["implementation_sha256"][file], sha(ROOT / file))
+            self.assertNotIn("utils/experiment/scoring/recognition.py", result["implementation_sha256"])
             self.assertEqual([r["version"] for r in result["rows"]], ["original", "mixed"])
             group = result["rows"][1]
             self.assertEqual(group["models"], {})

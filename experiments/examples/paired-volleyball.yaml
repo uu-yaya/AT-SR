@@ -84,6 +84,8 @@ pair_groups:
 comparisons:
   mpgcn_epoch50:
   - baseline: input
+    candidate: repaired
+  - baseline: input
     candidate: repaired_rmfm
   - baseline: repaired
     candidate: repaired_rmfm
