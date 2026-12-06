@@ -1,3 +1,5 @@
+from importlib.resources import files
+import json
 import re
 import pickle
 
@@ -70,20 +72,21 @@ class Volleyball:
             if selected is None
             else dict.fromkeys(int(name.split("-")[0]) for name in selected)
         )
+        catalog = self.cfg.get("clip_roster")
+        if catalog is None:
+            catalog = json.loads(files("utils.readers").joinpath("volleyball_clips.json").read_bytes())
         roster: list[str] = []
         for video in videos:
-            file = self.root / "videos" / str(video) / "annotations.txt"
-            with file.open() as stream:
-                clips = [
-                    int(line.split(maxsplit=1)[0].removesuffix(".jpg")) for line in stream if line.strip()
-                ]
-            if len(set(clips)) != len(clips):
-                raise ValueError(f"Duplicate sample IDs in {file}")
+            clips = catalog.get(str(video), catalog.get(video))
+            if (not isinstance(clips, list) or not clips
+                    or any(type(clip) is not int or clip < 0 for clip in clips)
+                    or len(clips) != len(set(clips))):
+                raise ValueError(f"Missing or invalid clip roster for video {video}")
             roster.extend(f"{video}-{clip}" for clip in sorted(clips))
         if selected is not None:
             absent = set(selected).difference(roster)
             if absent:
-                raise ValueError(f"Samples outside the annotated {split} roster: {sorted(absent)}")
+                raise ValueError(f"Samples outside the registered {split} roster: {sorted(absent)}")
             roster = selected
         missing = []
         if self.consumers["boxes"] and self.track_hash is None:

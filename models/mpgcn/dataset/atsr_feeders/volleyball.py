@@ -8,7 +8,7 @@ import numpy as np
 import yaml
 
 from atsr.msfe.residual_missing_feature_masking import mask_residual_features
-from atsr.pipeline import repair_window
+from atsr.pipeline import recognition_features, repair_window
 from ..graphs import Graph
 from ..utils import graph_processing, multi_input
 from ..volleyball_feeder import Volleyball_Feeder
@@ -68,6 +68,6 @@ class ATSRVolleyballFeeder(Volleyball_Feeder):
     def __getitem__(self, idx):
         nodes = self.data[idx].transpose(1, 3, 2, 0)
         result = repair_window(nodes[:, :, :17])
-        features = build_features(result.model_coordinates, nodes[:, 0, 17], result.M_remain)
+        features = recognition_features(result, nodes[:, 0, 17])
         label, name = self.label[idx]
         return features, label, name

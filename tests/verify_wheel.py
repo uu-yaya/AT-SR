@@ -15,7 +15,7 @@ def verify_wheel(path):
         retired += sorted(names & legacy)
         if retired:
             raise ValueError(f"Retired paths in {path.name} ({len(retired)}): {retired[:5]}")
-        required = {"atsr/pipeline.py", "utils/experiment/inputs/build.py", "utils/experiment/scoring/score.py", "mpgcn/model/MPGCN/nets.py"}
+        required = {"utils/readers/volleyball_clips.json", "atsr/pipeline.py", "utils/experiment/inputs/build.py", "utils/experiment/scoring/score.py", "mpgcn/model/MPGCN/nets.py"}
         required.update("utils/prepare/" + path + ".py" for path in (
             "volleyball/import_dataset", "mpgcn/prepare_source", "mpgcn/build_arrays",
             "composer/prepare_model", "composer/build_training_stats"))

@@ -37,5 +37,6 @@ packages = ["atsr_recognizer_configs", "atsr", "atsr.msfe", "atsr.ofmr", "atsr.p
 mpgcn = "models/mpgcn"
 atsr_recognizer_configs = "config/recognizers"
 [tool.setuptools.package-data]
+"utils.readers" = ["volleyball_clips.json"]
 atsr_recognizer_configs = ["*.yaml"]
 "atsr.resources.volleyball" = ["*.json", "*.yaml"]

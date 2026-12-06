@@ -243,8 +243,10 @@ def score(run, labels_path=None, *, annotation_sources=()):
             label_sha = hashlib.sha256(csv_bytes).hexdigest()
             sources = [dict(path=str(path), sha256=digest(path))
                        for path in (Path(source).resolve() for source in annotation_sources)]
+            dataset_hash = setup["config_sha256"][spec["dataset"]]
             provenance = dict(
-                dataset_id=setup["dataset"].get("id"),
+                dataset_id=setup["dataset"].get("id") or f"sha256:{dataset_hash}",
+                dataset_config_sha256=dataset_hash,
                 dataset_adapter=setup["dataset"]["adapter"],
                 csv=dict(path=str(csv_path), sha256=label_sha),
                 source_status="调用方提供原始标注" if sources else "原始标注来源未提供",

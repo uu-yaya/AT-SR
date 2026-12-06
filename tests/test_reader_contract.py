@@ -18,13 +18,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReaderContractTests(unittest.TestCase):
+    def test_shipped_clip_ids_match_registered_pose_inventory(self):
+        import json
+        from importlib.resources import files
+
+        inventory = json.loads((ROOT / "docs/migration/volleyball-sha256.json").read_bytes())
+        expected = {(int(p.parent.name), int(p.stem)) for key in inventory
+                    if key.startswith("joints/") for p in [Path(key)]}
+        catalog = json.loads(files("utils.readers").joinpath("volleyball_clips.json").read_bytes())
+        actual = [(int(video), clip) for video, clips in catalog.items() for clip in clips]
+        self.assertEqual(len(actual), len(expected))
+        self.assertEqual(set(actual), expected)
+
     def test_whole_split_reports_missing_but_selected_complete_clip_is_usable(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "videos/3").mkdir(parents=True)
-            (root / "videos/3/annotations.txt").write_text("9.jpg right\n4.jpg left\n")
             cfg = dict(
-                raw_root=".", fields=["human_xy"], splits={"dev": [3]}, pose_file="{video}-{clip}.pickle"
+                raw_root=".", fields=["human_xy"], splits={"dev": [3]}, clip_roster={"3": [9, 4]},
+                pose_file="{video}-{clip}.pickle"
             )
             (root / "3-9.pickle").touch()
             reader = Volleyball(SimpleNamespace(root=root, dataset=cfg, models=[]))
@@ -47,11 +58,10 @@ class ReaderContractTests(unittest.TestCase):
             cfg.update(
                 raw_root=str(base),
                 splits={"official_train": [3]},
+                clip_roster={"3": [200, 100]},
                 fields=["human_xy", "observed", "occupied", "frame_ids", "person_ids"],
             )
             (path.parent / "dataset.yaml").write_text(yaml.safe_dump(cfg))
-            (base / "videos/3").mkdir(parents=True)
-            (base / "videos/3/annotations.txt").write_text("200.jpg a\n100.jpg b\n")
             (base / "joints/3").mkdir(parents=True)
             for anchor in (100, 200):
                 joints = {t: np.ones((1, 17, 3)) for t in range(anchor - 10, anchor + 10)}
@@ -177,8 +187,6 @@ class ReaderContractTests(unittest.TestCase):
     def test_missing_model_assets_name_models_and_fields(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "videos/3").mkdir(parents=True)
-            (root / "videos/3/annotations.txt").write_text("9.jpg activity\n")
             (root / "3-9.pickle").touch()
             reader = Volleyball(
                 SimpleNamespace(
@@ -186,6 +194,7 @@ class ReaderContractTests(unittest.TestCase):
                     dataset=dict(
                         raw_root=".",
                         splits={"dev": [3]},
+                        clip_roster={"3": [9]},
                         fields=["boxes", "ball_xy"],
                         boxes_file="boxes.pkl",
                         pose_file="{video}-{clip}.pickle",

@@ -55,6 +55,8 @@ def make_experiment(out, scenario, encoding):
     spec = yaml.safe_load(path.read_bytes())
     ds = yaml.safe_load((path.parent / spec["dataset"]).read_bytes())
     ds.update(adapter="dev_placeholders", scenario=scenario, encoding=encoding)
+    if scenario == "gaps":
+        del ds["id"]
     write(path.parent / "dataset.yaml", ds)
     spec["dataset"] = "dataset.yaml"
     mp = yaml.safe_load((path.parent / spec["recognizers"][0]).read_bytes())
@@ -148,7 +150,11 @@ def score_sealed(run, source, *, with_origin):
     assert seal == result["seal_sha256"] == sha(run / "predictions_frozen.json")
     assert result["labels_sha256"] == sha(labels)
     origin = result["label_provenance"]
-    assert origin["dataset_id"] == "volleyball_group" and origin["csv"]["sha256"] == sha(labels)
+    meta = read(run / "run.json")
+    dataset_hash = meta["config_sha256"][meta["experiment"]["dataset"]]
+    assert origin["dataset_config_sha256"] == dataset_hash
+    assert origin["dataset_id"] == (meta["dataset"].get("id") or f"sha256:{dataset_hash}")
+    assert origin["csv"]["sha256"] == sha(labels)
     if with_origin:
         assert origin["annotation_sources"] == [dict(path=str(source.resolve()), sha256=sha(source))]
     else:
@@ -159,7 +165,8 @@ def score_sealed(run, source, *, with_origin):
     version, = result["rows"]
     pairs = [p for model in version["models"].values() for p in model["comparisons"]]
     assert all(p["n"] == 1 and p["seal_sha256"] == seal and p["input_identity"] == version["identity"] for p in pairs)
-    return dict(seal_sha256=seal, labels_sha256=sha(labels), label_source=origin["source_status"],
+    return dict(seal_sha256=seal, dataset_id=origin["dataset_id"], labels_sha256=sha(labels),
+                label_source=origin["source_status"],
                 source_sha256=[s["sha256"] for s in origin["annotation_sources"]],
                 implementation_sha256=result["implementation_sha256"], comparisons=pairs)
 
@@ -180,6 +187,14 @@ def main():
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(out), str(ROOT), str(ROOT / "models"),
                                                        os.environ.get("PYTHONPATH", "")]),
                OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1")
+    ds = yaml.safe_load((ROOT / "config/datasets/volleyball_group.yaml").read_bytes())
+    native = artifact(ROOT, ds, "raw_root")
+    blind = out / "blind-input"
+    for filename in (ds["pose_file"], ds["ball_file"], ds["boxes_file"]):
+        relative = Path(filename.format(video=3, clip=81940))
+        (blind / relative).parent.mkdir(parents=True, exist_ok=True)
+        (blind / relative).symlink_to(native / relative)
+    env["ATSR_VOLLEYBALL_RAW"] = str(blind)
     torch.set_num_threads(1)
     weight = artifact(ROOT, default_mpgcn(), "weight")
     network, _ = load_model(weight, "cpu")
@@ -198,16 +213,19 @@ def main():
         assert pair["zero"]["nonzero_placeholders"] == 0 and pair["finite"]["nonzero_placeholders"] == count
         cases[scenario] = dict(encodings=pair, cross_encoding_max_abs=differences)
     gaps = check_case(make_experiment(out, "gaps", "zero"), network, env)
-    ds = yaml.safe_load((ROOT / "config/datasets/volleyball_group.yaml").read_bytes())
-    annotations = artifact(ROOT, ds, "raw_root") / "videos/3/annotations.txt"
+    annotations = native / "videos/3/annotations.txt"
     dual = score_sealed(out / "wrist-finite/workdir/check", annotations, with_origin=True)
     assert len(dual["comparisons"]) == 4
+    gaps["scoring"] = score_sealed(out / "gaps-zero/workdir/check", annotations, with_origin=False)
     legacy = args.legacy_run.resolve()
     old_sha = sha(legacy / "predictions_frozen.json")
     copy = out / "legacy/workdir" / legacy.name
     shutil.copytree(legacy, copy)
     (copy.parent / "inputs").symlink_to(legacy.parent / "inputs", target_is_directory=True)
-    assert "comparisons" not in read(copy / "run.json")["experiment"]
+    old_spec = read(copy / "run.json")["experiment"]
+    registered_seal = read(ROOT / "docs/migration/issue-17/acceptance.json")["prediction_seals"][
+        "P5_s1/workdir/off/predictions_frozen.json"]
+    assert old_sha == registered_seal and old_spec["samples"] == ["3-25020"] and "comparisons" not in old_spec
     old = score_sealed(copy, annotations, with_origin=False)
     assert old["seal_sha256"] == old_sha == sha(legacy / "predictions_frozen.json")
     assert [(p["baseline"], p["candidate"]) for p in old["comparisons"]] == [("input", "repaired")] * 2
