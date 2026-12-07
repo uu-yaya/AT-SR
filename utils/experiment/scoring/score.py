@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 from collections import defaultdict
 from itertools import product
 from pathlib import Path
@@ -208,18 +209,22 @@ def scoring_implementations(group_metrics, metrics):
         names.append("recognition")
     if "coordinates" in metrics:
         names.append("coordinates")
-    return {f"utils/experiment/scoring/{name}.py": digest(Path(__file__).with_name(f"{name}.py"))
-            for name in names}
+    root = Path(__file__).resolve().parents[3]
+    paths = [f"utils/experiment/scoring/{name}.py" for name in names]
+    if "coordinates" in metrics:
+        paths.extend(("utils/readers/anatomy.py", "utils/io.py"))
+    return {name: digest(root / name) for name in paths}
 
 
-def score(run, labels_path=None, *, annotation_sources=()):
+def score(run, labels_path=None, *, annotation_sources=(), rescore=False):
     run = Path(run).resolve()
     if run.parent.name != "workdir" or not run.is_dir():
         raise ValueError("Expected an experiment workdir/<run>")
     results = run.parent.parent / "results"
     results.mkdir(exist_ok=True)
     target = results / (run.name + ".json")
-    if target.exists():
+    original = target
+    if target.exists() and not rescore:
         raise FileExistsError(target)
     try:
         setup, pred, inputs = validate(run)
@@ -253,9 +258,19 @@ def score(run, labels_path=None, *, annotation_sources=()):
                 annotation_sources=sources,
             )
         seal_sha = digest(run / "predictions_frozen.json")
+        previous = None
+        if rescore:
+            original_bytes = original.read_bytes()
+            old = json.loads(original_bytes)
+            if (old.get("run"), old.get("seal_sha256"), old.get("labels_sha256")) != (
+                f"workdir/{run.name}", seal_sha, label_sha
+            ):
+                raise ValueError("Original report is bound to another run, seal or label file")
+            previous = dict(file=original.name, sha256=hashlib.sha256(original_bytes).hexdigest())
+            target = results / f"{run.name}-rescore-{uuid4().hex}.json"
         summary = []
         for version, (folder, manifest) in inputs.items():
-            entry = dict(version=version, identity=manifest["identity"], models={})
+            entry = dict(version=version, draw=manifest["request"]["condition"].get("draw"), identity=manifest["identity"], models={})
             if "coordinates" in metrics:
                 entry["missing_sampling"] = (
                     manifest["request"]["condition"].get("operations", {}).get("missing")
@@ -303,6 +318,8 @@ def score(run, labels_path=None, *, annotation_sources=()):
             metrics=spec["metrics"],
             rows=summary,
         )
+        if previous is not None:
+            report["rescore_of"] = previous
         # Reserve publication so concurrent scorers cannot replace another report.
         with TemporaryDirectory(dir=results) as temp:
             staged = Path(temp) / "result.json"
@@ -320,8 +337,9 @@ def main():
     p.add_argument("--labels", type=Path)
     p.add_argument("--annotation-source", action="append", type=Path, default=[],
                    help="用于生成评分标签的原始标注文件，可重复指定")
+    p.add_argument("--rescore", action="store_true", help="保留原报告，另存同一封存和标签的复算结果")
     args = p.parse_args()
-    print(score(args.run, args.labels, annotation_sources=args.annotation_source))
+    print(score(args.run, args.labels, annotation_sources=args.annotation_source, rescore=args.rescore))
 
 
 if __name__ == "__main__":

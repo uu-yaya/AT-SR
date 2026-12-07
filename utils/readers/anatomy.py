@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+import numpy as np
+
 
 COCO = (
     "nose",
@@ -56,3 +58,19 @@ def normalize(clip, native):
         observed=clip.observed[:, :, order] if clip.observed is not None else None,
         joint_types=clip.joint_types[:, :, order] if clip.joint_types is not None else None,
     )
+
+
+def torso_scales(raw, valid, names):
+    """每名球员有效肩髋帧的躯干长度中位数及参与取值的帧掩码。"""
+    joints = [names.index(name) for name in TORSO]
+    ls, rs, lh, rh = joints
+    complete = valid[:, :, joints].all(axis=-1)
+    with np.errstate(invalid="ignore", over="ignore"):
+        shoulders = (raw[:, :, ls] + raw[:, :, rs]) * 0.5
+        hips = (raw[:, :, lh] + raw[:, :, rh]) * 0.5
+        lengths = np.linalg.norm(shoulders - hips, axis=-1)
+    measured = complete & np.isfinite(lengths) & (lengths > 0)
+    torso = np.zeros(raw.shape[1])
+    for slot in np.flatnonzero(measured.any(axis=0)):
+        torso[slot] = np.median(lengths[measured[:, slot], slot])
+    return torso, measured

@@ -161,7 +161,10 @@ def score_sealed(run, source, *, with_origin):
         assert origin["source_status"] == "原始标注来源未提供" and not origin["annotation_sources"]
     for name, digest in result["implementation_sha256"].items():
         assert sha(ROOT / name) == digest
-    assert len(result["implementation_sha256"]) == 3
+    assert set(result["implementation_sha256"]) == {
+        "utils/experiment/scoring/score.py", "utils/experiment/scoring/recognition.py",
+        "utils/experiment/scoring/coordinates.py", "utils/readers/anatomy.py", "utils/io.py",
+    }
     version, = result["rows"]
     pairs = [p for model in version["models"].values() for p in model["comparisons"]]
     assert all(p["n"] == 1 and p["seal_sha256"] == seal and p["input_identity"] == version["identity"] for p in pairs)

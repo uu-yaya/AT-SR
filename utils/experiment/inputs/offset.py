@@ -1,6 +1,6 @@
 """Weighted nonadjacent offset targets and shared unit directions."""
 
-from utils.readers.anatomy import TORSO
+from utils.readers.anatomy import torso_scales
 from . import percent
 
 import math
@@ -12,19 +12,9 @@ def injection_population(raw, valid, available, frames, names, rule, unit):
     needs_scale = unit == "torso_lengths" or "min_scale_px" in rule
     scales = np.ones(raw.shape[1])
     eligible_players = np.ones(raw.shape[1], dtype=bool)
-    audit = {}
+    audit: dict = {}
     if needs_scale:
-        joints = [names.index(name) for name in TORSO]
-        ls, rs, lh, rh = joints
-        complete = valid[:, :, joints].all(axis=-1)
-        with np.errstate(invalid="ignore", over="ignore"):
-            shoulders = (raw[:, :, ls] + raw[:, :, rs]) * 0.5
-            hips = (raw[:, :, lh] + raw[:, :, rh]) * 0.5
-            lengths = np.linalg.norm(shoulders - hips, axis=-1)
-        measured = complete & np.isfinite(lengths) & (lengths > 0)
-        torso = np.zeros(raw.shape[1])
-        for slot in np.flatnonzero(measured.any(axis=0)):
-            torso[slot] = np.median(lengths[measured[:, slot], slot])
+        torso, measured = torso_scales(raw, valid, names)
         eligible_players = (torso > 0) & (torso >= rule.get("min_scale_px", 0))
         audit.update(valid_scale_frames=measured.sum(axis=0).tolist(),
                      scale_px=[float(v) if v > 0 else None for v in torso],

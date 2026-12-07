@@ -1,0 +1,96 @@
+{
+  "comparisons": {
+    "input": {
+      "independent": {
+        "nme_miss": {
+          "denominator": 0,
+          "independent_sum": 0.0,
+          "score": null
+        },
+        "nme_off": {
+          "denominator": 163,
+          "independent_sum": 326.0,
+          "score": 2.0
+        },
+        "umr": {
+          "denominator": 3505,
+          "independent_sum": 0,
+          "score": 0.0
+        }
+      },
+      "legacy_fields_verified": [
+        "actual_missing_pct",
+        "background_change_rate",
+        "background_changed",
+        "background_observations",
+        "missing_positions",
+        "offset_after_mean_px",
+        "offset_before_mean_px",
+        "offset_positions",
+        "original_observed_positions",
+        "recovered",
+        "recovered_mean_px",
+        "recovery_rate"
+      ]
+    },
+    "repaired": {
+      "independent": {
+        "nme_miss": {
+          "denominator": 412,
+          "independent_sum": 73.30974221097301,
+          "score": 0.1779362675023617
+        },
+        "nme_off": {
+          "denominator": 163,
+          "independent_sum": 45.522929725316175,
+          "score": 0.27928177745592747
+        },
+        "umr": {
+          "denominator": 3505,
+          "independent_sum": 7,
+          "score": 0.0019971469329529245
+        }
+      },
+      "legacy_fields_verified": [
+        "actual_missing_pct",
+        "background_change_rate",
+        "background_changed",
+        "background_observations",
+        "missing_positions",
+        "offset_after_mean_px",
+        "offset_before_mean_px",
+        "offset_positions",
+        "original_observed_positions",
+        "recovered",
+        "recovered_mean_px",
+        "recovery_rate"
+      ]
+    }
+  },
+  "hashes": {
+    "coordinates": "365bbba10271a04578899a194f8788da09de36c86a439d3f4abf7b65bdeee827",
+    "input_manifest": "310aaf70a6fffba7a9078484ec4acadc1b0e2d3f8714827ce460e3c342ff7692",
+    "labels": "8e5a9d05c67cd070ccbc628bfd61b2d7aa31bc13e9f23827f9016bb22f21f1be",
+    "original_report": "99fe6d36dddd0ab79cb0cf7e386ba65e4439b38903dd05d87ea68d6e3b9b614f",
+    "prediction_seal": "03a5292d28d6bbd76c6fe5e87742342858e94b15c6c0d68049089dbc1b6a956b",
+    "predictions": "d83e18bd14b5e1733e04a8a2e85fca10696047f0644de2392f34df967272e4b8",
+    "reference_and_masks": "178a8bc4318003486274dc911b4227f9f72272b3f9f44f7abd3892ecbd011bcf",
+    "rescored_report": "c6342ac7ddd167fa5dd6ea51f70720222f1250158026110572abf8e9f605913b",
+    "shared_input": "6964d5f2a12a177e24e5543b4a3e59a961c5bf40de3f551ef2c1117f3b7ca286"
+  },
+  "implementation_sha256": {
+    "utils/experiment/scoring/coordinates.py": "8be5ba260acf2dd2f2b76b69e9f3e83c0c5945dceea634e19a9f5c0f2862c86c",
+    "utils/experiment/scoring/recognition.py": "01fc41016f051aef45cdb2912d9e33a5fdedf64790e0a387dde5a37d25f8e8cc",
+    "utils/experiment/scoring/score.py": "ef32b6704f94138ca4ad9ecd6d991c9bbe133d63580df63789fdea22f533a833",
+    "utils/io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
+    "utils/readers/anatomy.py": "15d675f09a0b007e40f4f2d68fb0643cab5ad251a3f49de5d5d58b8aa756f69e"
+  },
+  "models_verified": [
+    "composer_original",
+    "mpgcn_epoch50"
+  ],
+  "original_report_preserved": true,
+  "sample": "3-25020",
+  "source": "issue-20 legacy",
+  "version": "P5_s1"
+}
