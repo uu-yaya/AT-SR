@@ -26,7 +26,11 @@ class PointMetric:
         self.denominator += len(errors)
         self.invalid_scale_points += int((~usable).sum())
         self.nonfinite_error_points += int((~finite).sum())
-        self.numerator += float((errors[ok] / scale[ok]).sum(dtype=np.float64))
+        with np.errstate(over="ignore"):
+            normalized = errors[ok] / scale[ok]
+        finite_values = np.isfinite(normalized)
+        self.nonfinite_error_points += int((~finite_values).sum())
+        self.numerator += float(normalized[finite_values].sum(dtype=np.float64))
 
     def report(self):
         reasons = []
@@ -54,6 +58,13 @@ def reference_scales(ref, valid, names, frames, persons):
                     frame_ids=frames[used[:, i]].tolist(), reason=None if scales[i] > 0 else unavailable)
                for i, p in enumerate(persons.tolist())]
     return scales, records
+
+
+def pixel_error_sum(values, reference, mask):
+    selected = values[mask]
+    if np.issubdtype(np.result_type(values.dtype, reference.dtype), np.integer):
+        selected = selected.astype(np.float64)
+    return float(np.linalg.norm(selected - reference[mask], axis=-1).sum())
 
 
 def mean_px(total, count):
@@ -95,12 +106,12 @@ def coordinate_metrics(run, samples, version, folder, manifest, arm):
 
             background = (coord["observed"] if "observed" in coord else observed(raw)) & ~offset
             n_offset += int(offset.sum())
-            before_error += float(np.linalg.norm(raw[offset] - ref[offset], axis=-1).sum())
-            after_error += float(np.linalg.norm(final[offset] - ref[offset], axis=-1).sum())
+            before_error += pixel_error_sum(raw, ref, offset)
+            after_error += pixel_error_sum(final, ref, offset)
             n_missing += int(missing.sum())
             n_original_observed += int(valid.sum())
             n_recovered += int(recovered.sum())
-            recovered_error += float(np.linalg.norm(final[recovered] - ref[recovered], axis=-1).sum())
+            recovered_error += pixel_error_sum(final, ref, recovered)
             n_background += int(background.sum())
             n_modified += int((np.any(final != raw, axis=-1) & background).sum())
 

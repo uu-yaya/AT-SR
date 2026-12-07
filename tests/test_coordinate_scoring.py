@@ -104,6 +104,26 @@ class CoordinateScoringTests(unittest.TestCase):
         self.assertAlmostEqual(baseline["nme_off"], 0.15)
         self.assertEqual(baseline["umr"], 0)
 
+    def test_integer_reference_uses_pixel_midpoints_before_normalization(self):
+        ref, valid, offset, missing, raw, final, recovered = example()
+        ref[:, 0, 11:13, 1] = 160
+        row, = self.reports((ref.astype(np.uint8), valid, offset, missing, raw, final, recovered))
+        repaired = row["coordinates"]["repaired"]
+        self.assertEqual(repaired["reference_scales"]["clip"][0]["scale_px"], 150)
+        self.assertAlmostEqual(repaired["nme_off"], (5 / 150 + 5 / 50) / 2)
+
+    def test_unsigned_pixel_difference_has_its_geometric_magnitude(self):
+        ref, valid, offset, missing, raw, final, recovered = example()
+        ref[..., 0] = 100
+        raw[..., 0] = 100
+        raw[offset, 0] = 95
+        row, = self.reports((ref.astype(np.uint8), valid, offset, missing, raw.astype(np.uint8),
+                             raw.astype(np.uint8), recovered))
+        baseline = row["coordinates"]["input"]
+        self.assertEqual(baseline["offset_before_mean_px"], 5)
+        self.assertEqual(baseline["offset_after_mean_px"], 5)
+        self.assertAlmostEqual(baseline["nme_off"], 0.15)
+
     def test_invalid_scale_only_affects_target_metric_and_draw(self):
         first, second = example(), example()
         second[1][:, 1, 5] = False

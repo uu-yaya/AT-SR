@@ -62,6 +62,7 @@ def normalize(clip, native):
 
 def torso_scales(raw, valid, names):
     """每名球员有效肩髋帧的躯干长度中位数及参与取值的帧掩码。"""
+    raw = np.asarray(raw, dtype=np.float64)
     joints = [names.index(name) for name in TORSO]
     ls, rs, lh, rh = joints
     complete = valid[:, :, joints].all(axis=-1)

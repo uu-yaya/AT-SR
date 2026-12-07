@@ -11,6 +11,11 @@ from utils.experiment.scoring.score import score
 from utils.io import read, save, sha
 
 
+def require(condition, description):
+    if not condition:
+        raise ValueError(f"历史评分验收失败：{description}")
+
+
 def independent_counts(truth, coords, arm):
     ref = truth["reference"]
     valid = truth["reference_observed"]
@@ -49,27 +54,27 @@ def verify(old_dir, output):
     sample, version = "3-25020", "P5_s1"
     original = old_dir / "results/off.json"
     before = sha(original)
-    assert before == "99fe6d36dddd0ab79cb0cf7e386ba65e4439b38903dd05d87ea68d6e3b9b614f"
-    assert sha(old_dir / "workdir/off/predictions_frozen.json") == registry["seal_sha256"]
-    assert sha(old_dir / "labels.csv") == registry["labels_sha256"]
+    require(before == "99fe6d36dddd0ab79cb0cf7e386ba65e4439b38903dd05d87ea68d6e3b9b614f", "原报告 SHA-256")
+    require(sha(old_dir / "workdir/off/predictions_frozen.json") == registry["seal_sha256"], "登记的预测封存")
+    require(sha(old_dir / "labels.csv") == registry["labels_sha256"], "登记的活动标签")
     output.mkdir(parents=True, exist_ok=False)
     copy = output / "legacy"
     shutil.copytree(old_dir, copy)
     run = copy / "workdir/off"
     path = score(run, copy / "labels.csv", rescore=True)
-    assert sha(copy / "results/off.json") == sha(original) == before
+    require(sha(copy / "results/off.json") == sha(original) == before, "原报告及副本必须保持原样")
     new, old = read(path), read(original)
-    assert new["rescore_of"]["sha256"] == before
-    assert new["seal_sha256"] == old["seal_sha256"] == registry["seal_sha256"]
-    assert new["labels_sha256"] == old["labels_sha256"] == registry["labels_sha256"]
+    require(new["rescore_of"]["sha256"] == before, "复算报告的前序指纹")
+    require(new["seal_sha256"] == old["seal_sha256"] == registry["seal_sha256"], "复算结果的封存指纹")
+    require(new["labels_sha256"] == old["labels_sha256"] == registry["labels_sha256"], "复算结果的标签指纹")
     row, = new["rows"]
     prior, = old["rows"]
     for key in ("version", "identity", "models", "missing_sampling"):
-        assert row[key] == prior[key]
+        require(row[key] == prior[key], f"{key} 的旧指标")
     setup = read(run / "run.json")
     source = setup["input_versions"][version]
     directory = run.parent / "inputs" / source["directory"]
-    assert sha(directory / "manifest.json") == source["manifest_sha256"]
+    require(sha(directory / "manifest.json") == source["manifest_sha256"], "输入清单")
     expected = read(directory / "manifest.json")["files"][sample]
     truth = directory / "evaluation_only" / (sample + ".npz")
     coordinates = run / sample / version / "coordinates.npz"
@@ -79,24 +84,24 @@ def verify(old_dir, output):
         reference_and_masks=truth, coordinates=coordinates, predictions=run / "predictions.json",
         prediction_seal=run / "predictions_frozen.json", original_report=original,
         labels=copy / "labels.csv", rescored_report=path).items()}
-    assert hashes["shared_input"] == expected["observable"] and hashes["reference_and_masks"] == expected["truth"]
-    assert hashes["coordinates"] == sealed[str(coordinates.relative_to(run))]
-    assert hashes["predictions"] == sealed["predictions.json"]
+    require(hashes["shared_input"] == expected["observable"] and hashes["reference_and_masks"] == expected["truth"], "共享输入及评分真值")
+    require(hashes["coordinates"] == sealed[str(coordinates.relative_to(run))], "正式坐标")
+    require(hashes["predictions"] == sealed["predictions.json"], "预测文件")
     comparisons = {}
     with np.load(truth) as labels, np.load(coordinates) as coords:
         for arm, old_metrics in prior["coordinates"].items():
             new_metrics = row["coordinates"][arm]
-            assert {k: new_metrics[k] for k in old_metrics} == old_metrics
+            require({k: new_metrics[k] for k in old_metrics} == old_metrics, f"{arm} 全部旧坐标指标")
             checks = {}
             for key, (total, n) in independent_counts(labels, coords, arm).items():
                 d = new_metrics["metric_details"][key]
-                assert d["denominator"] == n
-                assert math.isclose(d["numerator"], total, abs_tol=1e-12, rel_tol=1e-12)
+                require(d["denominator"] == n, f"{arm}/{key} 分母")
+                require(math.isclose(d["numerator"], total, abs_tol=1e-12, rel_tol=1e-12), f"{arm}/{key} 分子")
                 value = new_metrics[key]
                 if n:
-                    assert math.isclose(value, total / n, abs_tol=1e-12, rel_tol=1e-12)
+                    require(math.isclose(value, total / n, abs_tol=1e-12, rel_tol=1e-12), f"{arm}/{key} 比率")
                 else:
-                    assert value is None
+                    require(value is None, f"{arm}/{key} 空值")
                 checks[key] = dict(independent_sum=total, denominator=n, score=value)
             comparisons[arm] = dict(legacy_fields_verified=sorted(old_metrics), independent=checks)
     receipt = dict(sample=sample, version=version, source="issue-20 legacy", hashes=hashes,

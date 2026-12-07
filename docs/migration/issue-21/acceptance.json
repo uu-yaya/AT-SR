@@ -75,15 +75,15 @@
     "prediction_seal": "03a5292d28d6bbd76c6fe5e87742342858e94b15c6c0d68049089dbc1b6a956b",
     "predictions": "d83e18bd14b5e1733e04a8a2e85fca10696047f0644de2392f34df967272e4b8",
     "reference_and_masks": "178a8bc4318003486274dc911b4227f9f72272b3f9f44f7abd3892ecbd011bcf",
-    "rescored_report": "c6342ac7ddd167fa5dd6ea51f70720222f1250158026110572abf8e9f605913b",
+    "rescored_report": "12080f5a4339aff7462fffa2f89a8559a7d9b4035cf3f881ba8a90990257d92b",
     "shared_input": "6964d5f2a12a177e24e5543b4a3e59a961c5bf40de3f551ef2c1117f3b7ca286"
   },
   "implementation_sha256": {
-    "utils/experiment/scoring/coordinates.py": "8be5ba260acf2dd2f2b76b69e9f3e83c0c5945dceea634e19a9f5c0f2862c86c",
+    "utils/experiment/scoring/coordinates.py": "3c7d495218589a474c7e643c77b8027dfae55de7077a1aa4fc1429d34cdadd0e",
     "utils/experiment/scoring/recognition.py": "01fc41016f051aef45cdb2912d9e33a5fdedf64790e0a387dde5a37d25f8e8cc",
     "utils/experiment/scoring/score.py": "ef32b6704f94138ca4ad9ecd6d991c9bbe133d63580df63789fdea22f533a833",
     "utils/io.py": "6e8d12711934eebf0b1ae068d1606f3e9217831d3c354c88d05c304742544ed5",
-    "utils/readers/anatomy.py": "15d675f09a0b007e40f4f2d68fb0643cab5ad251a3f49de5d5d58b8aa756f69e"
+    "utils/readers/anatomy.py": "b34460c8a0087414aaf1ad31ac42ae6e92f442ccfe7e5e88e570a6ec058fa3a8"
   },
   "models_verified": [
     "composer_original",
