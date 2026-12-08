@@ -1,0 +1,121 @@
+"""通过人工标记的片段核验论文表 2-3 的检测计数。"""
+import unittest
+
+import numpy as np
+
+from utils.experiment.scoring.detection import detection_metrics
+
+
+def example():
+    frames = np.arange(2, 18)
+    reference = np.zeros((20, 1, 10), dtype=bool)
+    reference[2] = True
+    offset = np.zeros_like(reference)
+    offset[2, 0, [0, 9]] = True
+    can = np.zeros((16, 1, 10), dtype=bool)
+    can[0, 0, :8] = True
+    alarm = np.zeros_like(can)
+    alarm[0, 0, [0, 1, 2]] = True
+    return dict(frames=frames, detection_domain=reference.copy(), can=can, alarm=alarm,
+                reference_observed=reference, offset=offset, missing=np.zeros_like(reference))
+
+
+class DetectionScoringTests(unittest.TestCase):
+    def assert_metrics(self, actual, **counts):
+        self.assertEqual(set(actual), set(counts))
+        for name, (numerator, denominator) in counts.items():
+            with self.subTest(metric=name):
+                self.assertIs(type(actual[name]["numerator"]), int)
+                self.assertIs(type(actual[name]["denominator"]), int)
+                self.assertEqual(actual[name], dict(numerator=numerator, denominator=denominator,
+                                                    value=numerator / denominator if denominator else None))
+
+    def test_hand_counted_window(self):
+        self.assert_metrics(detection_metrics(**example()),
+                            cov=(8, 10), rec=(1, 2), prec=(1, 3), uar=(2, 8))
+
+    def test_rejected_window_still_contributes_denominators_to_batch(self):
+        first = example()
+        rejected = example()
+        for key in ("detection_domain", "reference_observed", "offset", "can", "alarm"):
+            rejected[key][:] = False
+        rejected["reference_observed"][17, 0, :4] = True
+        rejected["detection_domain"][17, 0, :4] = True
+        rejected["offset"][17, 0, 3] = True
+
+        batch = {k: np.stack([a, rejected[k]]) for k, a in first.items() if k != "frames"}
+        scores = detection_metrics(**batch, frames=first["frames"])
+        self.assert_metrics(scores, cov=(8, 14), rec=(1, 3), prec=(1, 3), uar=(2, 11))
+        separate = [detection_metrics(**clip) for clip in (first, rejected)]
+        for metric, result in scores.items():
+            for field in ("numerator", "denominator"):
+                self.assertEqual(result[field], sum(x[metric][field] for x in separate))
+
+    def test_empty_denominators_are_distinct_from_zero_rates(self):
+        clip = example()
+        clip["offset"][:] = False
+        self.assert_metrics(detection_metrics(**clip), cov=(8, 10), rec=(0, 0), prec=(0, 3), uar=(3, 10))
+        clip["offset"][2] = True
+        clip["alarm"][:] = False
+        self.assert_metrics(detection_metrics(**clip), cov=(8, 10), rec=(0, 10), prec=(0, 0), uar=(0, 0))
+        for name in ("can", "detection_domain", "reference_observed", "offset"):
+            clip[name][:] = False
+        self.assert_metrics(detection_metrics(**clip), cov=(0, 0), rec=(0, 0), prec=(0, 0), uar=(0, 0))
+
+    def test_centres_read_original_observation_and_use_window_local_frames(self):
+        clip = example()
+        for name, array in clip.items():
+            if name != "frames":
+                array[:] = False
+        clip["reference_observed"][[1, 2, 17, 18], 0, :3] = True
+        clip["missing"][2, 0, 1] = True  # 即使检测时临时填补，仍是人工缺失
+        clip["offset"][17, 0, 2] = True
+        clip["detection_domain"][[2, 17], 0, :3] = True
+        clip["detection_domain"][2, 0, 1] = False
+        clip["can"][:] = clip["detection_domain"][2:18]
+        clip["alarm"][0, 0, 0] = clip["alarm"][-1, 0, 2] = True
+        for array in clip.values():
+            array.setflags(write=False)
+        for domain in (clip["detection_domain"], clip["detection_domain"][2:18]):
+            result = detection_metrics(**(clip | {"detection_domain": domain}))
+            self.assert_metrics(result, cov=(5, 5), rec=(1, 1), prec=(1, 2), uar=(1, 4))
+
+    def test_uar_uses_clean_centres_even_when_some_are_outside_input_domain(self):
+        clip = example()
+        clip["detection_domain"][2, 0, 8] = False  # 该未扰动点在受扰输入中无有效观测
+        self.assert_metrics(detection_metrics(**clip), cov=(8, 9), rec=(1, 2), prec=(1, 3), uar=(2, 8))
+
+    def test_recall_counts_all_injections_supplied_by_the_caller(self):
+        clip = example()
+        clip["reference_observed"][1, 0, 4] = True
+        clip["offset"][1, 0, 4] = True
+        self.assert_metrics(detection_metrics(**clip), cov=(8, 10), rec=(1, 3), prec=(1, 3), uar=(2, 8))
+
+    def test_rejects_misaligned_axes_frames_and_non_boolean_masks(self):
+        base = example()
+        cases = [
+            ("frames", base["frames"][:-1]), ("frames", base["frames"][::-1]),
+            ("frames", np.arange(1, 17)), ("frames", base["frames"].astype(float)),
+            ("reference_observed", base["reference_observed"][1:]),
+            ("offset", base["offset"][:, :, :1]), ("missing", base["missing"][None]),
+            ("can", base["can"][:-1]), ("can", base["can"].swapaxes(1, 2)),
+            ("alarm", base["alarm"][:, :, :1]), ("detection_domain", base["detection_domain"][1:]),
+            ("alarm", base["alarm"].astype(np.int8)),
+        ]
+        for field, value in cases:
+            with self.subTest(field=field, shape=value.shape), self.assertRaisesRegex(ValueError, field):
+                detection_metrics(**(base | {field: value}))
+
+    def test_rejects_contradictory_masks(self):
+        for field, index, value, error in (
+            ("alarm", (0, 0, 9), True, "alarm"),
+            ("detection_domain", (2, 0, 7), False, "can"),
+            ("detection_domain", (1, 0, 0), True, "detection_domain"),
+            ("missing", (2, 0, 4), True, "missing"),
+            ("missing", (2, 0, 9), True, "offset"),
+            ("offset", (19, 0, 0), True, "reference_observed"),
+        ):
+            with self.subTest(field=field, index=index), self.assertRaisesRegex(ValueError, error):
+                clip = example()
+                clip[field][index] = value
+                detection_metrics(**clip)
