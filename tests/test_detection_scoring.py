@@ -96,7 +96,7 @@ class DetectionScoringTests(unittest.TestCase):
                             cov=(2 * count, 2 * count), rec=(2, 2 * count), prec=(2, 2), uar=(0, 0))
 
     def test_aggregate_rejects_invalid_raw_counts(self):
-        for numerator, denominator in ((True, 1), (1.5, 2), (0, -1), (-1, 2), (2, 1)):
+        for numerator, denominator in ((True, 1), (np.timedelta64(1, "ns"), 2), (1.5, 2), (0, -1), (-1, 2), (2, 1)):
             with self.subTest(numerator=numerator, denominator=denominator):
                 batch = detection_metrics(**example())
                 batch["cov"] = dict(numerator=numerator, denominator=denominator)

@@ -98,6 +98,12 @@ def detection_metrics(*, frames: np.ndarray, detection_domain: np.ndarray, can: 
     }
 
 
+def _is_integer_count(value: object) -> bool:
+    if isinstance(value, np.generic):
+        return value.dtype.kind in "iu"
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def aggregate_detection_metrics(batches: Iterable[Mapping[str, DetectionCounts]]) -> dict[str, DetectionRate]:
     """将同一方法、同一扰动版本的片段或批次按点数汇总。
 
@@ -110,7 +116,7 @@ def aggregate_detection_metrics(batches: Iterable[Mapping[str, DetectionCounts]]
         for name, (total_num, total_den) in totals.items():
             counts = batch[name]
             num, den = counts["numerator"], counts["denominator"]
-            if any(isinstance(n, bool) or not isinstance(n, (int, np.integer)) for n in (num, den)):
+            if not (_is_integer_count(num) and _is_integer_count(den)):
                 raise ValueError(f"批次 {batch_index} 的 {name} 分子和分母须为整数")
             numerator, denominator = int(num), int(den)
             if not 0 <= numerator <= denominator:
