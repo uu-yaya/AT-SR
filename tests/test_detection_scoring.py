@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from utils.experiment.scoring.detection import detection_metrics
+from utils.experiment.scoring.detection import aggregate_detection_metrics, detection_metrics
 
 
 def example():
@@ -18,6 +18,16 @@ def example():
     alarm[0, 0, [0, 1, 2]] = True
     return dict(frames=frames, detection_domain=reference.copy(), can=can, alarm=alarm,
                 reference_observed=reference, offset=offset, missing=np.zeros_like(reference))
+
+
+def rejected_example():
+    rejected = example()
+    for key in ("detection_domain", "reference_observed", "offset", "can", "alarm"):
+        rejected[key][:] = False
+    rejected["reference_observed"][17, 0, :4] = True
+    rejected["detection_domain"][17, 0, :4] = True
+    rejected["offset"][17, 0, 3] = True
+    return rejected
 
 
 class DetectionScoringTests(unittest.TestCase):
@@ -36,12 +46,7 @@ class DetectionScoringTests(unittest.TestCase):
 
     def test_rejected_window_still_contributes_denominators_to_batch(self):
         first = example()
-        rejected = example()
-        for key in ("detection_domain", "reference_observed", "offset", "can", "alarm"):
-            rejected[key][:] = False
-        rejected["reference_observed"][17, 0, :4] = True
-        rejected["detection_domain"][17, 0, :4] = True
-        rejected["offset"][17, 0, 3] = True
+        rejected = rejected_example()
 
         self.assert_metrics(detection_metrics(**rejected),
                             cov=(0, 4), rec=(0, 1), prec=(0, 0), uar=(0, 3))
@@ -52,6 +57,51 @@ class DetectionScoringTests(unittest.TestCase):
         for metric, result in scores.items():
             for field in ("numerator", "denominator"):
                 self.assertEqual(result[field], sum(x[metric][field] for x in separate))
+
+    def test_aggregate_uses_only_counts_and_matches_all_masks(self):
+        first, rejected = example(), rejected_example()
+        good_report = detection_metrics(**first)
+        rejected_report = detection_metrics(**rejected)
+        batches = [
+            {name: {"numerator": row["numerator"], "denominator": row["denominator"]}
+             for name, row in report.items()}
+            for report in (good_report, rejected_report)
+        ]
+        self.assertEqual(aggregate_detection_metrics(batches[:1]), good_report)
+        self.assertEqual(aggregate_detection_metrics(batches[1:]), rejected_report)
+
+        combined = aggregate_detection_metrics(iter(batches))
+        self.assert_metrics(combined, cov=(8, 14), rec=(1, 3), prec=(1, 3), uar=(2, 11))
+        masks = {k: np.stack([v, rejected[k]]) for k, v in first.items() if k != "frames"}
+        self.assertEqual(combined, detection_metrics(frames=first["frames"], **masks))
+
+        regrouped = aggregate_detection_metrics([combined, rejected_report])
+        masks = {k: np.stack([v, rejected[k], rejected[k]]) for k, v in first.items() if k != "frames"}
+        self.assertEqual(regrouped, detection_metrics(frames=first["frames"], **masks))
+        self.assertEqual(regrouped, aggregate_detection_metrics([*batches, batches[1]]))
+
+    def test_aggregate_keeps_zero_denominators_and_missed_offsets(self):
+        no_alarms = detection_metrics(**rejected_example())
+        self.assert_metrics(aggregate_detection_metrics([no_alarms, no_alarms]),
+                            cov=(0, 8), rec=(0, 2), prec=(0, 0), uar=(0, 6))
+
+    def test_aggregate_preserves_integer_counts(self):
+        self.assert_metrics(aggregate_detection_metrics([]), cov=(0, 0), rec=(0, 0), prec=(0, 0), uar=(0, 0))
+        # 已落盘的 NumPy 整数也应按整数求和，累加不能在原 dtype 上溢出。
+        count = 2 ** 62
+        batch = {name: dict(numerator=np.int64(n), denominator=np.int64(d))
+                 for name, (n, d) in dict(cov=(count, count), rec=(1, count),
+                                          prec=(1, 1), uar=(0, 0)).items()}
+        self.assert_metrics(aggregate_detection_metrics([batch, batch]),
+                            cov=(2 * count, 2 * count), rec=(2, 2 * count), prec=(2, 2), uar=(0, 0))
+
+    def test_aggregate_rejects_invalid_raw_counts(self):
+        for numerator, denominator in ((True, 1), (1.5, 2), (0, -1), (-1, 2), (2, 1)):
+            with self.subTest(numerator=numerator, denominator=denominator):
+                batch = detection_metrics(**example())
+                batch["cov"] = dict(numerator=numerator, denominator=denominator)
+                with self.assertRaisesRegex(ValueError, "cov"):
+                    aggregate_detection_metrics([batch])
 
     def test_empty_denominators_are_distinct_from_zero_rates(self):
         clip = example()

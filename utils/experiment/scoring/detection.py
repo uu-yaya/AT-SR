@@ -1,12 +1,16 @@
 """用 PAD 掩码和人工扰动真值复算论文表 2-3 的检测指标。"""
+from collections.abc import Iterable, Mapping
 from typing import TypedDict
 
 import numpy as np
 
 
-class DetectionRate(TypedDict):
+class DetectionCounts(TypedDict):
     numerator: int
     denominator: int
+
+
+class DetectionRate(DetectionCounts):
     value: float | None
 
 
@@ -34,7 +38,7 @@ def detection_metrics(*, frames: np.ndarray, detection_domain: np.ndarray, can: 
     offset 只允许落在中心帧。检测域内每个点须有扰动前原始观测。
 
     返回 cov、rec、prec、uar 各自的 numerator、denominator 和 value
-    （0–1，空分母为 None）。分批评分时分别相加整数分子和分母再求比率。
+    （0–1，空分母为 None）。各批结果可直接交给 aggregate_detection_metrics 汇总。
     """
     frames = np.asarray(frames)
     centres = slice(2, 18)
@@ -92,3 +96,24 @@ def detection_metrics(*, frames: np.ndarray, detection_domain: np.ndarray, can: 
         "prec": _rate(hits, int(np.count_nonzero(alarm))),
         "uar": _rate(int(np.count_nonzero(alarm & background)), int(np.count_nonzero(background))),
     }
+
+
+def aggregate_detection_metrics(batches: Iterable[Mapping[str, DetectionCounts]]) -> dict[str, DetectionRate]:
+    """将同一方法、同一扰动版本的片段或批次按点数汇总。
+
+    每批均提供 cov、rec、prec、uar，每项只需 numerator 和 denominator。
+    也可直接传入 detection_metrics 或本函数返回的报告组成的序列。
+    仅累加整数计数，末尾计算比率。空分母返回 None，空序列对应四项零计数。
+    """
+    totals = {name: (0, 0) for name in ("cov", "rec", "prec", "uar")}
+    for batch_index, batch in enumerate(batches):
+        for name, (total_num, total_den) in totals.items():
+            counts = batch[name]
+            num, den = counts["numerator"], counts["denominator"]
+            if any(isinstance(n, bool) or not isinstance(n, (int, np.integer)) for n in (num, den)):
+                raise ValueError(f"批次 {batch_index} 的 {name} 分子和分母须为整数")
+            numerator, denominator = int(num), int(den)
+            if not 0 <= numerator <= denominator:
+                raise ValueError(f"批次 {batch_index} 的 {name} 须满足 0 ≤ 分子 ≤ 分母")
+            totals[name] = total_num + numerator, total_den + denominator
+    return {name: _rate(*counts) for name, counts in totals.items()}
