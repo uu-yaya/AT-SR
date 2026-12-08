@@ -43,6 +43,8 @@ class DetectionScoringTests(unittest.TestCase):
         rejected["detection_domain"][17, 0, :4] = True
         rejected["offset"][17, 0, 3] = True
 
+        self.assert_metrics(detection_metrics(**rejected),
+                            cov=(0, 4), rec=(0, 1), prec=(0, 0), uar=(0, 3))
         batch = {k: np.stack([a, rejected[k]]) for k, a in first.items() if k != "frames"}
         scores = detection_metrics(**batch, frames=first["frames"])
         self.assert_metrics(scores, cov=(8, 14), rec=(1, 3), prec=(1, 3), uar=(2, 11))
@@ -85,11 +87,31 @@ class DetectionScoringTests(unittest.TestCase):
         clip["detection_domain"][2, 0, 8] = False  # 该未扰动点在受扰输入中无有效观测
         self.assert_metrics(detection_metrics(**clip), cov=(8, 9), rec=(1, 2), prec=(1, 3), uar=(2, 8))
 
-    def test_recall_counts_all_injections_supplied_by_the_caller(self):
+    def test_rejects_offset_labels_outside_centres(self):
+        for frame in (0, 1, 18, 19):
+            with self.subTest(frame=frame):
+                clip = example()
+                clip["reference_observed"][frame, 0, 4] = True
+                clip["offset"][frame, 0, 4] = True
+                with self.assertRaisesRegex(ValueError, rf"offset.*第 {frame} 帧"):
+                    detection_metrics(**clip)
+
+    def test_rejects_originally_unobserved_point_in_detection_domain(self):
         clip = example()
-        clip["reference_observed"][1, 0, 4] = True
-        clip["offset"][1, 0, 4] = True
-        self.assert_metrics(detection_metrics(**clip), cov=(8, 10), rec=(1, 3), prec=(1, 3), uar=(2, 8))
+        for name, mask in clip.items():
+            if name != "frames":
+                mask[:] = False
+        clip["detection_domain"][2, 0, 0] = clip["can"][0, 0, 0] = clip["alarm"][0, 0, 0] = True
+        with self.assertRaisesRegex(ValueError, "detection_domain.*第 2 帧.*球员槽 0.*关节 0"):
+            detection_metrics(**clip)
+
+    def test_invalid_batched_domain_reports_window_frame_and_point(self):
+        clip = example()
+        batch = {k: np.stack([v, v]) for k, v in clip.items() if k != "frames"}
+        batch["detection_domain"] = batch["detection_domain"][:, 2:18]
+        batch["detection_domain"][1, -1, 0, 7] = True
+        with self.assertRaisesRegex(ValueError, "片段 1.*第 17 帧.*球员槽 0.*关节 7"):
+            detection_metrics(frames=clip["frames"], **batch)
 
     def test_rejects_misaligned_axes_frames_and_non_boolean_masks(self):
         base = example()
@@ -113,7 +135,7 @@ class DetectionScoringTests(unittest.TestCase):
             ("detection_domain", (1, 0, 0), True, "detection_domain"),
             ("missing", (2, 0, 4), True, "missing"),
             ("missing", (2, 0, 9), True, "offset"),
-            ("offset", (19, 0, 0), True, "reference_observed"),
+            ("offset", (16, 0, 0), True, "reference_observed"),
         ):
             with self.subTest(field=field, index=index), self.assertRaisesRegex(ValueError, error):
                 clip = example()

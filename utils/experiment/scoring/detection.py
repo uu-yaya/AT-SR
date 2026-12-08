@@ -31,6 +31,7 @@ def detection_metrics(*, frames: np.ndarray, detection_domain: np.ndarray, can: 
     frames 是各片段共用的窗口内帧号 2…17。can、alarm 仅含这 16 帧；
     detection_domain 可传 PAD 全窗输出或对应的 16 个中心行。
     reference_observed、offset、missing 来自独立评分真值，均覆盖全窗。
+    offset 只允许落在中心帧。检测域内每个点须有扰动前原始观测。
 
     返回 cov、rec、prec、uar 各自的 numerator、denominator 和 value
     （0–1，空分母为 None）。分批评分时分别相加整数分子和分母再求比率。
@@ -48,12 +49,27 @@ def detection_metrics(*, frames: np.ndarray, detection_domain: np.ndarray, can: 
     missing = _mask("missing", missing, reference.shape)
     can = _mask("can", can, centre_reference.shape)
     alarm = _mask("alarm", alarm, centre_reference.shape)
+    edge_frames = (0, 1, 18, 19)
+    invalid_frames = [f"第 {t} 帧" for t in edge_frames if offset[..., t, :, :].any()]
+    if invalid_frames:
+        raise ValueError(f"人工偏移 offset 超出中心范围 2 至 17：{'、'.join(invalid_frames)}")
+
     domain = np.asarray(detection_domain)
-    if domain.shape == reference.shape:
+    full_window = domain.shape == reference.shape
+    domain_reference = reference if full_window else centre_reference
+    domain = _mask("detection_domain", domain, domain_reference.shape)
+    unobserved = domain & ~domain_reference
+    if unobserved.any():
+        index = np.unravel_index(unobserved.argmax(), unobserved.shape)
+        row, player, joint = index[-3:]
+        frame = row if full_window else frames[row]
+        clip = f"片段 {index[0]}，" if domain.ndim == 4 else ""
+        raise ValueError(f"detection_domain 包含扰动前无有效观测的位置："
+                         f"{clip}第 {frame} 帧，球员槽 {player}，关节 {joint}")
+    if full_window:
         if domain[..., :2, :, :].any() or domain[..., 18:, :, :].any():
             raise ValueError("detection_domain 在中心帧以外应为空")
         domain = domain[..., centres, :, :]
-    domain = _mask("detection_domain", domain, centre_reference.shape)
 
     if np.any(offset & missing):
         raise ValueError("人工扰动 offset 与 missing 掩码不能重叠")
