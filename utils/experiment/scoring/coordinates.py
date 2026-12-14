@@ -101,7 +101,7 @@ def coordinate_metrics(run, samples, version, folder, manifest, arm):
             elif "recovered" in coord:
                 recovered = missing & coord["recovered"]
             else:
-                # Earlier sealed bundles retained occupancy and remaining-missing masks.
+                # 早期封存包保存了人物槽位占用掩码和剩余缺失掩码。
                 recovered = missing & coord["occupied"][None, :, None] & ~coord["remaining"]
 
             background = (coord["observed"] if "observed" in coord else observed(raw)) & ~offset

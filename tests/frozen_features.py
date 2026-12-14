@@ -1,4 +1,4 @@
-"""Unmodified R1 functions from code/recognition_features.py; see r2c4/sources.py."""
+"""沿用 code/recognition_features.py 中的 R1 函数实现，来源见 r2c4/sources.py。"""
 import numpy as np
 
 
@@ -7,7 +7,7 @@ def require(valid,message):
 
 
 def four_streams(human,ball,remain,graph):
-    """Produce official J,V,B,M; XY-absent nodes in the original empty person slots are not marked missing."""
+    """构建官方 J、V、B、M 四路特征；原本为空的人物槽位中，无 XY 坐标的节点不计作缺失。"""
     h=np.asarray(human,dtype=np.float64)
     ball=np.asarray(ball)
     require(h.ndim==5 and h.shape[1:]==(20,12,17,2) and ball.shape==(len(h),20,2),"人体或球的维度不正确")

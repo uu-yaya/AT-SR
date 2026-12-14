@@ -1,4 +1,4 @@
-"""Installed command contract at the input, prediction and scoring boundaries."""
+"""验证安装后的命令行工具在输入准备、预测和评分之间的数据传递约定。"""
 
 import json
 import os

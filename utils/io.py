@@ -1,4 +1,4 @@
-"""Read, write and verify numerical arrays, tables and run receipts."""
+"""读写并校验数值数组、表格和运行回执。"""
 
 from datetime import datetime
 import hashlib

@@ -11,10 +11,10 @@ data/*
 weights/*
 !weights/README.md
 
-# Author files are acquired at the pinned revision on each machine.
+# 每台机器按固定版本获取作者发布的文件。
 models/composer/*
 !models/composer/INTEGRATION.md
-# Acquired from the pinned upstream commit. Publish only project-owned integration.
+# 从指定的上游提交获取源码；仓库仅收录本项目的集成代码。
 models/mpgcn/**/*.py
 models/mpgcn/*.py
 !models/mpgcn/dataset/atsr_feeders/*.py

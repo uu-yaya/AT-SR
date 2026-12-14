@@ -1,4 +1,4 @@
-"""Single-window R2-A1 candidates from the frozen PAD-G and R1 observation interface."""
+"""基于冻结的 PAD-G 和 R1 观测接口，为单个窗口生成 R2-A1 候选坐标。"""
 from dataclasses import dataclass
 from enum import IntEnum
 from types import MappingProxyType
@@ -107,15 +107,15 @@ def _prepare(pad_g, targets, row, pool):
 
 
 def prepare_offsets(pad_g, *, targets=None, row=0):
-    """Freeze one observed window for A1. Optional targets select a subset of original G alarms."""
+    """为 A1 固定一个观测窗口；可通过 targets 选取部分原始 G 报警位置。"""
     return _prepare(pad_g,targets,row,"G")
 
 
 def prepare_high_offsets(pad_g, *, pool="high_only", row=0):
-    """B3-only: reuse an existing G calculation and process High−G, or compute the union once.
+    """仅用于 B3：复用已有 G 结果处理 High 新增的报警，或一次处理两者的并集。
 
-    Derive High from the same finite score/peak/can snapshot using the frozen High threshold.
-    O2 keeps excluding original G alarms only. The gate score ratio always uses the G divisor.
+    从同一份 score、peak 和 can 记录出发，对有限分数应用冻结的 High 阈值。
+    O2 仍只排除原始 G 报警，门控的超阈倍率始终以 G 阈值为分母。
     """
     if pool not in ("high_only","union"):
         raise ValueError("High候选池只允许high_only或union")
@@ -137,11 +137,11 @@ def _reference_diagnostics(o0, base, t):
 
 
 def offset_candidates(context, method, *, max_span=None, base=None):
-    """Return one sparse attempt per target, including every failure, without writing coordinates.
+    """每个目标都返回一条稀疏候选记录，失败也保留，此处不写回坐标。
 
-    'left/right', their states, and 'span' describe the attempted independent pair. The 'ref_*'
-    arrays describe the actually used pair, also on an O0 fallback. Frame indices are zero based.
-    Unavailable candidates have NaN coordinates, no actual source, and n_self=-1.
+    left、right、对应状态和 span 描述尝试使用的独立参考帧对。
+    ref_* 数组描述实际使用的参考帧对，包括回退到 O0 的情形。帧索引从 0 开始。
+    候选不可用时，坐标为 NaN，无实际来源，n_self=-1。
     """
     if method not in ("O0","O1","O2","O-FB"):
         raise ValueError("未知A1候选方案")
@@ -215,7 +215,7 @@ def offset_candidates(context, method, *, max_span=None, base=None):
 
 
 def apply_offsets(raw, rows, accepted=None):
-    """Apply available, accepted candidates in one batch to a separate float64 copy."""
+    """将可用且通过筛选的候选坐标一次写入独立的 float64 副本。"""
     x=np.array(raw,dtype=np.float64,copy=True)
     idx=rows["idx"]
     available=rows["available"]

@@ -1,4 +1,4 @@
-"""Install the pinned MP-GCN Python sources locally before building or installing AT-SR."""
+"""构建或安装 AT-SR 前，在本地安装指定版本的 MP-GCN Python 源码。"""
 import argparse
 import hashlib
 import json

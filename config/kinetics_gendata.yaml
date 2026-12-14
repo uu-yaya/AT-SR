@@ -1,4 +1,4 @@
-# # Setting
+# 基本设置
 debug: False
 work_dir: ./workdir
 

@@ -1,4 +1,4 @@
-"""Verify or acquire the pinned COMPOSER source, configuration and checkpoint."""
+"""核验或获取指定版本的 COMPOSER 源码、配置和模型权重。"""
 import argparse
 import base64
 from collections import OrderedDict
@@ -21,7 +21,7 @@ CHECKPOINT_ARCHIVE = "1mtxdGH9ae8nCnbD3RPCoGw9_hsmNqVn6"
 
 
 class RangeReader(io.RawIOBase):
-    """Seekable Google Drive ZIP reader. Refuse a full-body response to a ranged request."""
+    """支持随机访问 Google Drive 上的 ZIP 文件；分段请求若收到完整文件响应，则拒绝读取。"""
     block = 4 * 1024 * 1024
 
     def __init__(self, session, file_id):

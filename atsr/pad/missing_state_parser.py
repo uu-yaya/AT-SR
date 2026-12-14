@@ -1,4 +1,4 @@
-"""Frozen 2-D COCO17 detector operating only on the supplied observations."""
+"""冻结的二维 COCO17 检测器，仅使用传入的观测。"""
 from dataclasses import dataclass
 from enum import IntEnum
 from functools import lru_cache
@@ -45,7 +45,7 @@ class PADParameters:
 
 @lru_cache(maxsize=3)
 def get_parameters(profile="PAD-G"):
-    """Read a frozen profile from the package itself; all returned fields are immutable."""
+    """从包内读取冻结配置，返回的所有字段均不可变。"""
     payload = files("atsr.resources.volleyball").joinpath("parameters.json").read_bytes()
     if sha256(payload).hexdigest() != "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6":
         raise ValueError("PAD 1.0.0 参数与冻结文件不符")
@@ -126,7 +126,7 @@ class PADResult:
         return self.parameters.threshold_at(joint)
 
     def endpoint_uses(self, frame, person, joint, radius=None):
-        """All actual fills using this original endpoint on the same track; optional inclusive frame radius."""
+        """查找同一轨迹上实际使用该原始端点填补的位置；可指定搜索半径（含边界帧）。"""
         t = _index(frame, len(self.raw), "窗口帧")
         p = _index(person, self.raw.shape[1], "球员槽")
         j = _index(joint, self.raw.shape[2], "关节编号")
@@ -138,7 +138,7 @@ class PADResult:
         return tuple(np.flatnonzero(used).tolist())
 
     def point(self, frame, person, joint):
-        """Return one point with original frame numbering, even outside the detection range."""
+        """按原始帧号返回一个关节点的信息，检测范围外的帧也可查询。"""
         t = _index(frame, len(self.raw), "窗口帧")
         p = _index(person, self.raw.shape[1], "球员槽")
         j = _index(joint, self.raw.shape[2], "关节编号")

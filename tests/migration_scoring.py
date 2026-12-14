@@ -1,4 +1,4 @@
-"""Recount the acceptance clip metrics from sealed rows and individual observed points."""
+"""从已封存的逐条记录和逐点观测中重新计算验收片段的指标。"""
 
 import csv
 import json
@@ -21,7 +21,7 @@ def recount(run, label_file, report):
         version = group["version"]
         folder = run.parent / "inputs" / setup["input_versions"][version]["directory"]
         condition = next(c for c in setup["experiment"]["conditions"] if c["id"] == version)
-        if "missing_sampling" in group:  # Earlier reports predate the sampling summary.
+        if "missing_sampling" in group:  # 早期报告尚未记录抽样汇总。
             assert group["missing_sampling"] == condition.get("operations", {}).get("missing")
         for name, model in group["models"].items():
             rows = [r for r in predictions["rows"] if r["model"] == name and r["version"] == version]

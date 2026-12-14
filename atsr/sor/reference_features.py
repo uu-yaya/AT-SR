@@ -1,4 +1,4 @@
-"""Observed evidence for an offset candidate; every reference refers to this input window."""
+"""计算偏移候选的观测证据，所有参考位置均取自当前输入窗口。"""
 import warnings
 
 import numpy as np

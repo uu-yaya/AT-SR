@@ -1,4 +1,4 @@
-"""Score a sealed experiment run in a separate process."""
+"""在独立进程中对已封存的实验结果评分。"""
 
 import argparse
 import csv
@@ -16,6 +16,7 @@ import yaml
 
 import numpy as np
 
+from atsr.terminal import add_options, current, terminal
 from atsr.recognizers.profiles import digest, verify
 from ..config import frame_offsets
 from ..inputs.pairing import members
@@ -52,7 +53,7 @@ def verify_coordinate_bindings(run, setup, rows, inputs):
                 if record["anchor"] != anchor:
                     raise ValueError(f"{error}: anchor")
             else:
-                # Pre-migration receipts stored the native frame window and its configured offsets.
+                # 迁移前的回执记录了原生帧窗口及其配置的帧偏移量。
                 anchor = frames[0] - frame_offsets(dataset)[0]
 
             for key, expected_ids in (("frames", frames), ("persons", persons)):
@@ -82,7 +83,7 @@ def verify_coordinate_bindings(run, setup, rows, inputs):
         for row in predictions:
             model = models[row["model"]]
             model_frames = [anchor + offset for offset in frame_offsets(model["profile"])]
-            # Both adapters in older receipts used the native ascending Volleyball slot order.
+            # 旧回执中的两个适配器均按 Volleyball 原生人物槽位编号升序读取。
             model_persons = model.get("person_ids", sorted(persons))
             arm = "input" if row["method"] == "input" else "repaired"
             if (
@@ -182,7 +183,7 @@ def validate(run):
 def compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sha, n):
     condition = manifest["request"]["condition"]
     identity = manifest["identity"]
-    # Seals made before declarative comparisons used input -> repaired.
+    # 早期封存记录默认比较 input 与 repaired 两组，当时尚未在配置中声明对照组。
     choices = spec.get("comparisons", {}).get(name, [dict(baseline="input", candidate="repaired")])
     comparisons = []
     for pair in choices:
@@ -197,7 +198,7 @@ def compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sh
             detail["prediction_changed"] = int(np.sum(arms[left] != arms[right]))
         comparisons.append(detail)
     values = {"comparisons": comparisons}
-    if len(comparisons) == 1:  # Retain the single-comparison report fields.
+    if len(comparisons) == 1:  # 保留单个对照组的报告字段。
         for field in metrics & {"paired_flips", "prediction_changed"}:
             values[field] = comparisons[0][field]
     return values
@@ -227,7 +228,12 @@ def score(run, labels_path=None, *, annotation_sources=(), rescore=False):
     if target.exists() and not rescore:
         raise FileExistsError(target)
     try:
+        trace = current.get()
+        if trace:
+            trace.event("校验预测", run / "predictions_frozen.json")
         setup, pred, inputs = validate(run)
+        if trace:
+            trace.event("封存校验通过", f"{len(setup['experiment']['samples'])} 个片段 · {len(pred['rows'])} 行预测")
         spec = setup["experiment"]
         metrics = set(spec["metrics"])
         samples = spec["samples"]
@@ -245,6 +251,8 @@ def score(run, labels_path=None, *, annotation_sources=(), rescore=False):
             if len(labels) != len(rows) or not set(samples) <= labels.keys():
                 raise ValueError("Missing or duplicate scoring sample")
             y = np.asarray([labels[s] for s in samples])
+            if trace:
+                trace.event("评分标签", f"{len(y)} 个已配对样本", csv_path)
             label_sha = hashlib.sha256(csv_bytes).hexdigest()
             sources = [dict(path=str(path), sha256=digest(path))
                        for path in (Path(source).resolve() for source in annotation_sources)]
@@ -308,6 +316,17 @@ def score(run, labels_path=None, *, annotation_sources=(), rescore=False):
                     values.update(compare_predictions(spec, metrics, name, version, manifest, arms, y, seal_sha, len(samples)))
                 entry["models"][name] = values
             summary.append(entry)
+            if trace:
+                trace.event("条件评分", version)
+                for method, values in entry.get("coordinates", {}).items():
+                    trace.event("坐标评分", method,
+                                f"缺失恢复 {values['recovered']}/{values['missing_positions']}   "
+                                f"背景修改 {values['background_changed']}/{values['background_observations']}")
+                for model_id, model_values in entry["models"].items():
+                    for method, values in model_values.items():
+                        if isinstance(values, dict) and "n" in values:
+                            trace.event("识别评分", f"{model_id} · {method}",
+                                        "   ".join(f"{k}={v}" for k,v in values.items() if k != "confusion"))
         report = dict(
             run=f"workdir/{run.name}",
             seal_sha256=seal_sha,
@@ -320,7 +339,7 @@ def score(run, labels_path=None, *, annotation_sources=(), rescore=False):
         )
         if previous is not None:
             report["rescore_of"] = previous
-        # Reserve publication so concurrent scorers cannot replace another report.
+        # 预先占用报告发布位置，防止并发评分进程覆盖彼此的报告。
         with TemporaryDirectory(dir=results) as temp:
             staged = Path(temp) / "result.json"
             save(staged, report)
@@ -338,8 +357,13 @@ def main():
     p.add_argument("--annotation-source", action="append", type=Path, default=[],
                    help="用于生成评分标签的原始标注文件，可重复指定")
     p.add_argument("--rescore", action="store_true", help="保留原报告，另存同一封存和标签的复算结果")
+    add_options(p)
     args = p.parse_args()
-    print(score(args.run, args.labels, annotation_sources=args.annotation_source, rescore=args.rescore))
+    with terminal(args) as trace:
+        path = score(args.run, args.labels, annotation_sources=args.annotation_source, rescore=args.rescore)
+        if trace:
+            trace.event("评分已保存", path)
+        print(path)
 
 
 if __name__ == "__main__":

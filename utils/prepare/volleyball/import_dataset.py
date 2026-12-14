@@ -1,4 +1,4 @@
-"""Validate an original Volleyball tree, optionally copying it to an independent destination."""
+"""核验 Volleyball 原始数据目录；可将其复制到独立的目标目录。"""
 
 import argparse
 import hashlib

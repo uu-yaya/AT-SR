@@ -1,25 +1,54 @@
-# 新建与复现实验
+# 配置、运行与复现 AT-SR 实验
 
-每个实验包含自己的 README 和 experiment.yaml。README 记录研究问题、对照方法、抽样单位与指标分母。例如运行以下命令建立一个真实片段的工程验收实验，然后按自己的实验设计编辑 YAML。
+要看缺失和偏移的关节恢复得怎样，比较修复前后的坐标即可。要看修复能否帮助模型认对群体活动，还需要在同一批片段上比较修复前后的预测。选择哪一个问题，决定了是否需要识别模型和活动标签。
 
-```bash
-uv run --locked python -m utils.experiment.new_experiment experiments/clip-check --sample 3-25020 --split official_train
-uv run --locked atsr-inputs --experiment experiments/clip-check/experiment.yaml
-uv run --locked atsr-predict --experiment experiments/clip-check/experiment.yaml --run-name first
+## 我的数据能回答哪个问题？
+
+| 想知道什么 | 至少需要什么 | 在实验配置中选什么 |
+|---|---|---|
+| 修复后离扰动前的姿态有多远？ | 片段姿态、扰动前参考和注入记录。由工程生成扰动时，准备阶段会保存后两者。冻结修复使用连续 20 帧、COCO 17 个关节和像素坐标 | `recognizers: []`，`metrics: [coordinates]`，比较 `input` 和 `repaired` |
+| 修复后模型有没有改变预测？ | 姿态、所选识别器的配套输入及权重 | 选择识别器和一对方法，指标用 `prediction_changed`。无需活动标签 |
+| 改变预测后，认对的片段有没有增加？ | 上一行的材料，加上能按片段 ID 连接的活动标签 | 选择 `top1`、`mpca`、`confusion` 或 `paired_flips`，在预测封存后评分 |
+
+**先定样本范围。** 单片段适合检查数据流。指定子集可在实验 YAML 写 `samples: [3-25020, 3-81940]`，所有条件和模型都按此顺序运行。整划分则省略 `samples`，建模板时仅传 `--split official_train`。Volleyball 按划分中的视频顺序、各视频内的片段号数值排序，先核对无标签片段清单及所需文件。仅坐标评价可用于以上三种范围。[数据准备与划分](../data/README.md)
+
+## 一个实验目录里，哪些选择由我填写？
+
+**条件**决定输入发生什么变化，例如“连续遮挡 4 帧，再注入偏移”。**方法**决定如何处理这份输入，例如“保留受扰坐标”或“运行 AT-SR 修复”。**预测对照**指定在同一条件、同一模型下拿哪两个方法相比。一个条件生成一份共享输入，增加方法无需给它另抽一批错误点。
+
+| 配置 | 什么时候改 | 影响什么 |
+|---|---|---|
+| [数据集配置](../config/datasets/volleyball_group.yaml) | 更换数据来源、划分、原始字段或关节映射时 | 决定读哪些片段、帧、人物和关节，怎样解释坐标单位及类别编号 |
+| [修复配置](../atsr/resources/volleyball/atsr_1.0.0.yaml) | 在实验中选择已登记的修复版本时 | 当前 1.0.0 固定了 PAD-G 检测、偏移候选与写回规则、缺失恢复顺序。加载时校验文件指纹 |
+| [识别器配置](../config/recognizers/) | 增减模型时 | 每个识别器声明必需输入、原生帧窗、特征、权重及类别顺序 |
+| 实验目录的 `experiment.yaml` | 每次提出新的研究问题时 | 引用上述配置，选择 `split/samples`、`conditions`、`methods`、预测对照和 `metrics` |
+
+`project_root` 和配置文件的引用相对 `experiment.yaml` 解析，数据与模型资料按项目根及相应配置定位。以下命令均从 **AT-SR 仓库根目录**运行。实验自己的 `README.md` 用来记录研究问题、比较对象和统计分母。名为 `first` 的运行会写入以下目录。
+
+```text
+experiments/mixed-check/
+├── README.md
+├── experiment.yaml
+├── workdir/
+│   ├── inputs/                  # 按条件发布的共享输入、版本清单与评分专用数组
+│   └── first/                   # 生效配置、各片段坐标、预测与封存回执
+└── results/first.json           # 封存后独立评分的结果
 ```
 
-| YAML 字段 | 作用 |
-|---|---|
-| project_root、dataset、repair、recognizers | 相对 experiment.yaml 指定项目根、数据配置、冻结修复配置和识别器配置。权重与网络路径从项目根解析。 |
-| split、samples | 省略 samples 时读取整划分；显式列表按给定顺序读取，各条件及模型共用行序。 |
-| conditions | 每项包含独立 id、整数 seed、operations。相同条件和种子在同片段上复现同一输入。 |
-| methods、model_controls | input 直接识别共享观测，repaired 识别正式修复坐标。MP-GCN 可加 repaired_rmfm，使用剩余缺失掩码屏蔽派生特征。 |
-| debug、keep_features | temporary 和 after_offsets 分别列出要保存的片段 ID，空列表表示关闭。keep_features 控制原生识别特征的保存。 |
-| metrics | 支持 top1、mpca、confusion、paired_flips、prediction_changed、coordinates。 |
+## 怎样用一个片段检查坐标修复？
 
-例如，下列条件先制造连续部位缺口，再对剩余可用位置施加偏移。`missing.mode: part` 按「球员 × 身体部位」抽样。每名有观测的球员有五个部位，每个选中组合连续遮挡 `length` 帧，只有原本有坐标的关节计入人工缺失。对于片段 `3-25020`，下面的种子选中 60 个组合中的 12 个，实际遮挡 4,080 个原始观测中的 168 个，关节位置缺失率为 4.12%。
+取视频 3 中以第 25020 帧为中心的窗口。我们想知道缺失的位置能补回多少，以及其他观测有多少被改动。一个“位置”指**一帧里一名球员的一个关节**。首次使用项目时，先按安装说明准备作者源码、执行 `uv sync --locked`，并备好该片段的 HRNet 姿态。这个例子无需识别权重或活动标签。[环境安装](../models/mpgcn/INTEGRATION.md) · [Volleyball 数据路径](../data/README.md)
 
-逐点缺失使用 `missing: {mode: point, percent: 10}`，每个原本有观测的位置以 10% 概率被遮挡。偏移的 `percent` 以指定帧段内仍有观测、满足尺度条件的候选位置为分母，`frame_range` 使用半开区间。偏移幅度可用 `pixels` 或 `torso_lengths`。加权抽样使用 `sampling: weighted` 和按 COCO 关节顺序排列的 17 个非负权重。
+### 1. 建立实验，替换五个字段
+
+在同一终端执行下列命令，目标实验目录应尚未创建。
+
+```bash
+EXP=experiments/mixed-check
+uv run --locked python -m utils.experiment.new_experiment "$EXP" --sample 3-25020 --split official_train
+```
+
+目录中应出现 `README.md` 和 `experiment.yaml`。模板默认在原样条件 `original` 下运行两个识别器。用下列**局部 YAML**替换模板的五个同名顶层字段，保留已经生成的路径、划分和样本列表。
 
 ```yaml
 conditions:
@@ -28,99 +57,77 @@ conditions:
     operations:
       missing: {mode: part, percent: 20, length: 4}
       offset: {percent: 5, torso_lengths: 2, sampling: uniform, min_gap: 2, frame_range: [2, 18]}
-debug:
-  temporary: [3-25020]
-  after_offsets: []
-```
-
-生成器将受扰人体、原球、真实帧号、关节类型和人物框保存到本实验的 `workdir/inputs/<条件名-摘要>/`。再次执行输入准备时，程序核验原始文件、共享观测和评分真值的指纹，核验通过即复用。条件或种子变化会产生另一目录。同一条件的原始文件指纹改变时，准备工具会为新材料登记独立输入版本。评分专用参考及注入掩码位于该版本的 `evaluation_only/`。
-
-每次预测在 `workdir/<运行名>/` 中保存生效 YAML、算法和模型指纹、每个片段的正式修复坐标与剩余掩码、预测、日志和封存回执。按片段启用的中间骨架以真实帧号、球员槽位和关节编号标识。使用 `--recognizer mpgcn_epoch50` 或 `--recognizer composer_original` 可单独运行一个模型。
-
-## 封存后评分
-
-论文表 2-3 的分母、单位及历史封存复算命令见[坐标评分指南](coordinate-metrics.md)。
-
-活动标签 CSV 有 sample、label 两列；label 对应数据配置中的零起始类别顺序。以 3-25020 为例，视频 3 标注的 l-pass 对应 5。预测封存后执行以下命令。
-
-```bash
-mkdir -p experiments/clip-check/workdir/evaluation_only
-printf 'sample,label\n3-25020,5\n' > experiments/clip-check/workdir/evaluation_only/labels.csv
-uv run --locked atsr-score experiments/clip-check/workdir/first --labels experiments/clip-check/workdir/evaluation_only/labels.csv
-```
-
-评分时可为每个原始标注文件传入一次 `--annotation-source PATH`。含标签的回执记录数据集、CSV 和调用方提供的标注文件及其 SHA-256。只提供 CSV 时，来源标为“原始标注来源未提供”。仅评价坐标时无需传入标签。评分回执的 `implementation_sha256` 列出本次评分入口和所用指标模块。使用 MP-GCN 的预测回执还登记四路特征适配器的实现指纹。
-
-选择坐标指标时，每个条件的 `missing_sampling` 记录配置的缺失模式和设定比例。各坐标组的 `actual_missing_pct` 等于人工缺失位置数（`missing_positions`）除以扰动前有效观测位置数（`original_observed_positions`）再乘以 100。多个片段先合计点数，分母为零时记为 `null`。
-
-`results/first.json` 记录来源运行、输入版本与封存指纹。Top-1 以全部评分片段为分母。MPCA 对八类分别计算召回率再平均，类别缺席时记为 null 并列出实际类别数。混淆矩阵按真实类别分行，配对翻转按同一模型、条件和有序样本计数。坐标统计按 input 和 repaired 分列。repaired_rmfm 与 repaired 共用正式修复坐标。input 单独运行时保留受扰坐标，恢复数和修改量均为零。坐标统计覆盖全部人工偏移点，包括未检出点；缺失恢复同时报告人工缺失总数、恢复率和已恢复点平均像素误差。背景修改率以受扰输入中仍有观测且未注入偏移的位置为分母。
-
-
-## 整划分与坐标实验
-
-`python -m utils.experiment.new_experiment experiments/train-check --split official_train` 建立整划分模板。Volleyball 依配置的视频顺序，按已登记的片段号数值排序。内置清单取自核验过的原包姿态文件名，准备阶段可独立于活动标注运行。自定义片段清单可在数据集 YAML 设置 `clip_roster`，如 `{"3": [100, 200]}`。准备时报告样本数，缺件会列出应有数量、样本和路径。整划分的有序清单保存在 `workdir/inputs/rosters/`，每个条件的 manifest 都保存实际顺序。预测从共享产物重载，无需打开标注。
-
-视频编号 `3` 和 `"3"` 可以混用。例如，`clip_roster: {3: [100, 200], "3": [200, 300]}` 会选出 `3-100`、`3-200`、`3-300` 三个片段，并提示 `3-200` 重复登记、仅计一次。
-
-先与 Codex 确认数据集、划分或子集、条件、种子、骨架、识别器和指标，再将选择写入实验 YAML。例如确认比较原样与 5%、10%、20% 逐点缺失对坐标的影响，可采用以下配置。依次运行 `atsr-inputs`、`atsr-predict` 和 `atsr-score workdir/<运行名>`，评分路径从实验目录解析。
-
-```yaml
-conditions:
-  - {id: original, seed: 42, operations: {}}
-  - {id: missing05, seed: 42, operations: {missing: {mode: point, percent: 5}}}
-  - {id: missing10, seed: 42, operations: {missing: {mode: point, percent: 10}}}
-  - {id: missing20, seed: 42, operations: {missing: {mode: point, percent: 20}}}
 methods: [input, repaired]
 recognizers: []
+model_controls: {}
 metrics: [coordinates]
 ```
 
-## 接入其他数据集
+这里先抽取“球员 × 身体部位”组合，连续遮挡 4 帧，再在窗口索引 2 至 17 内，从仍有观测且躯干尺度可用的位置均匀抽取 5%，将坐标移开该球员躯干长的 2 倍。同一球员的同一关节，两次选中的帧索引至少相差 2。[更换扰动或让多个条件共用偏移点](guides/perturbations.md)
 
-在数据集包的 `[project.entry-points."atsr.readers"]` 中将 YAML 的 `adapter` 名登记为 `"包.模块:读取器类"`，安装在执行三个命令的同一环境中。构造函数接受实验对象。实现下列三个方法，示例见[仅含姿态的测试读取器](../tests/fixture_reader.py)。
+### 2. 生成共享输入，修复并封存
 
-| 方法 | 读取器的职责 |
-|---|---|
-| `samples(split, selected)` | 核对划分归属、所需文件，返回非空、有序、唯一的原始样本 ID。selected 为 None 时枚举整个划分。ID 须能作为单个文件名使用。 |
-| `read(sample)` | 返回 [Clip](../utils/readers/clip.py)，含真实有序帧号、时间锚点、固定人物/轨迹顺序及二维姿态。可选字段包括逐点观测掩码、人物占用、关节类型、逐帧球坐标和人物框。 |
-| `source_hashes(sample)` | 提供与 Clip.sources 相同的源文件指纹。匿名数据集以稳定的逻辑角色为键，例如 pose、ball，各值为来源内容的 SHA-256，可选且缺席的来源记为 null。 |
-
-在数据 YAML 的 fields 中声明实际字段。按帧偏移配置读取器的真实帧窗。可用 COCO17 原序，或在 joint_names 中依原生顺序给出关节英文名称。准备时依据名称统一关节顺序，缺少部位或肩髋映射会报告具体条件。模型取帧依据已保存的锚点、帧号及人物顺序。MP-GCN 需要球；COMPOSER 另需关节类型及人物框。正式坐标、调试中间骨架、评分参考及人工注入掩码分别保存。
-读取器若显式标记非零位置为未观测，准备工具将有限占位值归零，评分目录另存原始数值和观测状态。像素偏移和以像素报告的坐标误差均要求输入单位为 pixels。清单登记实际读取器的实现指纹；已安装插件另登记可获取的发行版本与文件清单指纹。
-
-已有归档扰动可用条件 `{id: P5_s1, replay: {3-25020: {path: evaluation_only/P5_s1.npz, sha256: …}}}`。每个样本的 NPZ 绑定 sample、version、split、adapter、reference_sha256、frames 和 persons，并提供受扰 xy 与布尔 missing、offset 掩码。reference_sha256 为共享关节顺序下原始坐标连续字节的 SHA-256。此入口在准备阶段核对原始观测及归档指纹。预测仍只接触可观测的共享输入。真实片段的归档生成与分母复算见[迁移验收程序](../tests/verify_migration.py)。
-
-## 跨条件配对与指定预测对照
-
-研究缺失对偏移修复的影响时，将需要共用偏移点的条件放在同一 `pair_group`，用 `draw` 标识一次随机重复。偏移比例的分母是施加人工缺失之前、在指定帧段且满足尺度要求的原始可注入位置数。实际偏移中心在各组均可见。目标数按 `floor(N × percent / 100 + 0.5)` 取整；共同位置或帧间距不能满足目标数时，输入准备报告片段、重复及数量。
-
-```yaml
-pair_groups:
-  comparison: {seed: 42, unit: pixels, percent: 5, frame_range: [2, 18], min_gap: 2}
-conditions:
-  - {id: clear, pair_group: comparison, draw: 1, magnitude: 20}
-  - id: gap
-    pair_group: comparison
-    draw: 1
-    magnitude: 20
-    operations: {missing: {mode: point, percent: 10}}
-comparisons:
-  mpgcn_epoch50:
-    - {baseline: input, candidate: repaired}
-    - {baseline: input, candidate: repaired_rmfm}
-    - {baseline: repaired, candidate: repaired_rmfm}
-  composer_original:
-    - {baseline: input, candidate: repaired}
+```bash
+uv run --locked atsr-inputs --experiment "$EXP/experiment.yaml"
+uv run --locked atsr-predict --experiment "$EXP/experiment.yaml" --run-name first
 ```
 
-按躯干长注入时，每帧须在原始观测中同时取得左右肩和左右髋。每名球员以这些帧中有限正肩髋中点距离的中位数作为尺度，再应用配置的尺度下限。每个片段的清单在 `injection` 中按原球员槽位记录有效尺度帧数、尺度和排除槽位，并给出抽样分母及施加间距限制前各槽位可选的位置数。零权重关节计入原协议的目标分母，实际可选位置只计正权重关节。独立条件以人工缺失后、经尺度筛选且尚未应用抽样权重的观测位置数作为分母。
+第一条命令应报告 1 个片段，打印 `workdir/inputs/mixed-<摘要>/`。其中片段文件保存受扰观测，`manifest.json` 记录输入身份和抽样分母。扰动前参考及注入标记单独保存在 `evaluation_only/`。
 
-准备入口核对读取器提供的布尔占用掩码，并将其随受扰输入保存。读取器省略掩码时，若人工遮挡使在场球员失去最后一个观测，入口会报告片段、槽位及条件，拒绝发布该条件或配对组。整段不可见且已明确登记在场的球员可按冻结 PAD 的规则处理。
+第二条命令读取相同的受扰观测。姿态异常检测器（PAD）先在副本上临时填补，用前后帧判断原有观测是否疑似偏移。偏移修复只写回被门控接受的候选。随后，缺失恢复按原来的端点帧号，从偏移修复后的骨架取坐标填补缺口。终点文件 `workdir/first/3-25020/mixed/coordinates.npz` 中的 `input`、`repaired` 和 `remaining` 分别是受扰坐标、正式修复坐标和剩余缺失掩码。
 
-同组同次重复使用相同偏移位置和方向。不同的 `magnitude` 仅改变位移距离。通常按数据集、划分、组名、片段及重复派生随机流。数据集省略 `id` 时，依据读取器、数据解释配置、规范关节顺序下的坐标和按角色登记的来源内容指纹派生随机流。读取器可通过 `sampling_config()` 补充影响数据解释的选项。根路径和文件别名仅用于定位。历史回放所用的 `split_stream` 是已登记的数值划分编号；`guard_magnitudes` 可补入原协议同时检查的其他幅度。开发片段的可运行示例含原始 17 关节权重、半开帧段和登记种子。[完整示例](examples/paired-volleyball.yaml)
+出现 `workdir/first/predictions_frozen.json`，且其中登记了这份坐标文件，即表示本步完成。纯坐标实验选择了零个识别器，因此封存中有 **0 行类别预测**。
 
-共享输入清单记录生成器或归档导入器的版本、实现文件 SHA-256、源文件及同组抽样条件。重新准备时，来源、实现或共同抽样条件的变化会生成新版本。预测从准备阶段发布的指针读取输入，封存记录保留该次使用的目录、清单指纹及生成来源。评分真值中的 `direction` 是逐点单位方向，供生成输入的事后核对。
+### 3. 评分并核对三个分母
 
-上例在每个输入版本上生成五组预测，得到四项配对结果。两个模型各自的 `input → repaired` 比较坐标修复收益。MP-GCN 的 `input → repaired_rmfm` 比较完整方法，`repaired → repaired_rmfm` 单独衡量剩余缺失特征屏蔽的贡献。单窗口的 `U` 和 `Full` 分别对应 `input` 和 `repaired_rmfm`。两入口都按有效状态清理有限占位坐标，修复后的有效性由 `post_valid` 和球员占用状态确定。[开发片段验收记录](../docs/migration/issue-20/README.md)
+论文表 2-3 的分母、单位及历史封存复算命令见[坐标评分指南](coordinate-metrics.md)。
 
-`comparisons` 以识别器配置的 `id` 为键，每项按基线到候选的方向统计。预测先封存，再按同一片段、输入版本和识别器连接。评分报告的 `comparisons` 保存双方名称、样本数、输入身份和预测封存 SHA-256。仅计算坐标指标时可使用空识别器清单。MP-GCN 的默认主比较要求已启用 `repaired_rmfm`。单独研究坐标修复时，可显式声明 `input → repaired`。历史封存按其原有对照复查。
+```bash
+uv run --locked atsr-score "$EXP/workdir/first"
+```
+
+打开 `$EXP/results/first.json`，在 `rows` 中找到 `version` 为 `mixed` 的记录，比较 `coordinates.input` 和 `coordinates.repaired`。下表取自该训练片段的坐标评分，输入计数也可与已有回执中的独立混合条件核对。[扰动计数与数组指纹](../docs/migration/issue-17/acceptance.json)
+
+| 问题 | 本例实测值 | 分母或参考 |
+|---|---:|---|
+| 设定遮挡 20%，实际缺了多少坐标？ | 168 / 4,080 = **4.12%** | 20% 用于从 12 人 × 5 部位中选出 12 个组合。实测缺失率用原始有效关节位置数 4,080 作分母 |
+| 设定偏移 5%，实际移了多少点？ | **156** 个 | 缺失后在指定帧段有 3,114 个合格位置。3,114 × 5% 四舍五入为 156 |
+| 注入点是否更接近原观测？ | 平均误差从 **60.48 px 降至 7.35 px** | 两次平均都覆盖上述 156 个点，包含漏检和未写回的点 |
+| 缺失点补得怎样？ | 恢复 **168 / 168**，平均误差 **8.13 px** | 恢复率按全部人工缺失点计算，误差只在已恢复点上计算 |
+| 多少其他观测被改变？ | **7 / 3,756 ≈ 0.19%** | 3,756 个位置在受扰后仍有观测且未注入偏移。背景修改率在 JSON 中以 0–1 的比例保存 |
+
+这个片段的对照参考是人工扰动前的 HRNet 观测。它能说明修复后坐标与原观测的距离，也能量出背景改动的代价。要判断修复是否帮助识别，需要在同一批输入上比较活动预测。
+
+## 加入识别器后，应该比较哪两组？
+
+先按所选模型准备文件与权重，再在实验配置的 `recognizers` 中列出模型配置。两个模型使用同一批人体坐标和原球轨迹，各自按原生协议取帧和构造特征。[权重及来源](../weights/README.md)
+
+| 模型 | 以 3-25020 为例，模型实际读取什么？ | 同一模型下可回答的问题 |
+|---|---|---|
+| [MP-GCN](../config/recognizers/mpgcn_epoch50.yaml) | 第 25010–25029 帧，12 人 COCO17 姿态与球位置，构建关节、关节运动、骨骼、骨骼运动四路特征（J/V/B/M）。使用历史第 50 轮权重 | `input → repaired` 衡量坐标修复。`repaired → repaired_rmfm` 单看剩余缺失特征屏蔽。`input → repaired_rmfm` 衡量两步合计的效果 |
+| [COMPOSER](../config/recognizers/composer_original.yaml) | 第 25015–25024 帧，另需关节类型、对齐的人物框和训练统计，构建 `joint_track`、`ball_track`。使用作者第 5 轮权重 | `input → repaired` 衡量坐标修复在这套输入和模型下的效果 |
+
+`repaired` 与 `repaired_rmfm` 使用同一份正式修复坐标。后者还根据 `remaining` 屏蔽受残余缺失影响的 MP-GCN 派生特征，因此两组可以有完全相同的坐标误差和不同的预测。MP-GCN 单窗口接口中的 `U`、`Full` 分别对应批量实验的 `input`、`repaired_rmfm`。[同一片段上两种预测的验收记录](../docs/migration/issue-20/README.md)
+
+**运行识别示例。** 从仓库根为同一片段另建一个实验。保留新模板中的两个模型和指标。要承接上面的混合扰动，把上例的 `conditions` 单独复制过来。具备单个模型资料时，在准备输入前仅保留该模型的配置和适用对照。已有完整共享输入时，可在预测命令加 `--recognizer mpgcn_epoch50` 或 `--recognizer composer_original` 单独运行。
+
+```bash
+REC=experiments/clip-recognition
+uv run --locked python -m utils.experiment.new_experiment "$REC" --sample 3-25020 --split official_train
+# 在此处编辑并保存 experiment.yaml，再执行以下两条命令
+uv run --locked atsr-inputs --experiment "$REC/experiment.yaml"
+uv run --locked atsr-predict --experiment "$REC/experiment.yaml" --run-name first
+```
+
+模板默认给 MP-GCN 启用专属方法 `model_controls.mpgcn_volleyball: [repaired_rmfm]`。要求配对指标且省略 `comparisons` 时，MP-GCN 默认比较 `input → repaired_rmfm`，COMPOSER 默认比较 `input → repaired`。若要分别报告修复和屏蔽的贡献，可按完整示例显式列出四个对照。`comparisons` 的键使用识别器 ID，例如 `mpgcn_epoch50`，每一项的基线和候选都要在该模型启用的方法中。[含三种输入条件、五组预测和四项对照的完整 YAML](examples/paired-volleyball.yaml)
+
+## 怎样知道运行完整，结果又能说明什么？
+
+先看 `workdir/first/run.json` 里的样本、条件、实际模型和输入身份，再查封存回执。每个片段、每个条件、每个启用的“识别器 × 方法”应有一行预测。在上述双模型模板中，每片段每条件是 5 行。封存完成后，按下方评分指南提供与样本 ID 匹配的活动标签。结果中 Top-1 用片段作分母，平均类别准确率（MPCA）对各类等权。只有一种真实类别的单片段实验，MPCA 会是 `null`。
+
+- **读得分、留日志或查失败**，见[评分与排错](guides/results.md)。其中有可直接承接 `clip-recognition` 的标签示例和评分命令。
+- **改变缺失、偏移、抽样比例或随机重复**，见[设计扰动与配对](guides/perturbations.md)。
+- **复查某次旧结果、复用缓存或导入冻结输入**，见[输入版本与历史回放](guides/replay.md)。
+- **接入新的姿态来源、关节布局或数据集**，见[编写数据集读取器](guides/dataset-readers.md)。
+
+完整的历史 F1 报告与复算入口见[实验来源索引](../SOURCES.md)。历史 MP-GCN 的 39 个训练视频包含预实验的 8 个开发视频，选检查点时曾参考官方测试表现。报告识别收益时应注明所用模型、数据划分及权重来源。当前已有 Volleyball 的真实片段核验和开发集扰动回放。其他数据集的识别效果仍需用相应数据验证。

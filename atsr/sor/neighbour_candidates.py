@@ -1,4 +1,4 @@
-"""Blind R1 coordinate candidates and writeback. No label or original-clean inputs."""
+"""生成并写回 R1 坐标候选，仅使用受扰观测，无需标签和扰动前的参考坐标。"""
 import numpy as np
 from ..point_indices import idxs
 

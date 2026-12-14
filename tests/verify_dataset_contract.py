@@ -1,4 +1,4 @@
-"""Recheck official roster IDs and regenerate a nonzero mixed condition at both revisions."""
+"""复核官方样本编号，并在两个代码版本中分别重建含实际扰动的混合条件。"""
 
 import argparse
 import io
@@ -62,7 +62,7 @@ def verify(project):
         exp = Experiment.read(path)
         prepare(exp)
         current = location(exp, CONDITION)
-        # Load exactly the original generator from the named revision in its own interpreter.
+        # 在独立解释器中加载指定提交的原始扰动生成器。
         reference = root / "baseline"
         reference.mkdir()
         tree = subprocess.check_output(["git", "archive", BASELINE, "utils"], cwd=project)

@@ -1,4 +1,4 @@
-"""Full-supervision Volleyball: COCO-17 repair, original ball, official graph and streams."""
+"""Volleyball 全监督输入：修复 COCO-17 骨架，使用原始球轨迹、官方图结构及四路特征。"""
 from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
@@ -50,7 +50,7 @@ def build_features(human, ball, remaining=None):
 
 
 class ATSRVolleyballFeeder(Volleyball_Feeder):
-    """Labelled baseline-compatible entry for the official training/evaluation driver."""
+    """为官方训练和评估程序提供与基线兼容的带标签入口。"""
     def __init__(self, **kwargs):
         graph = kwargs["graph"]
         if (graph.graph != "coco_ball-12" or not kwargs.get("ball") or

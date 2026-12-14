@@ -1,4 +1,4 @@
-"""Issue 18 engineering acceptance; only the named development clips enter predictions."""
+"""工单 18 工程验收：仅对指定的开发片段执行预测。"""
 
 import argparse
 import copy
@@ -65,7 +65,7 @@ def historical(out, pilot):
     assert spec["pair_groups"]["weighted"]["weights"] == read(calibration)["joint_weights"]
     prepare(path)
     actual = versions(path)
-    # The generator has already published every input before the independent archive is opened.
+    # 生成器发布全部输入后，才打开用于独立核验的归档。
     archive = pilot / "inputs"
     roster = archive / "samples.json"
     i = read(roster).index(SAMPLE)
@@ -196,7 +196,7 @@ def scoring_case(out):
         )
         assert all(pair["paired_flips"][key] == v for key, v in counts.items())
         checks.append(dict(baseline=pair["baseline"], candidate=pair["candidate"], **counts))
-    # Re-seal a deliberately incomplete fixture. Labels are absent on this path.
+    # 对刻意构造的不完整测试数据重新封存，此路径不含标签。
     invalid = run.parent / "incomplete"
     shutil.copytree(run, invalid)
     prediction = read(invalid / "predictions.json")
@@ -243,7 +243,7 @@ def scoring_case(out):
 def run_copy(out, tag, spec):
     path = create(out / tag, ROOT, SAMPLE, "official_train")
     copied = copy.deepcopy(spec)
-    # All sibling experiments have the same relative paths to source assets.
+    # 同级实验目录均通过相同的相对路径访问源文件。
     write(path, copied)
     return path
 
@@ -288,11 +288,11 @@ def cache_cases(out, path):
     old = {k: (folder, sha(folder / "manifest.json")) for k, (folder, _) in versions(path).items()}
     prepare(path)
     assert first == snapshot(path)
-    # A second installation represents a generator release with the same numerical output.
+    # 用第二份安装模拟生成器的新版本，两者的数值输出相同。
     package = out / "source-copy" / "utils"
     shutil.copytree(ROOT / "utils", package, ignore=shutil.ignore_patterns("__pycache__"))
     with (package / "readers/clip.py").open("a") as source:
-        source.write("\n# Reproducibility fixture: a separately fingerprinted implementation.\n")
+        source.write("\n# 复现测试：为另一份实现生成独立的源码指纹。\n")
     env = {**os.environ, "PYTHONPATH": str(package.parent)}
     prepare(path, env=env)
     second = snapshot(path)
@@ -326,7 +326,7 @@ def cache_cases(out, path):
 
 
 def import_cases(out, original_spec, archive17):
-    # Use the already accepted #17 input, bound to actual masks and original sample identity.
+    # 复用工单 #17 已验收的输入，并核对实际掩码与原始样本标识。
     archive_file = archive17 / "real-clip/evaluation_only/P5_s1.npz"
     historic = archive17 / "real-clip/P5_s1/workdir/off"
     registration = read(ROOT / "docs/migration/issue-17/acceptance.json")
@@ -376,7 +376,7 @@ def import_cases(out, original_spec, archive17):
     assert SAMPLE in err and str(idx) in err and "unchanged marked offset" in err
     manifest_count = len(list(path.parent.glob("workdir/inputs/*/manifest.json")))
     assert manifest_count == 1
-    # Independent mixed-condition generator covered by #17; no official test split enumeration required.
+    # 独立的混合扰动生成器已由工单 #17 验证，此处无需枚举官方测试集。
     ref = read(ROOT / "docs/migration/issue-17/acceptance.json")["dataset_replay"]["replay"]
     independent = run_copy(out, "ordinary", original_spec)
     spec = yaml.safe_load(independent.read_text())

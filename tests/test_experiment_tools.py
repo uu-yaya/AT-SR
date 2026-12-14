@@ -150,7 +150,7 @@ class RecoveryCoverageTests(unittest.TestCase):
         from utils.experiment.scoring.coordinates import coordinate_metrics
 
         ref = np.ones((20, 12, 17, 2))
-        ref[:, -1] = 0  # This slot was empty before the experiment.
+        ref[:, -1] = 0  # 该人物槽位在实验开始前已为空。
         xy, missing, offset = perturb(ref, {"missing": {"mode": "point", "percent": 100}}, 0)
         repaired = repair_window(xy)
         self.assertEqual(int(missing.sum()), 3740)

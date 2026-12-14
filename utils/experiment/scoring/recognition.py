@@ -1,4 +1,4 @@
-"""Metrics on arrays and per-draw rows, independent of any run directory."""
+"""从数组和每次抽样的记录计算指标，无需依赖特定运行目录。"""
 
 import numpy as np
 from utils.io import need as require
@@ -9,7 +9,7 @@ def percent(num,den):
 
 
 def measures(y, p, *, num_classes=8):
-    """Return Top-1, mean per-class accuracy and the true-by-predicted confusion matrix."""
+    """返回 Top-1 准确率、各类别准确率的均值和混淆矩阵（行为真实类别，列为预测类别）。"""
     labels = np.asarray(y)
     predictions = np.asarray(p)
     require(isinstance(num_classes, (int, np.integer)) and num_classes > 0, "类别数量须为正整数")

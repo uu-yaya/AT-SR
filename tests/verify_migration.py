@@ -1,4 +1,4 @@
-"""Run the installed wheel in an external temporary experiment against an archived real clip."""
+"""在仓库外的临时实验中，用已安装的 wheel 处理归档的真实片段。"""
 
 import argparse
 import csv
@@ -17,7 +17,7 @@ import yaml
 
 
 def check_swapped_coordinates(run, score_command):
-    """A new, internally sealed run must still match the clips used for inference."""
+    """新运行的封存记录还需与推理实际使用的片段一致。"""
     with TemporaryDirectory() as temp:
         trial = Path(temp) / "workdir" / "swapped"
         shutil.copytree(run, trial)
@@ -78,7 +78,7 @@ def check(project, baseline, independent, envdir, output, pilot_inputs=None):
     name = "3-25020"
     archive_xy = np.load(baseline / name / "P5_s1/coordinates.npz")["input"]
     original = project / "data/volleyball"
-    # Read the independently registered development masks, retaining the historical sample binding.
+    # 读取独立登记的开发集掩码，保留掩码与历史样本的对应关系。
     if pilot_inputs is None:
         pilot_inputs = project.parent.parent / "pre-experiment/PAD-Pilot/runs/e1_v1/inputs"
     roster = pilot_inputs / "samples.json"
@@ -145,7 +145,7 @@ def check(project, baseline, independent, envdir, output, pilot_inputs=None):
         for mode in ("off", "temporary", "after_offsets", "both") if version == "P0" else ("off",):
             spec["debug"] = {k: [name] for k in ("temporary", "after_offsets") if mode in {k, "both"}}
             config.write_text(yaml.safe_dump(spec))
-            # Deliberately hide the original source during prediction.
+            # 预测期间刻意隐藏原始数据源。
             cmd(
                 "atsr-predict",
                 "--experiment",
@@ -240,7 +240,7 @@ def check(project, baseline, independent, envdir, output, pilot_inputs=None):
             assert read(solo / "run.json")["input_versions"] == ids
             assert read(solo / "predictions.json")["rows"] == [
                 row for row in rows["rows"] if row["model"] == model_id]
-        # Read activity labels only after predictions have been sealed.
+        # 预测封存后才读取活动标签。
         label_path = directory / "evaluation_only" / "labels.csv"
         label_path.parent.mkdir()
         classes = before["classes"]

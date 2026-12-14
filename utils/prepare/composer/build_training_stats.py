@@ -1,4 +1,4 @@
-"""Prepare COMPOSER's original-split input statistics without training or reading labels."""
+"""按 COMPOSER 原始数据划分计算输入统计量，过程无需训练或读取标签。"""
 import argparse
 import hashlib
 import importlib.util
@@ -58,7 +58,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         os.chdir(temp)
         try:
-            # Per-clip counts are constant after the author's padding. Pool population moments.
+            # 按作者的方法补齐后，各片段的计数相同，可合并计算总体矩。
             for group in groups:
                 for start in range(0, len(clips), 64):
                     batch = clips[start:start+64]

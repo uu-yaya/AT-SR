@@ -1,1 +1,1 @@
-"""Recognition adapters. Model-specific inputs are created after shared coordinate repair."""
+"""识别器适配层。在共享的坐标修复完成后，为各模型构建原生输入。"""

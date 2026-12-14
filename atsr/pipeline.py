@@ -1,4 +1,4 @@
-"""Run the frozen PAD, offset and missing-coordinate rules on one new window."""
+"""对一个新窗口执行冻结的 PAD 检测、偏移修复和缺失恢复。"""
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
@@ -7,6 +7,7 @@ from importlib.resources import files
 import numpy as np
 import yaml
 
+from .terminal import current
 from .observations import observed_coordinates
 from .pad import PADResult, detect_window, get_parameters
 
@@ -56,10 +57,10 @@ class RepairResult:
 
 
 def repair_window(coordinates, *, observed=None, occupied=None):
-    """Repair a (20, players, 17, 2) input. Optional masks use PAD's original-observation semantics.
+    """修复形状为 (20, players, 17, 2) 的输入。可选掩码沿用 PAD 对原始观测状态的定义。
 
-    All sparse indices use zero-based (window=0, frame, player, joint). This call only reads
-    the supplied observations. No roster, training data, ground truth or model is required.
+    稀疏索引从 0 开始，顺序为（窗口编号固定为 0、帧、球员、关节）。
+    此调用只读取传入的观测，无需样本清单、训练数据、真值或识别模型。
     """
     cfg = _config()
     xy = np.asarray(coordinates)
@@ -68,6 +69,9 @@ def repair_window(coordinates, *, observed=None, occupied=None):
         raise ValueError("Expected real-valued (20, players, 17, 2) coordinates with indexable players.")
     pad = detect_window(xy.astype(np.float64, copy=False), observed=observed, occupied=occupied,
                         profile=cfg["detector"]["profile"])
+    trace = current.get()
+    if trace:
+        trace.pad(pad)
     state = {k: getattr(pad, k) for k in (
         "raw", "temporary", "observed", "explicit_missing", "filled", "gap_kind", "gap_length",
         "left_frame", "right_frame", "score", "scale", "can", "reject")}
@@ -85,7 +89,11 @@ def repair_window(coordinates, *, observed=None, occupied=None):
     accepted[tuple(rows["idx"][selected, 1:].T)] = True
     changed = np.zeros_like(alarm)
     changed[accepted] = np.any(after_offsets[accepted] != pad.raw[accepted], axis=-1)
+    if trace:
+        trace.offsets(rows, selected, after_offsets, changed)
     missing = restore_missing(state, after_offsets, accepted, cfg["missing"]["method"])
+    if trace:
+        trace.missing(missing)
     recovered = pad.explicit_missing & ~missing["M_remain"]
     endpoints = {k: missing[k] for k in ("idx", "left", "right", "written", "reason")}
     return RepairResult(coordinates=missing["coordinates"], post_valid=missing["post_valid"],

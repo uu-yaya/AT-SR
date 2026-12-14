@@ -1,4 +1,4 @@
-"""Keep release wheels independent of artifacts left by earlier local builds."""
+"""构建发布用 wheel 时排除本地以往构建留下的产物。"""
 import sys
 from tempfile import TemporaryDirectory
 

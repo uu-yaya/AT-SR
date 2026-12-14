@@ -1,4 +1,4 @@
-"""Build shared observable inputs once. Only preparation writes the separate scoring truth."""
+"""一次构建各方法共用的观测输入。独立保存的评分真值仅在准备阶段写入。"""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from filelock import FileLock
 
+from atsr.terminal import add_options, current, terminal
 from atsr.observations import observed_coordinates
 from atsr.recognizers.profiles import digest, verify
 from ..config import Experiment
@@ -102,7 +103,7 @@ def location(exp, condition):
     pointer = binding_path(exp, condition)
     if pointer.exists():
         return prepared_version(exp, condition)[0]
-    # There is no published version yet. Allow callers to compare prospective specifications.
+    # 尚无已发布的版本，允许调用方比较待发布的配置。
     definition = request(exp, condition, generator=generator_identity("replay" in condition), source_sha256=None)
     return version_folder(pointer.parent.parent, definition)
 
@@ -156,6 +157,8 @@ def prepare(exp):
         raise ValueError("Dataset reader changed the explicit sample order")
     exp.spec["samples"] = roster
     check_debug_samples(exp)
+    if trace := current.get():
+        trace.event("样本清单", f"{exp.spec['split']} · {len(roster)} 个片段 · 校验来源文件")
     print(f"{exp.spec['split']}: {len(roster)} samples")
     sources = {sample: dataset.source_hashes(sample) for sample in roster}
     seen: set[str] = set()
@@ -172,10 +175,10 @@ def prepare(exp):
 
 
 def binding_path(exp, condition):
-    # Predictions resolve the implementation recorded by preparation, without opening raw data.
+    # 预测时使用准备阶段登记的实现，无需打开原始数据。
     definition = request(exp, condition, generator=None, source_sha256=None)
     if "pairing" in definition:
-        del definition["condition"]  # All members share a single atomic publication pointer.
+        del definition["condition"]  # 同组成员通过同一个指针原子发布。
     return exp.directory / "workdir" / "inputs" / ".prepared" / (fingerprint(definition) + ".json")
 
 
@@ -230,6 +233,9 @@ def prepare_group(exp, dataset, group, sources):
                     replay_file(exp, c, sample)
                 verify(target / (sample + ".npz"), record["observable"])
                 verify(target / "evaluation_only" / (sample + ".npz"), record["truth"])
+        if trace := current.get():
+            for key in targets.keys() - pending.keys():
+                trace.event("缓存复用", f"{key} · 已校验 {len(sources)} 个片段", targets[key])
         if pending:
             try:
                 build_versions(exp, dataset, group, pending, definitions, sources)
@@ -336,6 +342,8 @@ def store_clip(stage, clip, valid, record):
         "occupied",
         *("ball_xy" if k == "ball" else k for k in extra),
     ]
+    if trace := current.get():
+        trace.injection(stage.name, clip, record)
     return dict(
         observable=digest(path), truth=digest(truth), sources=clip.sources, fields=fields,
         **({"injection": record.audit} if record.audit else {})
@@ -351,7 +359,7 @@ def build_versions(exp, dataset, group, pending, definitions, sources):
         records: dict[str, dict] = {key: {} for key in pending}
         for stage in stages.values():
             (stage / "evaluation_only").mkdir(parents=True)
-        for sample in exp.spec["samples"]:
+        for number, sample in enumerate(exp.spec["samples"], 1):
             clip = normalize(dataset.read(sample), native)
             if clip.name != sample:
                 raise ValueError(f"Dataset reader returned {clip.name} for {sample}")
@@ -359,6 +367,16 @@ def build_versions(exp, dataset, group, pending, definitions, sources):
                 raise ValueError(f"Source changed during preparation: {sample}")
             validate_clip(exp, clip, group)
             valid = observed(clip.xy) if clip.observed is None else clip.observed
+            if trace := current.get():
+                occupied = valid.any(axis=(0, 2)) if clip.occupied is None else clip.occupied
+                trace.window(f"{number}/{len(exp.spec['samples'])}  片段 {sample}", clip.frames, clip.persons, names)
+                sources_for_log = []
+                if exp.dataset["adapter"] == "volleyball_hrnet":
+                    sources_for_log = [f"{role}  {path.relative_to(dataset.root)}"
+                                       for role, path in dataset.source_paths(sample).items()
+                                       if path.is_relative_to(dataset.root)]
+                trace.event("数据来源", f"源帧 {clip.frames[0]}–{clip.frames[-1]}", *sources_for_log)
+                trace.read(clip.xy, valid, occupied, clip.ball, "X_clean")
             cond = group[0]
             if "pair_group" in cond:
                 raw = observed_coordinates(clip.xy, valid)
@@ -414,7 +432,15 @@ def load_clip(folder, manifest, sample):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--experiment", required=True, type=Path)
-    prepare(Experiment.read(p.parse_args().experiment))
+    add_options(p)
+    args = p.parse_args()
+    with terminal(args) as trace:
+        if trace:
+            trace.event("加载配置", args.experiment)
+        exp = Experiment.read(args.experiment)
+        if trace:
+            trace.configuration(exp)
+        prepare(exp)
 
 
 if __name__ == "__main__":

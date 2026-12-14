@@ -11,7 +11,7 @@ from utils.readers.anatomy import COCO, TORSO, joint_names, require_joints
 from atsr.pipeline import CONFIG_SHA256, repair_window
 from atsr.recognizers.profiles import digest, verify
 
-# Register another implementation together with its immutable configuration.
+# 新增实现时，一并注册其不可变配置。
 REPAIR_VERSIONS = {("AT-SR", "1.0.0"): (CONFIG_SHA256, repair_window)}
 
 

@@ -1,9 +1,9 @@
-"""Apply R0 to official J/V/B/M tensors for the 12-player Volleyball graph."""
+"""对 Volleyball 12 人图的官方 J/V/B/M 四路特征张量应用 R0 缺失屏蔽。"""
 import numpy as np
 
 
 def mask_residual_features(streams, remaining, centers, parents):
-    """Modify the freshly constructed feature tensor in-place. Ball observations are preserved."""
+    """原地修改刚构建的特征张量，保留原始球轨迹观测。"""
     mask = np.asarray(remaining)
     if mask.shape != (20, 12, 17) or mask.dtype != np.bool_:
         raise ValueError("剩余缺失掩码须为 (20,12,17) 布尔数组")

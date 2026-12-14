@@ -1,4 +1,4 @@
-"""Interpret native joint order once, before sampling, repair or recognition."""
+"""按数据原生顺序解析关节索引，在抽样、修复和识别前只需解析一次。"""
 
 from dataclasses import replace
 

@@ -1,4 +1,4 @@
-"""Import a registered observation and its scoring masks during input preparation only."""
+"""仅在输入准备阶段导入已登记的观测及对应的评分掩码。"""
 
 from pathlib import Path
 

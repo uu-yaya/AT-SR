@@ -1,4 +1,4 @@
-"""Regression tests at the registered input-preparation boundary."""
+"""验证已登记的输入准备接口，防止行为回归。"""
 
 from pathlib import Path
 import pickle

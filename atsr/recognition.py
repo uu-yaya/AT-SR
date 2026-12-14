@@ -1,4 +1,4 @@
-"""Label-free Volleyball full-supervision recognition with the frozen ball-inclusive Epoch 50."""
+"""使用冻结的第 50 轮含球权重对 Volleyball 进行全监督识别，预测时不读取标签。"""
 import argparse
 import hashlib
 from importlib.resources import files
@@ -13,6 +13,7 @@ import yaml
 from mpgcn import model
 from mpgcn.reader.volleyball_reader import VolleyBall_Reader
 from mpgcn.dataset.atsr_feeders.volleyball import build_features, volleyball_graph
+from .terminal import add_options, current, terminal
 from .access import install_blind_guard
 from .observations import observed_coordinates
 from .pad.missing_state_parser import get_parameters, parse_observations
@@ -86,6 +87,8 @@ def predict_window(human, ball, network, device, *, method="Full", observed=None
         features = build_features(observed_coordinates(xy, valid & present[None, :, None]), ball)
     else:
         raise ValueError(f"单窗口识别不支持 {method}")
+    if trace := current.get():
+        trace.features("MSFE", _DEFAULT["features"], features, ball, result.M_remain if method == "Full" else None)
     return forward(network, device, features[None])[0]
 
 
@@ -102,7 +105,13 @@ def main():
     parser.add_argument("--observed", type=Path)
     parser.add_argument("--occupied", type=Path)
     parser.add_argument("--output", type=Path, help="保存八类 logits、预测类别和类别顺序")
+    add_options(parser)
     args = parser.parse_args()
+    with terminal(args) as trace:
+        execute(parser, args, trace)
+
+
+def execute(parser, args, trace):
     if args.experiment:
         if any((args.human, args.ball, args.weights, args.observed, args.occupied, args.output, args.device,
                 args.method != "Full")) or args.run_name is None:
@@ -116,9 +125,16 @@ def main():
     load = lambda path: np.load(path, allow_pickle=False) if path is not None else None
     weights = args.weights or os.environ.get(_DEFAULT["weight_env"], _DEFAULT["weight"])
     network, device = load_model(weights, args.device)
-    logits = predict_window(load(args.human), load(args.ball), network, device, method=args.method,
+    human, ball = load(args.human), load(args.ball)
+    if trace:
+        trace.window(f"单窗口 {args.human.name} · {args.method}")
+        trace.event("模型就绪", f"{weights} · {device}")
+        trace.event("读取", f"X_in {human.shape}   球 {ball.shape}", args.human, args.ball)
+    logits = predict_window(human, ball, network, device, method=args.method,
                             observed=load(args.observed), occupied=load(args.occupied))
     predicted = int(logits.argmax())
+    if trace:
+        trace.prediction("MP-GCN", CLASSES, logits)
     if args.output:
         with args.output.open("xb") as stream:
             np.savez(stream, logits=logits, prediction=predicted, class_order=CLASSES)

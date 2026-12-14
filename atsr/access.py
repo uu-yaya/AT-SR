@@ -1,4 +1,4 @@
-"""Keep scoring-only files out of inference. Install once in a prediction worker."""
+"""隔离推理与评分专用文件。在每个预测进程中安装一次访问限制。"""
 import os
 from pathlib import Path
 import sys

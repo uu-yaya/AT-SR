@@ -1,4 +1,4 @@
-"""Generate the author's derived Volleyball arrays into a new, explicit destination."""
+"""按作者的方法生成 Volleyball 派生数组，写入指定的新目录。"""
 
 import argparse
 from pathlib import Path

@@ -33,7 +33,7 @@ def missing_candidates(s,states,row):
     first=np.where(left>=0,left+1,0)
     last=np.where(right>=0,right-1,len(raw)-1)
     if not finite_track.all():
-        # A nonfinite frame splits an explicit gap even when it cannot serve as an anchor.
+        # 含非有限坐标的帧不能作为插值端点，但会将连续的显式缺口分段。
         observed_or_nonfinite=~s["explicit_missing"]
         frame=np.arange(len(raw))[:,None,None]
         previous=np.maximum.accumulate(np.where(observed_or_nonfinite,frame,-1),axis=0)

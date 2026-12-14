@@ -1,4 +1,4 @@
-"""Point and body-part temporal gaps from the registered generator."""
+"""按已登记的生成规则构造单点缺失和身体部位连续缺失。"""
 
 import numpy as np
 

@@ -1,4 +1,4 @@
-"""Check the actual wheel contents before installing a migration build."""
+"""安装迁移构建产物前，检查 wheel 中实际包含的文件。"""
 import argparse
 from configparser import ConfigParser
 from pathlib import Path

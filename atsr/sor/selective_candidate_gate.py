@@ -2,7 +2,7 @@ import numpy as np
 
 
 def gate(evidence, method, threshold=None, fallback="F2", no_virtual="F2"):
-    """Return the accept mask and evidence actually used, including each fallback."""
+    """返回候选接受掩码及实际使用的证据，包含各回退分支。"""
     available = evidence["available"]
     source = np.full(len(available), "unavailable", dtype="U16")
     if method == "G0":

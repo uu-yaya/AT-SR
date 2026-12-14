@@ -1,4 +1,4 @@
-"""Label-blind prediction. Repair once per shared version, then select each model's native frames."""
+"""盲预测：每个共享输入版本只修复一次，再为各模型选取原生时间窗口。"""
 
 from importlib.resources import files as package_files
 import platform
@@ -6,6 +6,8 @@ import platform
 import numpy as np
 import torch
 
+from atsr.terminal import current
+from utils.readers.anatomy import canonical_names, joint_names
 from atsr.access import install_blind_guard
 from atsr.recognizers.profiles import digest, resource
 from .predict import Recognizer
@@ -19,8 +21,15 @@ import yaml
 
 def run(config, run_name, only=None):
     install_blind_guard()
+    trace = current.get()
+    if trace:
+        trace.event("加载配置", config)
     exp = Experiment.read(config, only)
+    if trace:
+        trace.configuration(exp)
     resolve_prepared_samples(exp)
+    if trace:
+        trace.event("样本清单", f"已绑定 {len(exp.spec['samples'])} 个片段")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_name) or run_name == "inputs":
         raise ValueError("Use a distinct run name within this experiment")
     out = exp.directory / "workdir" / run_name
@@ -35,14 +44,20 @@ def run(config, run_name, only=None):
                         raise ValueError(
                             f"{version}/{sample}: {profile['id']} requires missing fields {sorted(missing)}"
                         )
-        models = [Recognizer(exp, spec) for spec in exp.models]
+        models = []
+        for profile in exp.models:
+            model = Recognizer(exp, profile)
+            models.append(model)
+            if trace:
+                trace.event("模型就绪", f"{profile['id']} · {model.device}", model.source)
+
         implementation = {}
         for package, names in (
             ("utils.experiment", ("config.py",)),
             ("utils.readers", ("registry.py", "volleyball.py", "clip.py", "anatomy.py")),
             ("utils.experiment.inputs", ("build.py", "missing.py", "offset.py", "pairing.py", "replay.py")),
             ("utils.experiment.predict", ("runner.py", "skeletons.py", "predict.py")),
-            ("atsr", ("observations.py", "pipeline.py", "recognition.py")),
+            ("atsr", ("observations.py", "pipeline.py", "recognition.py", "terminal.py")),
             ("atsr.recognizers", ("profiles.py", "mpgcn.py", "composer.py", "registry.py")),
         ):
             for name in names:
@@ -98,9 +113,15 @@ def run(config, run_name, only=None):
         )
         rows = []
         files = {}
-        for sample_id in exp.spec["samples"]:
+        for number, sample_id in enumerate(exp.spec["samples"], 1):
             for version, (folder, manifest) in versions.items():
                 clip = load_clip(folder, manifest, sample_id)
+                if trace:
+                    trace.window(f"{number}/{len(exp.spec['samples'])}  片段 {sample_id} · {version}",
+                                 clip.frames, clip.persons, canonical_names(joint_names(exp.dataset)))
+                    trace.event("共享输入", folder / (sample_id + ".npz"),
+                                f"源帧 {clip.frames[0]}–{clip.frames[-1]}   版本 {manifest['identity'][:12]}")
+                    trace.read(clip.xy, clip.observed, clip.occupied, clip.ball, "X_in")
                 receipt["samples"][sample_id] = clip.sources
                 arrays, debug = coordinate_stages(exp, clip)
                 case = out / sample_id / version
@@ -142,6 +163,9 @@ def run(config, run_name, only=None):
                     for method in methods:
                         before = method == "input"
                         xy_key = "input" if before else "repaired"
+                        if trace:
+                            trace.event("模型取帧", f"{name} · {method} · 坐标 {xy_key}",
+                                        f"源帧 {clip.frames[times].tolist()}")
                         scores, features = model.predict(
                             clip,
                             arrays[xy_key],
@@ -149,6 +173,8 @@ def run(config, run_name, only=None):
                             times,
                             people,
                         )
+                        if trace:
+                            trace.prediction(name, exp.dataset["classes"], scores)
                         if exp.spec.get("keep_features", False):
                             fp = case / f"{name}_{method}.npz"
                             np.savez_compressed(fp, **features)
@@ -179,6 +205,8 @@ def run(config, run_name, only=None):
         for name in ("predictions.json", "run.json", "effective.yaml", "run.log"):
             files[name] = digest(out / name)
         save(out / "predictions_frozen.json", dict(files=files, rows=len(rows), finished=now()))
+        if trace:
+            trace.event("预测已封存", f"{len(rows)} 行", out / "predictions_frozen.json")
     except Exception as exc:
         save(out / "failure.json", dict(exception=type(exc).__name__, detail=str(exc)))
         raise

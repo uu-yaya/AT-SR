@@ -1,4 +1,4 @@
-"""Weighted nonadjacent offset targets and shared unit directions."""
+"""按权重抽取时间上不相邻的偏移位置，并使用共享的单位方向向量。"""
 
 from utils.readers.anatomy import torso_scales
 from . import percent

@@ -1,4 +1,4 @@
-"""Pose-only reader installed by the command integration test."""
+"""命令行集成测试安装的读取器，仅读取姿态。"""
 
 import hashlib
 

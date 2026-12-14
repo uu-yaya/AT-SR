@@ -1,4 +1,4 @@
-"""Create an editable, single-clip engineering example for an experiment."""
+"""为实验创建可编辑的单片段工程示例。"""
 
 import argparse
 import os

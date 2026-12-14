@@ -1,4 +1,4 @@
-"""Dataset adapters are discovered by name, including installed atsr.readers entry points."""
+"""按名称查找数据集适配器，支持通过已安装的 atsr.readers 入口点注册的读取器。"""
 
 import hashlib
 import inspect

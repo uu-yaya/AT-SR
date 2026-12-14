@@ -1,4 +1,4 @@
-"""One shared draw per clip and repeat, with missingness-specific observations."""
+"""每个片段的每次重复实验共享一次抽样，各缺失条件分别生成对应观测。"""
 
 import math
 
@@ -85,7 +85,7 @@ def draw_group(exp, dataset, conditions, clip, raw, valid, names):
     key, draw = c["pair_group"], c["draw"]
     rule = exp.spec["pair_groups"][key]
     if "split_stream" in rule and exp.dataset.get("id"):
-        # Historical PAD-Pilot registered a numeric split namespace before the clip ID.
+        # 历史 PAD-Pilot 在片段编号前加入数据划分编号，以区分随机种子。
         namespace = [rule["split_stream"]]
     else:
         dataset_scope = exp.dataset.get("id") or anonymous_scope(exp.dataset, dataset, clip)

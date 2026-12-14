@@ -1,4 +1,4 @@
-"""Run the authors' Volleyball network on frame- and track-aligned AT-SR coordinates."""
+"""按帧号和人物轨迹对齐 AT-SR 坐标，供作者的 Volleyball 识别网络使用。"""
 from dataclasses import dataclass
 import ast
 import hashlib
@@ -11,11 +11,12 @@ import numpy as np
 import torch
 import yaml
 
+from atsr.terminal import current
 from .profiles import artifact, resource, verify
 
 
 def author_modules(source, files):
-    """Load pinned upstream code in a private namespace; keep the original checkout read-only."""
+    """在独立命名空间中加载指定版本的上游代码，原始检出目录保持只读。"""
     source = Path(source).resolve()
     for rel, checksum in files.items():
         verify(source / rel, checksum)
@@ -34,11 +35,11 @@ def author_modules(source, files):
         module.__package__ = namespace
         code = path.read_text().replace("from models.", "from .")
         if path.stem == "composer":
-            # The four upstream transfers hard-code CUDA even on CPU. The graph path is cwd-relative.
+            # 上游代码有四处张量传输固定使用 CUDA，在 CPU 上也会触发；图文件路径相对于当前工作目录。
             if code.count(".cuda()") != 4 or code.count("'models/joint_graph.txt'") != 1:
                 raise ValueError("Unrecognized COMPOSER device/graph code")
             code = code.replace(".cuda()", ".to(device)").replace("'models/joint_graph.txt'",repr(str(source/"models/joint_graph.txt")))
-            # Only Collective uses this dependency; import in that branch.
+            # 只有 Collective 数据集需要该依赖，在对应分支内导入。
             code = code.replace("from kmeans_pytorch import kmeans\n","")
             call = next(line for line in code.splitlines() if "= kmeans(" in line)
             indent = call[:len(call)-len(call.lstrip())]
@@ -71,7 +72,7 @@ class Composer:
                 or args.T != len(range(*spec["frame_offsets"],spec["stride"]))
                 or args.frame_sampling != spec["stride"] or spec["features"] != ["joint_track","ball_track"]):
             raise ValueError("COMPOSER profile differs from the original-split author configuration")
-        # Native class aliases are assigned before the author's label-file reader is called.
+        # 在调用作者的标签文件读取器前设置原生类别别名。
         declared = next(node.value for node in ast.walk(ast.parse((source/"datasets/volleyball.py").read_text()))
                         if isinstance(node,ast.Assign) and any(isinstance(t,ast.Attribute) and
                         t.attr=="idx2class" for t in node.targets))
@@ -147,4 +148,6 @@ class Composer:
         if remaining is not None:
             raise ValueError("RMFM is an MP-GCN control")
         inputs = self.features(xy,joint_types,ball,boxes)
+        if trace := current.get():
+            trace.features("特征构建", self.spec["features"], inputs, ball)
         return self.forward(inputs),inputs

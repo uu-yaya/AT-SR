@@ -1,11 +1,11 @@
-# Setting
+# 基本设置
 gpus: [0]
 seed: 1
 debug: False
 pretrained_path:
 work_dir: ./workdir
 
-# Data Loader
+# 数据加载
 dataset: volleyball
 dataset_args:
   graph: coco-12
@@ -24,7 +24,7 @@ dataset_args:
   root_folder: ./workdir/mpgcn-inputs
   object_folder: ./workdir/mpgcn-inputs
 
-# Model
+# 模型
 model_type: MPGCN
 model_args:
   use_att: True
@@ -32,8 +32,8 @@ model_args:
   dilation: [2,3]
   reduct_ratio: 2
 
-# Optimizer
-# SGD, Adam
+# 优化器
+# 可选优化器：SGD、Adam
 optimizer: SGD
 optimizer_args:
   SGD:
@@ -46,8 +46,8 @@ optimizer_args:
     betas: [0.9,0.99]
     weight_decay: 0.0002
 
-# Scheduler
-# step, cosine
+# 学习率调度
+# 可选策略：阶梯衰减（step）、余弦调度（cosine）
 lr_scheduler: cosine
 scheduler_args:
   step:

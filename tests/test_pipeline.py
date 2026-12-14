@@ -1,4 +1,4 @@
-"""Portable acceptance tests. They run on constructed observations alone."""
+"""验收测试仅使用构造的观测数据，可在不同环境下运行。"""
 import inspect
 from pathlib import Path
 import subprocess
@@ -75,7 +75,7 @@ class ReleaseTests(unittest.TestCase):
     def test_finite_recovered_origin_is_valid(self):
         x = skeleton()
         x[8:11, 0, 9] = [[-10, 7], [0, 0], [10, -7]]
-        x[:, 0, 3] = 0    # whole-track absence rejects offset detection
+        x[:, 0, 3] = 0    # 整条关节轨迹缺失时，窗口无法进行偏移检测。
         out = repair_window(x)
         np.testing.assert_array_equal(out.coordinates[9,0,9], [0, 0])
         self.assertTrue(out.post_valid[9,0,9] and not out.M_remain[9,0,9])
@@ -102,7 +102,7 @@ class ReleaseTests(unittest.TestCase):
         partial = repair_window(x)
         masked = recognition_features(partial, ball)
         self.assertTrue(partial.M_remain[:, 0, 10].all())
-        np.testing.assert_array_equal(masked[2, :2, :, 17, 0], 0)  # ball bone uses right wrist
+        np.testing.assert_array_equal(masked[2, :2, :, 17, 0], 0)  # 球节点以右腕为父节点计算骨骼特征。
         np.testing.assert_array_equal(masked[0, :2, :, 17, 0], ball.T)
         np.testing.assert_array_equal(ball, original_ball)
 

@@ -21,11 +21,11 @@ def _body_scale(xy):
 
 
 def detect_window(coordinates, *, observed=None, occupied=None, profile="PAD-G"):
-    """Detect on one (20, players, 17, 2) 2-D coordinate window, without modifying the input.
+    """在形状为 (20, players, 17, 2) 的二维坐标窗口上执行检测，保留输入坐标。
 
-    Optional boolean masks have shapes (20, players, 17) and (players,). A supplied observation
-    mask can exclude an existing numeric coordinate. A declared occupied slot with no usable
-    track remains distinguishable from an empty slot. Any nonfinite input rejects the window.
+    可选的布尔掩码 observed 和 occupied 的形状分别为 (20, players, 17) 和 (players,)。
+    observed 可排除已有数值坐标的位置。已占用但无可用轨迹的人物槽位与空槽位分开记录。
+    输入中出现任何非有限值时，拒绝整个窗口。
     """
     pars = get_parameters(profile)
     raw, xy, finite, valid, present, missing = parse_observations(coordinates, observed, occupied, pars)
