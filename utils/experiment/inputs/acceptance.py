@@ -141,6 +141,7 @@ def verifier_version():
         name: sha(Path(__file__).with_name(name))
         for name in (
             "acceptance.py",
+            "b2.py",
             "reconstruction.py",
             "population.py",
             "verify_replay.py",

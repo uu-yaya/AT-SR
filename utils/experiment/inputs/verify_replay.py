@@ -8,7 +8,7 @@ import yaml
 from utils.io import read, save, sha
 from utils.readers.observations import RegisteredObservations
 from utils.readers.registry import audit_factory
-from . import acceptance
+from . import acceptance, b2
 from .acceptance import compare
 from .build import fingerprint
 from .reconstruction import rebuild_batch, check_cache, verify_arrays
@@ -24,6 +24,7 @@ def request(spec):
         "fixture",
         "protocol",
         "fixture_weights",
+        "validation_receipt",
         "operation",
     }
     return dict(
@@ -65,6 +66,7 @@ def load_reference(
             "protocol",
             "artifacts",
             "fixture_weights",
+            "validation_receipt",
         ):
             if key == "protocol" and own_protocol:
                 continue
@@ -88,9 +90,11 @@ def load_reference(
     if original_request["source"] == "registered":
         from .research import independent
 
-        independent(opts.get("conditions", ["C14"]), opts)
+        independent(batch_conditions or opts.get("conditions", ["C14"]), opts)
         if defer_weights:
             raise ValueError("Recovery is restricted to synthetic Verify")
+    elif "validation_receipt" in opts:
+        raise ValueError("Synthetic sources cannot consume B2 receipts")
     directory = config.parent
     root = (directory / spec["project_root"]).resolve()
     artifacts = (root / opts.get("artifacts", "artifacts")).resolve()
@@ -159,10 +163,20 @@ def load_reference(
             "dependency keys",
             sorted(receipt["dependencies"]),
             sorted(
-                ["protocol"] + ([original_request["source"]] if src.synthetic else [])
+                ["protocol"]
+                + ([original_request["source"]] if src.synthetic else [])
+                + (
+                    ["validation_receipt"]
+                    if not src.synthetic
+                    and baseline["stage"] == "paired"
+                    and b2.weighted(original_request["options"]["conditions"])
+                    else []
+                )
             ),
         )
     for k, v in receipt["dependencies"].items():
+        if k == "validation_receipt" and project_uniform:
+            continue
         if k == "protocol" and batch_conditions == {"C0"}:
             # C0 只绑定协议版本，允许独立配置省去轮次和种子。
             compare(
@@ -198,11 +212,31 @@ def load_reference(
             source_type.feature_versions(),
             expected["feature_dependencies"],
         )
+    real = None
+    if (
+        not src.synthetic
+        and baseline["stage"] == "paired"
+        and not project_uniform
+        and b2.weighted(opts["conditions"])
+    ):
+        real, proof, _ = b2.verified(
+            src, dataset, directory / opts["validation_receipt"]
+        )
+        compare(
+            "B2 registration",
+            receipt["dependencies"]["validation_receipt"],
+            proof["validation_receipt"],
+        )
     for s in baseline["sparse"]["off_id"].values():
         if not project_uniform and not defer_weights and s["group"] == "weighted":
-            compare(
-                "weights", sha(directory / opts["fixture_weights"]), s["weight_sha256"]
-            )
+            if real is not None:
+                compare("B2 selection", {k: s[k] for k in real}, real)
+            else:
+                compare(
+                    "weights",
+                    sha(directory / opts["fixture_weights"]),
+                    s["weight_sha256"],
+                )
     artifact = artifacts / "Verify" / baseline["stage"] / Path(receipt["artifact"]).name
     if defer_weights and not project_uniform:
         from .dependencies import digest, reassemble
@@ -225,6 +259,9 @@ def load_reference(
         and body["mode"] == "Verify",
         True,
     )
+    if real is not None:
+        compare("B2 provenance", body["b2"], proof)
+        baseline["b2"] = proof
     compare("versions", acceptance.versions(body), expected)
     compare("inputs", acceptance.by_identity(body["inputs"]), baseline["inputs"])
     baseline = dict(baseline, inputs=body["inputs"])

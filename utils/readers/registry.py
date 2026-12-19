@@ -94,3 +94,13 @@ def partition_validator(name):
 
         return verify_partition
     return reader_type(name).verify_partition
+
+
+def b2_registration(name):
+    """独立保管已核准的验证回执摘要。选档和权重只从决定原件读取。"""
+    if name == "volleyball_hrnet":
+        return (
+            Path(__file__).resolve().parents[2] / "config/volleyball/b2-verify.json",
+            "ff5ad244d65e3f21990a65d3be9032976ca3eeca4590500e887f97f7e683c0f2",
+        )
+    raise ValueError(f"No reviewed B2 registration for {name}")

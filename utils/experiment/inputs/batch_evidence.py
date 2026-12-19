@@ -210,13 +210,25 @@ def record_checks(report, body):
 
     for k in ("table30", "C1"):
         checked(k, "input fields and registered sparse records only")
+    complete = (
+        report["scope"] == "registered-Verify"
+        and plan["clips"] == plan["protocol_clips"]
+        and {"C4", "C13"} <= set(plan["conditions"])
+        and set(body["distribution"] or {}) == {"weighted", "uniform"}
+        and len(body["pairs"]) == 3 * plan["clips"]
+        and all(len(v["rounds"]) == 3 for v in body["distribution"].values())
+    )
     if body["distribution"]:
         for group, stats in body["distribution"].items():
             need(
                 all(r["members"] == plan["clips"] for r in stats["rounds"]),
                 f"Incomplete {group}",
             )
-        for k in ("figure16", "T24"):
+        for k in (
+            ("figure16", "T24")
+            if complete or report["scope"] == "synthetic-Verify"
+            else ()
+        ):
             checked(
                 k,
                 "unique manifests, observed point counts and rates for requested groups",
@@ -227,6 +239,12 @@ def record_checks(report, body):
             "reconstruction and array comparison for requested combinations",
         )
     if report["scope"] == "registered-Verify":
+        if "b2" in report:
+            for k in ("B2-decision", "B2-freeze", "B2-validation"):
+                checked(
+                    k,
+                    "registered B2 decision, frozen estimate and fixed threshold validation",
+                )
         report["gates"]["real_raw"] = "verified"
         checked(
             "raw-routes",
@@ -245,6 +263,7 @@ def record_checks(report, body):
         )
         checked("T03", "same seven inputs per registered validation clip")
     report["checks"] = dict(
+        complete_figure16=complete,
         independent_replay=len(rows),
         observable=len(rows),
         truth=len(rows),

@@ -1,0 +1,7 @@
+{
+  "evidence_commit": "09a36b8145f7c4b5018b564369341ece34e2a6df",
+  "review_commit": "eb4e4585f448e9978321c1354f64cb190133d500",
+  "validation_receipt_sha256": "1234be0619805a7afbcd67d47ba6e58230a195535cd8b1d9d70c2807bdf0c399",
+  "research_sha256": "1c3f0eee88147636678219af872e518472000ba4b5c1c19e0d40344b95a8eb78",
+  "selection_sha256": "115d793bdc2a01f02eb113ef4cccf2c53b5567dc58d4ae01170cf8d9b60504b9"
+}

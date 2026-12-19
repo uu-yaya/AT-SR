@@ -44,14 +44,15 @@ def code_context(source, cfg, dataset):
 
 
 def independent(conditions, options):
-    """B2 未决定，原包只能核对与该决定无关的条件。"""
-    if set(conditions) - {"C0", "C1", "C2", "C13", "C14", "C15"} or {
-        "fixture_weights",
-        "selection_probe",
-    }.intersection(options):
-        raise ValueError(
-            "Real weighted inputs require B2. Fixture settings are forbidden on registered data"
-        )
+    """登记原包不得以夹具代替 B2。独立条件无须读取任何冻结材料。"""
+    from .b2 import weighted
+
+    if {"fixture_weights", "selection_probe"}.intersection(options):
+        raise ValueError("B2: fixture settings are forbidden on registered data")
+    if weighted(conditions) and (
+        options.get("mode") != "Verify" or not options.get("validation_receipt")
+    ):
+        raise ValueError("Real weighted inputs require B2 validation in Verify")
 
 
 def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
@@ -66,6 +67,8 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
     allowed = {"mode", "splits", "artifacts", "fixture"}
     if stage in ("missing", "c14", "offsets", "paired"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
+    if stage in ("offsets", "paired"):
+        allowed.add("validation_receipt")
     if stage == "offsets":
         allowed.update({"fixture_weights","selection_probe"})
     if stage == "paired":
@@ -111,7 +114,18 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
             from .selection import prepare_selections
             from utils.readers.anatomy import joint_names
 
-            result, generation = prepare_selections(source, options, directory, artifacts, joint_names(cfg))
+            from . import b2
+
+            binding = None
+            if source.synthetic and "validation_receipt" in options:
+                raise ValueError("Synthetic sources cannot consume B2 receipts")
+            if not source.synthetic and b2.weighted(options["conditions"]):
+                binding, proof, _ = b2.verified(source, dataset, directory / options["validation_receipt"])
+                if upgrade is not None:
+                    raise ValueError("B2 changes require independent registration")
+            result, generation = prepare_selections(source, options, directory, artifacts, joint_names(cfg), binding=binding)
+            if binding is not None:
+                result["b2"] = proof
             if stage == "paired":
                 from .offset_inputs import prepare_pairs
 
@@ -173,6 +187,8 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
         source=str(source.root),
         ok=result["ok"],
     )
+    if "b2" in result:
+        receipt["dependencies"]["validation_receipt"] = result["b2"]["validation_receipt"]
     if upgrade is not None:
         receipt["upgrade"] = dict(approved=upgrade["approved"], prior=upgrade["prior"])
     if "decision" in options:

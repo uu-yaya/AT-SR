@@ -216,7 +216,7 @@ def selection_population(clip, names):
     return population(clip.xy, clip.observed, names)
 
 
-def prepare_selections(source, options, directory, artifacts, names):
+def prepare_selections(source, options, directory, artifacts, names, *, binding=None):
     requested = options["conditions"]
     if (
         not isinstance(requested, list)
@@ -228,15 +228,19 @@ def prepare_selections(source, options, directory, artifacts, names):
     conditions = sorted(requested, key=lambda c: int(c[1:]))
     groups = {}
     if set(requested) - {"C13"}:
-        if not source.synthetic or "fixture_weights" not in options:
-            raise ValueError("Only registered synthetic weights in Verify, real weighted inputs require B2")
-        path = directory / options["fixture_weights"]
-        fixture = read(path)
-        weights = check_weights(fixture, len(names))
-        groups["weighted"] = (
-            weights,
-            dict(weight_version=fixture["version"], weight_sha256=sha(path), weights=weights.tolist()),
-        )
+        if source.synthetic:
+            if "fixture_weights" not in options or binding is not None:
+                raise ValueError("Only registered synthetic weights in Verify, real weighted inputs require B2")
+            path = directory / options["fixture_weights"]
+            fixture = read(path)
+            weights = check_weights(fixture, len(names))
+            dependency = dict(weight_version=fixture["version"], weight_sha256=sha(path), weights=weights.tolist())
+        else:
+            if binding is None or "fixture_weights" in options or options["mode"] != "Verify":
+                raise ValueError("Registered offsets require verified B2")
+            weights = check_weights(dict(version=binding["weight_version"], weights=binding["weights"]),len(names))
+            dependency = binding
+        groups["weighted"] = weights, dependency
     if "C13" in requested:
         groups["uniform"] = (None, {})
     if "selection_probe" in options:

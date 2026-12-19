@@ -109,6 +109,7 @@ def configuration(config, spec, request, report):
             "artifacts",
             "protocol",
             "fixture_weights",
+            "validation_receipt",
             "conditions",
             "operation",
         },
@@ -141,6 +142,8 @@ def configuration(config, spec, request, report):
         source.synthetic == bool({"fixture", "observations"} & opts.keys()),
         "Source domain mismatch",
     )
+    if source.synthetic and "validation_receipt" in opts:
+        raise ValueError("Synthetic sources cannot consume B2 receipts")
     members = sorted(source.members())
     need(members and len(set(members)) == len(members), "Invalid registered roster")
     plan = scope(split, request["experiments"], len(members), matrix)
@@ -149,11 +152,14 @@ def configuration(config, spec, request, report):
             len(members) == plan["protocol_clips"],
             "Incomplete registered Verify roster",
         )
-        need(
-            "fixture_weights" not in opts
-            and not (set(plan["conditions"]) - {"C0", "C1", "C2", "C13", "C14", "C15"}),
-            "Real weighted inputs require B2",
-        )
+        from . import b2
+
+        if b2.weighted(plan["conditions"]):
+            _, report["b2"], _ = b2.verified(
+                source,
+                config.parent / spec["dataset"],
+                config.parent / opts["validation_receipt"],
+            )
 
     rng = protocol(
         config.parent / opts["protocol"], clean_only=plan["conditions"] == ["C0"]
@@ -272,6 +278,11 @@ def execute(config: Path, path: Path, preview: bool, restore=False, *, command=N
                 gates=gates(plan, "special" in request),
                 upstream=[],
             )
+            if "b2" in report:
+                report["gates"].update(real_b2="frozen", real_validation="checked")
+                report["gates"]["formal_gaps"] = [
+                    k for k in report["gates"]["formal_gaps"] if not k.startswith("B2-")
+                ]
             report["evidence"] = catalog(
                 path.parent / request["evidence"] if "evidence" in request else None
             )
@@ -459,6 +470,13 @@ def verify(config, path, root, members, report, folder):
             for k in ("dataset_sha256", "reader", "source_reader_sha256")
         },
     )
+    if "b2" in report:
+        weighted = [b for b in bases if "b2" in b]
+        need(
+            weighted and all(b["b2"] == report["b2"] for b in weighted),
+            "Missing or different B2 registration",
+        )
+        body["b2"] = report["b2"]
     body["audit"] = audit(originals, sparse)
     body["distribution"] = (
         distribution(members, plan["conditions"], sparse["off_id"].values())
