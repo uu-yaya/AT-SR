@@ -28,3 +28,30 @@ uv run --locked atsr-inputs --experiment experiments/my-check/experiment.yaml --
 ## 合成原包
 
 用 `p0.fixture` 指向配置旁独立的可信 JSON 登记表，包含 `version`、`reader`（volleyball-raw-v1）、`raw_root`（相对实验目录）、`roster`（划分到视频-标注帧数组）、`hashes`（相对原包路径到 SHA-256）。可选 `observed[片段]` 为 20×12×17 的布尔观测掩码，`slot_ids[片段][真实帧]` 为逐行原槽位编号。仅对受信来源的 pickle 进行核验。合成与原包回执独立，构造方法和预期见 [联合算例及异常测试](../../tests/test_raw_audit.py)。
+
+## 独立核验人工缺失清单
+
+沿用上面的实验配置。另存一份请求文件，将其中的 `p0` 段替换成下方内容。相对的协议与观测清单路径均以实验配置目录为基准。
+
+```yaml
+p0:
+  mode: Verify
+  splits: [validation]
+  observations: observations.json
+  protocol: protocol.json
+  conditions: [C0, C1, C2, C4, C5, C6, C7, C13]
+  operation: regenerate
+```
+
+```bash
+uv run --locked atsr-inputs --experiment experiments/my-check/missing.yaml --missing-manifests
+```
+
+`observations.json` 只用于独立合成数据。提供 `version` 和 `roster`，各划分的片段数组每项含整数 `video`、`anchor`、相对实验目录的 `file` 与文件 `sha256`。NPZ 包含 `xy`、`observed`、`occupied`、`persons`、`frames` 和 `ball`。按注册的数据集核验帧号和槽位，按显式观测核验原始占用。视频不能跨划分。若改用合成原包，将 `observations` 换为 `fixture`。两项均省略时核验所选划分的真实原包，原始核验通过后才生成清单。
+
+`protocol.json` 显式登记 `version`、`generator`（PCG64）、`numpy`（1.26.4）、`derivation`（sha256-le32-v1）和 `seeds`（三轮不同的非负整数）。单跑 C0 只需 `version`，不登记随机协议。验收示例见 [清单测试](../../tests/test_missing_manifests.py)，测试种子仅用于合成数据。没有默认正式种子。
+
+- `regenerate` 重新抽样并对照已登记的清单。`resume` 按原始观测与已登记依赖复取缺失清单，只抽取缺少的部分。回执的 `generation` 记录两类数量。协议或生成实现变化时停止复用，保留旧版。在新的隔离目录核对变动，不能以当前实现重新签署旧清单。
+- 随机流按协议、数据、划分、视频、标注帧、轮次、用途、尝试序号和位置派生。普通缺失使用第 1 次尝试。部位顺序为头面部、左臂、右臂、左腿、右腿，各部位内按原槽位升序。起点绑定槽位和部位编号。Rand 按原槽位、关节和窗口帧顺序遍历有观测位置。
+- 共享产物中 `originals` 对同片段只记一次，`manifests` 按用途和轮次登记。新增点 `added` 依次表示原槽位、关节、窗口帧。`regions` 含零新增组合。`totals` 用每轮原始观测总数计算新增比例，用有观测槽位数的五倍计算组合抽中比例。分母为零时比例为 null。
+- `inputs` 中 C0、C1、C2 和显式请求的 C15 提供相对共享根目录的可观测 NPZ 路径。评分专用数组单列在 `evaluation_only`。C3–C13 仅产生两份筛选掩码及实际应用的缺失清单引用，状态为 `awaiting_offset`，不作为完整偏移输入。C14 由后续工单处理。所有产物仅供工程核验。

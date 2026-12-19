@@ -44,3 +44,21 @@ def independent_seed(exp, reader, clip, condition):
         scope = anonymous_scope(exp.dataset, reader, clip)
         seed.extend(domain_words([scope, exp.spec["split"], condition["id"]]))
     return seed
+
+
+RESEARCH_PURPOSES = (
+    "Rand", "Part-5f", "weighted-points", "weighted-directions",
+    "uniform-points", "uniform-directions", "Part-20f", "Part-10f",
+)
+
+
+def research_stream(seed, key, *, attempt=1, position=None):
+    """sha256-le32-v1。固定顺序 JSON 的小端摘要字与轮种子共同进入 SeedSequence。"""
+    purpose = key["purpose"]
+    if purpose not in RESEARCH_PURPOSES or type(attempt) is not int or attempt < 1:
+        raise ValueError("Unknown random purpose or invalid attempt")
+    if purpose.endswith("-directions") and position is None:
+        raise ValueError("Directions need a bound position")
+    domain = [key["protocol"], key["data"], key["split"], key["video"], key["anchor"],
+              key["draw"], purpose, attempt, position]
+    return np.random.Generator(np.random.PCG64(np.random.SeedSequence([seed, *domain_words(domain)])))

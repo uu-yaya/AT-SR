@@ -1,5 +1,6 @@
 """Volleyball 原始核验。严格入口不沿用历史读取的补尾和可选球规则。"""
 
+from dataclasses import replace
 from pathlib import Path
 import inspect
 import pickle
@@ -92,9 +93,25 @@ class VolleyballSource:
             sha(directory / options["fixture"]) if self.synthetic else self.registry["version"]
         )
         self.splits = options["splits"]
+        self.version = self.registry["version"]
+        self.restored: dict = {}
         cfg = dict(cfg, raw_root=str(self.root), raw_root_env="", fields=["human_xy", "ball_xy"])
         self.exp = Volleyball(SimpleNamespace(dataset=cfg, root=root, models=[]))
         self.train = VolleyBall_Reader(self.root, None)
+
+    def observation_mask(self, sample, xy, errors):
+        valid = observed(xy)
+        explicit = self.registry.get("observed", {}).get(sample)
+        if explicit is not None:
+            mask = np.asarray(explicit)
+            if mask.shape != valid.shape or mask.dtype != bool:
+                errors["mask"] = ["expected 20 x 12 x 17 boolean"]
+            else:
+                conflicts = np.argwhere(mask & (xy == 0).all(axis=-1))
+                if conflicts.size:
+                    errors["mask"] = conflicts.tolist()
+                valid &= mask
+        return valid
 
     def inspect(self, split, sample):
         video, a = sample.split("-")
@@ -120,17 +137,7 @@ class VolleyballSource:
                 raise ValueError("incomplete frame or slot binding")
             result["complete"] = True
             xy = joints[..., :2]
-            valid = observed(xy)
-            explicit = self.registry.get("observed", {}).get(sample)
-            if explicit is not None:
-                mask = np.asarray(explicit)
-                if mask.shape != valid.shape or mask.dtype != bool:
-                    errors["mask"] = ["expected 20 x 12 x 17 boolean"]
-                else:
-                    conflicts = np.argwhere(mask & (xy == 0).all(axis=-1))
-                    if conflicts.size:
-                        errors["mask"] = conflicts.tolist()
-                    valid &= mask
+            valid = self.observation_mask(sample, xy, errors)
             result.update(pose_counts(xy, valid))
         except (
             ValueError,
@@ -201,6 +208,14 @@ class VolleyballSource:
                 cfg = dict(self.exp.cfg, pose_file=str(copy / pose.name))
                 clone = Volleyball(SimpleNamespace(dataset=cfg, root=self.root, models=[]))
                 clip = clone.read(sample)
+                self.restored[sample] = replace(
+                    clip,
+                    sources={
+                        **clip.sources,
+                        "pose": result["sources"]["human"]["sha256"],
+                        "slot_registry": self.registry_sha,
+                    },
+                )
         else:
             human, obj = self.train.read_pose(pose.parent, ball.parent, a)
             clip = self.exp.read(sample)
@@ -219,7 +234,32 @@ class VolleyballSource:
             and clip.sources["ball"] == result["sources"]["ball"]["sha256"],
         )
 
+    def clips(self):
+        """仅从两路核验通过的原始记录交接，重读时再校验文件身份。"""
+        result = self.scan()
+        if not result["ok"]:
+            raise ValueError(f"Blocked source {result['status']}. Inspect --audit-raw before retrying.")
+        for r in result["records"]:
+            name = r["sample"]
+            clip = self.restored.pop(name) if r.get("restored") else self.exp.read(name)
+            if (
+                clip.sources["pose"] != r["sources"]["human"]["sha256"]
+                or clip.sources["ball"] != r["sources"]["ball"]["sha256"]
+            ):
+                raise ValueError(f"{name}: changed since verification")
+            # 0 档不计入原生缺失，不能根据其明细倒推完整观测掩码。
+            conflicts: dict = {}
+            valid = self.observation_mask(name, clip.xy, conflicts)
+            if conflicts or valid.sum(axis=(0, 2)).tolist() != r["slots"]:
+                raise ValueError(f"{name}: slot coverage differs")
+            yield (
+                r["split"],
+                int(name.split("-")[0]),
+                replace(clip, observed=valid, occupied=valid.any(axis=(0, 2))),
+            )
+
     def scan(self):
+        self.restored.clear()
         roster = self.registry["roster"]
         issues, labels, unassigned = inventory(
             self.root, self.registry, self.splits, self.synthetic, self.exp.cfg["classes"]

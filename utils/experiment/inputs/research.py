@@ -2,12 +2,13 @@
 
 from pathlib import Path
 import sys
+import inspect
 from uuid import uuid4
 
 import numpy as np
 import yaml
 
-from utils.io import now, save, sha
+from utils.io import now, read, save, sha
 from utils.readers.registry import reader_type, reader_identity, audit_factory
 from .build import fingerprint
 
@@ -18,6 +19,8 @@ def prepare_research(config: Path, stage: str):
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"]
     allowed = {"mode", "splits", "artifacts", "fixture"}
+    if stage == "missing":
+        allowed.update({"observations", "protocol", "conditions", "operation"})
     unknown = (set(options) - allowed) | (set(spec) - {"schema", "project_root", "dataset", "p0", "name"})
     if unknown:
         raise ValueError(f"Unsupported {stage} overrides: {sorted(unknown)}")
@@ -30,22 +33,36 @@ def prepare_research(config: Path, stage: str):
     adapter = reader_type(cfg["adapter"])
     factory = audit_factory(cfg["adapter"])
     factory.validate_config(cfg)
-    source = factory(cfg, root, directory, options)
-    result = source.scan()
+    artifacts = (root / options.get("artifacts", "artifacts")).resolve()
+    shared = artifacts / mode / stage
+    generation: dict = {}
+    if stage == "missing":
+        from .manifests import prepare_missing
+        from utils.readers.observations import RegisteredObservations
+
+        if "observations" in options and "fixture" in options:
+            raise ValueError("Select one source of observations")
+        source = (
+            RegisteredObservations(directory, options, cfg)
+            if "observations" in options
+            else factory(cfg, root, directory, options)
+        )
+        result, generation = prepare_missing(source, options, directory, artifacts)
+    else:
+        source = factory(cfg, root, directory, options)
+        result = source.scan()
     result.update(
         implementation=sha(Path(__file__)),
         mode=mode,
         formal=False,
         reader=reader_identity(cfg["adapter"], adapter),
+        source_reader_sha256=sha(Path(inspect.getfile(type(source)))),
         dataset_sha256=sha(dataset),
         numpy=np.__version__,
     )
-    shared = (root / options.get("artifacts", "artifacts")).resolve() / mode / stage
     shared.mkdir(parents=True, exist_ok=True)
     path = shared / (fingerprint(result) + ".json")
     if path.exists():
-        from utils.io import read
-
         if fingerprint(read(path)) != path.stem:
             raise ValueError(f"Damaged audit reference: {path}")
     else:
@@ -57,8 +74,12 @@ def prepare_research(config: Path, stage: str):
         artifact=str(path),
         sha256=sha(path),
         experiment=spec,
+        generation=generation,
         dataset=cfg,
         config_sha256=sha(config),
+        dependencies={
+            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture") if k in options
+        },
         dataset_path=str(dataset.resolve()),
         time=now(),
         command=sys.argv,
