@@ -91,7 +91,7 @@ uv run --locked atsr-inputs --experiment experiments/my-check/c14.yaml --check-c
 uv run --locked atsr-inputs --experiment experiments/my-check/offsets.yaml --offset-manifests
 ```
 
-- C13 可单跑，不需要权重文件。用合成数据核验 C3–C12 时，在 `p0.fixture_weights` 指定夹具 JSON 的相对路径，文件包含 `version` 和按关节原序登记的 17 个非负有限 `weights`，总和为 1。禁止将夹具权重用于真实加权输入，正式加权生成须等 B2 冻结验收。
+- C13 可单跑，不需要权重文件。用合成数据核验 C3–C12 时，在 `p0.fixture_weights` 指定夹具 JSON 的相对路径，文件包含 `version` 和按关节原序登记的 17 个非负有限 `weights`，总和为 1。禁止将夹具权重用于真实加权输入，已登记原包的加权核验须提供下文的 `p0.validation_receipt`。
 - `originals[].E` 以原槽位、关节、窗口帧排列。每个片段先按全部 E 确定计划，再扣除 `screening` 依次引用的 Rand、Part-5f 新增位置并集。清单可在同一模式的 `missing/manifests/<miss_id>.json` 核对。共同池的成员摘要按槽位、关节、帧三个轴计算。加权组只在正权重位置上选点，均匀组使用整个共同池。
 - `selections` 逐组逐轮保存连续段（槽位、关节、起始帧、长度）、上下界、实际尝试及有序输出。计划为零跳过，超过上界直接报告最少缺额。计划位于两界之间且超过下界时可以整单重抽，最多 512 次含首次。保证能抽满却短缺时直接报告异常。`attempts[].conditional` 是该次各步选中位置的条件概率。`totals` 的分布仅计成功清单，不按条件重复计数，不完整批次不报告比例。两组的后续方向和输入核验另行执行。
 - T25 仅限 Verify、独立单片段 `observations` 夹具、单个条件。用 `p0.selection_probe` 指向含 `Rand` 和 `Part-5f` 两组新增位置的 JSON。可选的 `attempts` 每次给出一份按位置绑定的均匀数（加权，位置后附数值）或完整排列（均匀）。两组仍经过真实的排序、互斥及重抽流程。回执中 `controlled` 为真，逐步条件概率见各次 `steps`，不登记为随机生成的清单。见[固定输入、穷举和多进程测试](../../tests/test_offset_manifests.py)。
@@ -119,7 +119,7 @@ uv run --locked atsr-inputs --experiment experiments/my-check/train.yaml --weigh
 
 ## C3–C13 配对输入与方向核验
 
-在共同池配置中选 `mode: Verify`。合成数据用 `observations` 或 `fixture` 指定，在 `conditions` 请求 C3–C13 的非空子集。C3–C12 要求 `fixture_weights`。已登记原包仅允许单跑 `conditions: [C13]`，省略 `observations`、`fixture` 和 `fixture_weights`，不读取权重。两类输入均沿用三轮登记规则，不接受受控选点参数。
+在共同池配置中选 `mode: Verify`。合成数据用 `observations` 或 `fixture` 指定，在 `conditions` 请求 C3–C13 的非空子集。合成 C3–C12 使用 `fixture_weights`。已登记原包省略 `observations`、`fixture` 和 `fixture_weights`。原包 C3–C12 通过验证回执核验真实冻结值，单跑 `conditions: [C13]` 无需提供权重或验证回执。两类输入均沿用三轮登记规则，不接受受控选点参数。
 
 ```bash
 uv run --locked atsr-inputs --experiment experiments/my-check/paired.yaml --offset-inputs
@@ -158,9 +158,34 @@ uv run --locked atsr-inputs --experiment experiments/my-check/validation.yaml --
 
 见[人工决定验收样例](../../tests/test_weight_review.py)。合成决定仅用于工程验收。
 
+### 在 Verify 中使用已冻结的真实权重
+
+原包加权请求将下例的路径替换成 `--weight-validation` 实际打印的 JSON 回执路径。沿用原包核验配置的顶层字段。为新实现单独指定共享目录，同一划分各次生成和核验共用该目录及同版协议。
+
+```yaml
+p0:
+  mode: Verify
+  splits: [validation]
+  artifacts: artifacts/my-check/b2-validation
+  protocol: protocol.json
+  conditions: [C3, C4]
+  operation: resume
+  validation_receipt: /path/to/workdir/inputs/validation/<回执标识>.json
+```
+
+```bash
+cfg=experiments/my-check/weighted.yaml
+gen=$(uv run --locked atsr-inputs --experiment "$cfg" --offset-inputs)
+uv run --locked atsr-inputs --experiment "$cfg" --reuse "$gen"
+```
+
+[Volleyball 登记文件](../../config/volleyball/b2-verify.json)绑定已复核的训练与决定版本、历史实现摘要及验证回执摘要。读取器校验登记文件，[冻结核对入口](../../utils/experiment/inputs/b2.py)逐级检查验证、决定和训练回执、配置、源明细及固定阈值统计。训练原件保留生成时的状态，后续决定另存。选档只取决定中的全量估计，并与原始计数复算结果逐项核对。每个候选位置按所属关节取相对抽样权重，互斥与筛选会影响实选比例。
+
+保留回执原始字节、原件和被引用的配置路径。若冻结来源失效，先恢复同版可信原件。更换来源须重新核对依赖并另行登记。不得把舍入表、备选档、合成权重或旧版缓存当作替代。单独请求 C13 或独立缺失不核验 B2。即使从混合回执单取 C13，也只核对均匀组适用的依赖。
+
 ## 独立回放、复用和固定种子重生成
 
-使用同一份 YAML 和首次生成回执。`--replay` 和 `--reuse` 可核验合成 Verify 及已登记原包的独立缺失、C0、C13 和 C14 专项。原包须省略 `observations`、`fixture`、`fixture_weights`。`--regenerate` 与下节 `--recover` 只用于合成 Verify。以下以合成配对输入为例。
+使用同一份 YAML 和首次生成回执。`--replay` 和 `--reuse` 可核验合成 Verify 及已登记原包的独立缺失、C0、C13、C14 专项及持有同版验证回执的加权输入。原包须省略 `observations`、`fixture`、`fixture_weights`。`--regenerate` 与下节 `--recover` 只用于合成 Verify。以下以合成配对输入为例。
 
 ```bash
 cfg=experiments/my-check/paired.yaml
@@ -225,7 +250,7 @@ uv run --locked atsr-inputs --experiment "$cfg" --recover "$gen" "$uniform_gen" 
 | validation | `1.3A`、`2.3A2` 或单独的 C0、C3、C4、C5 | 1.3A 的 7 份全部包含在 2.3A2 的 10 份内。Part-5f 只筛选，不增列 C2、C6。C14 专项另附 |
 | test | 单项实验、配置中的子实验、`local` 或 C0–C15 的单独条件 | `local` 的九项分别需 16、13、13、27、9、16、16、15、10 份。取并集得 40 份，再加 C13 得 43 份，再加可选 C15 得 46 份 |
 
-每片段 C0 只占一份，其余条件各三轮。`plan.expected_records` 按本次名册计算，`plan.protocol_records` 按协议全量名册计算。两项都是计划数。`actual` 在实测前为 null。各档为累计范围，不相加。识别推理次数 `recognition_runs` 未执行。真实加权输入在读取原包前即因 B2 未决定而受阻，以上含加权条件的组合仅用合成夹具演练。
+每片段 C0 只占一份，其余条件各三轮。`plan.expected_records` 按本次名册计算，`plan.protocol_records` 按协议全量名册计算。两项都是计划数。`actual` 在实测前为 null。各档为累计范围，不相加。识别推理次数 `recognition_runs` 未执行。包含真实加权输入时，规划、核验和恢复汇总都使用同一份验证回执。独立缺失和 C13 可分别生成，再在批次请求中与加权回执一起提交。
 
 ### 从生成回执到验收回执
 
@@ -252,7 +277,7 @@ uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
 
 仅规划时请求只需 `experiments`。验收另需 `receipts`，填写上游生成命令打印的回执路径，保留文件名与原始字节。不得填写共享产物或回放回执。请求 JSON 中的相对路径从请求文件目录解析。原包的独立缺失也能按此流程验收，用 `--missing-manifests` 生成并把请求改为相应条件。单独申请 C0 只核协议版本。独立 C13 不需要权重，混合回执中的加权依赖更新也不会改变未变动的 C13 批次身份。
 
-下例展示合成验证集请求的结构。将示意路径替换为实际生成回执。`special` 和 `evidence` 均可省略。`special` 只接收同一验证集的 `--check-c14` 回执，使用专项自己的完整协议，不计入定量版本。测试集的 C14 定量输入则由 `--missing-manifests` 单独生成，列入 `receipts`。
+下例展示验证集请求的结构。将示意路径替换为实际生成回执。`special` 和 `evidence` 均可省略。`special` 只接收同一验证集的 `--check-c14` 回执，使用专项自己的完整协议，不计入定量版本。测试集的 C14 定量输入则由 `--missing-manifests` 单独生成，列入 `receipts`。
 
 ```json
 {
@@ -272,7 +297,7 @@ uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
 - `upstream` 保留上游回执与独立验收基准。先核对来源、划分、生成登记、实现及协议，再逐点重建、复核可观测和评价数组。等待偏移的占位不计为成品。按划分、视频、标注帧、条件和轮次核实名册，重复成员不能抵销缺件。C4 与 C13 同时请求时核对每个片段每轮的配对。
 - `actual.experiments` 中的 `members` 为实测输入身份。`reused` 按本次请求顺序计算此前已出现的成员，`2.3A2` 的 `reused_from_1.3A` 固定计算从 1.3A 复用的交集。`batch.path` 指向共享目录 `Verify/batches/<id>.json`。`revalidated` 表示本次是否复核已有登记。
 - 汇总的 `originals`、`inputs`、`audit`、`bindings` 提供表 30 与附录表 C1 的输入侧依据。按片段核对槽位和中心数，按清单核对零新增、计划、实选、上下界、短缺和重试。测试集图 16 使用 `distribution`，每组每轮每片段只计一次，取实选点总数作分母。17 类分别报告计数、比例与三轮平均。加权组报告三轮 TVD、均值和样本标准差。均匀组的 1/17 只作参照。无实选点时保留原因，不以零填比例。
-- `evidence.cases` 中 `verified` 只覆盖 `check` 所述本次核验，`indexed` 表示只查到历史依据，`not_run` 表示未执行。`gates.verify_gaps` 是本次工程核验缺口。`real_raw` 与 `real_special` 分别记录本次原包和专项核对。`formal_gaps`、`formal_allowed=false` 单列正式限制。真实 B2 待研究决策，不以合成决定替代。
+- `evidence.cases` 中 `verified` 只覆盖 `check` 所述本次核验，`indexed` 表示只查到历史依据，`not_run` 表示未执行。`gates.verify_gaps` 是本次工程核验缺口。`real_raw` 与 `real_special` 分别记录本次原包和专项核对。`formal_gaps`、`formal_allowed=false` 单列正式限制。真实加权请求检查 `gates.real_b2` 和 `b2` 的来源摘要。通过冻结核对或通过计划均不代表已生成输入。仅当已登记测试原包的 C4 与 C13 各有三轮完整名册、逐片段配对和两组分布均通过时，才使用 `checks.complete_figure16=true` 的已验收批次出图。合成回归、工程种子和数值精度提案均不授权 Formal。
 - 失败时查 `first_difference` 和 `scan` 中的 `checked`、`blocked`、`not_checked`。后续可读记录仍会扫描，整批不能靠通过的子集登记。仅批次汇总丢失或损坏时，保留原始失败回执，用相同配置和请求执行下列命令。完整复核上游后，只有重建结果与独立 `.ref` 一致才恢复。已有坏文件另存，位置见 `recovery.backup`。指针、基准或上游不可信时仍然拦截。
 
 ```bash
