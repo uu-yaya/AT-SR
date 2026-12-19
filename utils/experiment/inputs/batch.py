@@ -238,6 +238,14 @@ def execute(config: Path, path: Path, preview: bool, restore=False, *, command=N
             isinstance(spec, dict) and isinstance(spec.get("p0"), dict),
             "Expected a p0 mapping",
         )
+        # YAML 可隐式产生日期等非 JSON 类型。发布前按回执写入规则核对完整配置。
+        try:
+            encoded = json.dumps(
+                spec, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2
+            ).encode("utf-8")
+            need(json.loads(encoded) == spec, "Expected string keys in JSON config")
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise ValueError("Batch configuration must be JSON serializable") from exc
         opts = spec["p0"]
         need(opts.get("mode") == "Verify", "Batch acceptance requires Verify")
         # 锁与本次配置快照必须指向同一共享目录，失败只写实验侧回执。

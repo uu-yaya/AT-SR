@@ -559,6 +559,23 @@ class InputBatches(ReplayFixture):
         )
         self.assertFalse(self.root.exists())
 
+    def test_non_json_config_blocks_before_verification_and_publication(self):
+        self.start("C0", stage="--missing-manifests")
+        cfg = self.cfg.read_text()
+        for name in ("2026-12-19", ".nan", "{1: bad, key: value}", "!!binary YQ=="):
+            with self.subTest(name=name):
+                self.cfg.write_text(cfg + f"\nname: {name}\n")
+                row = self.batch(["C0"], self.ref, blocked=True)
+                self.assertEqual(row["state"], "blocked")
+                self.assertIn("JSON", row["first_difference"])
+                self.assertEqual(row["config_sha256"], sha(self.cfg))
+                self.assertEqual(row["scope"], "unverified")
+                self.assertIsNone(row["actual"])
+                self.assertTrue(row.keys().isdisjoint({"config", "batch", "upstream"}))
+                self.assertFalse((self.root / "Verify/batches").exists())
+        self.cfg.write_text(cfg + '\nname: "2026-12-19"\n')
+        self.assertEqual(self.batch(["C0"], self.ref)["state"], "verified")
+
     def test_batch_cli_checks_under_the_shared_lock(self):
         from filelock import FileLock, Timeout
         from unittest.mock import patch
