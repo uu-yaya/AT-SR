@@ -47,14 +47,14 @@ p0:
 uv run --locked atsr-inputs --experiment experiments/my-check/missing.yaml --missing-manifests
 ```
 
-`observations.json` 只用于独立合成数据。提供 `version` 和 `roster`，各划分的片段数组每项含整数 `video`、`anchor`、相对实验目录的 `file` 与文件 `sha256`。NPZ 包含 `xy`、`observed`、`occupied`、`persons`、`frames` 和 `ball`。按注册的数据集核验帧号和槽位，按显式观测核验原始占用。视频不能跨划分。若改用合成原包，将 `observations` 换为 `fixture`。两项均省略时核验所选划分的真实原包，原始核验通过后才生成清单。
+`observations.json` 只用于独立合成数据。提供 `version` 和 `roster`，各划分的片段数组每项含整数 `video`、`anchor`、相对实验目录的 `file` 与文件 `sha256`。NPZ 包含 `xy`、`observed`、`occupied`、`persons`、`frames` 和 `ball`。按注册的数据集核验帧号和槽位，按显式观测核验原始占用。视频不能跨划分。若改用合成原包，将 `observations` 换为 `fixture`。两项均省略时核验所选划分的已登记原包。请将上例的条件改为独立缺失或 C0，例如 `conditions: [C0, C1, C2, C15]`。C14 需单独请求。原包核验通过后才生成清单。
 
 `protocol.json` 显式登记 `version`、`generator`（PCG64）、`numpy`（1.26.4）、`derivation`（sha256-le32-v1）和 `seeds`（三轮不同的非负整数）。单跑 C0 只需 `version`，不登记随机协议。验收示例见 [清单测试](../../tests/test_missing_manifests.py)，测试种子仅用于合成数据。没有默认正式种子。
 
 - `regenerate` 重新抽样并对照已登记的清单。`resume` 按原始观测与已登记依赖复取缺失清单，只抽取缺少的部分。回执的 `generation` 记录两类数量。协议或生成实现变化时停止复用，保留旧版。在新的隔离目录核对变动，不能以当前实现重新签署旧清单。
 - 随机流按协议、数据、划分、视频、标注帧、轮次、用途、尝试序号和位置派生。普通缺失使用第 1 次尝试。部位顺序为头面部、左臂、右臂、左腿、右腿，各部位内按原槽位升序。起点绑定槽位和部位编号。Rand 按原槽位、关节和窗口帧顺序遍历有观测位置。
 - 共享产物中 `originals` 对同片段只记一次，`manifests` 按用途和轮次登记。新增点 `added` 依次表示原槽位、关节、窗口帧。`regions` 含零新增组合。`totals` 用每轮原始观测总数计算新增比例，用有观测槽位数的五倍计算组合抽中比例。分母为零时比例为 null。
-- `inputs` 中 C0、C1、C2 和显式请求的 C15 提供相对共享根目录的可观测 NPZ 路径。评分专用数组单列在 `evaluation_only`。C3–C13 仅产生两份筛选掩码及实际应用的缺失清单引用，状态为 `awaiting_offset`，不作为完整偏移输入。C14 通过验证集专项单独检查。所有产物仅供工程核验。
+- `inputs` 中 C0、C1、C2 和显式请求的 C15 提供相对共享根目录的可观测 NPZ 路径。评分专用数组单列在 `evaluation_only`。C3–C13 仅产生两份筛选掩码及实际应用的缺失清单引用，状态为 `awaiting_offset`，不作为完整偏移输入。C14 的定量输入与验证集专项分别检查。所有产物仅供工程核验。
 
 ## 从原始明细复算表 21
 
@@ -77,7 +77,7 @@ uv run --locked atsr-inputs --experiment experiments/my-check/experiment.yaml --
 uv run --locked atsr-inputs --experiment experiments/my-check/c14.yaml --check-c14
 ```
 
-合成夹具可在 Verify 模式单设 `conditions: [C14]`，用 `--missing-manifests` 独立生成清单和输入，允许 `splits: [test]`。此时不运行验证集专项，`special.state` 为 `not_run`，没有 `trace`。
+合成数据和已登记原包均可在 Verify 下单设 `conditions: [C14]`，用 `--missing-manifests` 独立生成测试集定量输入。此时不运行验证集专项，`special.state` 为 `not_run`，没有 `trace`。
 
 每轮按原始有观测槽位数从全部部位组合抽样，覆盖窗口帧 0–19。任一原有观测槽位丢失全部观测，整组作废并重抽。第 512 次仍可接受，耗尽时仅登记该片段、轮次的失败和逐次失去观测的槽位，其他轮次继续。抽中统计只计最终接受的组合。即使整轮失败也保留计划分母和失败数，`complete` 为假，比例留空。重抽总数包含失败的重抽次数，后者另记为 `failed_retries`。
 
@@ -117,9 +117,9 @@ uv run --locked atsr-inputs --experiment experiments/my-check/train.yaml --weigh
 - `levels[].sources` 提供来源回加与全部并列视频。留一时删除整段来源视频再估计阈值。`leave_one_out` 有每档每视频的有符号差和 TVD。按超阈计数与分母的精确分数计算权重差和 TVD，先判定并列再转为显示数值。有效记录的 `tvd_ratio` 保留分子与分母。无效值留空并注明原因。`stability` 的 TVD 在 0–1 范围，`table24` 按百分数给出统计。`zeroed` 只记录有效留一导致的正权重归零。提示不参与决策。
 - 图 14 的 `figure14.detail` 相对此次产物根。NPZ 按升序保存横轴 `x`、严格超阈数 `exceed` 和比例 `rate`。分母为全部合格中心数。对数纵轴略去比例为零的点，原始计数保留。
 
-## 合成 C3–C13 配对输入与方向核验
+## C3–C13 配对输入与方向核验
 
-在共同池配置中选 `mode: Verify`，使用独立合成 `observations` 或合成原包 `fixture`，在 `conditions` 指定 C3–C13 的非空子集。协议沿用三轮登记规则。C3–C12 要求 `fixture_weights`。单跑 C13 不读权重文件。本入口不接受正式原包或受控选点参数。
+在共同池配置中选 `mode: Verify`。合成数据用 `observations` 或 `fixture` 指定，在 `conditions` 请求 C3–C13 的非空子集。C3–C12 要求 `fixture_weights`。已登记原包仅允许单跑 `conditions: [C13]`，省略 `observations`、`fixture` 和 `fixture_weights`，不读取权重。两类输入均沿用三轮登记规则，不接受受控选点参数。
 
 ```bash
 uv run --locked atsr-inputs --experiment experiments/my-check/paired.yaml --offset-inputs
@@ -160,7 +160,7 @@ uv run --locked atsr-inputs --experiment experiments/my-check/validation.yaml --
 
 ## 独立回放、复用和固定种子重生成
 
-以下入口仅对合成 Verify 开放。以同一份 YAML 和首次生成回执为依据。生成途径可以是 `--missing-manifests`、`--check-c14` 或 `--offset-inputs`。使用已登记的合成原包或合成观测，保留协议文件和加权组需要的合成权重。C13 单跑无需权重。这里以配对输入为例。
+使用同一份 YAML 和首次生成回执。`--replay` 和 `--reuse` 可核验合成 Verify 及已登记原包的独立缺失、C0、C13 和 C14 专项。原包须省略 `observations`、`fixture`、`fixture_weights`。`--regenerate` 与下节 `--recover` 只用于合成 Verify。以下以合成配对输入为例。
 
 ```bash
 cfg=experiments/my-check/paired.yaml
@@ -216,9 +216,75 @@ uv run --locked atsr-inputs --experiment "$cfg" --recover "$gen" "$uniform_gen" 
 
 检查 `new_generation` 指向的回执和 `upgrade.pairs`。只重新生成本次加权组的选点、方向和输入，保留原 C13 清单、缓存及身份，复验同片段同轮的配对。旧回执和基准保留。若只需 C13，可将主配置的 `conditions` 设为 `[C13]` 并省略权重路径，在混合回执上执行 `--reuse`、`--replay` 或 `--recover`。固定种子重生成仍须提供原完整条件。此操作仅核验工程行为，不批准真实 B2 决定，也不登记 Formal 输入。
 
+## 按实验范围登记 Verify 批次
+
+使用与生成阶段相同的来源、共享目录和协议，一次只选一个划分。按[表 29 配置](../../config/volleyball/p0-batches.yaml)展开请求，核对矩阵版本、摘要和生成器的实际尝试上限。批次验收不会抽样、选档或启动识别。成功登记只供 Verify 使用。
+
+| 划分 | 可请求的范围 | 计数与限制 |
+| --- | --- | --- |
+| validation | `1.3A`、`2.3A2` 或单独的 C0、C3、C4、C5 | 1.3A 的 7 份全部包含在 2.3A2 的 10 份内。Part-5f 只筛选，不增列 C2、C6。C14 专项另附 |
+| test | 单项实验、配置中的子实验、`local` 或 C0–C15 的单独条件 | `local` 的九项分别需 16、13、13、27、9、16、16、15、10 份。取并集得 40 份，再加 C13 得 43 份，再加可选 C15 得 46 份 |
+
+每片段 C0 只占一份，其余条件各三轮。`plan.expected_records` 按本次名册计算，`plan.protocol_records` 按协议全量名册计算。两项都是计划数。`actual` 在实测前为 null。各档为累计范围，不相加。识别推理次数 `recognition_runs` 未执行。真实加权输入在读取原包前即因 B2 未决定而受阻，以上含加权条件的组合仅用合成夹具演练。
+
+### 从生成回执到验收回执
+
+下例单独核验测试集 C13。沿用原包核验 YAML 顶层字段，文件存为 `experiments/my-check/uniform.yaml`。将 `p0` 替换为下列内容，提供本次已登记的 Verify 协议。使用合成数据时另加 `observations` 或 `fixture` 其中一项。共享目录相对项目根，协议相对 YAML 目录。
+
+```yaml
+p0:
+  mode: Verify
+  splits: [test]
+  artifacts: artifacts/my-check
+  protocol: protocol.json
+  conditions: [C13]
+  operation: resume
+```
+
+```bash
+cfg=experiments/my-check/uniform.yaml
+req=experiments/my-check/uniform.json
+gen=$(uv run --locked atsr-inputs --experiment "$cfg" --offset-inputs)
+uv run --locked python -c 'import json,sys,pathlib; print(json.dumps(dict(experiments=["C13"], receipts=[str(pathlib.Path(sys.argv[1]).resolve())])))' "$gen" > "$req"
+uv run --locked atsr-inputs --experiment "$cfg" --plan-batch "$req"
+uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
+```
+
+仅规划时请求只需 `experiments`。验收另需 `receipts`，填写上游生成命令打印的回执路径，保留文件名与原始字节。不得填写共享产物或回放回执。请求 JSON 中的相对路径从请求文件目录解析。原包的独立缺失也能按此流程验收，用 `--missing-manifests` 生成并把请求改为相应条件。单独申请 C0 只核协议版本。独立 C13 不需要权重，混合回执中的加权依赖更新也不会改变未变动的 C13 批次身份。
+
+下例展示合成验证集请求的结构。将示意路径替换为实际生成回执。`special` 和 `evidence` 均可省略。`special` 只接收同一验证集的 `--check-c14` 回执，使用专项自己的完整协议，不计入定量版本。测试集的 C14 定量输入则由 `--missing-manifests` 单独生成，列入 `receipts`。
+
+```json
+{
+  "experiments": ["1.3A", "2.3A2"],
+  "receipts": ["clean/<C0回执摘要>.json", "paired/<C3至C5回执摘要>.json"],
+  "special": "c14/<专项回执摘要>.json",
+  "evidence": "evidence.json"
+}
+```
+
+`evidence` 指向含 `items` 数组的 JSON。每项必须提供 `case`、`scope`、`path`、`sha256`、`locator`。编号见[验收项目](../../utils/experiment/inputs/batch_evidence.py)中的 `CASES`。来源范围可选 `synthetic-Verify`、`real-verification`、`validation-special`。`path` 相对索引文件，`locator` 是 UTF-8 原文中能直接检索的字串。索引只核文件摘要和原文定位，不能替代本批核验。
+
+### 如何读结果和恢复汇总
+
+命令打印 `workdir/inputs/batch/` 下的回执路径。`scope` 记录合成 `synthetic-Verify`、登记原包 `registered-Verify` 或尚无法判断的 `unverified`。来源标记本身不表示核验成功。已进入批次入口的原包加权请求受阻时，可核对 `request`、`request_sha256`、`config_sha256` 与 `gates.real_b2`。配置文件连 YAML 语法检查都未通过时，命令可能在获取共享目录锁前退出，无批次回执。
+
+- `upstream` 保留上游回执与独立验收基准。先核对来源、划分、生成登记、实现及协议，再逐点重建、复核可观测和评价数组。等待偏移的占位不计为成品。按划分、视频、标注帧、条件和轮次核实名册，重复成员不能抵销缺件。C4 与 C13 同时请求时核对每个片段每轮的配对。
+- `actual.experiments` 中的 `members` 为实测输入身份。`reused` 按本次请求顺序计算此前已出现的成员，`2.3A2` 的 `reused_from_1.3A` 固定计算从 1.3A 复用的交集。`batch.path` 指向共享目录 `Verify/batches/<id>.json`。`revalidated` 表示本次是否复核已有登记。
+- 汇总的 `originals`、`inputs`、`audit`、`bindings` 提供表 30 与附录表 C1 的输入侧依据。按片段核对槽位和中心数，按清单核对零新增、计划、实选、上下界、短缺和重试。测试集图 16 使用 `distribution`，每组每轮每片段只计一次，取实选点总数作分母。17 类分别报告计数、比例与三轮平均。加权组报告三轮 TVD、均值和样本标准差。均匀组的 1/17 只作参照。无实选点时保留原因，不以零填比例。
+- `evidence.cases` 中 `verified` 只覆盖 `check` 所述本次核验，`indexed` 表示只查到历史依据，`not_run` 表示未执行。`gates.verify_gaps` 是本次工程核验缺口。`real_raw` 与 `real_special` 分别记录本次原包和专项核对。`formal_gaps`、`formal_allowed=false` 单列正式限制。真实 B2 待研究决策，不以合成决定替代。
+- 失败时查 `first_difference` 和 `scan` 中的 `checked`、`blocked`、`not_checked`。后续可读记录仍会扫描，整批不能靠通过的子集登记。仅批次汇总丢失或损坏时，保留原始失败回执，用相同配置和请求执行下列命令。完整复核上游后，只有重建结果与独立 `.ref` 一致才恢复。已有坏文件另存，位置见 `recovery.backup`。指针、基准或上游不可信时仍然拦截。
+
+```bash
+uv run --locked atsr-inputs --experiment "$cfg" --restore-batch "$req"
+uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
+```
+
+可核对[批次回归测试](../../tests/test_input_batches.py)中的同数替换、篡改回执、跨划分、缺权重与故障恢复样例。
+
 ## 用三个独立入口核验预测与评分交接
 
-从上一步的私有回放回执中只取出 `public` 路径传给预测。准备一份独立的合成 `labels.json`，键为本批片段的 `label_key`，值为登记类别顺序中从 0 起算的整数索引。评分进程在预测封存后才读取这份文件。
+以下交接只使用合成 Verify 数据。从 `--replay` 的私有回放回执中只取出 `public` 路径传给预测。准备一份独立的合成 `labels.json`，键为本批片段的 `label_key`，值为登记类别顺序中从 0 起算的整数索引。评分进程在预测封存后才读取这份文件。
 
 ```bash
 ticket=$(uv run --locked python -c 'import json,sys; print(json.load(open(sys.argv[1]))["public"])' "$replay")
