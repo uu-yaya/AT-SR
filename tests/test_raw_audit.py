@@ -1,6 +1,6 @@
 """通过输入准备入口核验独立登记的小型原包。"""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -240,8 +240,9 @@ class RawAudit(unittest.TestCase):
         self.assertEqual(r["mode"], "Debug")
         self.assertFalse(r["formal"])
         self.cfg["p0"]["mode"] = "Formal"
-        with self.assertRaisesRegex(ValueError, "Formal"):
+        with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
             self.audit()
+        self.assertIn("Formal", err.getvalue())
 
     def test_equal_size_wrong_members_and_anonymous_extra_video(self):
         self.write_clip(200)
@@ -254,3 +255,28 @@ class RawAudit(unittest.TestCase):
         self.assertEqual(r["issues"]["train"]["human"], {"missing": ["1-200"], "extra": ["1-201"]})
         self.assertEqual(r["unassigned"]["human"], ["70-111"])
         self.assertTrue(r["status"]["train"]["ball"])
+
+    def test_reject_incompatible_dataset_and_protocol_overrides_before_scanning(self):
+        default = yaml.safe_load(Path(self.cfg["dataset"]).read_bytes())
+        config = self.root / "modified.yaml"
+        self.cfg["dataset"] = str(config)
+        for key, value in [
+            ("observation_policy", "unknown"),
+            ("units", "metres"),
+            ("task", "other"),
+            ("classes", list(reversed(default["classes"]))),
+            ("fields", ["human_xy"]),
+            ("clip_roster", {1: [100, 100]}),
+            ("splits", {"official_train": [1]}),
+            ("occupancy_policy", "unknown"),
+            ("frame_offsets", [-9, 11]),
+        ]:
+            with self.subTest(key=key), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                config.write_text(yaml.safe_dump({**default, key: value}))
+                self.audit()
+        config.write_text(yaml.safe_dump(default))
+        self.cfg["p0"]["unspecified_key"] = 1
+        with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
+            self.audit()
+        self.assertIn("unspecified_key", err.getvalue())
+        self.assertFalse((self.root / "shared").exists())

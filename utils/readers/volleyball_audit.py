@@ -11,7 +11,7 @@ import numpy as np
 from utils.io import observed, sha
 from .volleyball import Volleyball
 
-from .volleyball_inventory import registration, inventory, file_status
+from .volleyball_inventory import registration, inventory, file_status, TEST
 
 
 def pose_counts(xy, valid):
@@ -37,21 +37,50 @@ def pose_counts(xy, valid):
 
 
 class VolleyballSource:
+    @staticmethod
+    def validate_config(cfg):
+        # 历史读取器会合并 clip_roster。核验入口只接受未经合并的独立来源清单。
+        if "clip_roster" in cfg:
+            raise ValueError("clip_roster cannot override the P0 registration")
+        Volleyball.validate_config(cfg)
+        expected = {
+            "units": "pixels",
+            "layout": "COCO17",
+            "frame_offsets": [-10, 10],
+            "person_ids": list(range(12)),
+            "ball_first_offset": -20,
+            "ball_frame_count": 41,
+            "classes": [
+                "r_set",
+                "l_set",
+                "r_spike",
+                "l_spike",
+                "r_pass",
+                "l_pass",
+                "r_winpoint",
+                "l_winpoint",
+            ],
+            "pose_file": "joints/{video}/{clip}.pickle",
+            "ball_file": "volleyball_ball_annotation/{video}/{clip}.txt",
+        }
+        for name, value in expected.items():
+            if cfg.get(name) != value:
+                raise ValueError(f"Volleyball protocol conflict: {name}")
+        required = {"human_xy", "observed", "occupied", "frame_ids", "person_ids", "joint_types", "ball_xy"}
+        if not required.issubset(cfg["fields"]) or cfg.get("stride", 1) != 1:
+            raise ValueError("Incompatible source fields or stride")
+        videos = cfg["splits"]
+        if (
+            set(videos) != {"official_test", "official_train"}
+            or sorted(videos["official_test"]) != sorted(TEST)
+            or sorted(videos["official_train"]) != sorted(set(range(55)) - TEST)
+        ):
+            raise ValueError("Official video membership differs")
+
     def __init__(self, cfg, root, directory, options):
         from mpgcn.reader.volleyball_reader import VolleyBall_Reader
 
         self.root, self.registry, self.synthetic = registration(cfg, root, directory, options)
-        if (
-            cfg["frame_offsets"] != [-10, 10]
-            or cfg.get("stride", 1) != 1
-            or cfg["person_ids"] != list(range(12))
-            or cfg["ball_frame_count"] != 41
-            or cfg["ball_first_offset"] != -20
-            or cfg["layout"] != "COCO17"
-            or cfg["pose_file"] != "joints/{video}/{clip}.pickle"
-            or cfg["ball_file"] != "volleyball_ball_annotation/{video}/{clip}.txt"
-        ):
-            raise ValueError("Unregistered Volleyball axes or source paths")
         self.code = {
             k.__module__: sha(Path(inspect.getfile(k)))
             for k in (VolleyballSource, VolleyBall_Reader, registration, Volleyball)

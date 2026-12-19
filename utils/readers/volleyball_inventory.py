@@ -25,13 +25,8 @@ def registration(cfg, root, directory, options):
     inventory = root / "docs/migration/volleyball-sha256.json"
     verify(inventory, "61adef344ca08dc286615b13148109aa0d1b8daa1e74b2066591d48213b8fc10")
     clips = json.loads(files("utils.readers").joinpath("volleyball_clips.json").read_bytes())
-    videos = cfg["splits"]
-    if (
-        sorted(videos["official_test"]) != sorted(TEST)
-        or sorted(videos["official_train"]) != sorted(set(range(55)) - TEST)
-        or set(clips) != set(map(str, range(55)))
-    ):
-        raise ValueError("Official video membership differs")
+    if set(clips) != set(map(str, range(55))):
+        raise ValueError("Official roster differs")
     roster = {
         key: [f"{v}-{a}" for v in sorted(group) for a in sorted(clips[str(v)])]
         for key, group in [

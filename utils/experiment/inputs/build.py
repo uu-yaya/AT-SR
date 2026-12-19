@@ -437,7 +437,10 @@ def main(argv=None):
     args = p.parse_args(argv)
     if args.audit_raw:
         from .research import prepare_research
-        prepare_research(args.experiment, "raw")
+        try:
+            prepare_research(args.experiment, "raw")
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            p.error(str(exc))
         return
     with terminal(args) as trace:
         if trace:

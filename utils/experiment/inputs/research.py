@@ -16,6 +16,10 @@ def prepare_research(config: Path, stage: str):
     directory = config.parent
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"]
+    allowed = {"mode", "splits", "artifacts", "fixture"}
+    unknown = (set(options) - allowed) | (set(spec) - {"schema", "project_root", "dataset", "p0", "name"})
+    if unknown:
+        raise ValueError(f"Unsupported {stage} overrides: {sorted(unknown)}")
     mode = options["mode"]
     if spec["schema"] != "atsr.experiment.v2" or mode not in ("Debug", "Verify"):
         raise ValueError("P0 checks require Debug or Verify, never Formal")
@@ -24,6 +28,7 @@ def prepare_research(config: Path, stage: str):
     cfg = yaml.safe_load(dataset.read_bytes())
     adapter = reader_type(cfg["adapter"])
     factory = audit_factory(cfg["adapter"])
+    factory.validate_config(cfg)
     source = factory(cfg, root, directory, options)
     result = source.scan()
     result.update(
@@ -50,6 +55,9 @@ def prepare_research(config: Path, stage: str):
         artifact=str(path),
         sha256=sha(path),
         experiment=spec,
+        dataset=cfg,
+        config_sha256=sha(config),
+        dataset_path=str(dataset.resolve()),
         time=now(),
         command=sys.argv,
         source=str(source.root),
