@@ -436,11 +436,13 @@ def main(argv=None):
     checks = p.add_mutually_exclusive_group()
     checks.add_argument("--missing-manifests", action="store_true", help="生成独立缺失清单与筛选掩码")
     checks.add_argument("--audit-raw", action="store_true", help="核验研究划分与原始数据")
+    checks.add_argument("--table21", action="store_true", help="核验原始统计、训练估权中心与偏移计划")
     args = p.parse_args(argv)
-    if args.audit_raw or args.missing_manifests:
+    if args.audit_raw or args.missing_manifests or args.table21:
         from .research import prepare_research
         try:
-            prepare_research(args.experiment, "raw" if args.audit_raw else "missing")
+            stage = "raw" if args.audit_raw else "table21" if args.table21 else "missing"
+            prepare_research(args.experiment, stage)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             p.error(str(exc))
         return

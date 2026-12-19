@@ -119,7 +119,7 @@ class VolleyballSource:
         ball = self.root / "volleyball_ball_annotation" / video / (a + ".txt")
         frames = list(range(int(a) - 10, int(a) + 10))
         errors: dict[str, list] = {}
-        result = dict(sample=sample, split=split, label_key=sample, frames=frames, errors=errors)
+        result = dict(sample=sample, video=int(video), split=split, label_key=sample, frames=frames, errors=errors)
         sources = {
             k: file_status(self.root, str(p.relative_to(self.root)), self.registry["hashes"])
             for k, p in [("human", pose), ("ball", ball)]
@@ -233,6 +233,26 @@ class VolleyballSource:
             and np.array_equal(track, clip.ball)
             and clip.sources["ball"] == result["sources"]["ball"]["sha256"],
         )
+
+    def human_record(self, record):
+        """统计只依赖已核验人体，球文件失效时也可独立重读。"""
+        sample = record["sample"]
+        ref = record["sources"]["human"]
+        path = self.root / ref["path"]
+        if not record["ready"]["human"] or sha(path) != ref["sha256"]:
+            raise ValueError(f"{sample}: unverified skeleton")
+        with path.open("rb") as stream:
+            raw = pickle.load(stream, encoding="latin1")
+        errors: dict = {}
+        mapping = self.registry.get("slot_ids", {}).get(sample, {})
+        joints = raw_rows(raw, record["frames"], mapping, {"errors": errors})
+        if joints is None or errors:
+            raise ValueError(f"{sample}: invalid skeleton {errors}")
+        xy = joints[..., :2].astype(np.float64)
+        valid = self.observation_mask(sample, xy, errors)
+        if errors or any(record[k] != v for k, v in pose_counts(xy, valid).items()):
+            raise ValueError(f"{sample}: observation mismatch")
+        return int(sample.split("-")[0]), xy, valid, joint_names(self.exp.cfg)
 
     def clips(self):
         """仅从两路核验通过的原始记录交接，重读时再校验文件身份。"""

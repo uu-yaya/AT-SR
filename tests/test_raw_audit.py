@@ -16,7 +16,7 @@ from utils.io import read, save, sha
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class RawAudit(unittest.TestCase):
+class RawFixture(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -60,6 +60,8 @@ class RawAudit(unittest.TestCase):
         with self.labels.open("a") as stream:
             stream.write(f"{anchor}.jpg l-pass\n")
 
+
+class RawAudit(RawFixture):
     def audit(self, blocked=False, register=True):
         if register:
             self.sources["hashes"] = {

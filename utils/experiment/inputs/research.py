@@ -51,6 +51,10 @@ def prepare_research(config: Path, stage: str):
     else:
         source = factory(cfg, root, directory, options)
         result = source.scan()
+        if stage == "table21":
+            from .table21 import summarize
+
+            summarize(source, result, shared, artifacts)
     result.update(
         implementation=sha(Path(__file__)),
         mode=mode,
