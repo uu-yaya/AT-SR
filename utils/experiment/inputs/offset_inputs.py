@@ -97,7 +97,9 @@ def screening(store, clip, selection):
     return masks, records
 
 
-def prepare_pairs(source, options, artifacts, names, result, generation):
+def prepare_pairs(
+    source, options, artifacts, names, result, generation, *, uniform=None
+):
     root = artifacts / "Verify"
     store = root / "directions"
     implementation = {
@@ -161,7 +163,18 @@ def prepare_pairs(source, options, artifacts, names, result, generation):
                 checked = []
                 for item in rows:
                     candidate = item.copy()
-                    publish_condition(artifacts, clip, candidate, masks, row)
+                    if uniform is not None and item["condition"] == "C13":
+                        candidate = uniform[(origin, item["draw"])]
+                        if (
+                            candidate["off_id"] != item["off_id"]
+                            or candidate["direction_id"] != row["direction_id"]
+                            or candidate["screening"] != item["screening"]
+                        ):
+                            raise ValueError(
+                                "Uniform binding changed during weight-only update"
+                            )
+                    else:
+                        publish_condition(artifacts, clip, candidate, masks, row)
                     checked.append(candidate)
                 for item, candidate in zip(rows, checked, strict=True):
                     item.update(candidate)

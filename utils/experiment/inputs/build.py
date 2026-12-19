@@ -441,25 +441,48 @@ def main(argv=None):
     checks.add_argument("--weight-decision", dest="stage", action="store_const", const="decision", help="核对训练证据与 B2 人工决定")
     checks.add_argument("--weight-validation", dest="stage", action="store_const", const="validation", help="按已确认的数值阈值单独复核验证集")
     checks.add_argument("--offset-manifests", dest="stage", action="store_const", const="offsets", help="核验共同池、选点与短缺")
-    checks.add_argument("--offset-inputs", dest="stage", action="store_const", const="paired", help="Verify 合成候选的七档方向和 C3–C13 配对输入")
-    checks.add_argument("--check-c14", dest="stage", action="store_const", const="c14", help="验证集整窗缺失专项")
+    checks.add_argument(
+        "--offset-inputs",
+        dest="stage",
+        action="store_const",
+        const="paired",
+        help="Verify 合成候选的七档方向和 C3–C13 配对输入",
+    )
+    checks.add_argument(
+        "--check-c14",
+        dest="stage",
+        action="store_const",
+        const="c14",
+        help="验证集整窗缺失专项",
+    )
     for action in ("replay", "reuse", "regenerate"):
-        checks.add_argument("--" + action, type=Path, metavar="RECEIPT", help="按已核验的合成输入回执执行 " + action)
+        checks.add_argument(
+            "--" + action,
+            type=Path,
+            metavar="RECEIPT",
+            help="按已核验的合成输入回执执行 " + action,
+        )
+    checks.add_argument(
+        "--recover",
+        type=Path,
+        nargs="+",
+        metavar="RECEIPT",
+        help="按独立基准核对并恢复同版 Verify 工作副本",
+    )
+    p.add_argument(
+        "--approved-weights", help="仅供 Verify 合成权重升级，需明确给定新文件摘要"
+    )
     args = p.parse_args(argv)
-    for action in ("replay", "reuse", "regenerate"):
-        if ref := getattr(args, action):
-            from .verify_replay import execute
-            try:
-                return execute(args.experiment, ref, action)
-            except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
-                p.error(str(exc))
-    if args.stage:
-        from .research import prepare_research
+    if args.stage or args.recover or args.replay or args.reuse or args.regenerate:
+        from .research import verify_guard
+
         try:
-            prepare_research(args.experiment, args.stage)
-        except (ValueError, KeyError, TypeError, OSError) as exc:
+            with verify_guard(args.experiment, args.stage):
+                return research_action(args)
+        except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
             p.error(str(exc))
-        return
+    if args.approved_weights is not None:
+        p.error("--approved-weights 只用于 --recover")
     with terminal(args) as trace:
         if trace:
             trace.event("加载配置", args.experiment)
@@ -467,6 +490,23 @@ def main(argv=None):
         if trace:
             trace.configuration(exp)
         prepare(exp)
+
+
+def research_action(args):
+    if args.recover:
+        from .recovery import execute
+
+        return execute(args.experiment, args.recover, args.approved_weights)
+    if args.approved_weights is not None:
+        raise ValueError("--approved-weights 只用于 --recover")
+    for action in ("replay", "reuse", "regenerate"):
+        if ref := getattr(args, action):
+            from .verify_replay import execute
+
+            return execute(args.experiment, ref, action)
+    from .research import prepare_research
+
+    prepare_research(args.experiment, args.stage)
 
 
 if __name__ == "__main__":

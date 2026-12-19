@@ -15,13 +15,55 @@ from .reconstruction import rebuild_batch, check_cache, verify_arrays
 from .research import code_context, prepare_research
 
 
-def load_reference(config, ref):
+def request(spec):
+    # 输出根目录和文件位置可迁移。依赖文件按内容另行核对。
+    opts = spec["p0"]
+    paths = {
+        "artifacts",
+        "observations",
+        "fixture",
+        "protocol",
+        "fixture_weights",
+        "operation",
+    }
+    return dict(
+        schema=spec["schema"],
+        source="observations" if "observations" in opts else "fixture",
+        options={k: v for k, v in opts.items() if k not in paths},
+    )
+
+
+def load_reference(config, ref, *, related=False, defer_weights=False):
     receipt = read(ref)
     compare("receipt", fingerprint(receipt), ref.stem)
     if not receipt["ok"] or "acceptance" not in receipt:
         raise ValueError("Generation has no trusted acceptance record")
     spec = yaml.safe_load(config.read_bytes())
+    if related:
+        common = spec["p0"]
+        opts = dict(receipt["experiment"]["p0"])
+        for key in (
+            "observations",
+            "fixture",
+            "protocol",
+            "artifacts",
+            "fixture_weights",
+        ):
+            if key in common and key in opts:
+                opts[key] = common[key]
+        spec = dict(spec, p0=opts)
     opts = spec["p0"]
+    if len({"fixture", "observations"}.intersection(opts)) != 1:
+        raise ValueError("Select one source of observations")
+    original_request = request(receipt["experiment"])
+    project_uniform = (
+        opts.get("conditions") == ["C13"]
+        and "C13" in original_request["options"]["conditions"]
+        and len(original_request["options"]["conditions"]) > 1
+    )
+    if project_uniform:
+        original_request["options"]["conditions"] = ["C13"]
+    compare("experiment", request(spec), original_request)
     if opts["mode"] != "Verify" or not ("fixture" in opts or "observations" in opts):
         raise ValueError("Expected a synthetic Verify source")
     directory = config.parent
@@ -38,11 +80,18 @@ def load_reference(config, ref):
     )
     if not src.synthetic:
         raise ValueError("Expected synthetic data")
-    link = receipt["acceptance"]
+    original = receipt["acceptance"]
+    folder = artifacts / "Verify/accepted"
+    link = acceptance.local_reference(folder, original)
     baseline = acceptance.read_seal(link)
     compare(
+        "consumers",
+        acceptance.consumers(folder).get(link["binding"]),
+        acceptance.usage(link, baseline["inputs"]),
+    )
+    compare(
         "acceptance binding",
-        read(artifacts / "Verify/accepted" / (link["binding"] + ".ref")),
+        acceptance.local_reference(folder, read(folder / (link["binding"] + ".ref"))),
         link,
     )
     compare(
@@ -51,8 +100,12 @@ def load_reference(config, ref):
         baseline["implementation"],
     )
     for k, v in receipt["dependencies"].items():
-        compare(k, sha(directory / opts[k]), v)
-    compare("experiment", spec, receipt["experiment"])
+        if k == "fixture":
+            compare("fixture", src.registration, baseline["registration"])
+        elif k == "observations":
+            src.check_registration(baseline["registration"], diagnose=defer_weights)
+        else:
+            compare(k, sha(directory / opts[k]), v)
     compare("dataset", cfg, receipt["dataset"])
     compare("classes", cfg["classes"], baseline["classes"])
     expected = baseline["versions"]
@@ -76,11 +129,32 @@ def load_reference(config, ref):
             expected["feature_dependencies"],
         )
     for s in baseline["sparse"]["off_id"].values():
-        if s["group"] == "weighted":
+        if not project_uniform and not defer_weights and s["group"] == "weighted":
             compare(
                 "weights", sha(directory / opts["fixture_weights"]), s["weight_sha256"]
             )
-    body = read(receipt["artifact"])
+    artifact = artifacts / "Verify" / baseline["stage"] / Path(receipt["artifact"]).name
+    if defer_weights and not project_uniform:
+        from .dependencies import digest, reassemble
+
+        body = reassemble(baseline)
+        compare("derived generation", digest(body), receipt["sha256"])
+        compare("derived identity", fingerprint(body), artifact.stem)
+        baseline["summary"] = (
+            str(artifact.relative_to(artifacts)),
+            body,
+            receipt["sha256"],
+        )
+    else:
+        body = read(artifact)
+    compare(
+        "approval",
+        bool(body["ok"])
+        and body["synthetic"]
+        and not body["formal"]
+        and body["mode"] == "Verify",
+        True,
+    )
     compare("versions", acceptance.versions(body), expected)
     compare("inputs", acceptance.by_identity(body["inputs"]), baseline["inputs"])
     baseline = dict(baseline, inputs=body["inputs"])
@@ -92,12 +166,22 @@ def load_reference(config, ref):
         for doc in body.get(field, []):
             if field != "manifests" or "added" in doc:
                 compare(field, doc, baseline["sparse"][kind][doc[kind]])
-    compare("generation", sha(receipt["artifact"]), receipt["sha256"])
+    if "summary" not in baseline:
+        compare("generation", sha(artifact), receipt["sha256"])
     compare(
         "independent checks",
         sum("observable_id" in i for i in body["inputs"]),
         receipt["independent_checks"],
     )
+    if project_uniform:
+        from .dependencies import subset
+
+        baseline = subset(
+            baseline, [row for row in baseline["inputs"] if row["condition"] == "C13"]
+        )
+        baseline["uniform_only"] = True
+    if "fixture_weights" in opts and not project_uniform:
+        baseline["weight_path"] = directory / opts["fixture_weights"]
     return src, cfg, artifacts, baseline, link
 
 
@@ -151,7 +235,15 @@ def execute(config, ref, op):
 
 def run(config, ref, op, folder):
     src, cfg, artifacts, baseline, link = load_reference(config, ref)
+    if op == "reuse":
+        from .dependencies import confirm
+
+        confirm(artifacts, baseline)
     if op == "regenerate":
+        if baseline.get("uniform_only"):
+            raise ValueError(
+                "Cannot regenerate a projection. Request all original conditions"
+            )
         return prepare_research(config, baseline["stage"], previous=link)
     rows = replay(src, cfg, artifacts, baseline, folder, op)
     public = dict(
@@ -164,6 +256,7 @@ def run(config, ref, op, folder):
     result = dict(
         operation=op,
         pending=pending,
+        uniform_only=baseline.get("uniform_only", False),
         scope=baseline["scope"],
         acceptance=link,
         source_receipt=ref.stem,

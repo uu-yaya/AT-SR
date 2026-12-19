@@ -122,10 +122,16 @@ def reconstruct(clip, pop, row, records):
 def verify_arrays(path, expected, digest):
     from utils.io import sha
 
-    with np.load(path, allow_pickle=False) as arrays:
-        compare("array fields", sorted(arrays.files), sorted(expected))
-        for name, value in expected.items():
-            equal(name, arrays[name], value)
+    from zipfile import BadZipFile
+    import zlib
+
+    try:
+        with np.load(path, allow_pickle=False) as arrays:
+            compare("array fields", sorted(arrays.files), sorted(expected))
+            for name, value in expected.items():
+                equal(name, arrays[name], value)
+    except (BadZipFile, zlib.error, EOFError) as exc:
+        raise ValueError(f"Damaged archive {path}: {exc}") from exc
     compare(str(path), sha(path), digest)
 
 
@@ -149,7 +155,7 @@ def check_identity(clip, row):
     )
 
 
-def rebuild_batch(source, cfg, root, baseline, *, mode):
+def rebuild_batch(source, cfg, root, baseline, *, mode, from_seal=False):
     """逐片段复读原始输入与独立登记的稀疏记录。此路径不访问缓存或调用抽样器。"""
     from utils.readers.anatomy import joint_names
     from . import acceptance
@@ -167,7 +173,11 @@ def rebuild_batch(source, cfg, root, baseline, *, mode):
             )
         compare(clip.name, source_info, baseline["sources"][key])
         rows = grouped.pop(key)
-        sparse = acceptance.records(root, rows, baseline["sparse"], mode=mode)
+        sparse = (
+            baseline["sparse"]
+            if from_seal
+            else acceptance.records(root, rows, baseline["sparse"], mode=mode)
+        )
         for row in rows:
             for axis in ("split", "video", "anchor"):
                 compare(axis, row[axis], source_info[axis])
@@ -180,7 +190,25 @@ def rebuild_batch(source, cfg, root, baseline, *, mode):
         raise ValueError(f"Missing original {next(iter(grouped))}")
 
 
+def trace_arrays(source, row, obs):
+    trace = row["trace"]
+    info, arrays = source.check_window(
+        obs["xy"], obs["observed"], obs["occupied"], obs["ball"]
+    )
+    compare(
+        "trace", info, {k: v for k, v in trace.items() if k not in ("detail", "sha256")}
+    )
+    return arrays
+
+
 def check_cache(artifacts, row, obs, truth):
+    if "trace" in row:
+        trace = row["trace"]
+        file = artifacts / trace["detail"]
+        from utils.io import sha
+
+        if file.resolve() != file or sha(file) != trace["sha256"]:
+            raise ValueError(f"Invalid C14 trace {file}")
     for field, role, arrays in (
         ("observable", "observable", obs),
         ("evaluation_only", "truth", truth),

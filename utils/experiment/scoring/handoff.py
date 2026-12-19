@@ -40,6 +40,8 @@ def join(run, report, labels):
     compare("classes", batch["classes"], prior["classes"])
     expected = {}
     for item in prior["inputs"]:
+        if batch.get("uniform_only") and item["condition"]!="C13":
+            continue
         if item["state"] == "awaiting_offset":
             continue
         identity = handoff_identity(item, prior["sources"][item["source_id"]]["sample"])

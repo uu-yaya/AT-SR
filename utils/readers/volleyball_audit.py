@@ -3,6 +3,8 @@
 from dataclasses import replace
 from pathlib import Path
 import inspect
+import hashlib
+import json
 import pickle
 from types import SimpleNamespace
 from tempfile import TemporaryDirectory
@@ -92,6 +94,7 @@ class VolleyballSource:
         self.registry_sha = (
             sha(directory / options["fixture"]) if self.synthetic else self.registry["version"]
         )
+        self.registration = {k:v for k,v in self.registry.items() if k!="raw_root"} if self.synthetic else None
         self.splits = options["splits"]
         self.version = self.registry["version"]
         self.restored: dict = {}
@@ -213,7 +216,7 @@ class VolleyballSource:
                     sources={
                         **clip.sources,
                         "pose": result["sources"]["human"]["sha256"],
-                        "slot_registry": self.registry_sha,
+                        "slot_registry": hashlib.sha256(json.dumps(self.registration,sort_keys=True,allow_nan=False).encode()).hexdigest() if self.synthetic else self.registry_sha,
                     },
                 )
         else:
@@ -265,6 +268,63 @@ class VolleyballSource:
         if errors or any(record[k] != v for k, v in pose_counts(xy, valid).items()):
             raise ValueError(f"{sample}: observation mismatch")
         return int(sample.split("-")[0]), xy, valid, joint_names(self.exp.cfg)
+
+    def for_splits(self, splits):
+        from copy import copy
+
+        sub = copy(self)
+        sub.splits = [s for s in self.splits if s in splits]
+        sub.restored = {}
+        return sub
+
+    def source_differences(self, ledger):
+        """沿用原始双路核验，另按独立的生成记录复查每个来源摘要。"""
+        data = self.scan()
+        roster = {(r["split"], r["sample"]): r for r in ledger.values()}
+        for row in data["records"]:
+            split, sample = row["split"], row["sample"]
+            entry = roster.get((split, sample))
+            if entry is None:
+                yield dict(
+                    split=split,
+                    sample=sample,
+                    resource="partition",
+                    expected="registered clip",
+                    actual=sample,
+                )
+                continue
+            for role, field in (("human", "pose"), ("ball", "ball")):
+                info = row["sources"][role]
+                expected = entry["sources"][field]
+                if not row["ready"][role] or info.get("sha256") != expected:
+                    yield dict(
+                        split=split,
+                        sample=sample,
+                        resource=role,
+                        expected=expected,
+                        actual=info,
+                        errors=row["errors"],
+                    )
+        for split, issues in data["issues"].items():
+            for reason, details in issues.items():
+                role = reason.split("_")[0]
+                if role not in {"human", "ball", "labels"}:
+                    role = "labels" if role == "label" else "partition"
+                yield dict(
+                    split=split,
+                    resource=role,
+                    field=reason,
+                    expected="complete",
+                    actual=details,
+                )
+            for role, details in data["unassigned"].items():
+                yield dict(
+                    split=split,
+                    resource=role,
+                    field="unassigned",
+                    expected=[],
+                    actual=details,
+                )
 
     def clips(self):
         """仅从两路核验通过的原始记录交接，重读时再校验文件身份。"""

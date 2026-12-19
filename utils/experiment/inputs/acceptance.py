@@ -144,6 +144,8 @@ def verifier_version():
             "reconstruction.py",
             "population.py",
             "verify_replay.py",
+            "dependencies.py",
+            "recovery.py",
         )
     }
 
@@ -159,6 +161,17 @@ def handoff_identity(row, sample):
     else:
         identity["label_key"] = sample
     return identity
+
+
+def local_reference(folder, ref):
+    path = folder / Path(ref["path"]).name
+    if (
+        path.resolve() != path
+        or len(ref["binding"]) != 64
+        or any(c not in "0123456789abcdef" for c in ref["binding"])
+    ):
+        raise ValueError("Invalid acceptance path")
+    return dict(ref, path=str(path))
 
 
 def read_seal(ref):
@@ -181,7 +194,91 @@ def by_identity(inputs):
     )
 
 
-def register(root, stage, source, cfg, result, previous):
+def registry(folder):
+    """独立于工作文件和单个基准的 Verify 使用方索引，不能用于生成新基准。"""
+    file = folder / "consumers.json"
+    if file.resolve() != file:
+        raise ValueError("Invalid Verify consumer index path")
+    if not file.exists():
+        if any(folder.glob("*.ref")) or any(folder.glob("*.json")):
+            raise ValueError("Missing Verify consumer index")
+        return {"items": {}, "replaced": {}}
+    index = read(file)
+    compare("consumer index", fingerprint(index["registry"]), index["digest"])
+    return index["registry"]
+
+
+def consumers(folder, *, active=False):
+    data = registry(folder)
+    return {
+        k: item
+        for k, item in data["items"].items()
+        if not active or k not in data["replaced"]
+    }
+
+
+def publish_index(folder, data, identity, replace):
+    if replace is not None:
+        if (
+            identity == replace
+            or replace not in data["items"]
+            or identity in data["replaced"]
+        ):
+            raise ValueError("Invalid weight succession")
+        compare(
+            "previous weight upgrade",
+            data["replaced"].setdefault(replace, identity),
+            identity,
+        )
+    save(folder / "consumers.json", dict(registry=data, digest=fingerprint(data)))
+
+
+def usage(entry, inputs):
+    fields = (
+        "source_id",
+        "split",
+        "video",
+        "anchor",
+        "draw",
+        "condition",
+        "input_id",
+        "screening",
+        "miss_id",
+        "off_id",
+        "direction_id",
+        "observable",
+        "evaluation_only",
+    )
+    return dict(
+        sha256=entry["sha256"],
+        rows=[{k: r[k] for k in fields if k in r} for r in inputs],
+    )
+
+
+SUMMARY_FIELDS = {
+    "inputs": "input_id",
+    "manifests": "miss_id",
+    "selections": "off_id",
+    "directions": "direction_id",
+}
+
+
+def summary_layout(result):
+    return dict(
+        order={
+            k: [item[identity] for item in result[k]]
+            for k, identity in SUMMARY_FIELDS.items()
+            if k in result
+        },
+        metadata={
+            k: v
+            for k, v in result.items()
+            if k not in SUMMARY_FIELDS and k not in ("totals", "pairs")
+        },
+    )
+
+
+def register(root, stage, source, cfg, result, previous, *, replace=None):
     from .reconstruction import verify_batch
 
     inputs = result["inputs"]
@@ -206,7 +303,10 @@ def register(root, stage, source, cfg, result, previous):
         scope="synthetic-Verify",
         stage=stage,
         versions=versions(result),
+        # 只登记还原汇总需要的原始顺序和元数据，逐点内容引用已封存明细。
+        layout=summary_layout(result),
         sources=samples,
+        registration=getattr(source, "registration", None),
         classes=cfg["classes"],
         inputs=rows,
         sparse=sparse,
@@ -241,19 +341,30 @@ def register(root, stage, source, cfg, result, previous):
     link = target / (identity + ".ref")
     path = target / (fingerprint(sealed) + ".json")
     with FileLock(str(link) + ".lock"):
+        data = registry(target)
+        index_data = data["items"]
         if link.exists():
-            original_ref = read(link)
+            original_ref = local_reference(target, read(link))
             prior = read_seal(original_ref)
             compare("registered", sealed, prior)
+            compare("consumers", index_data.get(identity), usage(original_ref, rows))
             if original_ref["path"] != str(path):
                 raise ValueError("Acceptance record path differs")
             verify_batch(source, cfg, root, prior, mode=result["mode"])
+            if replace is not None:
+                publish_index(target, data, identity, replace)
             return original_ref
-        if previous is not None or path.exists():
+        if previous is not None or path.exists() or identity in index_data:
             raise ValueError("Missing acceptance binding")
         # 以生成时的独立记录为依据复读稀疏文件，覆盖全批后才发布引用。
         verify_batch(source, cfg, root, sealed, mode=result["mode"])
         save(path, sealed)
         entry = dict(path=str(path), sha256=sha(path), binding=identity)
+        index_data[identity] = usage(entry, rows)
         save(link, entry)
+        try:
+            publish_index(target, data, identity, replace)
+        except BaseException:
+            link.unlink()
+            raise
         return entry

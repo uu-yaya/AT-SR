@@ -180,6 +180,42 @@ uv run --locked atsr-inputs --experiment "$cfg" --regenerate "$gen"
 
 基准损坏或缺件会阻断核验。失败时检查 `workdir/inputs/<操作>/<本次目录>/failure.json` 中的 `difference`。首次核验失败则查看生成阶段 `ok=false` 的回执。保留原文件和差异，定位失败的来源、清单或数组，不能据待验内容更新基准。参见[稀疏回放测试](../../tests/test_research_replay.py)。
 
+## Verify 故障定位与按需恢复
+
+本入口仅接受有独立验收记录的合成 Verify 输入。使用首次生成的回执，主回执放在第一位，后续回执须来自同一个共享目录。实验配置提供当前的来源、协议与共享目录位置。配置和文件可以迁移，输入身份由版本、划分、成员、观测内容和协议决定。原包入口保留补槽登记与来源摘要，合成观测入口始终检查同一视频是否跨划分。
+
+```bash
+# 严格复用检查发现问题后，先保留失败回执，再按原登记恢复。
+uv run --locked atsr-inputs --experiment "$cfg" --recover "$gen"
+# 共享清单的直接使用方及只用来筛选的批次应一并提供。
+uv run --locked atsr-inputs --experiment "$cfg" --recover "$gen" "$missing_gen" "$uniform_gen"
+uv run --locked atsr-inputs --experiment "$cfg" --reuse "$gen"
+```
+
+`Verify/accepted/consumers.json` 记录使用方及换权前后的承接关系，供核对本目录已验收的输入。恢复依靠原生成回执、独立基准、登记的原始来源与协议。缺少关联回执时按 `missing_receipts[].binding` 对应的 `acceptance.binding` 补齐。缺少基准或其引用时须找回同版可信原件。索引只用来定位依赖，不能补签基准。缺失等待偏移的记录仍然不能用于预测。
+
+每次调用在实验的 `workdir/inputs/recover/<时间戳>/` 下输出独立 JSON 回执。按以下字段复查处置范围。
+
+| 字段 | 含义 |
+| --- | --- |
+| `differences`、`status` | 按划分核对来源，记录差异、期望和实得。替换的旧文件保存在本次目录的 `before/` 下 |
+| `blocked`、`reused` | 受阻输入和经核验仍可独立使用的输入。失败回执退出码为 2，不能凭其中的成功子集发布整批 |
+| `rechecked`、`rebuilt` | 受影响且已复核的输入与实际恢复的文件。损坏一份共享清单可能需要复核多条输入 |
+| `regenerated`、`pairs` | 换权后新生成的加权输入及重新核对的 C4、C13 比较 |
+| `state`、`ok` | 无需替换时为 `reused`，同版恢复后为 `restored`，批准的合成换权完成后为 `upgraded`，失败为 `blocked` |
+
+恢复时先由原始观测和封存清单重建预期内容，不抽样。仅替换失配的工作文件，重新核验完整成员、计数、配对及摘要。准备、复用、回放与恢复命令在同一 Verify 根目录使用同一把文件锁。末次复验失败时，在释放锁前回滚。该保护适用于这些入口之间的并发访问，直接打开工作文件的外部程序不参与锁定。
+
+### 合成权重更新
+
+仅当权重是唯一变更项时执行。将 YAML 的 `fixture_weights` 指向已批准且版本不同的合成权重文件，保留原权重文件。主回执应包含需更新的加权条件。若 C13 在另一批次登记，命令末尾一并提供其回执。下例中的 `approved_sha256` 是新文件已核对的 SHA-256。
+
+```bash
+uv run --locked atsr-inputs --experiment "$cfg" --recover "$gen" "$uniform_gen" --approved-weights "$approved_sha256"
+```
+
+检查 `new_generation` 指向的回执和 `upgrade.pairs`。只重新生成本次加权组的选点、方向和输入，保留原 C13 清单、缓存及身份，复验同片段同轮的配对。旧回执和基准保留。若只需 C13，可将主配置的 `conditions` 设为 `[C13]` 并省略权重路径，在混合回执上执行 `--reuse`、`--replay` 或 `--recover`。固定种子重生成仍须提供原完整条件。此操作仅核验工程行为，不批准真实 B2 决定，也不登记 Formal 输入。
+
 ## 用三个独立入口核验预测与评分交接
 
 从上一步的私有回放回执中只取出 `public` 路径传给预测。准备一份独立的合成 `labels.json`，键为本批片段的 `label_key`，值为登记类别顺序中从 0 起算的整数索引。评分进程在预测封存后才读取这份文件。

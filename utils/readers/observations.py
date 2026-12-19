@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import numpy as np
+import zlib
 
 from atsr.recognizers.profiles import verify
 from utils.io import observed, read
@@ -17,6 +18,15 @@ class RegisteredObservations:
         self.persons = np.asarray(cfg["person_ids"])
         self.offsets = np.asarray(frame_offsets(cfg))
         data = read(directory / options["observations"])
+        # 文件位置不属于片段身份。保留未请求划分及公共版本，用于区分局部与全局故障。
+        self.registration = dict(
+            data,
+            roster={
+                split: [{k: v for k, v in row.items() if k != "file"} for row in rows]
+                for split, rows in data["roster"].items()
+            },
+        )
+        self.changed_splits: set[str] = set()
         self.version = data["version"]
         if not isinstance(self.version, str):
             raise ValueError("Invalid data version")
@@ -38,6 +48,9 @@ class RegisteredObservations:
                 seen.add(key)
                 if split in splits:
                     self.records.append((split, row))
+        self.registration["roster"]={s:self.registration["roster"][s] for s in splits}
+        for members in self.registration["roster"].values():
+            members.sort(key=lambda r:(r["video"],r["anchor"]))
         if not self.version or not self.records:
             raise ValueError("Empty synthetic registration")
 
@@ -84,3 +97,122 @@ class RegisteredObservations:
                         slots,
                     ),
                 )
+
+    def check_registration(self, prior, *, diagnose):
+        import json
+
+        def signature(data):
+            return json.dumps(data, sort_keys=True, allow_nan=False)
+
+        current = self.registration
+
+        def shared(data):
+            return {k: v for k, v in data.items() if k != "roster"}
+
+        if (
+            signature(shared(current)) != signature(shared(prior))
+            or current["roster"].keys() != prior["roster"].keys()
+        ):
+            raise ValueError("Changed observations registration or data version")
+        self.changed_splits = {
+            s
+            for s, rows in current["roster"].items()
+            if signature(rows) != signature(prior["roster"][s])
+        }
+        if self.changed_splits and (
+            not diagnose or not self.changed_splits <= {s for s, _ in self.records}
+        ):
+            raise ValueError("Changed observations roster")
+
+    def for_splits(self, splits):
+        from copy import copy
+
+        subset = copy(self)
+        subset.records = [(s, r) for s, r in self.records if s in splits]
+        return subset
+
+    def source_differences(self, ledger):
+        """损坏的合成包只用于诊断。逐字段核对两路来源，不从其中恢复坐标。"""
+        from zipfile import BadZipFile
+        from utils.io import bits, sha
+
+        roster = {(r["split"], r["video"], r["anchor"]): r for r in ledger.values()}
+        for split in sorted(self.changed_splits):
+            yield dict(
+                split=split,
+                resource="partition",
+                expected="registered roster",
+                actual="modified roster",
+            )
+        for split, row in self.records:
+            path = self.root / row["file"]
+            key = split, row["video"], row["anchor"]
+            prior = roster.pop(key, None)
+            if prior is None:
+                yield dict(
+                    split=split,
+                    resource="partition",
+                    expected="registered clip",
+                    actual=list(key),
+                )
+                continue
+            expected = prior["sources"]["fixture"]
+            try:
+                actual = sha(path)
+                if expected == actual == row["sha256"]:
+                    continue
+                found = False
+                with np.load(path, allow_pickle=False) as saved:
+                    for field, descriptor in prior["fields"].items():
+                        a = saved[field] if field in saved else None
+                        value = (
+                            None
+                            if a is None
+                            else dict(
+                                dtype=a.dtype.str, shape=list(a.shape), sha256=bits(a)
+                            )
+                        )
+                        if value != descriptor:
+                            found = True
+                            role = (
+                                "ball"
+                                if field == "ball"
+                                else "mapping"
+                                if field in ("persons", "frames")
+                                else "human"
+                            )
+                            yield dict(
+                                split=split,
+                                sample=prior["sample"],
+                                resource=role,
+                                field=field,
+                                expected=descriptor,
+                                actual=value,
+                            )
+                if not found:
+                    yield dict(
+                        split=split,
+                        sample=prior["sample"],
+                        resource="source",
+                        expected=expected,
+                        actual=actual,
+                    )
+            except (
+                KeyError,
+                OSError,
+                ValueError,
+                EOFError,
+                BadZipFile,
+                zlib.error,
+            ) as exc:
+                yield dict(
+                    split=split,
+                    sample=prior["sample"],
+                    resource="source",
+                    expected=expected,
+                    actual=str(exc),
+                )
+        for key in roster:
+            yield dict(
+                split=key[0], resource="partition", expected=list(key), actual=None
+            )

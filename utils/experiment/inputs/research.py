@@ -13,6 +13,27 @@ from utils.readers.registry import reader_type, reader_identity, audit_factory
 from .build import fingerprint
 
 
+def verify_guard(config, stage):
+    """合成准备、回放及恢复使用同一目录锁，覆盖末次核验与失败回滚。"""
+    from contextlib import nullcontext
+    from filelock import FileLock
+
+    if stage not in (None, "paired", "offsets", "missing", "c14"):
+        return nullcontext()
+    spec = yaml.safe_load(config.read_bytes())
+    opts = spec["p0"]
+    if opts.get("mode") != "Verify" or not {"observations", "fixture"}.intersection(
+        opts
+    ):
+        return nullcontext()
+    root = (
+        config.resolve().parent
+        / spec["project_root"]
+        / opts.get("artifacts", "artifacts")
+    )
+    return FileLock(str(root.resolve() / "Verify" / "recovery.lock"))
+
+
 def code_context(source, cfg, dataset):
     return dict(
         implementation=sha(Path(__file__)),
@@ -24,13 +45,15 @@ def code_context(source, cfg, dataset):
     )
 
 
-def prepare_research(config: Path, stage: str, *, previous=None):
+def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
     config = config.resolve()
     directory = config.parent
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"].copy()
     if previous is not None:
         options["operation"] = "regenerate"
+    if upgrade is not None:
+        options["operation"]="resume"
     allowed = {"mode", "splits", "artifacts", "fixture"}
     if stage in ("missing", "c14", "offsets", "paired"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
@@ -81,7 +104,13 @@ def prepare_research(config: Path, stage: str, *, previous=None):
             if stage == "paired":
                 from .offset_inputs import prepare_pairs
 
-                prepare_pairs(source, options, artifacts, joint_names(cfg), result, generation)
+                existing=None
+                if upgrade is not None:
+                    existing=upgrade["uniform"]
+                    for item in result["selections"]:
+                        if item["group"]=="weighted" and item["weight_sha256"]!=upgrade["approved"]:
+                            raise ValueError("Weights changed after approval")
+                prepare_pairs(source, options, artifacts, joint_names(cfg), result, generation,uniform=existing)
         elif stage == "c14" or options.get("conditions") == ["C14"]:
             from .whole_window import prepare_c14
 
@@ -133,6 +162,11 @@ def prepare_research(config: Path, stage: str, *, previous=None):
         source=str(source.root),
         ok=result["ok"],
     )
+    if upgrade is not None:
+        from .dependencies import compare_pairs
+        selected={r["off_id"]:r for r in result["selections"]}
+        pairs=compare_pairs([*result["inputs"],*upgrade["uniform"].values()],{**upgrade["selections"],**selected})
+        receipt["upgrade"]=dict(approved=upgrade["approved"],prior=upgrade["prior"],pairs=pairs)
     if "decision" in options:
         receipt["dependencies"]["decision"] = result["decision_sha256"]
     if (
@@ -142,7 +176,7 @@ def prepare_research(config: Path, stage: str, *, previous=None):
     ):
         from .acceptance import register
         try:
-            receipt["acceptance"] = register(artifacts, stage, source, cfg, result, previous)
+            receipt["acceptance"] = register(artifacts, stage, source, cfg, result, previous,replace=upgrade["replace"] if upgrade else None)
             receipt["independent_checks"] = sum("observable_id" in i for i in result["inputs"])
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
             receipt.update(ok=False, difference=str(exc))
@@ -150,6 +184,10 @@ def prepare_research(config: Path, stage: str, *, previous=None):
             raise
     ref = work / (fingerprint(receipt) + ".json")
     save(ref, receipt)
+    if upgrade is not None:
+        if not result["ok"]:
+            raise ValueError(f"New weighted batch incomplete: {ref}")
+        return ref
     print(ref)
     if not result["ok"]:
         raise SystemExit(2)
