@@ -130,3 +130,29 @@ class Table21(test_raw_audit.RawFixture):
             self.rewrite()
             p = self.report()["records"][0]["population"]
             self.assertEqual((p["e"], p["N"]), (e, n))
+
+    def test_unassigned_and_inventory_faults_have_separate_source_and_clip_counts(self):
+        extra = self.raw / "joints/1/999.pickle"
+        extra.write_bytes(b"unused")
+        row = self.report(failed=True)["table21"]["train"]
+        self.assertEqual(row["checks"]["human"]["failed_clips"], 0)
+        self.assertEqual(row["checks"]["human"]["failed_sources"], 1)
+        self.assertEqual(row["checks"]["paired"]["state"], "incomplete")
+        self.assertIsNotNone(row["ball"])
+        extra.unlink()
+        extra = self.raw / "videos/55/annotations.txt"
+        extra.parent.mkdir()
+        extra.write_text("100.jpg l-pass\n")
+        row = self.report(failed=True)["table21"]["train"]
+        self.assertEqual(row["state"], "incomplete")
+        self.assertEqual(row["checks"]["unassigned"]["failed_sources"], 1)
+        self.assertEqual(row["checks"]["labels"]["state"], "incomplete")
+        self.assertEqual(row["checks"]["labels"]["failed_clips"], 0)
+        extra.unlink()
+        self.labels.unlink()
+        row = self.report(failed=True)["table21"]["train"]
+        self.assertEqual(row["checks"]["labels"]["failed_sources"], 1)
+        self.assertEqual(row["checks"]["labels"]["failed_clips"], 1)
+        self.assertEqual(row["checks"]["paired"]["failed_clips"], 1)
+        self.assertIsNotNone(row["human"])
+        self.assertIsNotNone(row["ball"])

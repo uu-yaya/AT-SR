@@ -117,7 +117,9 @@ def human_summary(rows, details):
             ("normalized", measured_px, good),
         ]
     }
-    observations, native, invalid = (sum(r[k] for r in rows) for k in ("observed", "native", "F"))
+    observations, native, invalid = (
+        sum(r[k] for r in rows) for k in ("observed", "native", "F")
+    )
     groups = []
     for k in range(3):
         h, t = (
@@ -179,7 +181,8 @@ def human_summary(rows, details):
         sum(summary["slots"][1:]) == M,
         int(freq.sum()) == S and int(freq @ np.arange(len(freq))) == M,
         observations + native + invalid == nframes * joints * M,
-        sum(summary["trajectories"]) == joints * M and int(tracks.sum()) == observations,
+        sum(summary["trajectories"]) == joints * M
+        and int(tracks.sum()) == observations,
         sum(summary["pairs"][:2]) == (nframes - 1) * joints * M,
         sum(x[0] for x in groups) == M
         and all(0 <= t <= h <= (nframes - 4) * joints * m for m, h, t in groups),
@@ -229,6 +232,63 @@ def ball_summary(rows):
     )
 
 
+def routing_checks(result, split, rows):
+    """按来源去重，只有登记片段本身出错才计为失败片段。"""
+    issues = result["issues"][split]
+    status = result["status"][split]
+    extras = result["unassigned"]
+    source_ids: dict[str, set] = {}
+    failed: dict[str, set] = {}
+    for role in ("human", "ball", "labels"):
+        affected = {
+            name
+            for key in (role, role + "_registry")
+            for values in issues.get(key, {}).values()
+            for name in values
+        }
+        if role == "labels":
+            videos = set(map(str, issues.get("label_sources", [])))
+            videos.update(str(v) for v, _ in issues.get("label_rows", []))
+            videos.update(name.split("-")[0] for name in affected)
+            source_ids[role] = videos
+            failed[role] = {
+                r["sample"]
+                for r in rows
+                if r["sample"] in affected
+                or str(r["video"]) in set(map(str, issues.get("label_sources", [])))
+            }
+        else:
+            failed[role] = {
+                r["sample"]
+                for r in rows
+                if not r["ready"][role] or r["sample"] in affected
+            }
+            source_ids[role] = affected | {
+                r["sample"] for r in rows if r["sources"][role]["status"] != "read"
+            }
+        source_ids[role].update(extras.get(role, []))
+        if role in extras:
+            status.update({role: False, "paired": False})
+    failed["paired"] = set.union(*failed.values())
+    source_ids["paired"] = {
+        (role, k) for role, items in source_ids.items() for k in items
+    }
+    checks = {
+        role: dict(
+            state="passed" if status[role] else "incomplete",
+            failed_clips=len(failed[role]),
+            failed_sources=len(source_ids[role]),
+        )
+        for role in failed
+    }
+    checks["unassigned"] = dict(
+        state="incomplete" if extras else "passed",
+        failed_sources=sum(map(len, extras.values())),
+        failed_clips=0,
+    )
+    return checks
+
+
 def summarize(source, result, shared, artifacts):
     folder = shared / "details"
     folder.mkdir(parents=True, exist_ok=True)
@@ -238,10 +298,6 @@ def summarize(source, result, shared, artifacts):
     table = result["table21"] = {
         k: {"state": "not_run"} for k in ("train", "validation", "test")
     }
-    for role in ("human", "ball"):
-        if role in result["unassigned"]:
-            for status in result["status"].values():
-                status.update({role: False, "paired": False})
     for split, status in result["status"].items():
         rows = [r for r in result["records"] if r["split"] == split]
         details = {}
@@ -258,6 +314,8 @@ def summarize(source, result, shared, artifacts):
                     status.update(human=False, paired=False)
                     result["ok"] = False
 
+        checks = routing_checks(result, split, rows)
+
         def group(batch):
             return dict(
                 human=human_summary(batch, details) if status["human"] else None,
@@ -266,13 +324,7 @@ def summarize(source, result, shared, artifacts):
 
         summary = table[split] = group(rows)
         summary["state"] = "passed" if status["paired"] else "incomplete"
-        summary["checks"] = {
-            role: dict(
-                state="passed" if status[role] else "incomplete",
-                failed_clips=sum(not r["ready"][role] for r in rows),
-            )
-            for role in ("human", "ball")
-        }
+        summary["checks"] = checks
         summary["videos"] = {
             str(v): group([r for r in rows if r["video"] == v])
             for v in sorted({r["video"] for r in rows})
