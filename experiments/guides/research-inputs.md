@@ -181,9 +181,13 @@ uv run --locked atsr-inputs --experiment "$cfg" --reuse "$gen"
 
 [Volleyball 登记文件](../../config/volleyball/b2-verify.json)绑定已复核的训练与决定版本、历史实现摘要及验证回执摘要。读取器校验登记文件，[冻结核对入口](../../utils/experiment/inputs/b2.py)逐级检查验证、决定和训练回执、配置、源明细及固定阈值统计。训练原件保留生成时的状态，后续决定另存。选档只取决定中的全量估计，并与原始计数复算结果逐项核对。每个候选位置按所属关节取相对抽样权重，互斥与筛选会影响实选比例。
 
+核验 B2 时，[Volleyball 读取器](../../utils/readers/volleyball_b2.py)按源视频检查划分是否互斥，并分别核对训练、验证两个人体名册、登记的文件清单和实际人体文件。多出、缺少或重复的片段都将阻止加权输入使用该版本。球轨迹和活动标签不参与估权，生成输入时仍按本次请求独立核对适用的源数据。
+
 保留回执原始字节、原件和被引用的配置路径。若冻结来源失效，先恢复同版可信原件。更换来源须重新核对依赖并另行登记。不得把舍入表、备选档、合成权重或旧版缓存当作替代。单独请求 C13 或独立缺失不核验 B2。即使从混合回执单取 C13，也只核对均匀组适用的依赖。
 
 ## 独立回放、复用和固定种子重生成
+
+独立回放和复用先核对生成登记保存的回执摘要，再核对封存内容及本次请求。即使重新计算文件名和摘要，修改条件的回执也不能替代原件。迁移时保留回执字节和登记关系。
 
 使用同一份 YAML 和首次生成回执。`--replay` 和 `--reuse` 可核验合成 Verify 及已登记原包的独立缺失、C0、C13、C14 专项及持有同版验证回执的加权输入。原包须省略 `observations`、`fixture`、`fixture_weights`。`--regenerate` 与下节 `--recover` 只用于合成 Verify。以下以合成配对输入为例。
 
@@ -297,6 +301,8 @@ uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
 - `upstream` 保留上游回执与独立验收基准。先核对来源、划分、生成登记、实现及协议，再逐点重建、复核可观测和评价数组。等待偏移的占位不计为成品。按划分、视频、标注帧、条件和轮次核实名册，重复成员不能抵销缺件。C4 与 C13 同时请求时核对每个片段每轮的配对。
 - `actual.experiments` 中的 `members` 为实测输入身份。`reused` 按本次请求顺序计算此前已出现的成员，`2.3A2` 的 `reused_from_1.3A` 固定计算从 1.3A 复用的交集。`batch.path` 指向共享目录 `Verify/batches/<id>.json`。`revalidated` 表示本次是否复核已有登记。
 - 汇总的 `originals`、`inputs`、`audit`、`bindings` 提供表 30 与附录表 C1 的输入侧依据。按片段核对槽位和中心数，按清单核对零新增、计划、实选、上下界、短缺和重试。测试集图 16 使用 `distribution`，每组每轮每片段只计一次，取实选点总数作分母。17 类分别报告计数、比例与三轮平均。加权组报告三轮 TVD、均值和样本标准差。均匀组的 1/17 只作参照。无实选点时保留原因，不以零填比例。
+- 原包加权请求通过 B2 核验时，`gates.real_b2` 和 `gates.real_validation` 分别为 `frozen` 和 `checked`。缺少指定回执、尚未核实和核验失败分别记为 `not_provided`、`not_verified`、`verification_failed`。独立缺失与 C13 为 `not_applicable`。规划回执可核对决定、冻结和固定阈值复核三项依赖，生成和逐点验收仍须查实测回执。
+
 - `evidence.cases` 中 `verified` 只覆盖 `check` 所述本次核验，`indexed` 表示只查到历史依据，`not_run` 表示未执行。`gates.verify_gaps` 是本次工程核验缺口。`real_raw` 与 `real_special` 分别记录本次原包和专项核对。`formal_gaps`、`formal_allowed=false` 单列正式限制。真实加权请求检查 `gates.real_b2` 和 `b2` 的来源摘要。通过冻结核对或通过计划均不代表已生成输入。仅当已登记测试原包的 C4 与 C13 各有三轮完整名册、逐片段配对和两组分布均通过时，才使用 `checks.complete_figure16=true` 的已验收批次出图。合成回归、工程种子和数值精度提案均不授权 Formal。
 - 失败时查 `first_difference` 和 `scan` 中的 `checked`、`blocked`、`not_checked`。后续可读记录仍会扫描，整批不能靠通过的子集登记。仅批次汇总丢失或损坏时，保留原始失败回执，用相同配置和请求执行下列命令。完整复核上游后，只有重建结果与独立 `.ref` 一致才恢复。已有坏文件另存，位置见 `recovery.backup`。指针、基准或上游不可信时仍然拦截。
 

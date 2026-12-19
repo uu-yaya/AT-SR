@@ -37,6 +37,23 @@ class InputBatches(ReplayFixture):
         self.assertEqual(report["ok"], not blocked, report.get("failure"))
         return report
 
+    def test_relabeled_generation_is_rejected_before_the_arrays_are_replayed(self):
+        import yaml
+        from utils.experiment.inputs.build import fingerprint
+
+        self.as_test((100,))
+        self.start("C5")
+        receipt = read(self.ref)
+        spec = receipt["experiment"]
+        spec["p0"]["conditions"] = ["C4"]
+        self.cfg.write_text(yaml.safe_dump(spec))
+        receipt["config_sha256"] = sha(self.cfg)
+        self.ref = self.base / (fingerprint(receipt) + ".json")
+        save(self.ref, receipt)
+        for operation in ("--replay", "--reuse"):
+            with self.subTest(operation=operation):
+                self.rejected("registered generation", operation)
+
     def test_plan_has_separate_cumulative_rosters_and_no_results(self):
         self.options["splits"] = ["test"]
         roster = read(self.base / "sources.json")
@@ -285,11 +302,11 @@ class InputBatches(ReplayFixture):
             self.cfg.write_text(yaml.safe_dump(cfg))
             self.batch(["C1"], self.ref, blocked=True)
 
-    def test_real_b2_stays_pending_for_weighted_only(self):
+    def test_synthetic_weighted_does_not_verify_real_b2(self):
         self.as_test((100,))
         self.start("C4", "C13")
         for names, state in [
-            (["C4", "C13"], "待研究决策"),
+            (["C4", "C13"], "not_verified"),
             (["C13"], "not_applicable"),
         ]:
             r = self.batch(names, self.ref)
@@ -508,7 +525,7 @@ class InputBatches(ReplayFixture):
         self.assertEqual(r["request"], read(self.base / "request.json"))
         self.assertEqual(r["config_sha256"], sha(self.cfg))
         self.assertEqual(r["request_sha256"], sha(self.base / "request.json"))
-        self.assertEqual(r["gates"]["real_b2"], "待研究决策")
+        self.assertEqual(r["gates"]["real_b2"], "not_provided")
         self.assertIn("B2-decision", r["gates"]["formal_gaps"])
         self.assertFalse(r["gates"]["formal_allowed"])
         self.assertEqual(r["gates"]["real_raw"], "not_run")

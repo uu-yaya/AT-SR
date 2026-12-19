@@ -104,3 +104,13 @@ def b2_registration(name):
             "ff5ad244d65e3f21990a65d3be9032976ca3eeca4590500e887f97f7e683c0f2",
         )
     raise ValueError(f"No reviewed B2 registration for {name}")
+
+
+def check_b2_inventory(name, source, split):
+    """单独核对适用的人体名册，返回本次核验实现指纹。"""
+    if name == "volleyball_hrnet":
+        from .volleyball_b2 import check_inventory
+    else:
+        check_inventory = reader_type(name).check_b2_inventory
+    check_inventory(source, split)
+    return hashlib.sha256(Path(inspect.getfile(check_inventory)).read_bytes()).hexdigest()

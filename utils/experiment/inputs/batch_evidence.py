@@ -146,8 +146,8 @@ def gates(plan, special=False):
         formal_allowed=False,
         formal_records=None,
         formal_mode="disabled",
-        real_b2="待研究决策" if weighted else "not_applicable",
-        real_validation="待研究决策" if weighted else "not_applicable",
+        real_b2="not_verified" if weighted else "not_applicable",
+        real_validation="not_verified" if weighted else "not_applicable",
         real_raw="not_run",
         formal_regressions="not_run",
         formal_replay="not_run",
@@ -239,12 +239,6 @@ def record_checks(report, body):
             "reconstruction and array comparison for requested combinations",
         )
     if report["scope"] == "registered-Verify":
-        if "b2" in report:
-            for k in ("B2-decision", "B2-freeze", "B2-validation"):
-                checked(
-                    k,
-                    "registered B2 decision, frozen estimate and fixed threshold validation",
-                )
         report["gates"]["real_raw"] = "verified"
         checked(
             "raw-routes",

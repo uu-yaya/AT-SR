@@ -10,6 +10,7 @@ from utils.io import need, sha
 from utils.readers.anatomy import joint_names
 from utils.readers.registry import (
     b2_registration,
+    check_b2_inventory,
     partition_validator,
     training_validator,
 )
@@ -59,6 +60,7 @@ def checked_choice(evidence, selected, names):
 
 
 def check_sources(source, dataset, receipt, body, split, adapter):
+    inventory = check_b2_inventory(adapter, source, split)
     options = receipt["experiment"]["p0"]
     table = Path(options["table21_receipt"])
     compare(f"{split} table 21", sha(table), receipt["dependencies"]["table21_receipt"])
@@ -71,7 +73,7 @@ def check_sources(source, dataset, receipt, body, split, adapter):
     compare(f"{split} videos", sorted(data), body["videos"])
     compare(f"{split} clips", len(records), body["clips"])
     compare(f"{split} centers", sum(r["count"] for r in records), expected)
-    return data
+    return data, inventory
 
 
 def verified(source, dataset, validation_ref):
@@ -155,8 +157,11 @@ def verified(source, dataset, validation_ref):
     detail = (root / tail["detail"]).resolve()
     need(detail.is_relative_to(root), "Figure 14 path outside registration")
     compare("figure 14", sha(detail), tail["sha256"])
-    check_sources(source, dataset, er, e["training"], "train", adapter)
-    validation = check_sources(source, dataset, vr, v, "validation", adapter)
+    _, inventory = check_sources(source, dataset, er, e["training"], "train", adapter)
+    validation, checked_inventory = check_sources(
+        source, dataset, vr, v, "validation", adapter
+    )
+    compare("B2 inventory implementation", inventory, checked_inventory)
     for key in ("threshold", "joints", "weights_id"):
         compare(key, v[key], choice[key])
     compare(
@@ -166,6 +171,7 @@ def verified(source, dataset, validation_ref):
     )
     proof = dict(
         registration=token,
+        inventory_sha256=inventory,
         validation_receipt=lock["validation_receipt_sha256"],
         validation=vr["sha256"],
         decision=fr["dependencies"]["decision"],

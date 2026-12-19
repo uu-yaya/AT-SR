@@ -111,3 +111,41 @@ class RegisteredWeights(unittest.TestCase):
             self.assertEqual(
                 report["evidence"]["cases"]["T24"]["state"] == "verified", expected
             )
+
+    def test_human_inventory_is_scoped_and_independent_of_ball_and_labels(self):
+        from types import SimpleNamespace
+        from utils.readers.registry import check_b2_inventory
+
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            roster = {"train": ["0-100"], "validation": ["2-100"], "test": ["4-200"]}
+            hashes = {"joints/0/100.pickle": "h", "joints/2/100.pickle": "v"}
+            src = SimpleNamespace(
+                root=root, registry=dict(roster=roster, hashes=hashes)
+            )
+            for file in hashes:
+                (root / file).parent.mkdir(parents=True)
+                (root / file).touch()
+
+            def check(split):
+                check_b2_inventory("volleyball_hrnet", src, split)
+
+            check("train")
+            check("validation")
+            extra = root / "joints/0/200.pickle"
+            extra.touch()
+            with self.assertRaisesRegex(ValueError, "0-200"):
+                check("train")
+            check("validation")
+            extra.unlink()
+            roster["test"].append("2-300")
+            with self.assertRaisesRegex(ValueError, "overlap"):
+                check("validation")
+            roster["test"].pop()
+            (root / "joints/2/100.pickle").unlink()
+            with self.assertRaisesRegex(ValueError, "2-100"):
+                check("validation")
+            check("train")
+            hashes["joints/0/200.pickle"] = "extra"
+            with self.assertRaisesRegex(ValueError, "0-200"):
+                check("train")

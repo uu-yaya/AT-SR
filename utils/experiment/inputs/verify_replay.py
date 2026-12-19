@@ -112,18 +112,24 @@ def load_reference(
     original = receipt["acceptance"]
     folder = artifacts / "Verify/accepted"
     link = acceptance.local_reference(folder, original)
-    if batch_conditions is not None:
-        from uuid import UUID
+    # 独立回放、复用、恢复与批次都只认首次核验后的原始生成登记。
+    from uuid import UUID
 
-        run_id = UUID(hex=receipt["run_id"]).hex
-        proof = artifacts / "Verify" / "generations" / (run_id + ".json")
-        compare("generation path", proof.resolve() == proof, True)
-        compare(
-            "registered generation",
-            read(proof),
-            dict(receipt=ref.stem, binding=link["binding"]),
-        )
+    run_id = UUID(hex=receipt["run_id"]).hex
+    proof = artifacts / "Verify" / "generations" / (run_id + ".json")
+    compare("generation path", proof.resolve() == proof, True)
+    compare(
+        "registered generation",
+        read(proof),
+        dict(receipt=ref.stem, binding=link["binding"]),
+    )
     baseline = acceptance.read_seal(link, scope=domain)
+    declared = receipt["experiment"]["p0"].get("conditions", ["C14"])
+    compare(
+        "sealed conditions",
+        sorted({row["condition"] for row in baseline["inputs"]}),
+        sorted(declared),
+    )
     compare(
         "consumers",
         acceptance.consumers(folder).get(link["binding"]),

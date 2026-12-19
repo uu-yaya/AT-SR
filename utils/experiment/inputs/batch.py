@@ -132,6 +132,12 @@ def configuration(config, spec, request, report):
         # 原包加权请求在读取名册前拦截，只记录适用门槛，不填实得片段数。
         requested = scope(split, request["experiments"], 0, matrix)
         report["gates"] = gates(requested, "special" in request)
+        if report["gates"]["real_b2"] != "not_applicable" and not opts.get(
+            "validation_receipt"
+        ):
+            report["gates"].update(
+                real_b2="not_provided", real_validation="not_provided"
+            )
         independent(requested["conditions"], opts)
     source = (
         RegisteredObservations(config.parent, opts, cfg)
@@ -155,6 +161,9 @@ def configuration(config, spec, request, report):
         from . import b2
 
         if b2.weighted(plan["conditions"]):
+            report["gates"].update(
+                real_b2="verification_failed", real_validation="verification_failed"
+            )
             _, report["b2"], _ = b2.verified(
                 source,
                 config.parent / spec["dataset"],
@@ -286,6 +295,13 @@ def execute(config: Path, path: Path, preview: bool, restore=False, *, command=N
             report["evidence"] = catalog(
                 path.parent / request["evidence"] if "evidence" in request else None
             )
+            if "b2" in report:
+                for key in ("B2-decision", "B2-freeze", "B2-validation"):
+                    report["evidence"]["cases"][key].update(
+                        state="verified",
+                        scope=report["scope"],
+                        check="B2 dependency only: decision, training estimate and fixed validation",
+                    )
             if preview:
                 report.update(ok=True, state="planned")
             else:

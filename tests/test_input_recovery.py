@@ -142,7 +142,14 @@ class Recovery(ReplayFixture):
         result = self.recover(approval=sha(weights))
         new_ref = Path(result["new_generation"])
         updated = read(new_ref)
-        inputs = read(updated["artifact"])["inputs"]
+        generation = read(updated["artifact"])
+        inputs = generation["inputs"]
+        weighted = [s for s in generation["selections"] if s["group"] == "weighted"]
+        self.assertEqual(len(weighted), 3)
+        for selection in weighted:
+            self.assertEqual(selection["weights"][-1], 0)
+            self.assertGreater(selection["excluded_zero"], 0)
+            self.assertTrue(all(j != 16 for _, j, _ in selection["points"]))
         self.assertEqual(
             {r["input_id"] for r in inputs if r["condition"] == "C13"}, original
         )
