@@ -77,3 +77,12 @@ def sample_seed(reader, sample, seed):
         return [seed, *reader.seed_words(sample)]
     key = hashlib.sha256(sample.encode("utf-8")).digest()
     return [seed, *np.frombuffer(key, dtype="<u4").tolist()]
+
+
+def training_validator(name):
+    """数据集负责解释原始样本名、来源视频与真实帧窗。"""
+    if name == "volleyball_hrnet":
+        from .volleyball_training import validate_training_record
+
+        return validate_training_record
+    return reader_type(name).validate_training_record

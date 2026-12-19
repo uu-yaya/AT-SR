@@ -1,6 +1,7 @@
 """从登记的表 21 训练人体分路生成可复核、未冻结的选档证据。"""
 
 from collections import defaultdict
+from inspect import getfile
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -8,6 +9,7 @@ import numpy as np
 
 from utils.io import read, sha
 from utils.readers import anatomy
+from utils.readers.registry import training_validator
 from . import population, table21, weight_evidence
 from .build import fingerprint
 
@@ -54,10 +56,11 @@ def training_records(source, receipt_path, dataset):
     return path.parents[2], rows, train["human"]["estimate"]
 
 
-def collect(source, directory, rows):
+def collect(source, directory, rows, validate):
     by_video = defaultdict(list)
     records = []
     for r in rows:
+        validate(r)
         sample, pose = r["sample"], r["sources"]["human"]
         if (
             not (source.root / pose["path"]).resolve().is_relative_to(source.root)
@@ -128,7 +131,8 @@ def store_tail(folder, artifacts, tail):
 
 def prepare_evidence(source, receipt_path, dataset, shared, artifacts):
     directory, rows, expected = training_records(source, receipt_path, dataset)
-    data, records, names = collect(source, directory, rows)
+    validate = training_validator(source.exp.cfg["adapter"])
+    data, records, names = collect(source, directory, rows, validate)
     result, tail = weight_evidence.analyze(data)
     if any(r["n"] != expected for r in result["levels"]):
         raise ValueError("Training center count differs from table 21")
@@ -144,7 +148,12 @@ def prepare_evidence(source, receipt_path, dataset, shared, artifacts):
             registry=source.registry_sha,
         ),
         generator={
-            p.name: sha(p) for p in (Path(__file__), Path(weight_evidence.__file__))
+            p.name: sha(p)
+            for p in (
+                Path(__file__),
+                Path(weight_evidence.__file__),
+                Path(getfile(validate)),
+            )
         },
         figure14=dict(
             **store_tail(shared / "tails", artifacts, tail), denominator=expected

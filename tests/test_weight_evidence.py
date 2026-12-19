@@ -137,3 +137,68 @@ class TrainingCLI(RawFixture):
         (self.root / "shared" / record["population"]["detail"]).write_bytes(b"bad")
         with self.assertRaises(SystemExit):
             self.run_stage("--weight-evidence", table21_receipt=ref)
+
+    def test_resigned_swapped_identities_and_windows_are_rejected(self):
+        from pathlib import Path
+        from utils.experiment.inputs.build import fingerprint
+
+        ref = self.source_report()
+        original = read(ref)
+        path = Path(original["artifact"])
+        for operation in ("swap", "frame"):
+            report = read(path)
+            a, b = report["records"]
+            if operation == "swap":
+                for field in ("sample", "video", "label_key"):
+                    a[field], b[field] = b[field], a[field]
+            else:
+                a["frames"].reverse()
+            changed = path.with_name(fingerprint(report) + ".json")
+            save(changed, report)
+            new_ref = self.root / (operation + ".json")
+            save(new_ref, dict(original, artifact=str(changed), sha256=sha(changed)))
+            with self.subTest(operation=operation), self.assertRaises(SystemExit):
+                self.run_stage("--weight-evidence", table21_receipt=str(new_ref))
+
+    def test_mixed_receipt_never_loads_other_split_details(self):
+        from shutil import copytree
+
+        for folder in self.raw.iterdir():
+            copytree(folder / "1", folder / "4")
+        self.sources["roster"]["test"] = ["4-100"]
+        self.cfg["p0"]["splits"] = ["train", "test"]
+        mixed = self.source_report()
+        self.cfg["p0"]["splits"] = ["train"]
+        train = self.run_stage("--table21")
+        test = next(
+            r for r in read(read(mixed)["artifact"])["records"] if r["split"] == "test"
+        )
+        (self.raw / test["sources"]["human"]["path"]).unlink()
+        # 同内容的明细可能跨片段共用，故仅切断测试片段的路径引用。
+        from utils.experiment.inputs.build import fingerprint
+        from pathlib import Path
+
+        ref = read(mixed)
+        path = Path(ref["artifact"])
+        report = read(path)
+        next(r for r in report["records"] if r["split"] == "test")["population"][
+            "detail"
+        ] = "absent.npz"
+        new = path.with_name(fingerprint(report) + ".json")
+        save(new, report)
+        save(self.root / "mixed.json", dict(ref, artifact=str(new), sha256=sha(new)))
+        a = read(self.run_stage("--weight-evidence", table21_receipt="mixed.json"))
+        b = read(self.run_stage("--weight-evidence", table21_receipt=train))
+        self.assertEqual(a["artifact"], b["artifact"])
+
+
+class ExactTies(unittest.TestCase):
+    def test_unequal_floating_paths_share_the_exact_maximum(self):
+        from utils.experiment.inputs.weight_evidence import analyze
+
+        data = np.zeros((31, 17, 2))
+        data[0, 1, 0] = data[0, 2, 0] = data[1, 0, 0] = data[2, 2, 0] = 1.0
+        result, _ = analyze(dict(enumerate(data)))
+        summary = result["levels"][0]["stability"]
+        self.assertEqual(summary["maximum"], 0.25)
+        self.assertEqual(summary["videos"], [0, 1])

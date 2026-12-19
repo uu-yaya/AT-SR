@@ -1,32 +1,36 @@
 """训练集偏离量的全局分位数、来源和逐视频留一分析。不得由统计量自动选档。"""
 
-from math import fsum
+from fractions import Fraction
 from statistics import median
 
 import numpy as np
 
-LEVELS = ("P99", "P99.5", "P99.8", "P99.9", "P99.95", "P99.99")
 BASIS_POINTS = (9900, 9950, 9980, 9990, 9995, 9999)
+LEVELS = tuple(f"P{bp / 100:g}" for bp in BASIS_POINTS)
 
 
 def rates(counts, exceed):
-    frequencies = [c / n if n else None for n, c in zip(counts, exceed, strict=True)]
+    frequencies = [
+        Fraction(c, n) if n else None for n, c in zip(counts, exceed, strict=True)
+    ]
     total = sum(exceed)
     missing = [j for j, n in enumerate(counts) if n == 0]
     reason = (
         "missing_denominator" if missing else "no_exceedance" if not total else None
     )
-    norm = fsum(f for f in frequencies if f is not None)
+    norm = sum(f for f in frequencies if f is not None)
     return dict(
         n=sum(counts),
         counts=counts,
         exceed=exceed,
         total=total,
         minimum=min(exceed),
-        frequencies=frequencies,
+        frequencies=[float(f) if f is not None else None for f in frequencies],
         missing_joints=missing,
         reason=reason,
-        weights=None if reason else [f / norm for f in frequencies if f is not None],
+        weights=None
+        if reason
+        else [float(f / norm) for f in frequencies if f is not None],
         composition=[c / total if total else None for c in exceed],
     )
 
@@ -98,6 +102,14 @@ def estimates(videos, *, sources=False):
     return result
 
 
+def exact_weights(row):
+    fractions = [
+        Fraction(c, n) for c, n in zip(row["exceed"], row["counts"], strict=True)
+    ]
+    total = sum(fractions)
+    return [f / total for f in fractions]
+
+
 def compare(full, omitted, video):
     a, b = full["weights"], omitted["weights"]
     if a is None or b is None:
@@ -108,7 +120,9 @@ def compare(full, omitted, video):
             delta=None,
             invalid=dict(full=full["reason"], omitted=omitted["reason"]),
         )
-    delta = [y - x for x, y in zip(a, b, strict=True)]
+    delta = [
+        y - x for x, y in zip(exact_weights(full), exact_weights(omitted), strict=True)
+    ]
     for j, (x, y) in enumerate(zip(a, b, strict=True)):
         if x > 0 and y == 0:
             full["zeroed"].append(
@@ -124,8 +138,8 @@ def compare(full, omitted, video):
     return dict(
         excluded=video,
         **omitted,
-        tvd=fsum(map(abs, delta)) / 2,
-        delta=delta,
+        tvd=sum(map(abs, delta)) / 2,
+        delta=list(map(float, delta)),
         invalid=None,
     )
 
@@ -135,8 +149,8 @@ def stability(rows):
     maximum = max(values, default=None)
     return dict(
         valid=len(values),
-        median=median(values) if values else None,
-        maximum=maximum,
+        median=float(median(values)) if values else None,
+        maximum=float(maximum) if maximum is not None else None,
         videos=[
             r["excluded"] for r in rows if maximum is not None and r["tvd"] == maximum
         ],
@@ -205,6 +219,10 @@ def analyze(data):
                 videos=stats["videos"],
             )
         )
+    for r in loo:
+        if r["tvd"] is not None:
+            r["tvd_ratio"] = [r["tvd"].numerator, r["tvd"].denominator]
+            r["tvd"] = float(r["tvd"])
     return dict(
         state="awaiting_confirmation", levels=full, leave_one_out=loo, table24=table
     ), tail_data(videos)
