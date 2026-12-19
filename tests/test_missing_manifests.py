@@ -15,7 +15,7 @@ from utils.io import read, save, sha
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class MissingManifests(unittest.TestCase):
+class MaskFixture(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -55,7 +55,7 @@ class MissingManifests(unittest.TestCase):
             entries.append(dict(video=1, anchor=a, file=path.name, sha256=sha(path)))
         save(self.base / "sources.json", dict(version="toy-v1", roster=dict(validation=entries)))
 
-    def prepare(self, *conditions, tag="trial", **options):
+    def prepare(self, *conditions, tag="trial", stage="--missing-manifests", failed=False, **options):
         config = self.base / (tag + ".yaml")
         config.write_text(
             yaml.safe_dump(
@@ -68,11 +68,19 @@ class MissingManifests(unittest.TestCase):
             )
         )
         with redirect_stdout(StringIO()) as out:
-            main(["--experiment", str(config), "--missing-manifests"])
+            args = ["--experiment", str(config), stage]
+            if failed:
+                with self.assertRaises(SystemExit) as exc:
+                    main(args)
+                self.assertEqual(exc.exception.code,2)
+            else:
+                main(args)
         ref = read(out.getvalue().strip())
         self.assertEqual(ref["sha256"], sha(ref["artifact"]))
         return read(ref["artifact"])
 
+
+class MissingManifests(MaskFixture):
     def test_c0_once_rand_three_rounds_with_independent_point_oracle(self):
         result = self.prepare("C0", "C1")
         self.assertFalse(result["formal"])

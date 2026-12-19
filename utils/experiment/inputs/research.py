@@ -19,7 +19,7 @@ def prepare_research(config: Path, stage: str):
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"]
     allowed = {"mode", "splits", "artifacts", "fixture"}
-    if stage == "missing":
+    if stage in ("missing", "c14"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
     unknown = (set(options) - allowed) | (set(spec) - {"schema", "project_root", "dataset", "p0", "name"})
     if unknown:
@@ -36,7 +36,7 @@ def prepare_research(config: Path, stage: str):
     artifacts = (root / options.get("artifacts", "artifacts")).resolve()
     shared = artifacts / mode / stage
     generation: dict = {}
-    if stage == "missing":
+    if stage in ("missing", "c14"):
         from .manifests import prepare_missing
         from utils.readers.observations import RegisteredObservations
 
@@ -47,7 +47,13 @@ def prepare_research(config: Path, stage: str):
             if "observations" in options
             else factory(cfg, root, directory, options)
         )
-        result, generation = prepare_missing(source, options, directory, artifacts)
+        if stage == "c14":
+            from .whole_window import prepare_c14
+
+            result, generation = prepare_c14(source, options, directory, artifacts, factory.check_window)
+            result["feature_dependencies"] = factory.feature_versions()
+        else:
+            result, generation = prepare_missing(source, options, directory, artifacts)
     else:
         source = factory(cfg, root, directory, options)
         result = source.scan()

@@ -126,7 +126,7 @@ def publish(root, mode, clip, mask):
     )
 
 
-def registered_mask(root, clip, key, seed, operation, generation):
+def registered_mask(root, clip, key, seed, operation, generation, sampler=manifest):
     """抽样与断点复取分开。已登记内容不能由待核验清单重新定标。"""
     index = root / "bindings"
     records = root / "manifests"
@@ -156,7 +156,7 @@ def registered_mask(root, clip, key, seed, operation, generation):
                 mask[t, m, j] = True
             generation["reused"] += 1
         else:
-            item, mask = manifest(clip, key, seed)
+            item, mask = sampler(clip, key, seed)
             generation["generated"] += 1
             path = records / (item["miss_id"] + ".json")
             if existing is not None and existing["miss_id"] != item["miss_id"]:
@@ -172,22 +172,12 @@ def registered_mask(root, clip, key, seed, operation, generation):
     return item, mask
 
 
-def prepare_missing(source, options, directory, artifacts):
+def mask_context(source,options,directory,artifacts,*,clean_only=False):
     operation = options.get("operation", "regenerate")
     if operation not in ("resume", "regenerate"):
         raise ValueError("Invalid missing manifest operation")
     generation = {"generated": 0, "reused": 0}
     store = artifacts / options["mode"] / "missing"
-    conditions = options["conditions"]
-    if (
-        not isinstance(conditions, list)
-        or not conditions
-        or len(set(conditions)) != len(conditions)
-        or set(conditions) - OFFSETS - MASKS.keys() - {"C0"}
-    ):
-        raise ValueError("Expected unique supported conditions")
-    requested = sorted(conditions, key=lambda c: int(c[1:]))
-    clean_only = requested == ["C0"]
     config = protocol(directory / options["protocol"], clean_only=clean_only)
     implementation = {
         f: sha(Path(__file__).with_name(f)) for f in ["manifests.py", "streams.py", "missing.py", "build.py"]
@@ -206,25 +196,45 @@ def prepare_missing(source, options, directory, artifacts):
                     raise ValueError("Protocol version already registered with different settings")
             else:
                 save(version, registration)
+    return operation, generation, store, config, implementation
+
+
+def original_id(source,split,video,clip):
+    return fingerprint(
+        dict(
+            data=source.version,
+            split=split,
+            video=video,
+            anchor=clip.anchor,
+            ball=content(clip.ball),
+            xy=content(clip.xy),
+            frames=content(clip.frames),
+            observed=content(clip.observed),
+            occupied=content(clip.occupied),
+            persons=content(clip.persons),
+        )
+    )
+
+
+def prepare_missing(source, options, directory, artifacts):
+    conditions = options["conditions"]
+    if (
+        not isinstance(conditions, list)
+        or not conditions
+        or len(set(conditions)) != len(conditions)
+        or set(conditions) - OFFSETS - MASKS.keys() - {"C0"}
+    ):
+        raise ValueError("Expected unique supported conditions")
+    requested = sorted(conditions, key=lambda c: int(c[1:]))
+    clean_only = requested == ["C0"]
+    operation,generation,store,config,implementation=mask_context(
+        source,options,directory,artifacts,clean_only=clean_only)
     inputs, manifests, originals = [], [], []
     coverage: dict[str, dict] = {}
     for split, video, clip in source.clips():
         if clip.observed.shape[::2] != (20, 17):
             raise ValueError("Expected COCO17, 20 frames")
-        source_id = fingerprint(
-            dict(
-                data=source.version,
-                split=split,
-                video=video,
-                anchor=clip.anchor,
-                ball=content(clip.ball),
-                xy=content(clip.xy),
-                frames=content(clip.frames),
-                observed=content(clip.observed),
-                occupied=content(clip.occupied),
-                persons=content(clip.persons),
-            )
-        )
+        source_id = original_id(source,split,video,clip)
         count = coverage.setdefault(split, dict(originals=0, observations=0, versions=0, input_records=0))
         count["originals"] += 1
         count["observations"] += int(clip.observed.sum())

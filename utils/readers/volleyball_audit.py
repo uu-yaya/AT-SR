@@ -234,6 +234,18 @@ class VolleyballSource:
             and clip.sources["ball"] == result["sources"]["ball"]["sha256"],
         )
 
+    @staticmethod
+    def feature_versions():
+        from .volleyball_features import feature_versions
+
+        return feature_versions()
+
+    @staticmethod
+    def check_window(xy, observed, occupied, ball):
+        from .volleyball_features import check_window
+
+        return check_window(xy, observed, occupied, ball)
+
     def human_record(self, record):
         """统计只依赖已核验人体，球文件失效时也可独立重读。"""
         sample = record["sample"]

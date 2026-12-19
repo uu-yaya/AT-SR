@@ -434,15 +434,15 @@ def main(argv=None):
     p.add_argument("--experiment", required=True, type=Path)
     add_options(p)
     checks = p.add_mutually_exclusive_group()
-    checks.add_argument("--missing-manifests", action="store_true", help="生成独立缺失清单与筛选掩码")
-    checks.add_argument("--audit-raw", action="store_true", help="核验研究划分与原始数据")
-    checks.add_argument("--table21", action="store_true", help="核验原始统计、训练估权中心与偏移计划")
+    checks.add_argument("--missing-manifests", dest="stage", action="store_const", const="missing", help="生成独立缺失清单与筛选掩码")
+    checks.add_argument("--audit-raw", dest="stage", action="store_const", const="raw", help="核验研究划分与原始数据")
+    checks.add_argument("--table21", dest="stage", action="store_const", const="table21", help="核验原始统计、训练估权中心与偏移计划")
+    checks.add_argument("--check-c14", dest="stage", action="store_const", const="c14", help="验证集整窗缺失专项")
     args = p.parse_args(argv)
-    if args.audit_raw or args.missing_manifests or args.table21:
+    if args.stage:
         from .research import prepare_research
         try:
-            stage = "raw" if args.audit_raw else "table21" if args.table21 else "missing"
-            prepare_research(args.experiment, stage)
+            prepare_research(args.experiment, args.stage)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             p.error(str(exc))
         return
