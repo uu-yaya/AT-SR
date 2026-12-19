@@ -58,7 +58,7 @@ uv run --locked atsr-inputs --experiment experiments/my-check/missing.yaml --mis
 
 ## 从原始明细复算表 21
 
-用原始核验配置独立执行以下命令。人体和球分别报告状态。球文件失效会阻断球统计和配对，独立通过的人体仍可统计。失败批次退出 2，查看回执里的 `checks`、`issues` 与逐片段 `errors`。未执行的划分标为 `not_run`，分母为零时比例为 null，展示为“—”。
+用原始核验配置独立执行以下命令。人体和球分别报告状态。球文件失效会阻断球统计和配对，独立通过的人体仍可统计。失败批次退出 2，打开回执中 `artifact` 指向的共享 JSON，检查 `table21[划分].checks`、`table21[划分].videos[视频号].checks`、`issues` 和 `records[].errors`。来源问题数和受阻片段数分列。未归属项只在划分层标出，其他视频的独立统计保留。未执行的划分标为 `not_run`，分母为零时比例为 null，展示为“—”。
 
 ```bash
 uv run --locked atsr-inputs --experiment experiments/my-check/experiment.yaml --table21

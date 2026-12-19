@@ -156,3 +156,27 @@ class Table21(test_raw_audit.RawFixture):
         self.assertEqual(row["checks"]["paired"]["failed_clips"], 1)
         self.assertIsNotNone(row["human"])
         self.assertIsNotNone(row["ball"])
+
+    def test_only_damaged_video_loses_its_ball_summary(self):
+        self.sources["roster"]["train"].append("7-100")
+        for folder, filename in (
+            ("joints", "100.pickle"),
+            ("videos", "annotations.txt"),
+        ):
+            target = self.raw / folder / "7" / filename
+            target.parent.mkdir()
+            target.write_bytes((self.raw / folder / "1" / filename).read_bytes())
+        data = self.report(failed=True)
+        train = data["table21"]["train"]
+        self.assertIsNone(train["ball"])
+        self.assertEqual(train["videos"]["1"]["ball"]["positions"], 20)
+        self.assertEqual(train["videos"]["1"]["state"], "passed")
+        self.assertEqual(train["videos"]["7"]["checks"]["ball"]["failed_clips"], 1)
+        self.assertEqual(train["videos"]["7"]["human"]["S"], 1)
+        self.assertIn("anatomy.py", data["statistics_code"])
+
+    def test_recount_cannot_infer_window_from_truncated_ball(self):
+        from utils.experiment.inputs.table21 import ball_summary
+
+        with self.assertRaises(ValueError):
+            ball_summary([dict(ball=[[1, 2]] * 19, missing_ball=[])])

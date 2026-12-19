@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 from utils.io import sha
+from utils.readers import anatomy
 from . import population
 from .population import detail_arrays, offset_plan
 
@@ -218,13 +219,14 @@ def ball_summary(rows):
     available = np.array([len(r["ball"]) - len(r["missing_ball"]) for r in rows])
     total = sum(len(r["ball"]) for r in rows)
     missing = total - int(available.sum())
-    if total != len(rows) * len(rows[0]["ball"]) or any(
-        np.flatnonzero(~np.any(r["ball"], axis=1)).tolist() != r["missing_ball"]
+    if total != len(rows) * 20 or any(
+        np.shape(r["ball"]) != (20, 2)
+        or np.flatnonzero(~np.any(r["ball"], axis=1)).tolist() != r["missing_ball"]
         for r in rows
     ):
         raise ValueError("Inconsistent ball coverage")
     return dict(
-        clips=counts(available, len(rows[0]["ball"])),
+        clips=counts(available, 20),
         positions=total,
         observed=int(available.sum()),
         missing=missing,
@@ -232,11 +234,14 @@ def ball_summary(rows):
     )
 
 
-def routing_checks(result, split, rows):
+def routing_checks(result, split, rows, *, by_video=False):
     """按来源去重，只有登记片段本身出错才计为失败片段。"""
     issues = result["issues"][split]
     status = result["status"][split]
-    extras = result["unassigned"]
+    extras = {} if by_video else result["unassigned"]
+    local_videos = {str(r["video"]) for r in rows}
+    if by_video:
+        status = dict.fromkeys(status, True)
     source_ids: dict[str, set] = {}
     failed: dict[str, set] = {}
     for role in ("human", "ball", "labels"):
@@ -245,12 +250,13 @@ def routing_checks(result, split, rows):
             for key in (role, role + "_registry")
             for values in issues.get(key, {}).values()
             for name in values
+            if not by_video or name.split("-")[0] in local_videos
         }
         if role == "labels":
             videos = set(map(str, issues.get("label_sources", [])))
             videos.update(str(v) for v, _ in issues.get("label_rows", []))
             videos.update(name.split("-")[0] for name in affected)
-            source_ids[role] = videos
+            source_ids[role] = videos & local_videos if by_video else videos
             failed[role] = {
                 r["sample"]
                 for r in rows
@@ -267,7 +273,7 @@ def routing_checks(result, split, rows):
                 r["sample"] for r in rows if r["sources"][role]["status"] != "read"
             }
         source_ids[role].update(extras.get(role, []))
-        if role in extras:
+        if source_ids[role] or failed[role]:
             status.update({role: False, "paired": False})
     failed["paired"] = set.union(*failed.values())
     source_ids["paired"] = {
@@ -293,7 +299,8 @@ def summarize(source, result, shared, artifacts):
     folder = shared / "details"
     folder.mkdir(parents=True, exist_ok=True)
     result["statistics_code"] = {
-        p.name: sha(p) for p in (Path(__file__), Path(population.__file__))
+        p.name: sha(p)
+        for p in (Path(__file__), Path(population.__file__), Path(anatomy.__file__))
     }
     table = result["table21"] = {
         k: {"state": "not_run"} for k in ("train", "validation", "test")
@@ -314,18 +321,21 @@ def summarize(source, result, shared, artifacts):
                     status.update(human=False, paired=False)
                     result["ok"] = False
 
-        checks = routing_checks(result, split, rows)
-
-        def group(batch):
+        def group(batch, *, by_video=False):
+            checks = routing_checks(result, split, batch, by_video=by_video)
             return dict(
-                human=human_summary(batch, details) if status["human"] else None,
-                ball=ball_summary(batch) if status["ball"] else None,
+                state=checks["paired"]["state"],
+                checks=checks,
+                human=human_summary(batch, details)
+                if checks["human"]["state"] == "passed"
+                else None,
+                ball=ball_summary(batch)
+                if checks["ball"]["state"] == "passed"
+                else None,
             )
 
         summary = table[split] = group(rows)
-        summary["state"] = "passed" if status["paired"] else "incomplete"
-        summary["checks"] = checks
         summary["videos"] = {
-            str(v): group([r for r in rows if r["video"] == v])
+            str(v): group([r for r in rows if r["video"] == v], by_video=True)
             for v in sorted({r["video"] for r in rows})
         }
