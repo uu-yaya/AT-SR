@@ -16,3 +16,24 @@ def validate_training_record(record):
         or record["sources"]["human"]["path"] != f"joints/{v}/{a}.pickle"
     ):
         raise ValueError(f"{sample}: training source identity or frame window mismatch")
+
+
+def verify_partition(source, split, videos, samples, names):
+    from .anatomy import COCO
+    from .volleyball_inventory import EXPECTED
+
+    count, size = EXPECTED[split]
+    if (
+        tuple(names) != COCO
+        or len(videos) != count
+        or (len(samples) != size and (not source.synthetic or split != "train"))
+    ):
+        raise ValueError(f"Incomplete {split} roster or inconsistent joint order")
+    others = {
+        int(s.split("-")[0])
+        for group, rows in source.registry["roster"].items()
+        if group != split
+        for s in rows
+    }
+    if set(videos).intersection(others):
+        raise ValueError(f"Repeated source video in {split}")

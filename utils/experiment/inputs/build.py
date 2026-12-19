@@ -438,6 +438,8 @@ def main(argv=None):
     checks.add_argument("--audit-raw", dest="stage", action="store_const", const="raw", help="核验研究划分与原始数据")
     checks.add_argument("--table21", dest="stage", action="store_const", const="table21", help="核验原始统计、训练估权中心与偏移计划")
     checks.add_argument("--weight-evidence", dest="stage", action="store_const", const="weights", help="仅训练人体的六档分位与逐视频留一证据")
+    checks.add_argument("--weight-decision", dest="stage", action="store_const", const="decision", help="核对训练证据与 B2 人工决定")
+    checks.add_argument("--weight-validation", dest="stage", action="store_const", const="validation", help="按已确认的数值阈值单独复核验证集")
     checks.add_argument("--offset-manifests", dest="stage", action="store_const", const="offsets", help="核验共同池、选点与短缺")
     checks.add_argument("--offset-inputs", dest="stage", action="store_const", const="paired", help="Verify 合成候选的七档方向和 C3–C13 配对输入")
     checks.add_argument("--check-c14", dest="stage", action="store_const", const="c14", help="验证集整窗缺失专项")

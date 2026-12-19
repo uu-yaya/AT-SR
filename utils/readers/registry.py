@@ -86,3 +86,11 @@ def training_validator(name):
 
         return validate_training_record
     return reader_type(name).validate_training_record
+
+
+def partition_validator(name):
+    if name == "volleyball_hrnet":
+        from .volleyball_training import verify_partition
+
+        return verify_partition
+    return reader_type(name).verify_partition

@@ -132,3 +132,28 @@ uv run --locked atsr-inputs --experiment experiments/my-check/paired.yaml --offs
 - `input_id` 同时绑定生成依据、可观测内容摘要 `observable_id` 和评价内容摘要 `truth_id`，不包含存储路径。修改关节类型会改变可观测内容及配对输入身份。
 - Verify 保留原生缺失位置的原始占位值，包括显式标为无效的非零坐标。仅将本条件新增缺失的位置写为零。实际观测以 `observed` 为准，送入模型前须按观测掩码将无效位置置零。
 - `observable` 仅含当前输入及可见观测信息。`evaluation_only` 单独存放原始参照、原始观测、人工缺失、人工偏移和方向。生成日志与核验回执仅供输入准备与复核，不能传给预测。恢复时使用 `operation: resume`，缺登记时补算，已有损坏记录保留并拒绝复用。详见[方向与输入验收](../../tests/test_offset_inputs.py)。
+
+## 从六档提示到 B2 人工决定
+
+`--weight-evidence` 同时提供六档 `feasibility`。各档仅从训练原始候选中保留正权重关节，按每条轨迹各连续段长度的一半向上取整后求和。上界小于原计划数记为 `impossible`，其余正计划记为 `not_ruled_out`，仍需在实际筛选后核验。零计划单列，权重无定义时不适用。来源、归零、无效留一等提示均保存在 `levels` 中。每档可确认的全量原值列在 `choices`，顺序与数据集的关节名称一致。所有提示均只供复核。
+
+三个入口分别使用实验目录中的独立 YAML，保留同一数据集、同一原包登记、共享产物根和 `Verify` 模式。各次回执的 `artifact` 指向独立存放的不可覆盖内容，`sha256` 为该内容的文件摘要。
+
+| 命令参数 | `p0.splits` | 在公共配置之外提供的 `p0` 字段 |
+| --- | --- | --- |
+| `--weight-evidence` | `[train]` | `table21_receipt` 指向训练表 21 回执 |
+| `--weight-decision` | `[train]` | 同一训练 `table21_receipt` 和 `weight_receipt`，后者指向上一行的回执。仅已有人工决定时才提供 `decision` 文件 |
+| `--weight-validation` | `[validation]` | 验证集的 `table21_receipt`、同一训练 `weight_receipt` 和已确认的 `freeze_receipt`，后者指向决定回执 |
+
+```bash
+uv run --locked atsr-inputs --experiment experiments/my-check/decision.yaml --weight-decision
+uv run --locked atsr-inputs --experiment experiments/my-check/validation.yaml --weight-validation
+```
+
+无决定文件时返回 `awaiting_confirmation`，六档全无定义则返回 `paused_undefined`。有定义的档位只有一项时仍需确认。人工决定使用 JSON，路径相对该实验配置。文件必须包含 `action`、与证据一致的布尔值 `synthetic`、训练证据产物的 `evidence_sha256`、确认人 `reviewer`、含时区的 ISO 8601 时间 `time` 和留一及提示的复核结论 `review`。
+
+- `pause` 另列受影响的视频编号数组 `videos` 和关节编号数组 `joints`。暂停及待确认均不生成可用的冻结值。
+- `confirm` 另填主要备选 `alternatives`、是否保留 P99.9 及理由 `priority`、极端程度和稳定性的取舍 `tradeoff`、局限 `limitations`。高于 P99.9 的档位还须说明 `research_value`。将研究者选定的那一项 `choices` 完整复制为 `choice`，保留阈值、关节名、计数、频率、权重及摘要的原始精度。不得使用留一估计或表格舍入值。
+- 决定入口按训练记录复算，缺项、版本变化或数值错序会阻断登记。验证复核只沿用已冻结的数值阈值。独立结果中的 `table25a` 分列总体超阈率、各关节超阈频率、超阈点构成及相对训练频率的百分点变化。无分母记为空。此操作不更改训练权重、PAD、ITRC 或 SCG 参数。
+
+见[人工决定验收样例](../../tests/test_weight_review.py)。合成决定仅用于工程验收。

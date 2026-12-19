@@ -10,11 +10,11 @@ import numpy as np
 from utils.io import read, sha
 from utils.readers import anatomy
 from utils.readers.registry import training_validator
-from . import population, table21, weight_evidence
+from . import feasibility, population, table21, weight_evidence
 from .build import fingerprint
 
 
-def training_records(source, receipt_path, dataset):
+def human_records(source, receipt_path, dataset, split):
     receipt = read(receipt_path)
     path = Path(receipt["artifact"])
     if sha(path) != receipt["sha256"]:
@@ -38,27 +38,27 @@ def training_records(source, receipt_path, dataset):
         }
     ):
         raise ValueError("Table 21 version or dataset mismatch")
-    train = body["table21"]["train"]
+    partition = body["table21"][split]
     if (
-        not body["status"]["train"]["human"]
-        or train["checks"]["human"]["state"] != "passed"
+        not body["status"][split]["human"]
+        or partition["checks"]["human"]["state"] != "passed"
     ):
-        raise ValueError("Training skeletons have not passed verification")
-    rows = [r for r in body["records"] if r["split"] == "train"]
+        raise ValueError(f"{split} skeletons have not passed verification")
+    rows = [r for r in body["records"] if r["split"] == split]
     samples = {r["sample"] for r in rows}
     if (
         not samples
         or len(rows) != len(samples)
-        or samples != set(source.registry["roster"]["train"])
-        or train["human"]["S"] != len(rows)
+        or samples != set(source.registry["roster"][split])
+        or partition["human"]["S"] != len(rows)
     ):
-        raise ValueError("Training membership or count differs")
-    return path.parents[2], rows, train["human"]["estimate"]
+        raise ValueError(f"{split} membership or count differs")
+    return path.parents[2], rows, partition["human"]["estimate"]
 
 
 def collect(source, directory, rows, validate):
     by_video = defaultdict(list)
-    records = []
+    records, candidates = [], []
     for r in rows:
         validate(r)
         sample, pose = r["sample"], r["sources"]["human"]
@@ -80,14 +80,19 @@ def collect(source, directory, rows, validate):
         expected = population.detail_arrays(xy, valid, names)
         table21.validate_members(r, expected, valid)
         with np.load(path, allow_pickle=False) as detail:
-            for key in ("observed", "scale", "H", "T", "estimate", "D"):
+            for key in ("observed", "scale", "H", "T", "estimate", "D", "E"):
                 actual = detail[key]
                 if actual.dtype != expected[key].dtype or not np.array_equal(
                     actual, expected[key]
                 ):
                     raise ValueError(f"{sample}: inconsistent {key}")
         selected = expected["estimate"]
-        if int(selected.sum()) != p["training_centers"]:
+        if r["split"] == "train":
+            plan = population.offset_plan(expected["H"], expected["E"])
+            if any(p[k] != v for k, v in plan.items()):
+                raise ValueError(f"{sample}: offset plan differs")
+            candidates.append((sample, video, expected["E"]))
+        if r["split"] == "train" and int(selected.sum()) != p["training_centers"]:
             raise ValueError(f"{sample}: inconsistent estimate denominator")
         t, m, j = np.nonzero(selected)
         by_video[video].append((j, expected["D"][t, m, j]))
@@ -106,7 +111,7 @@ def collect(source, directory, rows, validate):
         joints = np.concatenate([j for j, _ in clips])
         deviations = np.concatenate([d for _, d in clips])
         data[video] = [deviations[joints == j] for j in range(len(names))]
-    return data, records, names
+    return data, records, names, candidates
 
 
 def store_tail(folder, artifacts, tail):
@@ -129,15 +134,45 @@ def store_tail(folder, artifacts, tail):
     )
 
 
+def generator(validate):
+    return {
+        p.name: sha(p)
+        for p in (
+            Path(__file__),
+            Path(weight_evidence.__file__),
+            Path(feasibility.__file__),
+            Path(getfile(feasibility.segment_bounds)),
+            Path(getfile(validate)),
+            Path(population.__file__),
+            Path(anatomy.__file__),
+            Path(table21.__file__),
+        )
+    }
+
+
 def prepare_evidence(source, receipt_path, dataset, shared, artifacts):
-    directory, rows, expected = training_records(source, receipt_path, dataset)
+    directory, rows, expected = human_records(source, receipt_path, dataset, "train")
     validate = training_validator(source.exp.cfg["adapter"])
-    data, records, names = collect(source, directory, rows, validate)
+    data, records, names, candidates = collect(source, directory, rows, validate)
     result, tail = weight_evidence.analyze(data)
     if any(r["n"] != expected for r in result["levels"]):
         raise ValueError("Training center count differs from table 21")
     result.update(
         ok=True,
+        feasibility=feasibility.summarize(candidates, result["levels"]),
+        choices=[
+            feasibility.choice(row, names)
+            for row in result["levels"]
+            if row["weights"] is not None
+        ],
+        protocol=dict(
+            basis_points=list(weight_evidence.BASIS_POINTS),
+            rank="(n-1)p",
+            interpolation="linear",
+            comparison="D > threshold",
+            population="train",
+        ),
+        training_id=fingerprint(records),
         synthetic=source.synthetic,
         training=dict(
             videos=sorted(data),
@@ -147,14 +182,7 @@ def prepare_evidence(source, receipt_path, dataset, shared, artifacts):
             records=records,
             registry=source.registry_sha,
         ),
-        generator={
-            p.name: sha(p)
-            for p in (
-                Path(__file__),
-                Path(weight_evidence.__file__),
-                Path(getfile(validate)),
-            )
-        },
+        generator=generator(validate),
         figure14=dict(
             **store_tail(shared / "tails", artifacts, tail), denominator=expected
         ),

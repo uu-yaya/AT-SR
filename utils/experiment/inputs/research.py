@@ -27,6 +27,10 @@ def prepare_research(config: Path, stage: str):
         allowed.add("fixture_weights")
         if options["mode"] != "Verify" or not {"observations", "fixture"}.intersection(options):
             raise ValueError("Paired offsets require synthetic Verify observations")
+    if stage in ("decision","validation"):
+        allowed.update({"weight_receipt","table21_receipt","decision" if stage == "decision" else "freeze_receipt"})
+        if options["mode"]!="Verify" or options["splits"] != (["train"] if stage=="decision" else ["validation"]):
+            raise ValueError("Expected a single appropriate split in Verify")
     if stage == "weights":
         allowed.add("table21_receipt")
         if options["splits"] != ["train"] or options["mode"] != "Verify":
@@ -77,7 +81,10 @@ def prepare_research(config: Path, stage: str):
             result, generation = prepare_missing(source, options, directory, artifacts)
     else:
         source = factory(cfg, root, directory, options)
-        if stage == "weights":
+        if stage in ("decision","validation"):
+            from .weight_review import review
+            result = review(source,options,directory,dataset,artifacts,stage)
+        elif stage == "weights":
             from .training import prepare_evidence
 
             result = prepare_evidence(source, directory / options["table21_receipt"], dataset, shared, artifacts)
@@ -114,7 +121,7 @@ def prepare_research(config: Path, stage: str):
         dataset=cfg,
         config_sha256=sha(config),
         dependencies={
-            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture", "table21_receipt") if k in options
+            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture", "table21_receipt", "weight_receipt", "decision", "freeze_receipt") if k in options
         },
         dataset_path=str(dataset.resolve()),
         time=now(),
