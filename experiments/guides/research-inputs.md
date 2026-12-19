@@ -71,15 +71,17 @@ uv run --locked atsr-inputs --experiment experiments/my-check/experiment.yaml --
 
 ## C14 验证集专项
 
-复制缺失清单的配置，限定 `mode: Verify`、`splits: [validation]` 和 `conditions: [C14]`。真实原包省略 `observations` 与 `fixture`。合成夹具也可运行，回执中的 `validation_evidence` 只在真实验证集专项通过时为真。
+复制缺失清单的配置，限定 `mode: Verify`、`splits: [validation]` 和 `conditions: [C14]`。真实原包省略 `observations` 与 `fixture`。合成夹具也可运行。先读回执的 `artifact`，再打开该路径指向的共享 JSON。只有真实验证集专项成功时，`special.validation_evidence` 才为真。
 
 ```bash
 uv run --locked atsr-inputs --experiment experiments/my-check/c14.yaml --check-c14
 ```
 
-每轮按原始有观测槽位数从全部部位组合抽样，覆盖窗口帧 0–19。任一原有观测槽位丢失全部观测，整组作废并重抽。第 512 次仍可接受，耗尽时仅登记该片段、轮次的失败和逐次失去观测的槽位，其他轮次继续。汇总只计最终接受的组合。若整批未通过，不以成功子集代表整批。
+合成夹具可在 Verify 模式单设 `conditions: [C14]`，用 `--missing-manifests` 独立生成清单和输入，允许 `splits: [test]`。此时不运行验证集专项，`special.state` 为 `not_run`，没有 `trace`。
 
-在 `workdir/inputs/c14/` 的回执中读取共享产物。每个片段每轮用 `miss_id` 关联原始部位、逐次尝试、最终清单和 `inputs`。其中 `trace.detail` 指向独立的核验文件，保留 PAD 显式缺失、无端点位置、OFMR 的实际写入标志、剩余缺失和四路特征分量屏蔽范围。两个方案共用一次坐标修复和一次四路特征构建，分别记录屏蔽前后摘要。检测跳过原因见 `reject_reason`。本专项不加载识别权重，也不增加验证集定量输入份数。
+每轮按原始有观测槽位数从全部部位组合抽样，覆盖窗口帧 0–19。任一原有观测槽位丢失全部观测，整组作废并重抽。第 512 次仍可接受，耗尽时仅登记该片段、轮次的失败和逐次失去观测的槽位，其他轮次继续。抽中统计只计最终接受的组合。即使整轮失败也保留计划分母和失败数，`complete` 为假，比例留空。重抽总数包含失败的重抽次数，后者另记为 `failed_retries`。
+
+在 `workdir/inputs/c14/` 的回执中读取共享产物。仅成功的片段与轮次用 `miss_id` 关联原始部位、逐次尝试、最终清单和 `inputs`。其中 `trace.detail` 指向独立的核验文件，保留 PAD 显式缺失、无端点位置、OFMR 的实际写入标志、剩余缺失和四路特征分量屏蔽范围。两个方案共用一次坐标修复和一次四路特征构建，分别记录屏蔽前后摘要。屏蔽值逐项精确核验。实际改变数 `changed` 只计依赖掩码内前后均有限且绝对差严格大于 εf（10⁻⁶）的分量。检测跳过原因见 `reject_reason`。本专项不加载识别权重，也不增加验证集定量输入份数。
 
 ## 共同池和有序选点
 

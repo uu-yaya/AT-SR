@@ -89,3 +89,50 @@ class C14(MaskFixture):
         for m in initial["manifests"]:
             self.assertEqual(len({(r["slot"], r["part"]) for r in m["regions"]}), 12)
             self.assertTrue(all(r["start"] == 0 and r["length"] == 20 for r in m["regions"]))
+
+    def test_failure_round_keeps_observation_denominator_and_counts_rejected_attempts(self):
+        data = self.forced(513, failed=True)
+        self.assertEqual([r["draw"] for r in data["totals"]], [1, 2, 3])
+        failed = data["totals"][0]
+        self.assertFalse(failed["complete"])
+        self.assertEqual((failed["retries"], failed["failed_retries"]), (511, 511))
+        self.assertEqual((failed["observations"], failed["eligible"]), (20, 5))
+        self.assertEqual((failed["selected"], failed["added"]), (0, 0))
+        self.assertIsNone(failed["rate"])
+        self.assertNotIn("miss_id", data["failures"][0])
+
+    def test_synthetic_test_generation_does_not_issue_validation_evidence(self):
+        from utils.io import read, save
+
+        path = self.base / "sources.json"
+        raw = read(path)
+        raw["roster"]["test"] = raw["roster"].pop("validation")
+        save(path, raw)
+        data = self.prepare("C14", splits=["test"])
+        self.assertEqual(data["special"]["state"], "not_run")
+        self.assertFalse(data["special"]["validation_evidence"])
+        self.assertEqual(len(data["inputs"]), 3)
+        self.assertEqual(data, self.prepare("C14", splits=["test"], operation="resume"))
+        self.assertTrue(all(r["split"] == "test" and "trace" not in r for r in data["inputs"]))
+        with self.assertRaises(SystemExit):
+            self.check(splits=["test"])
+
+    def test_malformed_joint_count_is_rejected_before_sampling(self):
+        self.xy = self.xy[:, :, :8]
+        self.register()
+        with self.assertRaises(SystemExit):
+            self.check()
+
+    def test_sub_epsilon_feature_differences_are_not_counted(self):
+        self.xy[:] = 0
+        self.xy[:, 0] = [1e-7, 2e-7]
+        self.register()
+        report = self.check()
+        for row, manifest in zip(report["inputs"], report["manifests"], strict=True):
+            trace = row["trace"]
+            # 遮住中心节点后，球相对中心的两维位置仍有真实变化（每帧 7 像素）。
+            head = manifest["regions"][0]["part"] == "head"
+            self.assertEqual(trace["epsilon_f"], 1e-6)
+            self.assertEqual(trace["changed"][0], 40 if head else 0)
+            self.assertLess(trace["changed"][0], trace["masked"][0])
+            self.assertNotEqual(trace["before"], trace["after"])

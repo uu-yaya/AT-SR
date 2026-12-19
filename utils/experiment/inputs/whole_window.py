@@ -1,14 +1,13 @@
 """C14 验证集专项。抽中整组，检查原槽位，再由可观测输入走实际修复和特征路径。"""
 
-from pathlib import Path
 from collections import Counter
-from filelock import FileLock
-from utils.io import read, save
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from filelock import FileLock
 import numpy as np
 
-from utils.io import sha
+from utils.io import read, save, sha
 from .build import fingerprint
 from .manifests import PART_JOINTS, PART_NAMES, mask_context, original_id, publish, registered_mask, totals
 from .streams import research_stream
@@ -97,13 +96,55 @@ def inspect_input(artifacts, output, clip, mask, check):
     return dict(**info, detail=str(dest.relative_to(artifacts)), sha256=digest)
 
 
+def window_totals(originals, manifests, failures, inputs, verified):
+    """每轮保留完整计划分母，拒绝的组合只进入尝试记录。"""
+    by_id = {r["source_id"]: r for r in originals}
+    failed = []
+    for error in failures:
+        counts = by_id[error["source_id"]]["slots"]
+        failed.append(
+            dict(
+                split=error["split"],
+                purpose=error["purpose"],
+                draw=error["draw"],
+                observations=sum(counts),
+                slots=[m for m, n in enumerate(counts) if n],
+                regions=[],
+                added=[],
+                retries=error.get("retries", 0),
+                skipped=False,
+            )
+        )
+    rows = totals(manifests + failed)
+    for row in rows:
+        batch = [r for r in failed if (r["split"], r["draw"]) == (row["split"], row["draw"])]
+        row.update(
+            complete=not batch,
+            failed=len(batch),
+            failed_retries=sum(r["retries"] for r in batch),
+            successful_clips=row["clips"] - len(batch),
+        )
+        if batch:
+            row.update(rate=None, selected_rate=None)
+        if verified:
+            row["pad_skipped"] = sum(
+                x["trace"]["pad_skipped"]
+                for x in inputs
+                if (x["split"], x["draw"]) == (row["split"], row["draw"])
+            )
+    return rows
+
+
 def prepare_c14(source, options, directory, artifacts, check):
     if (
         options["mode"] != "Verify"
-        or options["splits"] != ["validation"]
+        or (check is not None and options["splits"] != ["validation"])
+        or (check is None and not source.synthetic)
         or options.get("conditions", ["C14"]) != ["C14"]
     ):
-        raise ValueError("C14 special check requires Verify and validation only")
+        raise ValueError(
+            "C14 requires Verify, validation for the special check or a synthetic generation fixture"
+        )
     op, generation, store, config, implementation = mask_context(source, options, directory, artifacts)
     implementation["whole_window.py"] = sha(Path(__file__))
     claim = store / "protocols" / (fingerprint([source.synthetic, config["version"], "Part-20f"]) + ".json")
@@ -114,6 +155,8 @@ def prepare_c14(source, options, directory, artifacts, check):
             save(claim, implementation)
     inputs, manifests, originals, failures = [], [], [], []
     for split, video, clip in source.clips():
+        if clip.observed.shape != (20, 12, 17):
+            raise ValueError(f"{clip.name}: C14 requires 20 frames, 12 slots and 17 joints")
         source_id = original_id(source, split, video, clip)
         base = dict(
             protocol=config["version"],
@@ -138,7 +181,8 @@ def prepare_c14(source, options, directory, artifacts, check):
             try:
                 item, mask = registered_mask(store, clip, key, seed, op, generation, whole_window)
                 output = publish(artifacts, "Verify", clip, mask)
-                trace = inspect_input(artifacts, output, clip, mask, check)
+                if check is not None:
+                    output["trace"] = inspect_input(artifacts, output, clip, mask, check)
             except Exhausted as exc:
                 counts = Counter(str(slot) for a in exc.attempts for slot in a["lost"])
                 failures.append(
@@ -159,14 +203,11 @@ def prepare_c14(source, options, directory, artifacts, check):
             binding = dict(
                 **base, draw=draw, seed=seed, condition="C14", miss_id=item["miss_id"], screening=[]
             )
-            inputs.append(dict(**binding, input_id=fingerprint(binding), **output, trace=trace))
+            inputs.append(dict(**binding, input_id=fingerprint(binding), state="verification_only", **output))
             manifests.append(item)
     inputs.sort(key=lambda x: (x["video"], x["anchor"], x["draw"]))
     manifests.sort(key=lambda x: (x["video"], x["anchor"], x["draw"]))
-    rows = totals(manifests)
-    for row in rows:
-        row["complete"] = row["clips"] == len(originals)
-        row["pad_skipped"] = sum(x["trace"]["pad_skipped"] for x in inputs if x["draw"] == row["draw"])
+    rows = window_totals(originals, manifests, failures, inputs, check is not None)
     briefs = []
     for m in manifests:
         path = store / "manifests" / (m["miss_id"] + ".json")
@@ -186,13 +227,13 @@ def prepare_c14(source, options, directory, artifacts, check):
         generator=implementation,
         originals=originals,
         inputs=inputs,
-        manifests=briefs,
+        manifests=briefs if check is not None else manifests,
         totals=rows,
         special=dict(
-            state="incomplete" if failures else "passed",
+            state="not_run" if check is None else ("incomplete" if failures else "passed"),
             quantitative_versions=0,
             expected=3 * len(originals),
-            checked=len(inputs),
-            validation_evidence=not source.synthetic and not failures,
+            checked=len(inputs) if check is not None else 0,
+            validation_evidence=check is not None and not source.synthetic and not failures,
         ),
     ), generation

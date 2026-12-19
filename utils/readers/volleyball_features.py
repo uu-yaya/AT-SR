@@ -60,6 +60,7 @@ def check_window(xy, observed, occupied, ball):
     expected[2, 2:][angles] = np.arccos(0.0)
     if not np.isfinite(before).all() or not np.array_equal(expected, after):
         raise ValueError("RMFM channel mismatch")
+    changed = mask & np.isfinite(before) & np.isfinite(after) & (np.abs(before - after) > 1e-6)
     info = dict(
         reject_reason=pad.reject_reason,
         pad_skipped=bool(pad.reject),
@@ -70,7 +71,8 @@ def check_window(xy, observed, occupied, ball):
         feature_shape=list(before.shape),
         feature_dtype=before.dtype.str,
         masked=mask.sum((1, 2, 3, 4)).tolist(),
-        changed=(before != after).sum((1, 2, 3, 4)).tolist(),
+        epsilon_f=1e-6,
+        changed=changed.sum((1, 2, 3, 4)).tolist(),
         before=bits(before),
         after=bits(after),
     )

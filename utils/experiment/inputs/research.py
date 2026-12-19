@@ -54,11 +54,13 @@ def prepare_research(config: Path, stage: str):
             from utils.readers.anatomy import joint_names
 
             result, generation = prepare_selections(source, options, directory, artifacts, joint_names(cfg))
-        elif stage == "c14":
+        elif stage == "c14" or options.get("conditions") == ["C14"]:
             from .whole_window import prepare_c14
 
-            result, generation = prepare_c14(source, options, directory, artifacts, factory.check_window)
-            result["feature_dependencies"] = factory.feature_versions()
+            check = factory.check_window if stage == "c14" else None
+            result, generation = prepare_c14(source, options, directory, artifacts, check)
+            if check is not None:
+                result["feature_dependencies"] = factory.feature_versions()
         else:
             result, generation = prepare_missing(source, options, directory, artifacts)
     else:
