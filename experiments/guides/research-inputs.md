@@ -157,3 +157,39 @@ uv run --locked atsr-inputs --experiment experiments/my-check/validation.yaml --
 - 决定入口按训练记录复算，一次读取并保存决定原文及其摘要。缺项、读取器版本变化或数值错序会阻断登记。验证前对照回执中的决定文件摘要复核原文与所选档。验证复核只沿用已冻结的数值阈值。独立结果中的 `table25a` 分列总体超阈率、各关节超阈频率、超阈点构成及相对训练频率的百分点变化。无分母记为空。此操作不更改训练权重、PAD、ITRC 或 SCG 参数。
 
 见[人工决定验收样例](../../tests/test_weight_review.py)。合成决定仅用于工程验收。
+
+## 独立回放、复用和固定种子重生成
+
+以下入口仅对合成 Verify 开放。以同一份 YAML 和首次生成回执为依据。生成途径可以是 `--missing-manifests`、`--check-c14` 或 `--offset-inputs`。使用已登记的合成原包或合成观测，保留协议文件和加权组需要的合成权重。C13 单跑无需权重。这里以配对输入为例。
+
+```bash
+cfg=experiments/my-check/paired.yaml
+gen=$(uv run --locked atsr-inputs --experiment "$cfg" --offset-inputs)
+replay=$(uv run --locked atsr-inputs --experiment "$cfg" --replay "$gen")
+uv run --locked atsr-inputs --experiment "$cfg" --reuse "$gen"
+uv run --locked atsr-inputs --experiment "$cfg" --regenerate "$gen"
+```
+
+首次生成时按来源和条件登记独立基准，回执中 `acceptance.path` 指向共享根目录下的 `Verify/accepted/`。同目录的 `.ref` 文件绑定该次范围和版本。基准保留原始帧与槽位、各档成员、标签关联键、清单原序、零新增组合、抽样尝试、方向及输入内容摘要。核验版本包含 `reconstruction.py`。先复读来源与稀疏清单，逐片段重建并核对全部已写入的记录，再发布基准。生成回执中的 `independent_checks` 是实际核验条数。仅生成缺失清单时，若 C1 已写入而 C5 等待偏移，回放只导出 C1。回执的 `pending` 保留 C5 及对应的筛选清单引用。没有任何已完成输入时不会签发交接票据。
+
+| 操作 | 核验步骤 | 交付 |
+| --- | --- | --- |
+| `--replay` | 不抽样、不读原受扰缓存。按来源、协议和独立基准核对位置、顺序与方向，复算七档保护并逐点核对可观测内容和评价内容 | 独立目录下的回放回执 |
+| `--reuse` | 除独立重建外，再核对原缓存内每个数组的字段、类型、形状、值及文件摘要 | 复用核验回执 |
+| `--regenerate` | 在 Verify 重新抽样，按片段、条件和轮次比对旧基准，清单内的顺序保持不变 | 新生成回执。通过 `generation` 核对生成数和复用数，仍可使用原配置回放 |
+
+基准损坏或缺件会阻断核验。失败时检查 `workdir/inputs/<操作>/<本次目录>/failure.json` 中的 `difference`。首次核验失败则查看生成阶段 `ok=false` 的回执。保留原文件和差异，定位失败的来源、清单或数组，不能据待验内容更新基准。参见[稀疏回放测试](../../tests/test_research_replay.py)。
+
+## 用三个独立入口核验预测与评分交接
+
+从上一步的私有回放回执中只取出 `public` 路径传给预测。准备一份独立的合成 `labels.json`，键为本批片段的 `label_key`，值为登记类别顺序中从 0 起算的整数索引。评分进程在预测封存后才读取这份文件。
+
+```bash
+ticket=$(uv run --locked python -c 'import json,sys; print(json.load(open(sys.argv[1]))["public"])' "$replay")
+run=$(uv run --locked atsr-predict --verify-handoff "$ticket" --run-name blind-check)
+uv run --locked atsr-score "$run" --verify-handoff "$replay" --labels experiments/my-check/labels.json
+```
+
+公开票据只列不透明的输入标识和可观测文件摘要。探针按当前观测掩码屏蔽原生无效占位，用是否存在有效观测产生二值输出，不加载识别权重，不报告识别性能。Verify 在独立预测进程中串行执行。读取票据或运行探针期间，Python 审计钩子只允许打开当前指定的公开文件，工作线程也受约束。离开作用域后解除限制。覆盖范围为 Python 的打开文件和列目录事件，不提供操作系统级隔离。
+
+`runs/<运行名>/predictions_frozen.json` 绑定公开票据与预测文件。评分入口先检查封存，再按完整输入身份、类别顺序、预测端从实际数组计算的 `observable_id` 以及评价端重算的 `truth_id` 与基准核对，最后关联标签。输出在 `scores/handoff.json`。参见[盲预测和封存评分测试](../../tests/test_verify_handoff.py)。本入口不登记正式批次。

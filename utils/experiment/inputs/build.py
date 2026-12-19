@@ -443,7 +443,16 @@ def main(argv=None):
     checks.add_argument("--offset-manifests", dest="stage", action="store_const", const="offsets", help="核验共同池、选点与短缺")
     checks.add_argument("--offset-inputs", dest="stage", action="store_const", const="paired", help="Verify 合成候选的七档方向和 C3–C13 配对输入")
     checks.add_argument("--check-c14", dest="stage", action="store_const", const="c14", help="验证集整窗缺失专项")
+    for action in ("replay", "reuse", "regenerate"):
+        checks.add_argument("--" + action, type=Path, metavar="RECEIPT", help="按已核验的合成输入回执执行 " + action)
     args = p.parse_args(argv)
+    for action in ("replay", "reuse", "regenerate"):
+        if ref := getattr(args, action):
+            from .verify_replay import execute
+            try:
+                return execute(args.experiment, ref, action)
+            except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
+                p.error(str(exc))
     if args.stage:
         from .research import prepare_research
         try:

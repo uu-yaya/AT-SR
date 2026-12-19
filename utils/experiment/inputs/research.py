@@ -24,11 +24,13 @@ def code_context(source, cfg, dataset):
     )
 
 
-def prepare_research(config: Path, stage: str):
+def prepare_research(config: Path, stage: str, *, previous=None):
     config = config.resolve()
     directory = config.parent
     spec = yaml.safe_load(config.read_bytes())
-    options = spec["p0"]
+    options = spec["p0"].copy()
+    if previous is not None:
+        options["operation"] = "regenerate"
     allowed = {"mode", "splits", "artifacts", "fixture"}
     if stage in ("missing", "c14", "offsets", "paired"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
@@ -133,6 +135,19 @@ def prepare_research(config: Path, stage: str):
     )
     if "decision" in options:
         receipt["dependencies"]["decision"] = result["decision_sha256"]
+    if (
+        stage in ("missing", "paired", "c14")
+        and mode == "Verify" and source.synthetic and result["ok"]
+        and any("observable_id" in i for i in result["inputs"])
+    ):
+        from .acceptance import register
+        try:
+            receipt["acceptance"] = register(artifacts, stage, source, cfg, result, previous)
+            receipt["independent_checks"] = sum("observable_id" in i for i in result["inputs"])
+        except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
+            receipt.update(ok=False, difference=str(exc))
+            save(work / (fingerprint(receipt) + ".json"), receipt)
+            raise
     ref = work / (fingerprint(receipt) + ".json")
     save(ref, receipt)
     print(ref)

@@ -357,8 +357,18 @@ def main():
     p.add_argument("--annotation-source", action="append", type=Path, default=[],
                    help="用于生成评分标签的原始标注文件，可重复指定")
     p.add_argument("--rescore", action="store_true", help="保留原报告，另存同一封存和标签的复算结果")
+    p.add_argument("--verify-handoff", type=Path, help="按合成回放私有回执核验封存与评分关联")
     add_options(p)
     args = p.parse_args()
+    if args.verify_handoff:
+        if not args.labels or args.annotation_source or args.rescore:
+            p.error("交接验收使用合成 --labels，不接受原生标注或正式复算")
+        from .handoff import join
+        try:
+            print(join(args.run, args.verify_handoff, args.labels))
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            p.error(str(exc))
+        return
     with terminal(args) as trace:
         path = score(args.run, args.labels, annotation_sources=args.annotation_source, rescore=args.rescore)
         if trace:

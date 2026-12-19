@@ -105,8 +105,19 @@ def main():
     parser.add_argument("--observed", type=Path)
     parser.add_argument("--occupied", type=Path)
     parser.add_argument("--output", type=Path, help="保存八类 logits、预测类别和类别顺序")
+    parser.add_argument("--verify-handoff", type=Path, help="用公开输入票据封存合成交接探针")
     add_options(parser)
     args = parser.parse_args()
+    if args.verify_handoff:
+        if not args.run_name or any((args.human, args.ball, args.experiment, args.recognizer,
+                args.weights, args.device, args.method != "Full", args.observed, args.occupied, args.output)):
+            parser.error("合成交接只接受公开票据和 --run-name")
+        from utils.experiment.predict.handoff import run
+        try:
+            print(run(args.verify_handoff, args.run_name))
+        except (KeyError, ValueError, TypeError) as exc:
+            parser.error(str(exc))
+        return
     with terminal(args) as trace:
         execute(parser, args, trace)
 
@@ -122,10 +133,13 @@ def execute(parser, args, trace):
     if args.human is None or args.ball is None or args.run_name or args.recognizer:
         parser.error("请提供人体和球轨迹，或使用 --experiment 和 --run-name")
     install_blind_guard()
-    load = lambda path: np.load(path, allow_pickle=False) if path is not None else None
+    def load(path):
+        return np.load(path, allow_pickle=False) if path is not None else None
+
     weights = args.weights or os.environ.get(_DEFAULT["weight_env"], _DEFAULT["weight"])
     network, device = load_model(weights, args.device)
-    human, ball = load(args.human), load(args.ball)
+    human = np.load(args.human, allow_pickle=False)
+    ball = np.load(args.ball, allow_pickle=False)
     if trace:
         trace.window(f"单窗口 {args.human.name} · {args.method}")
         trace.event("模型就绪", f"{weights} · {device}")
