@@ -515,6 +515,74 @@ class InputBatches(ReplayFixture):
         self.assertIsNone(r["actual"])
         self.assertNotIn("batch", r)
 
+    def test_batch_cli_preserves_failed_preflight_without_shared_access(self):
+        from unittest.mock import patch
+
+        request = self.base / "request.json"
+        save(request, {"experiments": ["C0"], "receipts": ["unreadable.json"]})
+        with patch(
+            "utils.experiment.inputs.batch.configuration", side_effect=AssertionError
+        ):
+            for bad in ("p0: [", "schema: atsr.experiment.v2", "p0: [bad]"):
+                self.cfg.write_text(bad)
+                for action in ("plan", "verify", "restore"):
+                    with self.subTest(action=action, bad=bad):
+                        argv = [
+                            "atsr-inputs",
+                            "--experiment",
+                            str(self.cfg),
+                            f"--{action}-batch",
+                            str(request),
+                        ]
+                        with (
+                            patch("sys.argv", argv),
+                            redirect_stdout(StringIO()) as out,
+                            redirect_stderr(StringIO()),
+                            self.assertRaises(SystemExit) as err,
+                        ):
+                            main()
+                        self.assertEqual(err.exception.code, 2)
+                        row = read(out.getvalue().strip())
+                        self.assertEqual(row["command"], argv)
+                        self.assertEqual(row["operation"], action)
+                        self.assertEqual(row["state"], "blocked")
+                        self.assertFalse(row["ok"])
+                        self.assertEqual(row["scope"], "unverified")
+                        self.assertIsNone(row["actual"])
+                        self.assertTrue(row["first_difference"])
+                        self.assertEqual(row["request"], read(request))
+                        self.assertEqual(row["config_sha256"], sha(self.cfg))
+                        self.assertEqual(row["request_sha256"], sha(request))
+                        self.assertNotIn("batch", row)
+        self.assertEqual(
+            len(list((self.base / "workdir/inputs/batch").glob("*/*.json"))), 9
+        )
+        self.assertFalse(self.root.exists())
+
+    def test_batch_cli_checks_under_the_shared_lock(self):
+        from filelock import FileLock, Timeout
+        from unittest.mock import patch
+        from utils.experiment.inputs.batch import configuration
+
+        self.start("C0", stage="--missing-manifests")
+        lock = FileLock(self.root / "Verify/recovery.lock", timeout=0)
+
+        def guarded(*args):
+            with self.assertRaises(Timeout):
+                with lock:
+                    self.fail("batch checked without the shared lock")
+            return configuration(*args)
+
+        with patch(
+            "utils.experiment.inputs.batch.configuration", side_effect=guarded
+        ) as checked:
+            self.batch(["C0"], self.ref, plan=True)
+            self.batch(["C0"], self.ref)
+            self.batch(["C0"], self.ref, restore=True)
+            self.assertEqual(checked.call_count, 3)
+        with lock:
+            self.assertTrue(lock.is_locked)
+
     def test_failed_configuration_never_invents_a_source(self):
         import yaml
 

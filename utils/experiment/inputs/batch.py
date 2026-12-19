@@ -179,7 +179,9 @@ ERRORS = (
 )
 
 
-def execute(config: Path, path: Path, preview: bool, restore=False):
+def execute(config: Path, path: Path, preview: bool, restore=False, *, command=None):
+    from .research import verify_guard
+
     config = config.resolve()
     folder = config.parent / "workdir" / "inputs" / "batch" / str(time_ns())
     folder.mkdir(parents=True)
@@ -207,13 +209,18 @@ def execute(config: Path, path: Path, preview: bool, restore=False):
         state="blocked",
         formal=False,
         scope="unverified",
-        command=sys.argv,
+        command=sys.argv if command is None else command,
         operation="plan" if preview else "restore" if restore else "verify",
         actual=None,
     )
     try:
-        config_data = config.read_bytes()
-        report["config_sha256"] = sha256(config_data).hexdigest()
+        # 先记录能读到的请求和配置摘要。配置不可读时也保留请求。
+        try:
+            config_data = config.read_bytes()
+            report["config_sha256"] = sha256(config_data).hexdigest()
+        except OSError as exc:
+            config_error = exc
+            config_data = None
         request_data = path.read_bytes()
         report["request_sha256"] = sha256(request_data).hexdigest()
         request = json.loads(request_data)
@@ -222,31 +229,48 @@ def execute(config: Path, path: Path, preview: bool, restore=False):
             and set(request) <= {"experiments", "receipts", "special", "evidence"},
             "Unknown request field",
         )
+        json.dumps(request, allow_nan=False)
         report["request"] = request
+        if config_data is None:
+            raise config_error
         spec = yaml.safe_load(config_data)
+        need(
+            isinstance(spec, dict) and isinstance(spec.get("p0"), dict),
+            "Expected a p0 mapping",
+        )
         opts = spec["p0"]
-        need(isinstance(opts, dict), "Expected P0 configuration")
-        sources = {"fixture", "observations"}.intersection(opts)
-        if len(sources) == 1:
-            report["scope"] = "synthetic-Verify"
-        elif not sources and "splits" in opts and "dataset" in spec:
-            report["scope"] = "registered-Verify"
-        root, members, plan, rng = configuration(config, spec, request, report)
-        report.update(
-            plan=plan,
-            protocol=rng,
-            config=spec,
-            max_attempts=plan["max_attempts"],
-            gates=gates(plan, "special" in request),
-            upstream=[],
-        )
-        report["evidence"] = catalog(
-            path.parent / request["evidence"] if "evidence" in request else None
-        )
-        if preview:
-            report.update(ok=True, state="planned")
-        else:
-            verify(config, path, root, members, report, folder)
+        need(opts.get("mode") == "Verify", "Batch acceptance requires Verify")
+        # 锁与本次配置快照必须指向同一共享目录，失败只写实验侧回执。
+        shared = (
+            config.parent / spec["project_root"] / opts.get("artifacts", "artifacts")
+        ).resolve()
+        with verify_guard(config, None) as guard:
+            need(
+                guard is not None
+                and Path(guard.lock_file) == shared / "Verify" / "recovery.lock",
+                "Changed Verify lock directory",
+            )
+            sources = {"fixture", "observations"}.intersection(opts)
+            if len(sources) == 1:
+                report["scope"] = "synthetic-Verify"
+            elif not sources and "splits" in opts and "dataset" in spec:
+                report["scope"] = "registered-Verify"
+            root, members, plan, rng = configuration(config, spec, request, report)
+            report.update(
+                plan=plan,
+                protocol=rng,
+                config=spec,
+                max_attempts=plan["max_attempts"],
+                gates=gates(plan, "special" in request),
+                upstream=[],
+            )
+            report["evidence"] = catalog(
+                path.parent / request["evidence"] if "evidence" in request else None
+            )
+            if preview:
+                report.update(ok=True, state="planned")
+            else:
+                verify(config, path, root, members, report, folder)
     except ERRORS as exc:
         report.update(
             failure=str(exc),

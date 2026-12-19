@@ -267,7 +267,7 @@ uv run --locked atsr-inputs --experiment "$cfg" --verify-batch "$req"
 
 ### 如何读结果和恢复汇总
 
-命令打印 `workdir/inputs/batch/` 下的回执路径。`scope` 记录合成 `synthetic-Verify`、登记原包 `registered-Verify` 或尚无法判断的 `unverified`。来源标记本身不表示核验成功。已进入批次入口的原包加权请求受阻时，可核对 `request`、`request_sha256`、`config_sha256` 与 `gates.real_b2`。配置文件连 YAML 语法检查都未通过时，命令可能在获取共享目录锁前退出，无批次回执。
+命令打印 `workdir/inputs/batch/` 下的回执路径。`scope` 记录合成 `synthetic-Verify`、登记原包 `registered-Verify` 或尚无法判断的 `unverified`。来源标记本身不表示核验成功。已进入批次入口的原包加权请求受阻时，可核对 `request`、`request_sha256`、`config_sha256` 与 `gates.real_b2`。三个批次入口遇到 YAML 语法错误、缺少 `p0` 或 `p0` 不是映射时，均以退出码 2 返回 `blocked` 回执，`scope` 为 `unverified`，`actual` 为 null。回执保留命令、可读请求、可计算的摘要和首处差异。此时只记录实验侧失败，不访问共享产物。正常核验与恢复在共享目录锁内完成。
 
 - `upstream` 保留上游回执与独立验收基准。先核对来源、划分、生成登记、实现及协议，再逐点重建、复核可观测和评价数组。等待偏移的占位不计为成品。按划分、视频、标注帧、条件和轮次核实名册，重复成员不能抵销缺件。C4 与 C13 同时请求时核对每个片段每轮的配对。
 - `actual.experiments` 中的 `members` 为实测输入身份。`reused` 按本次请求顺序计算此前已出现的成员，`2.3A2` 的 `reused_from_1.3A` 固定计算从 1.3A 复用的交集。`batch.path` 指向共享目录 `Verify/batches/<id>.json`。`revalidated` 表示本次是否复核已有登记。

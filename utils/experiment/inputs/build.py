@@ -491,11 +491,22 @@ def main(argv=None):
         help="从同版明细复算并恢复已登记的 Verify 批次汇总",
     )
     args = p.parse_args(argv)
+    # 批次入口在创建回执后获取同一把锁，配置解析失败也能单独留证。
+    if args.verify_batch or args.plan_batch or args.restore_batch:
+        from .batch import execute as run_batch
+
+        if args.approved_weights is not None:
+            p.error("--approved-weights 只用于 --recover")
+
+        return run_batch(
+            args.experiment,
+            args.verify_batch or args.plan_batch or args.restore_batch,
+            bool(args.plan_batch),
+            bool(args.restore_batch),
+            command=["atsr-inputs", *argv] if argv is not None else None,
+        )
     if (
-        args.restore_batch
-        or args.plan_batch
-        or args.verify_batch
-        or args.stage
+        args.stage
         or args.recover
         or args.replay
         or args.reuse
@@ -526,15 +537,6 @@ def research_action(args):
         return execute(args.experiment, args.recover, args.approved_weights)
     if args.approved_weights is not None:
         raise ValueError("--approved-weights 只用于 --recover")
-    if args.verify_batch or args.plan_batch or args.restore_batch:
-        from .batch import execute as run_batch
-
-        return run_batch(
-            args.experiment,
-            args.verify_batch or args.plan_batch or args.restore_batch,
-            bool(args.plan_batch),
-            bool(args.restore_batch),
-        )
     for action in ("replay", "reuse", "regenerate"):
         if ref := getattr(args, action):
             from .verify_replay import execute
