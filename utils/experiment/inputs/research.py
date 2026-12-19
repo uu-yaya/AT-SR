@@ -19,10 +19,14 @@ def prepare_research(config: Path, stage: str):
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"]
     allowed = {"mode", "splits", "artifacts", "fixture"}
-    if stage in ("missing", "c14", "offsets"):
+    if stage in ("missing", "c14", "offsets", "paired"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
     if stage == "offsets":
         allowed.update({"fixture_weights","selection_probe"})
+    if stage == "paired":
+        allowed.add("fixture_weights")
+        if options["mode"] != "Verify" or not {"observations", "fixture"}.intersection(options):
+            raise ValueError("Paired offsets require synthetic Verify observations")
     if stage == "weights":
         allowed.add("table21_receipt")
         if options["splits"] != ["train"] or options["mode"] != "Verify":
@@ -42,7 +46,7 @@ def prepare_research(config: Path, stage: str):
     artifacts = (root / options.get("artifacts", "artifacts")).resolve()
     shared = artifacts / mode / stage
     generation: dict = {}
-    if stage in ("missing", "c14", "offsets"):
+    if stage in ("missing", "c14", "offsets", "paired"):
         from .manifests import prepare_missing
         from utils.readers.observations import RegisteredObservations
 
@@ -53,11 +57,15 @@ def prepare_research(config: Path, stage: str):
             if "observations" in options
             else factory(cfg, root, directory, options)
         )
-        if stage == "offsets":
+        if stage in ("offsets", "paired"):
             from .selection import prepare_selections
             from utils.readers.anatomy import joint_names
 
             result, generation = prepare_selections(source, options, directory, artifacts, joint_names(cfg))
+            if stage == "paired":
+                from .offset_inputs import prepare_pairs
+
+                prepare_pairs(source, options, artifacts, joint_names(cfg), result, generation)
         elif stage == "c14" or options.get("conditions") == ["C14"]:
             from .whole_window import prepare_c14
 

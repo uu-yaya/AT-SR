@@ -116,3 +116,16 @@ uv run --locked atsr-inputs --experiment experiments/my-check/train.yaml --weigh
 - `training.records` 指向原表 21 的训练明细，路径相对原表 21 的产物根。每档按万分位整数算零基秩和余数，线性插值后只计严格超阈。各关节分别报告分母、频率、归一化权重和超阈构成。分母缺失或总频率为零时整组权重留空。
 - `levels[].sources` 提供来源回加与全部并列视频。留一时删除整段来源视频再估计阈值。`leave_one_out` 有每档每视频的有符号差和 TVD。按超阈计数与分母的精确分数计算权重差和 TVD，先判定并列再转为显示数值。有效记录的 `tvd_ratio` 保留分子与分母。无效值留空并注明原因。`stability` 的 TVD 在 0–1 范围，`table24` 按百分数给出统计。`zeroed` 只记录有效留一导致的正权重归零。提示不参与决策。
 - 图 14 的 `figure14.detail` 相对此次产物根。NPZ 按升序保存横轴 `x`、严格超阈数 `exceed` 和比例 `rate`。分母为全部合格中心数。对数纵轴略去比例为零的点，原始计数保留。
+
+## 合成 C3–C13 配对输入与方向核验
+
+在共同池配置中选 `mode: Verify`，使用独立合成 `observations` 或合成原包 `fixture`，在 `conditions` 指定 C3–C13 的非空子集。协议沿用三轮登记规则。C3–C12 要求 `fixture_weights`。单跑 C13 不读权重文件。本入口不接受正式原包或受控选点参数。
+
+```bash
+uv run --locked atsr-inputs --experiment experiments/my-check/paired.yaml --offset-inputs
+```
+
+- 查看 `workdir/inputs/paired/` 回执的 `generation` 了解实际生成和复用数。通过 `artifact` 查阅 `coverage`、`selections`、`directions`、`inputs`、`pairs` 和 `failures`。同片段同轮先生成两张筛选清单，再按组复用有序位置。每个方向用该组的随机用途、位置和局部尝试序号独立生成。随机角度范围为 [0, 2π)。每点最多尝试 32 次，重抽时保留其他点。失败只阻断该组相关输入。
+- `off_id` 引用有序位置，`direction_id` 引用方向和尝试记录，`screening` 指向 Rand、Part-5f。C5、C6 分别把 Rand、Part-5f 写入 C4，C7 把 Rand 写入 C3。其他条件不写人工缺失。C13 按位置均匀独立抽取，只输出 2L，也须通过全部七档。C4 与 C13 同时请求时逐片段、逐轮核对共同池、计划、实选数和倍数。
+- 实施精度采用 P0 §4.4 提案中的双精度路径。参考坐标保留来源类型，计算前转为 binary64。按 `x + ((κ × L) × u)` 分步计算并以 binary64 存储，不累计不同档位的位移。以同一运行环境的 `math.cos`、`math.sin` 逐值复查角度和方向。按实际存储值精确比较平方和与 1，边界允许，非有限值立即报错。以 100 位十进制精度核对实写位移和模长，逐轴传播两次乘法和一次加法的半 ULP，模长另计单位向量舍入。测试另核对 float32 转存的附加舍入和转存后保护区。此精度说明不代表研究者已冻结参数。
+- `observable` 仅含当前输入及可见观测信息。`evaluation_only` 单独存放原始参照、原始观测、人工缺失、人工偏移和方向。生成日志与核验回执仅供输入准备与复核，不能传给预测。恢复时使用 `operation: resume`，缺登记时补算，已有损坏记录保留并拒绝复用。详见[方向与输入验收](../../tests/test_offset_inputs.py)。

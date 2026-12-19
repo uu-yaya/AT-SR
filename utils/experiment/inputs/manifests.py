@@ -80,11 +80,15 @@ def content(array):
     return dict(dtype=array.dtype.str, shape=list(array.shape), sha256=bits(array))
 
 
-def publish(root, mode, clip, mask):
-    xy = clip.xy.copy()
-    xy[mask] = 0
+def publish(root, mode, clip, mask, *, record=None):
+    if record is None:
+        xy = clip.xy.copy()
+        xy[mask] = 0
+        record = PreparedPerturbation(xy=xy, missing=mask, offset=np.zeros_like(mask))
+    elif not np.array_equal(record.missing, mask):
+        raise ValueError("Missing mask differs from the proposed observation")
+    xy = record.xy
     obs = clip.observed & ~mask
-    record = PreparedPerturbation(xy=xy, missing=mask, offset=np.zeros_like(mask))
     value = dict(
         xy=content(xy),
         observed=content(obs),
@@ -102,8 +106,10 @@ def publish(root, mode, clip, mask):
         missing=content(mask),
         offset=content(record.offset),
     )
+    if record.direction is not None:
+        truth["direction"] = content(record.direction)
     public_id, truth_id = fingerprint(value), fingerprint(truth)
-    dest = root / mode / "missing" / "clips"
+    dest = root / mode / ("paired" if record.direction is not None else "missing") / "clips"
     dest.mkdir(parents=True, exist_ok=True)
     folder = dest / fingerprint([clip.name, public_id, truth_id])
     with TemporaryDirectory(dir=dest) as temporary:
