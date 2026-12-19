@@ -14,7 +14,7 @@ from .build import fingerprint
 
 
 def verify_guard(config, stage):
-    """合成准备、回放及恢复使用同一目录锁，覆盖末次核验与失败回滚。"""
+    """Verify 准备、回放及恢复使用同一目录锁，覆盖末次核验与失败回滚。"""
     from contextlib import nullcontext
     from filelock import FileLock
 
@@ -22,9 +22,7 @@ def verify_guard(config, stage):
         return nullcontext()
     spec = yaml.safe_load(config.read_bytes())
     opts = spec["p0"]
-    if opts.get("mode") != "Verify" or not {"observations", "fixture"}.intersection(
-        opts
-    ):
+    if opts.get("mode") != "Verify":
         return nullcontext()
     root = (
         config.resolve().parent
@@ -45,6 +43,17 @@ def code_context(source, cfg, dataset):
     )
 
 
+def independent(conditions, options):
+    """B2 未决定，原包只能核对与该决定无关的条件。"""
+    if set(conditions) - {"C0", "C1", "C2", "C13", "C14", "C15"} or {
+        "fixture_weights",
+        "selection_probe",
+    }.intersection(options):
+        raise ValueError(
+            "Real weighted inputs require B2. Fixture settings are forbidden on registered data"
+        )
+
+
 def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
     config = config.resolve()
     directory = config.parent
@@ -61,8 +70,8 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
         allowed.update({"fixture_weights","selection_probe"})
     if stage == "paired":
         allowed.add("fixture_weights")
-        if options["mode"] != "Verify" or not {"observations", "fixture"}.intersection(options):
-            raise ValueError("Paired offsets require synthetic Verify observations")
+        if options["mode"] != "Verify":
+            raise ValueError("Paired offsets require Verify")
     if stage in ("decision","validation"):
         allowed.update({"weight_receipt","table21_receipt","decision" if stage == "decision" else "freeze_receipt"})
         if options["mode"]!="Verify" or options["splits"] != (["train"] if stage=="decision" else ["validation"]):
@@ -77,6 +86,8 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
     mode = options["mode"]
     if spec["schema"] != "atsr.experiment.v2" or mode not in ("Debug", "Verify"):
         raise ValueError("P0 checks require Debug or Verify, never Formal")
+    if stage in ("paired","missing","offsets","c14") and not {"observations","fixture"}.intersection(options):
+        independent(options.get("conditions",["C14"]),options)
     root = (directory / spec["project_root"]).resolve()
     dataset = directory / spec["dataset"]
     cfg = yaml.safe_load(dataset.read_bytes())
@@ -168,22 +179,34 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
         receipt["dependencies"]["decision"] = result["decision_sha256"]
     if (
         stage in ("missing", "paired", "c14")
-        and mode == "Verify" and source.synthetic and result["ok"]
+        and mode == "Verify"
+        and result["ok"]
         and any("observable_id" in i for i in result["inputs"])
     ):
         from .acceptance import register
+
         try:
             receipt["acceptance"], pairs = register(
                 artifacts, stage, source, cfg, result, previous, upgrade=upgrade
             )
             if upgrade is not None:
                 receipt["upgrade"]["pairs"] = pairs
-            receipt["independent_checks"] = sum("observable_id" in i for i in result["inputs"])
+            receipt["independent_checks"] = sum(
+                "observable_id" in i for i in result["inputs"]
+            )
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
             receipt.update(ok=False, difference=str(exc))
             save(work / (fingerprint(receipt) + ".json"), receipt)
             raise
     ref = work / (fingerprint(receipt) + ".json")
+    if "acceptance" in receipt:
+        # 配置、命令、来源摘要和此次运行身份在首次独立核验后共同封存。
+        folder = artifacts / "Verify" / "generations"
+        folder.mkdir(parents=True, exist_ok=True)
+        proof = folder / (receipt["run_id"] + ".json")
+        if proof.exists() or proof.resolve() != proof:
+            raise ValueError(f"Invalid generation registration {proof}")
+        save(proof, dict(receipt=ref.stem, binding=receipt["acceptance"]["binding"]))
     save(ref, receipt)
     if upgrade is not None:
         if not result["ok"]:

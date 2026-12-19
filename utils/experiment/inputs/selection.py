@@ -14,6 +14,9 @@ from .population import population, offset_plan
 from .streams import research_stream
 
 
+LIMIT = 512
+
+
 def segment_bounds(mask):
     """轴顺序为槽位、关节、窗口帧。相邻轨迹或隔着缺帧的段不能合并。"""
     edges = np.diff(mask.astype(np.int8), axis=-1, prepend=0, append=0)
@@ -96,7 +99,7 @@ def select(eligible, masks, plan, key, seed, weights, stream=research_stream, *,
     elif n > bounds["upper"]:
         out.update(state="impossible", shortage=n - bounds["upper"])
     else:
-        for attempt in range(1, 513):
+        for attempt in range(1, LIMIT + 1):
             rng = stream(seed, key, attempt=attempt)
             points = ordered_positions(available, out["group"], rng, weights, n, 2, allow_short=True)
             probs, left, steps = step_probabilities(available, points, weights, trace)

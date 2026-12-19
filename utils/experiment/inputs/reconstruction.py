@@ -155,7 +155,7 @@ def check_identity(clip, row):
     )
 
 
-def rebuild_batch(source, cfg, root, baseline, *, mode, from_seal=False):
+def rebuild_batch(source, cfg, root, baseline, *, mode, from_seal=False, on_error=None):
     """逐片段复读原始输入与独立登记的稀疏记录。此路径不访问缓存或调用抽样器。"""
     from utils.readers.anatomy import joint_names
     from . import acceptance
@@ -165,26 +165,52 @@ def rebuild_batch(source, cfg, root, baseline, *, mode, from_seal=False):
     for row in baseline["inputs"]:
         grouped.setdefault(row["source_id"], []).append(row)
     compare("sources", sorted(grouped), sorted(baseline["sources"]))
-    for split, video, clip in source.clips():
+
+    def skip(split, video, anchor, exc):
+        if split is None:
+            on_error(None, exc)
+            return
+        for key, info in baseline["sources"].items():
+            if (split, video, anchor) == (info["split"], info["video"], info["anchor"]):
+                for row in grouped.pop(key):
+                    on_error(row, exc)
+                return
+        raise exc
+
+    clips = source.clips() if on_error is None else source.clips(on_error=skip)
+    for split, video, clip in clips:
         key, source_info, pop = acceptance.original(split, video, clip, source, names)
         if key not in grouped:
             raise ValueError(
                 f"{clip.name}: expected unique registered original, got {key}"
             )
-        compare(clip.name, source_info, baseline["sources"][key])
         rows = grouped.pop(key)
+        try:
+            compare(clip.name, source_info, baseline["sources"][key])
+        except ValueError as exc:
+            if on_error is None:
+                raise
+            for row in rows:
+                on_error(row, exc)
+            continue
         sparse = (
             baseline["sparse"]
             if from_seal
             else acceptance.records(root, rows, baseline["sparse"], mode=mode)
         )
         for row in rows:
-            for axis in ("split", "video", "anchor"):
-                compare(axis, row[axis], source_info[axis])
-            check_identity(clip, row)
-            if row["state"] == "awaiting_offset":
+            try:
+                for axis in ("split", "video", "anchor"):
+                    compare(axis, row[axis], source_info[axis])
+                check_identity(clip, row)
+                if row["state"] == "awaiting_offset":
+                    continue
+                obs, truth = reconstruct(clip, pop, row, sparse)
+            except (ValueError, KeyError, IndexError, TypeError) as exc:
+                if on_error is None:
+                    raise
+                on_error(row, exc)
                 continue
-            obs, truth = reconstruct(clip, pop, row, sparse)
             yield row, clip, obs, truth
     if grouped:
         raise ValueError(f"Missing original {next(iter(grouped))}")

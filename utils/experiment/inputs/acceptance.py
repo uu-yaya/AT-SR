@@ -174,14 +174,14 @@ def local_reference(folder, ref):
     return dict(ref, path=str(path))
 
 
-def read_seal(ref):
+def read_seal(ref, *, scope="synthetic-Verify"):
     path = Path(ref["path"])
     sealed = read(path)
     if (
         sha(path) != ref["sha256"]
         or path.stem != fingerprint(sealed)
         or path.parent.name != "accepted"
-        or sealed["scope"] != "synthetic-Verify"
+        or sealed["scope"] != scope
     ):
         raise ValueError("Missing or damaged independent acceptance record")
     return sealed
@@ -300,7 +300,7 @@ def register(root, stage, source, cfg, result, previous, *, upgrade=None):
     if len(set(index)) != len(rows) or set(samples) != {r[0] for r in index}:
         raise ValueError("Duplicate or incomplete acceptance coverage")
     sealed = dict(
-        scope="synthetic-Verify",
+        scope="synthetic-Verify" if source.synthetic else "registered-Verify",
         stage=stage,
         versions=versions(result),
         # 只登记还原汇总需要的原始顺序和元数据，逐点内容引用已封存明细。
@@ -319,7 +319,7 @@ def register(root, stage, source, cfg, result, previous, *, upgrade=None):
         implementation=verifier_version(),
     )
     if previous is not None:
-        compare("regeneration", sealed, read_seal(previous))
+        compare("regeneration", sealed, read_seal(previous, scope=sealed["scope"]))
     target = root / "Verify" / "accepted"
     target.mkdir(parents=True, exist_ok=True)
     # 引用不依赖实际抽中点或受扰内容。缺失的历史记录不得从待验产物补写。
@@ -347,7 +347,7 @@ def register(root, stage, source, cfg, result, previous, *, upgrade=None):
         baseline = sealed
         if link.exists():
             original_ref = local_reference(target, read(link))
-            prior = read_seal(original_ref)
+            prior = read_seal(original_ref, scope=sealed["scope"])
             compare("registered", sealed, prior)
             compare("consumers", index_data.get(identity), usage(original_ref, rows))
             if original_ref["path"] != str(path):

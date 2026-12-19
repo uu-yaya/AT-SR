@@ -54,49 +54,69 @@ class RegisteredObservations:
         if not self.version or not self.records:
             raise ValueError("Empty synthetic registration")
 
-    def clips(self):
+    def clips(self, *, on_error=None):
+        from zipfile import BadZipFile
+        import zlib
+
         for split, row in self.records:
-            path = self.root / row["file"]
-            verify(path, row["sha256"])
-            a, v = row["anchor"], row["video"]
-            with np.load(path, allow_pickle=False) as f:
-                xy, valid, slots = f["xy"], f["observed"], f["occupied"]
-                if (
-                    xy.ndim != 4
-                    or xy.shape[-1] != 2
-                    or xy.shape[:2] != (len(self.offsets), len(self.persons))
-                    or xy.dtype.kind not in "iuf"
-                    or not np.isfinite(xy).all()
-                    or valid.shape != xy.shape[:-1]
-                    or valid.dtype != bool
-                    or np.any(valid & ~observed(xy))
-                    or slots.dtype != bool
-                    or not np.array_equal(slots, valid.any(axis=(0, 2)))
-                    or f["persons"].dtype.kind not in "iu"
-                    or f["frames"].dtype.kind not in "iu"
-                    or not np.array_equal(f["persons"], self.persons)
-                    or not np.array_equal(f["frames"], a + self.offsets)
-                    or f["ball"].shape != (len(xy), 2)
-                    or not np.isfinite(f["ball"]).all()
-                ):
-                    raise ValueError(f"Invalid registered observations for {v}-{a}")
-                yield (
-                    split,
-                    v,
-                    Clip(
-                        f"{v}-{a}",
-                        a,
-                        f["frames"],
-                        f["persons"],
-                        xy,
-                        None,
-                        f["ball"],
-                        None,
-                        {"fixture": row["sha256"]},
-                        valid,
-                        slots,
-                    ),
-                )
+            try:
+                yield from self._read_clip(split, row)
+            except (
+                ValueError,
+                OSError,
+                KeyError,
+                IndexError,
+                TypeError,
+                BadZipFile,
+                zlib.error,
+                EOFError,
+            ) as exc:
+                if on_error is None:
+                    raise
+                on_error(split, row["video"], row["anchor"], exc)
+
+    def _read_clip(self, split, row):
+        path = self.root / row["file"]
+        verify(path, row["sha256"])
+        a, v = row["anchor"], row["video"]
+        with np.load(path, allow_pickle=False) as f:
+            xy, valid, slots = f["xy"], f["observed"], f["occupied"]
+            if (
+                xy.ndim != 4
+                or xy.shape[-1] != 2
+                or xy.shape[:2] != (len(self.offsets), len(self.persons))
+                or xy.dtype.kind not in "iuf"
+                or not np.isfinite(xy).all()
+                or valid.shape != xy.shape[:-1]
+                or valid.dtype != bool
+                or np.any(valid & ~observed(xy))
+                or slots.dtype != bool
+                or not np.array_equal(slots, valid.any(axis=(0, 2)))
+                or f["persons"].dtype.kind not in "iu"
+                or f["frames"].dtype.kind not in "iu"
+                or not np.array_equal(f["persons"], self.persons)
+                or not np.array_equal(f["frames"], a + self.offsets)
+                or f["ball"].shape != (len(xy), 2)
+                or not np.isfinite(f["ball"]).all()
+            ):
+                raise ValueError(f"Invalid registered observations for {v}-{a}")
+            yield (
+                split,
+                v,
+                Clip(
+                    f"{v}-{a}",
+                    a,
+                    f["frames"],
+                    f["persons"],
+                    xy,
+                    None,
+                    f["ball"],
+                    None,
+                    {"fixture": row["sha256"]},
+                    valid,
+                    slots,
+                ),
+            )
 
     def check_registration(self, prior, *, diagnose):
         import json
@@ -123,6 +143,11 @@ class RegisteredObservations:
             not diagnose or not self.changed_splits <= {s for s, _ in self.records}
         ):
             raise ValueError("Changed observations roster")
+
+    def members(self):
+        """给出已登记的片段身份，不从生成结果推断预期成员。"""
+        for split, row in self.records:
+            yield split, row["video"], row["anchor"]
 
     def for_splits(self, splits):
         from copy import copy

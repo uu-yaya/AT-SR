@@ -472,8 +472,35 @@ def main(argv=None):
     p.add_argument(
         "--approved-weights", help="仅供 Verify 合成权重升级，需明确给定新文件摘要"
     )
+    checks.add_argument(
+        "--plan-batch",
+        type=Path,
+        metavar="REQUEST",
+        help="预览请求的输入范围与去重目标",
+    )
+    checks.add_argument(
+        "--verify-batch",
+        type=Path,
+        metavar="REQUEST",
+        help="复核并登记合成 Verify 输入批次",
+    )
+    checks.add_argument(
+        "--restore-batch",
+        type=Path,
+        metavar="REQUEST",
+        help="从同版明细复算并恢复已登记的 Verify 批次汇总",
+    )
     args = p.parse_args(argv)
-    if args.stage or args.recover or args.replay or args.reuse or args.regenerate:
+    if (
+        args.restore_batch
+        or args.plan_batch
+        or args.verify_batch
+        or args.stage
+        or args.recover
+        or args.replay
+        or args.reuse
+        or args.regenerate
+    ):
         from .research import verify_guard
 
         try:
@@ -499,6 +526,15 @@ def research_action(args):
         return execute(args.experiment, args.recover, args.approved_weights)
     if args.approved_weights is not None:
         raise ValueError("--approved-weights 只用于 --recover")
+    if args.verify_batch or args.plan_batch or args.restore_batch:
+        from .batch import execute as run_batch
+
+        return run_batch(
+            args.experiment,
+            args.verify_batch or args.plan_batch or args.restore_batch,
+            bool(args.plan_batch),
+            bool(args.restore_batch),
+        )
     for action in ("replay", "reuse", "regenerate"):
         if ref := getattr(args, action):
             from .verify_replay import execute

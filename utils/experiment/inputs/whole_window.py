@@ -13,6 +13,9 @@ from .manifests import PART_JOINTS, PART_NAMES, mask_context, original_id, publi
 from .streams import research_stream
 
 
+LIMIT = 512
+
+
 class Exhausted(ValueError):
     def __init__(self, attempts):
         self.attempts = attempts
@@ -26,7 +29,7 @@ def whole_window(clip, key, seed):
     mask = np.zeros_like(clip.observed)
     regions: list[dict] = []
     if slots:
-        for attempt in range(1, 513):
+        for attempt in range(1, LIMIT + 1):
             selected = research_stream(seed, key, attempt=attempt).choice(
                 len(pool), len(slots), replace=False
             )
@@ -139,11 +142,10 @@ def prepare_c14(source, options, directory, artifacts, check):
     if (
         options["mode"] != "Verify"
         or (check is not None and options["splits"] != ["validation"])
-        or (check is None and not source.synthetic)
         or options.get("conditions", ["C14"]) != ["C14"]
     ):
         raise ValueError(
-            "C14 requires Verify, validation for the special check or a synthetic generation fixture"
+            "C14 requires Verify, validation for the special check"
         )
     op, generation, store, config, implementation = mask_context(source, options, directory, artifacts)
     implementation["whole_window.py"] = sha(Path(__file__))

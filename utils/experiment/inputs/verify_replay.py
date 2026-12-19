@@ -28,17 +28,34 @@ def request(spec):
     }
     return dict(
         schema=spec["schema"],
-        source="observations" if "observations" in opts else "fixture",
+        source=next(
+            (k for k in ("observations", "fixture") if k in opts), "registered"
+        ),
         options={k: v for k, v in opts.items() if k not in paths},
     )
 
 
-def load_reference(config, ref, *, related=False, defer_weights=False):
-    receipt = read(ref)
+def load_reference(
+    config,
+    ref,
+    *,
+    related=False,
+    defer_weights=False,
+    batch_conditions=None,
+    snapshot=None,
+    own_protocol=False,
+):
+    receipt = snapshot if snapshot is not None else read(ref)
     compare("receipt", fingerprint(receipt), ref.stem)
     if not receipt["ok"] or "acceptance" not in receipt:
         raise ValueError("Generation has no trusted acceptance record")
     spec = yaml.safe_load(config.read_bytes())
+    if batch_conditions is not None:
+        compare(
+            "observation type",
+            request(spec)["source"],
+            request(receipt["experiment"])["source"],
+        )
     if related:
         common = spec["p0"]
         opts = dict(receipt["experiment"]["p0"])
@@ -49,11 +66,13 @@ def load_reference(config, ref, *, related=False, defer_weights=False):
             "artifacts",
             "fixture_weights",
         ):
+            if key == "protocol" and own_protocol:
+                continue
             if key in common and key in opts:
                 opts[key] = common[key]
         spec = dict(spec, p0=opts)
     opts = spec["p0"]
-    if len({"fixture", "observations"}.intersection(opts)) != 1:
+    if len({"fixture", "observations"}.intersection(opts)) > 1:
         raise ValueError("Select one source of observations")
     original_request = request(receipt["experiment"])
     project_uniform = (
@@ -64,8 +83,14 @@ def load_reference(config, ref, *, related=False, defer_weights=False):
     if project_uniform:
         original_request["options"]["conditions"] = ["C13"]
     compare("experiment", request(spec), original_request)
-    if opts["mode"] != "Verify" or not ("fixture" in opts or "observations" in opts):
-        raise ValueError("Expected a synthetic Verify source")
+    if opts["mode"] != "Verify":
+        raise ValueError("Expected Verify mode")
+    if original_request["source"] == "registered":
+        from .research import independent
+
+        independent(opts.get("conditions", ["C14"]), opts)
+        if defer_weights:
+            raise ValueError("Recovery is restricted to synthetic Verify")
     directory = config.parent
     root = (directory / spec["project_root"]).resolve()
     artifacts = (root / opts.get("artifacts", "artifacts")).resolve()
@@ -78,12 +103,23 @@ def load_reference(config, ref, *, related=False, defer_weights=False):
         if "observations" in opts
         else source_type(cfg, root, directory, opts)
     )
-    if not src.synthetic:
-        raise ValueError("Expected synthetic data")
+    domain = "synthetic-Verify" if src.synthetic else "registered-Verify"
+    compare("source domain", src.synthetic, original_request["source"] != "registered")
     original = receipt["acceptance"]
     folder = artifacts / "Verify/accepted"
     link = acceptance.local_reference(folder, original)
-    baseline = acceptance.read_seal(link)
+    if batch_conditions is not None:
+        from uuid import UUID
+
+        run_id = UUID(hex=receipt["run_id"]).hex
+        proof = artifacts / "Verify" / "generations" / (run_id + ".json")
+        compare("generation path", proof.resolve() == proof, True)
+        compare(
+            "registered generation",
+            read(proof),
+            dict(receipt=ref.stem, binding=link["binding"]),
+        )
+    baseline = acceptance.read_seal(link, scope=domain)
     compare(
         "consumers",
         acceptance.consumers(folder).get(link["binding"]),
@@ -99,8 +135,42 @@ def load_reference(config, ref, *, related=False, defer_weights=False):
         acceptance.verifier_version(),
         baseline["implementation"],
     )
+    from .dependencies import check_protocol
+
+    check_protocol(
+        artifacts,
+        baseline,
+        batch_conditions or {r["condition"] for r in baseline["inputs"]},
+    )
+    if batch_conditions is not None:
+        from .dependencies import digest, reassemble
+
+        # 先按独立封存的生成顺序还原汇总，防止修改计数或配对后重签回执。
+        if baseline["stage"] == "paired" and batch_conditions == {"C13"}:
+            project_uniform = True
+        expected_body = reassemble(baseline)
+        compare(
+            "summary identity",
+            Path(receipt["artifact"]).stem,
+            fingerprint(expected_body),
+        )
+        compare("summary checksum", receipt["sha256"], digest(expected_body))
+        compare(
+            "dependency keys",
+            sorted(receipt["dependencies"]),
+            sorted(
+                ["protocol"] + ([original_request["source"]] if src.synthetic else [])
+            ),
+        )
     for k, v in receipt["dependencies"].items():
-        if k == "fixture":
+        if k == "protocol" and batch_conditions == {"C0"}:
+            # C0 只绑定协议版本，允许独立配置省去轮次和种子。
+            compare(
+                "clean version",
+                read(directory / opts[k])["version"],
+                baseline["versions"]["protocol"]["version"],
+            )
+        elif k == "fixture":
             compare("fixture", src.registration, baseline["registration"])
         elif k == "observations":
             src.check_registration(baseline["registration"], diagnose=defer_weights)
@@ -150,7 +220,7 @@ def load_reference(config, ref, *, related=False, defer_weights=False):
     compare(
         "approval",
         bool(body["ok"])
-        and body["synthetic"]
+        and body["synthetic"] is src.synthetic
         and not body["formal"]
         and body["mode"] == "Verify",
         True,
@@ -239,6 +309,8 @@ def run(config, ref, op, folder):
         from .dependencies import confirm
 
         confirm(artifacts, baseline)
+    if op == "regenerate" and not src.synthetic:
+        raise ValueError("Only read-only replay and reuse on registered Verify")
     if op == "regenerate":
         if baseline.get("uniform_only"):
             raise ValueError(

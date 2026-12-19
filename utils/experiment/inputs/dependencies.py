@@ -40,6 +40,37 @@ def digest(value):
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
+def check_protocol(root, base, conditions):
+    """协议登记不从工作副本回写。与首次封存不同，须恢复同版登记再验。"""
+    v = base["versions"]
+    if conditions == {"C0"}:
+        return
+    rng = v["protocol"]
+    key = [base["scope"] == "synthetic-Verify", rng["version"]]
+
+    def check(section, identity, expected):
+        path = (
+            root / "Verify" / section / "protocols" / (fingerprint(identity) + ".json")
+        )
+        need(path.resolve() == path, f"Unregistered protocol path {path}")
+        compare(
+            f"{section} protocol {path} (restore registered version)",
+            read(path),
+            expected,
+        )
+
+    implementation = {
+        k: v["generator"][k]
+        for k in ("manifests.py", "streams.py", "missing.py", "build.py")
+    }
+    check("missing", key, dict(protocol=rng, implementation=implementation))
+    if "whole_window.py" in v["generator"]:
+        check("missing", key + ["Part-20f"], v["generator"])
+    if base["stage"] == "paired":
+        check("offsets", key, v["generator"])
+        check("directions", rng["version"], v["direction_generator"])
+
+
 def documents(baseline):
     for kind, items in baseline["sparse"].items():
         for key, record in items.items():
@@ -56,15 +87,20 @@ def documents(baseline):
             yield key, str(ref), entry, digest(entry)
 
 
-def confirm(root, baseline):
+def confirm(root, baseline, *, on_error=None):
     if "summary" in baseline:
         relative, _, checksum = baseline["summary"]
         compare(relative, sha(root / relative), checksum)
-    for _, relative, expected, checksum in documents(baseline):
-        path = root / relative
-        need(path.resolve() == path, f"Unexpected path: {relative}")
-        compare(relative, read(path), expected)
-        compare(relative, sha(path), checksum)
+    for key, relative, expected, checksum in documents(baseline):
+        try:
+            path = root / relative
+            need(path.resolve() == path, f"Unexpected path: {relative}")
+            compare(relative, read(path), expected)
+            compare(relative, sha(path), checksum)
+        except (ValueError, OSError, TypeError, KeyError) as exc:
+            if on_error is None:
+                raise
+            on_error(key, exc)
 
 
 def depends(row):

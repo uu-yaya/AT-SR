@@ -41,6 +41,8 @@ def pose_counts(xy, valid):
 
 
 class VolleyballSource:
+    batch_config = ("config/volleyball/p0-batches.yaml", "d3e30b6ca93040f7aa83c37fc4df7b4698a7b5226e9d45fc447b2318996d9039")
+
     @staticmethod
     def validate_config(cfg):
         # 历史读取器会合并 clip_roster。核验入口只接受未经合并的独立来源清单。
@@ -94,7 +96,6 @@ class VolleyballSource:
         self.registry_sha = (
             sha(directory / options["fixture"]) if self.synthetic else self.registry["version"]
         )
-        self.registration = {k:v for k,v in self.registry.items() if k!="raw_root"} if self.synthetic else None
         self.splits = options["splits"]
         self.version = self.registry["version"]
         self.restored: dict = {}
@@ -269,6 +270,38 @@ class VolleyballSource:
             raise ValueError(f"{sample}: observation mismatch")
         return int(sample.split("-")[0]), xy, valid, joint_names(self.exp.cfg)
 
+    @property
+    def registration(self):
+        """公共版本与名册决定边界，只绑定所取划分的文件、掩码和补槽。"""
+        if not self.synthetic:
+            return None
+        result = {k: v for k, v in self.registry.items() if k != "raw_root"}
+        others = {
+            item
+            for split, items in result["roster"].items()
+            if split not in self.splits
+            for item in items
+        }
+        videos = {item.split("-")[0] for item in others}
+        result["hashes"] = {
+            k: v
+            for k, v in result["hashes"].items()
+            if len(Path(k).parts) != 3 or Path(k).parts[1] not in videos
+        }
+        for name in ("observed", "slot_ids"):
+            if name in result:
+                result[name] = {
+                    k: v for k, v in result[name].items() if k not in others
+                }
+        return result
+
+    def members(self):
+        """给出已登记的片段身份，不从生成结果推断预期成员。"""
+        for split in self.splits:
+            for sample in self.registry["roster"][split]:
+                video, anchor = sample.split("-")
+                yield split, int(video), int(anchor)
+
     def for_splits(self, splits):
         from copy import copy
 
@@ -326,13 +359,24 @@ class VolleyballSource:
                     actual=details,
                 )
 
-    def clips(self):
+    def clips(self, *, on_error=None):
         """仅从两路核验通过的原始记录交接，重读时再校验文件身份。"""
         result = self.scan()
         if not result["ok"]:
-            raise ValueError(f"Blocked source {result['status']}. Inspect --audit-raw before retrying.")
+            exc = ValueError(
+                f"Blocked source {result['status']}. Inspect --audit-raw before retrying."
+            )
+            if on_error is None:
+                raise exc
+            on_error(None, None, None, exc)
         for r in result["records"]:
             name = r["sample"]
+            if not r["ready"]["paired"]:
+                video, anchor = map(int, name.split("-"))
+                on_error(
+                    r["split"], video, anchor, ValueError(f"Invalid source: {name}")
+                )
+                continue
             clip = self.restored.pop(name) if r.get("restored") else self.exp.read(name)
             if (
                 clip.sources["pose"] != r["sources"]["human"]["sha256"]
