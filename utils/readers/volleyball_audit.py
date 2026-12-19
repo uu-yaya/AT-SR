@@ -105,6 +105,7 @@ class VolleyballSource:
             for k, p in [("human", pose), ("ball", ball)]
         }
         result["sources"] = sources
+        result["complete"] = False
         try:
             if sources["human"]["status"] != "read":
                 raise ValueError(sources["human"]["status"])
@@ -114,6 +115,7 @@ class VolleyballSource:
             joints = raw_rows(raw, frames, mapping, result)
             if joints is None:
                 raise ValueError("incomplete frame or slot binding")
+            result["complete"] = True
             xy = joints[..., :2]
             valid = observed(xy)
             explicit = self.registry.get("observed", {}).get(sample)
@@ -127,17 +129,6 @@ class VolleyballSource:
                         errors["mask"] = conflicts.tolist()
                     valid &= mask
             result.update(pose_counts(xy, valid))
-            for t, m, j in np.argwhere(~np.isfinite(xy).all(axis=-1)).tolist():
-                components = [name for name, x in zip("xy", xy[t, m, j]) if not np.isfinite(x)]
-                errors.setdefault("human", []).append(
-                    dict(frame=frames[t], slot=m, joint=j, components=components)
-                )
-            for t, m, j in np.argwhere(joints[..., 2] != np.arange(17)).tolist():
-                if not np.any(joints[t, m]):
-                    continue  # 已登记格式允许整行全零
-                errors.setdefault("type", []).append(
-                    dict(frame=frames[t], slot=m, joint=j, value=str(joints[t, m, j, 2]))
-                )
         except (
             ValueError,
             TypeError,
@@ -171,6 +162,7 @@ class VolleyballSource:
                 result.update(ball=track.tolist(), missing_ball=np.flatnonzero(~observed(track)).tolist())
         except (ValueError, OSError, OverflowError) as e:
             errors["ball"] = [str(e)]
+        result["complete"] &= "ball" not in errors
         if "ball" in errors and sources["ball"]["status"] == "read":
             sources["ball"]["status"] = "failed"
         if not errors:
@@ -274,6 +266,19 @@ class VolleyballSource:
         )
 
 
+def inspect_fields(joints, frames, errors):
+    xy = joints[..., :2]
+    for t, m, j in np.argwhere(~np.isfinite(xy).all(axis=-1)).tolist():
+        components = [name for name, x in zip("xy", xy[t, m, j]) if not np.isfinite(x)]
+        errors.setdefault("human", []).append(dict(frame=frames[t], slot=m, joint=j, components=components))
+    for t, m, j in np.argwhere(joints[..., 2] != np.arange(17)).tolist():
+        if not np.any(joints[t, m]):
+            continue  # 已登记格式允许整行全零
+        errors.setdefault("type", []).append(
+            dict(frame=frames[t], slot=m, joint=j, value=str(joints[t, m, j, 2]))
+        )
+
+
 def raw_rows(raw, frames, mapping, result):
     errors = result["errors"]
     if not isinstance(raw, dict):
@@ -281,11 +286,16 @@ def raw_rows(raw, frames, mapping, result):
     keys = [k for k in raw if isinstance(k, (int, np.integer)) and not isinstance(k, bool)]
     if len(keys) != len(raw) or set(keys) != set(frames):
         errors["frames"] = [dict(expected=frames, actual=[str(k) for k in raw])]
-    rows = []
+    rows, readable = [], []
     for f in frames:
         if f not in keys:
             continue
-        values = np.asarray(raw[f])
+        # 混合列表由 NumPy 自动推断会把同一帧所有数值提升为字符串。
+        try:
+            values = raw[f] if isinstance(raw[f], np.ndarray) else np.asarray(raw[f], dtype=object)
+        except (ValueError, TypeError) as exc:
+            errors.setdefault("slots", []).append(dict(frame=f, reason=str(exc)))
+            continue
         if values.ndim != 3 or values.shape[1:] != (17, 3):
             errors.setdefault("slots", []).append(dict(frame=f, shape=list(values.shape)))
             continue
@@ -310,6 +320,11 @@ def raw_rows(raw, frames, mapping, result):
             values = expanded
             result.setdefault("restored", []).append(dict(frame=f, original_slots=ids))
         rows.append(values)
+        readable.append(f)
+    if not rows:
+        return None
+    joints = np.stack(rows)
+    inspect_fields(joints, readable, errors)
     if "frames" in errors or "slots" in errors:
         return None
-    return np.stack(rows)
+    return joints

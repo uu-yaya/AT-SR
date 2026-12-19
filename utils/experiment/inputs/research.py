@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sys
+from uuid import uuid4
 
 import numpy as np
 import yaml
@@ -52,6 +53,7 @@ def prepare_research(config: Path, stage: str):
     work = directory / "workdir" / "inputs" / stage
     work.mkdir(parents=True, exist_ok=True)
     receipt = dict(
+        run_id=uuid4().hex,
         artifact=str(path),
         sha256=sha(path),
         experiment=spec,

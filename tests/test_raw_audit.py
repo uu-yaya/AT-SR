@@ -280,3 +280,30 @@ class RawAudit(unittest.TestCase):
             self.audit()
         self.assertIn("unspecified_key", err.getvalue())
         self.assertFalse((self.root / "shared").exists())
+
+    def test_bad_list_component_located_even_if_another_frame_is_missing(self):
+        pose = self.raw / "joints/1/100.pickle"
+        raw = {t: f.tolist() for t, f in enumerate(self.pose, 90)}
+        raw[94][7][10][0] = "oops"
+        for partial in [False, True]:
+            if partial:
+                del raw[108]
+            pose.write_bytes(pickle.dumps(raw))
+            (r,) = self.audit(True)["records"]
+            self.assertEqual(
+                r["errors"]["human"], [{"frame": 94, "slot": 7, "joint": 10, "components": ["x"]}]
+            )
+            self.assertNotIn("type", r["errors"])
+            self.assertEqual(r["complete"], not partial)
+            if partial:
+                self.assertIn("frames", r["errors"])
+                self.assertNotIn("observed", r)
+
+    def test_same_second_receipts_are_distinct_and_artifact_is_shared(self):
+        from unittest.mock import patch
+
+        with patch("utils.experiment.inputs.research.now", return_value="2026-12-19T12:00:00+08:00"):
+            self.assertEqual(self.audit(), self.audit())
+        refs = list((self.root / "workdir/inputs/raw").glob("*.json"))
+        self.assertEqual(len(refs), 2)
+        self.assertEqual(read(refs[0])["artifact"], read(refs[1])["artifact"])
