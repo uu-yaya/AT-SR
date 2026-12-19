@@ -427,6 +427,72 @@ class Recovery(ReplayFixture):
         self.assertEqual(sha(path), before)
         self.replay("--reuse")
 
+    def test_upgrade_pairs_after_replay_before_publish(self):
+        self.start("C4", "C13")
+        self.check_upgrade_order(self.ref)
+
+    def test_separate_upgrade_pairs_after_replay_before_publish(self):
+        self.start("C13")
+        uniform = self.ref
+        self.start("C4")
+        self.check_upgrade_order(self.ref, uniform)
+
+    def check_upgrade_order(self, *refs):
+        from utils.experiment.inputs import dependencies, reconstruction
+
+        accepted = self.root / "Verify/accepted"
+
+        def snapshot():
+            return {p.name: sha(p) for p in accepted.iterdir() if p.suffix != ".lock"}
+
+        old = snapshot()
+        weights = self.base / "weights.json"
+        save(weights, dict(version="next", weights=[1 / 16] * 16 + [0]))
+        approval = sha(weights)
+        prior = {i["input_id"] for i in self.data["inputs"]}
+        verify = reconstruction.verify_batch
+        pairs = dependencies.compare_pairs
+        events = []
+
+        def replay(source, cfg, root, baseline, **kw):
+            verify(source, cfg, root, baseline, **kw)
+            if any(
+                i["input_id"] not in prior and i["condition"] == "C4"
+                for i in baseline["inputs"]
+            ):
+                events.append("replayed")
+
+        def compare(rows, selected):
+            result = pairs(rows, selected)
+            if any(r["C4"] not in prior for r in result):
+                self.assertEqual(snapshot(), old)
+                events.append("paired")
+                if fail:
+                    raise ValueError("post-replay pair failure")
+                checked.extend(result)
+            return result
+
+        checked: list[dict] = []
+        with (
+            patch.object(reconstruction, "verify_batch", replay),
+            patch.object(dependencies, "compare_pairs", compare),
+        ):
+            for fail in (True, False):
+                events.clear()
+                report = self.recover(*refs, approval=approval, blocked=fail)
+                self.assertEqual(events, ["replayed", "paired"])
+                if fail:
+                    self.assertIn("post-replay pair failure", report["failure"])
+                    self.assertEqual(snapshot(), old)
+                    self.assertNotIn("new_generation", report)
+                else:
+                    self.assertEqual(len(checked), 3)
+                    self.assertEqual(
+                        read(report["new_generation"])["upgrade"]["pairs"], checked
+                    )
+                    self.assertEqual(report["pairs"], checked)
+                    self.assertNotEqual(snapshot(), old)
+
     def test_separate_uniform_receipt_is_required_and_checked_on_weight_upgrade(self):
         uniform = self.start("C13")
         u = self.ref

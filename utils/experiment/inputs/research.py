@@ -163,10 +163,7 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
         ok=result["ok"],
     )
     if upgrade is not None:
-        from .dependencies import compare_pairs
-        selected={r["off_id"]:r for r in result["selections"]}
-        pairs=compare_pairs([*result["inputs"],*upgrade["uniform"].values()],{**upgrade["selections"],**selected})
-        receipt["upgrade"]=dict(approved=upgrade["approved"],prior=upgrade["prior"],pairs=pairs)
+        receipt["upgrade"] = dict(approved=upgrade["approved"], prior=upgrade["prior"])
     if "decision" in options:
         receipt["dependencies"]["decision"] = result["decision_sha256"]
     if (
@@ -176,7 +173,11 @@ def prepare_research(config: Path, stage: str, *, previous=None, upgrade=None):
     ):
         from .acceptance import register
         try:
-            receipt["acceptance"] = register(artifacts, stage, source, cfg, result, previous,replace=upgrade["replace"] if upgrade else None)
+            receipt["acceptance"], pairs = register(
+                artifacts, stage, source, cfg, result, previous, upgrade=upgrade
+            )
+            if upgrade is not None:
+                receipt["upgrade"]["pairs"] = pairs
             receipt["independent_checks"] = sum("observable_id" in i for i in result["inputs"])
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
             receipt.update(ok=False, difference=str(exc))

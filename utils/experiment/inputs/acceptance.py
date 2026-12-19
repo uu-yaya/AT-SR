@@ -278,7 +278,7 @@ def summary_layout(result):
     )
 
 
-def register(root, stage, source, cfg, result, previous, *, replace=None):
+def register(root, stage, source, cfg, result, previous, *, upgrade=None):
     from .reconstruction import verify_batch
 
     inputs = result["inputs"]
@@ -343,6 +343,8 @@ def register(root, stage, source, cfg, result, previous, *, replace=None):
     with FileLock(str(link) + ".lock"):
         data = registry(target)
         index_data = data["items"]
+        original_ref = None
+        baseline = sealed
         if link.exists():
             original_ref = local_reference(target, read(link))
             prior = read_seal(original_ref)
@@ -350,14 +352,35 @@ def register(root, stage, source, cfg, result, previous, *, replace=None):
             compare("consumers", index_data.get(identity), usage(original_ref, rows))
             if original_ref["path"] != str(path):
                 raise ValueError("Acceptance record path differs")
-            verify_batch(source, cfg, root, prior, mode=result["mode"])
+            baseline = prior
+        elif previous is not None or path.exists() or identity in index_data:
+            raise ValueError("Missing acceptance binding")
+
+        # 新旧引用走同一验收顺序。回放完成后，以核验过的加权清单重验配对，最后才发布。
+        verify_batch(source, cfg, root, baseline, mode=result["mode"])
+        pairs = []
+        replace = None
+        if upgrade is not None:
+            from .dependencies import compare_pairs
+
+            controls = upgrade["uniform"]
+            pairs = compare_pairs(
+                [*baseline["inputs"], *controls.values()],
+                {**upgrade["selections"], **baseline["sparse"]["off_id"]},
+            )
+            expected = {
+                r["input_id"]
+                for r in baseline["inputs"]
+                if r["condition"] == "C4" and (r["source_id"], r["draw"]) in controls
+            }
+            if {r["C4"] for r in pairs if r["state"] == "passed"} != expected:
+                raise ValueError("Incomplete C4/C13 checks after independent replay")
+            replace = upgrade["replace"]
+
+        if original_ref is not None:
             if replace is not None:
                 publish_index(target, data, identity, replace)
-            return original_ref
-        if previous is not None or path.exists() or identity in index_data:
-            raise ValueError("Missing acceptance binding")
-        # 以生成时的独立记录为依据复读稀疏文件，覆盖全批后才发布引用。
-        verify_batch(source, cfg, root, sealed, mode=result["mode"])
+            return original_ref, pairs
         save(path, sealed)
         entry = dict(path=str(path), sha256=sha(path), binding=identity)
         index_data[identity] = usage(entry, rows)
@@ -367,4 +390,4 @@ def register(root, stage, source, cfg, result, previous, *, replace=None):
         except BaseException:
             link.unlink()
             raise
-        return entry
+        return entry, pairs
