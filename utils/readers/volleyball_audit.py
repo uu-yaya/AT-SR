@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from utils.io import observed, sha
+from .anatomy import COCO, joint_names
 from .volleyball import Volleyball
 
 from .volleyball_inventory import registration, inventory, file_status, TEST
@@ -43,6 +44,8 @@ class VolleyballSource:
         if "clip_roster" in cfg:
             raise ValueError("clip_roster cannot override the P0 registration")
         Volleyball.validate_config(cfg)
+        if joint_names(cfg) != COCO:
+            raise ValueError("Volleyball joint_names must follow the original COCO17 order")
         expected = {
             "units": "pixels",
             "layout": "COCO17",

@@ -307,3 +307,18 @@ class RawAudit(unittest.TestCase):
         refs = list((self.root / "workdir/inputs/raw").glob("*.json"))
         self.assertEqual(len(refs), 2)
         self.assertEqual(read(refs[0])["artifact"], read(refs[1])["artifact"])
+
+    def test_conflicting_shoulder_order_blocked_but_explicit_coco_valid(self):
+        from utils.readers.anatomy import COCO
+
+        cfg = yaml.safe_load(Path(self.cfg["dataset"]).read_bytes())
+        dataset = self.root / "layout.yaml"
+        self.cfg["dataset"] = str(dataset)
+        joints = list(COCO)
+        dataset.write_text(yaml.safe_dump(dict(cfg, joint_names=joints)))
+        self.assertTrue(self.audit()["ok"])
+        joints[5], joints[6] = joints[6], joints[5]
+        dataset.write_text(yaml.safe_dump(dict(cfg, joint_names=joints)))
+        with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
+            self.audit()
+        self.assertIn("joint_names", err.getvalue())
