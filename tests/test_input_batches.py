@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tests.test_research_replay import ReplayFixture
 from utils.experiment.inputs.build import main
-from utils.io import read, save
+from utils.io import read, save, sha
 
 
 class InputBatches(ReplayFixture):
@@ -503,7 +503,44 @@ class InputBatches(ReplayFixture):
             with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
                 self.call("--offset-inputs")
             self.assertIn("B2", err.getvalue())
-            self.batch(["C4"], self.ref, blocked=True)
+            r = self.batch(["C4"], self.ref, blocked=True)
+        self.assertEqual(r["scope"], "registered-Verify")
+        self.assertEqual(r["request"], read(self.base / "request.json"))
+        self.assertEqual(r["config_sha256"], sha(self.cfg))
+        self.assertEqual(r["request_sha256"], sha(self.base / "request.json"))
+        self.assertEqual(r["gates"]["real_b2"], "待研究决策")
+        self.assertIn("B2-decision", r["gates"]["formal_gaps"])
+        self.assertFalse(r["gates"]["formal_allowed"])
+        self.assertEqual(r["gates"]["real_raw"], "not_run")
+        self.assertIsNone(r["actual"])
+        self.assertNotIn("batch", r)
+
+    def test_failed_configuration_never_invents_a_source(self):
+        import yaml
+
+        self.start("C0", stage="--missing-manifests")
+        cfg = yaml.safe_load(self.cfg.read_bytes())
+        for changes, expected in [
+            ({"unexpected": "override"}, "synthetic-Verify"),
+            ({"fixture": "also-raw.json"}, "unverified"),
+        ]:
+            self.cfg.write_text(yaml.safe_dump(dict(cfg, p0={**cfg["p0"], **changes})))
+            result = self.batch(["C0"], self.ref, blocked=True)
+            self.assertEqual(result["scope"], expected)
+        # 配置能进入批次入口，但登记的名册和数据集信息均不足。
+        self.cfg.write_text(
+            yaml.safe_dump(
+                {
+                    "project_root": cfg["project_root"],
+                    "p0": {"mode": "Verify", "artifacts": str(self.root)},
+                }
+            )
+        )
+        r = self.batch(["C0"], self.ref, blocked=True)
+        self.assertEqual(r["scope"], "unverified")
+        self.assertEqual(r["request"]["experiments"], ["C0"])
+        self.assertEqual(r["config_sha256"], sha(self.cfg))
+        self.assertEqual(r["request_sha256"], sha(self.base / "request.json"))
 
     def test_registered_route_with_mock_inventory_no_real_data(self):
         """仅在临时目录用一片段替身检查分路。不会读取或登记真实原包。"""

@@ -1,5 +1,7 @@
 """只消费独立验收过的输入。按请求展开表 29，Verify 登记不授予正式运行资格。"""
 
+from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 from zipfile import BadZipFile
@@ -22,7 +24,6 @@ from .batch_records import versions
 # 先取各实验的条件并集，再展开轮次。C0 没有轮次和种子。
 def matrix_config(root, adapter):
     from . import directions, whole_window, selection
-    from hashlib import sha256
 
     file, expected = adapter.batch_config
     data = (root / file).read_bytes()
@@ -91,8 +92,7 @@ def scope(split, requested, count, matrix_config):
     )
 
 
-def configuration(config, request):
-    spec = yaml.safe_load(config.read_bytes())
+def configuration(config, spec, request, report):
     opts = spec["p0"]
     need(
         spec["schema"] == "atsr.experiment.v2" and opts["mode"] == "Verify",
@@ -124,12 +124,14 @@ def configuration(config, request):
     cfg = yaml.safe_load((config.parent / spec["dataset"]).read_bytes())
     factory = audit_factory(cfg["adapter"])
     factory.validate_config(cfg)
-    full = not {"fixture", "observations"}.intersection(opts)
     matrix = matrix_config(root, factory)
-    if full:
+    if not {"fixture", "observations"}.intersection(opts):
         from .research import independent
 
-        independent(scope(split, request["experiments"], 0, matrix)["conditions"], opts)
+        # 原包加权请求在读取名册前拦截，只记录适用门槛，不填实得片段数。
+        requested = scope(split, request["experiments"], 0, matrix)
+        report["gates"] = gates(requested, "special" in request)
+        independent(requested["conditions"], opts)
     source = (
         RegisteredObservations(config.parent, opts, cfg)
         if "observations" in opts
@@ -161,7 +163,6 @@ def configuration(config, request):
         members,
         plan,
         rng,
-        spec,
     )
 
 
@@ -205,32 +206,40 @@ def execute(config: Path, path: Path, preview: bool, restore=False):
         ok=False,
         state="blocked",
         formal=False,
-        scope="synthetic-Verify",
+        scope="unverified",
         command=sys.argv,
         operation="plan" if preview else "restore" if restore else "verify",
         actual=None,
     )
     try:
-        request = read(path)
+        config_data = config.read_bytes()
+        report["config_sha256"] = sha256(config_data).hexdigest()
+        request_data = path.read_bytes()
+        report["request_sha256"] = sha256(request_data).hexdigest()
+        request = json.loads(request_data)
         need(
             isinstance(request, dict)
             and set(request) <= {"experiments", "receipts", "special", "evidence"},
             "Unknown request field",
         )
-        root, members, plan, rng, spec = configuration(config, request)
+        report["request"] = request
+        spec = yaml.safe_load(config_data)
+        opts = spec["p0"]
+        need(isinstance(opts, dict), "Expected P0 configuration")
+        sources = {"fixture", "observations"}.intersection(opts)
+        if len(sources) == 1:
+            report["scope"] = "synthetic-Verify"
+        elif not sources and "splits" in opts and "dataset" in spec:
+            report["scope"] = "registered-Verify"
+        root, members, plan, rng = configuration(config, spec, request, report)
         report.update(
-            request=request,
             plan=plan,
             protocol=rng,
-            config_sha256=sha(config),
-            request_sha256=sha(path),
             config=spec,
             max_attempts=plan["max_attempts"],
             gates=gates(plan, "special" in request),
             upstream=[],
         )
-        if not {"fixture", "observations"}.intersection(spec["p0"]):
-            report["scope"] = "registered-Verify"
         report["evidence"] = catalog(
             path.parent / request["evidence"] if "evidence" in request else None
         )
