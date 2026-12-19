@@ -8,7 +8,7 @@ import numpy as np
 from utils.io import read, save, sha
 from utils.readers import anatomy
 from .build import fingerprint
-from .manifests import OFFSETS, SCREENING, content, mask_context, original_id, registered_mask
+from .manifests import OFFSETS, SCREENING, content, mask_context, original_id, read_binding, registered_mask
 from .offset import ordered_positions
 from .population import population, offset_plan
 from .streams import research_stream
@@ -140,8 +140,8 @@ def registered_selection(root, binding, operation, generate, generation):
     records = root / "manifests"
     records.mkdir(parents=True, exist_ok=True)
     with FileLock(str(index) + ".lock"):
-        previous = read(index) if index.exists() else None
-        if previous:
+        previous = read_binding(index, "off_id")
+        if previous is not None:
             path = records / (previous["off_id"] + ".json")
             if not path.resolve().is_relative_to(records) or sha(path) != previous["sha256"]:
                 raise ValueError(f"Damaged selection {path}")
@@ -160,14 +160,14 @@ def registered_selection(root, binding, operation, generate, generation):
         if item["state"] not in ("skipped", "selected"):
             return item
         item["off_id"] = fingerprint(item)
-        if previous and old != item:
+        if previous is not None and old != item:
             raise ValueError(f"Regenerated selection differs at {index}")
         path = records / (item["off_id"] + ".json")
         if path.exists() and read(path) != item:
             raise ValueError(f"Selection conflict at {path}")
         if not path.exists():
             save(path, item)
-        if not previous:
+        if previous is None:
             save(index, dict(off_id=item["off_id"], sha256=sha(path)))
         return item
 
@@ -205,6 +205,12 @@ def summarize_selections(items):
                 None if freq is None else float(np.abs(np.asarray(freq) - batch[0]["weights"]).sum() / 2)
             )
         yield row
+
+
+def selection_population(clip, names):
+    if clip.observed.shape[::2] != (20, len(names)):
+        raise ValueError("Unexpected skeleton layout")
+    return population(clip.xy, clip.observed, names)
 
 
 def prepare_selections(source, options, directory, artifacts, names):
@@ -263,8 +269,7 @@ def prepare_selections(source, options, directory, artifacts, names):
             save(registration, implementation)
     selections, inputs, originals = [], [], []
     for split, video, clip in source.clips():
-        if clip.observed.shape[::2] != (20, len(names)):
-            raise ValueError("Unexpected skeleton layout")
+        p = selection_population(clip, names)
         identity = original_id(source, split, video, clip)
         base = dict(
             data=source.version,
@@ -275,7 +280,6 @@ def prepare_selections(source, options, directory, artifacts, names):
             synthetic=source.synthetic,
             protocol=config["version"],
         )
-        p = population(clip.xy, clip.observed, names)
         plan = offset_plan(p["H"], p["E"])
         originals.append(
             dict(

@@ -126,6 +126,20 @@ def publish(root, mode, clip, mask):
     )
 
 
+def read_binding(path: Path, field: str):
+    """只对不存在的登记补算。空记录和无效摘要在复取或重算前均须拒绝。"""
+    if not path.exists():
+        return None
+    entry = read(path)
+    if (
+        not isinstance(entry, dict)
+        or set(entry) != {field, "sha256"}
+        or not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in entry.values())
+    ):
+        raise ValueError(f"Invalid manifest binding: {path}")
+    return entry
+
+
 def registered_mask(root, clip, key, seed, operation, generation, sampler=manifest):
     """抽样与断点复取分开。已登记内容不能由待核验清单重新定标。"""
     index = root / "bindings"
@@ -134,9 +148,7 @@ def registered_mask(root, clip, key, seed, operation, generation, sampler=manife
     records.mkdir(parents=True, exist_ok=True)
     pointer = index / (fingerprint(key) + ".json")
     with FileLock(str(pointer) + ".lock"):
-        existing = read(pointer) if pointer.exists() else None
-        if existing is not None and not re.fullmatch(r"[0-9a-f]{64}", existing["miss_id"]):
-            raise ValueError(f"Invalid manifest identity: {key}")
+        existing = read_binding(pointer, "miss_id")
         if existing is not None and operation == "resume":
             path = records / (existing["miss_id"] + ".json")
             if not path.resolve().is_relative_to(records) or sha(path) != existing["sha256"]:

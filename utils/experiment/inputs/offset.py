@@ -3,6 +3,7 @@
 from utils.readers.anatomy import torso_scales
 from . import percent
 
+from fractions import Fraction
 import math
 import numpy as np
 
@@ -51,9 +52,10 @@ def ordered_positions(eligible, mode, rng, weights, requested, gap, *, allow_sho
         if weights.shape != (eligible.shape[1],) or not np.isfinite(weights).all() or (weights < 0).any():
             raise ValueError("加权抽样需要每个关节的非负有限权重")
         prob = weights[candidates[:, 1]]
-        with np.errstate(divide="ignore"):
+        with np.errstate(divide="ignore", over="ignore"):
+            costs = -np.log(rng.random(len(candidates)))
             keys = np.divide(
-                -np.log(rng.random(len(candidates))),
+                costs,
                 prob,
                 out=np.full(len(candidates), np.inf),
                 where=prob > 0,
@@ -61,6 +63,13 @@ def ordered_positions(eligible, mode, rng, weights, requested, gap, *, allow_sho
         order = np.argsort(keys, kind="stable")
         # 零权重位置不参加抽样；U 恰为 0 的正权重位置仍按其排序位置处理。
         order = order[prob[order] > 0]
+        # 仅对溢出段用浮点数的精确有理表示比较比值，避免极小权重造成假平局。
+        # 有限排序键保持原顺序，U=0 的真无穷始终排在有限比值之后。
+        tail = order[np.isinf(keys[order])]
+        if len(tail):
+            overflow = tail[np.isfinite(costs[tail])]
+            ranked = sorted(overflow, key=lambda i: Fraction(float(costs[i])) / Fraction(float(prob[i])))
+            order[-len(tail):] = [*ranked, *tail[np.isinf(costs[tail])]]
     available = eligible.copy()
     accepted = []
     for s, j, t in candidates[order].tolist():

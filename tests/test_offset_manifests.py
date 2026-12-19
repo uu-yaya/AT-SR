@@ -252,3 +252,84 @@ class OffsetManifests(MaskFixture):
         for operation in ("resume", "regenerate"):
             with self.assertRaises(SystemExit):
                 self.generate("C4", operation=operation)
+
+    def test_empty_or_invalid_bindings_are_preserved_in_both_modes(self):
+        self.generate("C13")
+        for name, field in (("offsets", "off_id"), ("missing", "miss_id")):
+            index = next((self.base / "shared/Verify" / name / "bindings").glob("*.json"))
+            original = index.read_bytes()
+            for op in ("resume", "regenerate"):
+                for payload in (b"{}", b"null", b"false", b"[]", b'{"sha256":"x"}'):
+                    with self.subTest(store=name, operation=op, payload=payload):
+                        index.write_bytes(payload)
+                        with self.assertRaises(SystemExit) as error:
+                            self.generate("C13", operation=op)
+                        self.assertEqual(error.exception.code, 2)
+                        self.assertEqual(index.read_bytes(), payload)
+            index.write_bytes(original)
+            self.assertIn(field, read(index))
+        self.generate("C13", operation="resume")
+
+    def test_uniform_probe_rejects_incompatible_layout(self):
+        save(self.base / "probe.json", {"Rand": [], "Part-5f": []})
+        for n in (16, 18):
+            self.xy = np.ones((20, 12, n, 2))
+            self.xy[:, :, 11:13, 1] += 5
+            self.register()
+            with self.subTest(joints=n):
+                with self.assertRaises(SystemExit) as error:
+                    self.generate("C13", selection_probe="probe.json")
+                self.assertEqual(error.exception.code, 2)
+
+    def test_subnormal_weights_keep_order_and_zero_uniform_ranks_last(self):
+        a, b, zero = (0, 0, 6), (0, 1, 5), (0, 3, 9)
+        for first, second, expected in [(0.25, 0.95, b), (0, 0.25, b), (0.25, 0, a), (0, 0, a)]:
+            with self.subTest(uniforms=(first, second)):
+                r = self.fixed(
+                    20, [a, b, zero], weights=[1e-310, 1e-310, 1] + [0] * 14,
+                    rngs=[[[*a, first], [*b, second]]],
+                )
+                self.assertEqual(r["points"], [list(expected)])
+                self.assertEqual(r["excluded_zero"], 1)
+                self.assertEqual(r["attempts"][0]["conditional"], [0.5])
+
+    def test_t02_one_retry_is_local_across_clips_draws_and_groups(self):
+        from utils.experiment.inputs.streams import domain_words
+
+        # 每片段 e=40，计划 2。正权重关节仅有 5、6、7 三帧，首选 6 必须重抽。
+        self.xy[:] = 0
+        self.xy[0, 0, [5, 6, 11, 12]] = [[1, 1], [1, 1], [1, 6], [1, 6]]
+        self.xy[5:8, 0, 0] = 1
+        self.xy[2:18, 0, 1:3] = 1
+        self.xy[2:7, 0, 3] = 1
+        self.register((105, 149))
+        save(self.weights, dict(version="one-joint", weights=[1] + [0] * 16))
+
+        def batch(directory):
+            self.options["artifacts"] = str(self.base / directory)
+            result = self.generate("C4", "C13")
+            rows = {(r["anchor"], r["draw"], r["group"]): r for r in result["selections"]}
+            self.assertEqual(len(rows), 12)
+            return rows
+
+        # 对照只把 105 的第一轮加权首抽换成其第二次随机输入。各批独立生成，不复用登记。
+        seed_sequence = np.random.SeedSequence
+        domain = ["sample-v1", "toy-v1", "validation", 1, 105, 1, "weighted-points"]
+        first = [self.seeds["seeds"][0], *domain_words([*domain, 1, None])]
+        second = [self.seeds["seeds"][0], *domain_words([*domain, 2, None])]
+
+        def control(seed):
+            return seed_sequence(second if seed == first else seed)
+
+        with patch("numpy.random.SeedSequence", control):
+            direct = batch("direct")
+        actual = batch("natural")
+        target = (105, 1, "weighted")
+        self.assertEqual(sum(r["retries"] for r in direct.values()), 0)
+        self.assertEqual(sum(r["retries"] for r in actual.values()), 1)
+        original, retried = direct.pop(target), actual.pop(target)
+        self.assertEqual(direct, actual)
+        self.assertEqual(original["screening"], retried["screening"])
+        self.assertEqual(original["pool"], retried["pool"])
+        self.assertEqual(original["points"], retried["points"])
+        self.assertEqual([a["order"] for a in retried["attempts"]], [[[0, 0, 6]], [[0, 0, 5], [0, 0, 7]]])

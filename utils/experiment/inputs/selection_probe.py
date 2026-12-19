@@ -5,7 +5,7 @@ import numpy as np
 from utils.io import read, sha
 from .build import fingerprint
 from .manifests import SCREENING, protocol, original_id
-from .population import population, offset_plan
+from .population import offset_plan
 from .streams import research_stream
 
 
@@ -45,7 +45,7 @@ class FixedDraw:
 
 
 def prepare_probe(source, options, directory, names, group, vector, dependency):
-    from .selection import select
+    from .selection import select, selection_population
 
     if (
         not source.synthetic
@@ -61,7 +61,7 @@ def prepare_probe(source, options, directory, names, group, vector, dependency):
     if set(case) - set(SCREENING) - {"attempts"}:
         raise ValueError("Unknown controlled selection setting")
     ((split, video, clip),) = source.clips()
-    p = population(clip.xy, clip.observed, names)
+    p = selection_population(clip, names)
     masks = []
     for role in SCREENING:
         mask = np.zeros_like(clip.observed)
