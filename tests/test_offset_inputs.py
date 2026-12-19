@@ -1,5 +1,6 @@
 """七档方向保护、实际存储及配对输入的工程反例。"""
 
+from copy import deepcopy
 import math
 import unittest
 from unittest.mock import patch
@@ -253,8 +254,7 @@ class OffsetInputs(MaskFixture):
                         sum(r["state"] == "verified" for r in failed["inputs"]), 2
                     )
 
-    def test_t19_t20_detect_each_wrong_point(self):
-        from utils.experiment.inputs.paired_checks import check_stored, check_selection
+    def paired_fixture(self):
         from types import SimpleNamespace
         from utils.experiment.inputs.population import population
         from utils.readers.anatomy import COCO
@@ -269,10 +269,13 @@ class OffsetInputs(MaskFixture):
             truth = dict(f)
         clip = SimpleNamespace(
             name="1-100",
+            anchor=100,
             xy=self.xy,
             observed=self.xy.any(-1),
             joint_types=None,
-            **{k: obs[k] for k in ("frames", "persons", "occupied", "anchor", "ball")},
+            boxes=None,
+            sources={},
+            **{k: obs[k] for k in ("frames", "persons", "occupied", "ball")},
         )
         masks = []
         for key in row["screening"]:
@@ -281,6 +284,160 @@ class OffsetInputs(MaskFixture):
             for m, j, t in doc["added"]:
                 mask[t, m, j] = True
             masks.append(mask)
+        return (
+            clip,
+            masks,
+            positions,
+            proposal,
+            obs,
+            truth,
+            population(self.xy, clip.observed, COCO),
+        )
+
+    def test_direction_record_cannot_escape_its_directory(self):
+        self.batch("C13")
+        record = next((self.base / "shared/Verify/directions/records").glob("*.json"))
+        outside = self.base / "outside.json"
+        record.rename(outside)
+        data = outside.read_bytes()
+        record.symlink_to(outside)
+        for operation in ("resume", "regenerate"):
+            with self.subTest(operation=operation):
+                result = self.batch("C13", operation=operation, failed=True)
+                self.assertIn("Damaged directions", result["failures"][0]["reason"])
+                self.assertEqual(result["coverage"]["blocked"], 1)
+                self.assertEqual(outside.read_bytes(), data)
+                self.assertTrue(record.is_symlink())
+
+    def test_single_c5_rejects_consistent_but_wrong_multiplier(self):
+        from utils.experiment.inputs.paired_checks import check_stored
+
+        clip, masks, _, proposal, obs, truth, pop = self.paired_fixture()
+        obs["xy"] = clip.xy + truth["direction"] * pop["scale"][None, :, None, None]
+        obs["xy"][truth["missing"]] = 0
+        with self.assertRaisesRegex(ValueError, "multiplier"):
+            check_stored(clip, masks, "C5", proposal, 1.0, obs, truth)
+
+    def test_direction_attempt_history_checked_without_sampling(self):
+        from utils.experiment.inputs.paired_checks import check_directions
+
+        clip, _, selection, proposal, _, _, pop = self.paired_fixture()
+        with patch(
+            "utils.experiment.inputs.direction_records.random_angle",
+            side_effect=AssertionError,
+        ):
+            check_directions(clip, selection, pop["scale"], proposal)
+            for case in (
+                "empty",
+                "count",
+                "limit",
+                "retry",
+                "index",
+                "angle",
+                "rejected",
+                "previous",
+                "total",
+                "sum",
+                "failed",
+            ):
+                bad = deepcopy(proposal)
+                point = bad["points"][0]
+                last = point["attempts"][-1]
+                if case == "empty":
+                    point["attempts"] = []
+                elif case == "count":
+                    point["attempt_count"] = 40
+                elif case in ("previous", "limit"):
+                    n = 32 if case == "limit" else 1
+                    point["attempts"] = [
+                        dict(attempt=i + 1, angle=0.0, rejected=[0.5]) for i in range(n)
+                    ] + [last]
+                    last["attempt"] = n + 1
+                    point.update(attempt_count=n + 1, retries=n)
+                    bad["attempts"] += n
+                    bad["retries"] += n
+                elif case == "retry":
+                    point["retries"] += 1
+                elif case == "index":
+                    last["attempt"] += 1
+                elif case == "angle":
+                    last["angle"] += 0.1
+                elif case == "rejected":
+                    last["rejected"] = [0.5]
+                elif case == "total":
+                    bad["attempts"] += 1
+                elif case == "sum":
+                    bad["retries"] += 1
+                else:
+                    bad["failed"] = [0]
+                error = "attempt count" if case == "limit" else "."
+                with self.subTest(case=case), self.assertRaisesRegex(ValueError, error):
+                    check_directions(clip, selection, pop["scale"], bad)
+
+    def test_t19_locates_swap_excluded_by_zero_weights(self):
+        from utils.experiment.inputs.paired_checks import check_selection
+
+        save(self.weights, dict(version="zero", weights=[0] * 5 + [1 / 12] * 12))
+        clip, masks, selection, _, _, _, pop = self.paired_fixture()
+        scope = pop["E"] & ~masks[1] & (np.arange(17) < 5)
+        old = tuple(np.argwhere(scope & masks[0])[0].tolist())
+        new = tuple(np.argwhere(scope & ~masks[0])[0].tolist())
+        masks[0][old] = False
+        masks[0][new] = True
+        records = [
+            read(self.base / "shared/Verify/missing/manifests" / (key + ".json"))
+            for key in selection["screening"]
+        ]
+        with self.assertRaisesRegex(
+            ValueError, "common pool at .*expected .*got"
+        ) as err:
+            check_selection(clip, pop, selection, masks, records)
+        self.assertIn(str(min(old, new)), str(err.exception))
+        from utils.experiment.inputs.offset_inputs import screening
+
+        def swap(store, raw, entry):
+            actual, original = screening(store, raw, entry)
+            if entry["off_id"] == selection["off_id"]:
+                actual[0] = masks[0]
+            return actual, original
+
+        with patch("utils.experiment.inputs.offset_inputs.screening", swap):
+            failed = self.batch("C5", operation="resume", failed=True)
+        self.assertEqual(failed["coverage"]["blocked"], 1)
+        self.assertEqual(failed["failures"][0]["reason"], str(err.exception))
+
+    def test_input_id_binds_visible_joint_types_not_storage_path(self):
+        from utils.experiment.inputs.offset_inputs import publish_condition
+
+        clip, masks, selection, proposal, _, _, _ = self.paired_fixture()
+        rows = []
+        for folder, joint_type in (
+            ("first", 2.0),
+            ("copy", 2.0),
+            ("new", 3.0),
+            ("reference", 2.0),
+        ):
+            if folder == "reference":
+                # 只改本条件写零处的原始参照，固定其余生成依据。
+                clip.xy[masks[0]] += 1
+            clip.joint_types = np.full(clip.observed.shape, joint_type)
+            row = {
+                k: selection[k] for k in ("screening", "off_id", "source_id", "draw")
+            }
+            row["condition"] = "C5"
+            publish_condition(self.base / folder, clip, row, masks, proposal)
+            rows.append(row)
+        self.assertEqual(rows[0]["input_id"], rows[1]["input_id"])
+        self.assertEqual(rows[0]["truth_id"], rows[2]["truth_id"])
+        self.assertEqual(rows[0]["observable_id"], rows[3]["observable_id"])
+        self.assertNotEqual(rows[0]["observable_id"], rows[2]["observable_id"])
+        self.assertNotEqual(rows[0]["truth_id"], rows[3]["truth_id"])
+        self.assertEqual(len({r["input_id"] for r in rows}), 3)
+
+    def test_t19_t20_detect_each_wrong_point(self):
+        from utils.experiment.inputs.paired_checks import check_stored, check_selection
+
+        clip, masks, positions, proposal, obs, truth, pop = self.paired_fixture()
         check_stored(clip, masks, "C5", proposal, 2.0, obs, truth)
         for issue in (
             "native",
@@ -312,7 +469,6 @@ class OffsetInputs(MaskFixture):
                 self.assertRaisesRegex(ValueError, "at .*expected .*got"),
             ):
                 check_stored(clip, masks, "C5", proposal, 2.0, actual, labels)
-        pop = population(self.xy, clip.observed, COCO)
         old = tuple(np.argwhere(masks[0] & ~masks[1] & pop["E"])[0])
         new = tuple(np.argwhere(~masks[0] & ~masks[1] & pop["E"])[0])
         masks[0][old] = False

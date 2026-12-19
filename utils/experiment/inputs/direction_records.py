@@ -64,7 +64,10 @@ def registered_directions(
         existing = read_binding(index, "direction_id")
         if existing is not None:
             path = records / (existing["direction_id"] + ".json")
-            if sha(path) != existing["sha256"]:
+            if (
+                not path.resolve().is_relative_to(records)
+                or sha(path) != existing["sha256"]
+            ):
                 raise ValueError(f"Damaged directions {path}")
             old = read(path)
             if (

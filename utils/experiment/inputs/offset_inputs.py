@@ -63,11 +63,15 @@ def publish_condition(artifacts, clip, input_row, masks, row):
         direction_id=row["direction_id"],
         state="verified",
     )
-    input_row.update(input_id=fingerprint(input_row), **output)
+    # 以实际数组身份区分输入，避免目录、文件名或压缩细节进入身份。
+    identity = dict(
+        **input_row, observable_id=output["observable_id"], truth_id=output["truth_id"]
+    )
+    input_row.update(input_id=fingerprint(identity), **output)
 
 
 def screening(store, clip, selection):
-    result = []
+    records, masks = [], []
     for role, expected in zip(SCREENING, selection["screening"], strict=True):
         key = {
             k: selection[k]
@@ -88,8 +92,9 @@ def screening(store, clip, selection):
         )
         if item["miss_id"] != expected:
             raise ValueError(f"{role}: expected {expected}, got {item['miss_id']}")
-        result.append(mask)
-    return result
+        records.append(item)
+        masks.append(mask)
+    return masks, records
 
 
 def prepare_pairs(source, options, artifacts, names, result, generation):
@@ -137,8 +142,8 @@ def prepare_pairs(source, options, artifacts, names, result, generation):
                 continue
             rows = pending.pop(selection["off_id"])
             try:
-                masks = screening(root / "missing", clip, selection)
-                paired_checks.check_selection(clip, pop, selection, masks)
+                masks, records = screening(root / "missing", clip, selection)
+                paired_checks.check_selection(clip, pop, selection, masks, records)
                 row = registered_directions(
                     store,
                     clip,
