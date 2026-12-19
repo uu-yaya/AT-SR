@@ -19,6 +19,14 @@ def reader_type(name):
     return matches[0].load()
 
 
+def audit_factory(name):
+    """单独登记原始核验入口，不改变历史片段读取器的实现指纹。"""
+    if name == "volleyball_hrnet":
+        from .volleyball_audit import VolleyballSource
+        return VolleyballSource
+    return reader_type(name).audit_source
+
+
 def reader_identity(name, adapter):
     source = Path(inspect.getfile(adapter))
     with source.open("rb") as stream:

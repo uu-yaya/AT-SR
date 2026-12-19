@@ -1,0 +1,286 @@
+"""Volleyball 原始核验。严格入口不沿用历史读取的补尾和可选球规则。"""
+
+from pathlib import Path
+import inspect
+import pickle
+from types import SimpleNamespace
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from utils.io import observed, sha
+from .volleyball import Volleyball
+
+from .volleyball_inventory import registration, inventory, file_status
+
+
+def pose_counts(xy, valid):
+    finite = np.isfinite(xy).all(axis=-1)
+    slots = valid.sum(axis=(0, 2))
+    active = slots > 0
+    tracks = valid[:, active].sum(axis=0)
+    native = int((finite[:, active] & ~valid[:, active]).sum())
+    return dict(
+        native_rate=native / int(active.sum() * 340) if active.any() else None,
+        unavailable=np.argwhere(~valid & active[None, :, None]).tolist(),
+        slots=slots.tolist(),
+        observed=int(slots.sum()),
+        native=native,
+        F=int((~finite[:, active]).sum()),
+        empty_F=int((~finite[:, ~active]).sum()),
+        trajectories=[
+            int((tracks == 0).sum()),
+            int(((tracks > 0) & (tracks < 20)).sum()),
+            int((tracks == 20).sum()),
+        ],
+    )
+
+
+class VolleyballSource:
+    def __init__(self, cfg, root, directory, options):
+        from mpgcn.reader.volleyball_reader import VolleyBall_Reader
+
+        self.root, self.registry, self.synthetic = registration(cfg, root, directory, options)
+        if (
+            cfg["frame_offsets"] != [-10, 10]
+            or cfg.get("stride", 1) != 1
+            or cfg["person_ids"] != list(range(12))
+            or cfg["ball_frame_count"] != 41
+            or cfg["ball_first_offset"] != -20
+            or cfg["layout"] != "COCO17"
+            or cfg["pose_file"] != "joints/{video}/{clip}.pickle"
+            or cfg["ball_file"] != "volleyball_ball_annotation/{video}/{clip}.txt"
+        ):
+            raise ValueError("Unregistered Volleyball axes or source paths")
+        self.code = {
+            k.__module__: sha(Path(inspect.getfile(k)))
+            for k in (VolleyballSource, VolleyBall_Reader, registration, Volleyball)
+        }
+        self.registry_sha = (
+            sha(directory / options["fixture"]) if self.synthetic else self.registry["version"]
+        )
+        self.splits = options["splits"]
+        cfg = dict(cfg, raw_root=str(self.root), raw_root_env="", fields=["human_xy", "ball_xy"])
+        self.exp = Volleyball(SimpleNamespace(dataset=cfg, root=root, models=[]))
+        self.train = VolleyBall_Reader(self.root, None)
+
+    def inspect(self, split, sample):
+        video, a = sample.split("-")
+        pose = self.root / "joints" / video / (a + ".pickle")
+        ball = self.root / "volleyball_ball_annotation" / video / (a + ".txt")
+        frames = list(range(int(a) - 10, int(a) + 10))
+        errors: dict[str, list] = {}
+        result = dict(sample=sample, split=split, label_key=sample, frames=frames, errors=errors)
+        sources = {
+            k: file_status(self.root, str(p.relative_to(self.root)), self.registry["hashes"])
+            for k, p in [("human", pose), ("ball", ball)]
+        }
+        result["sources"] = sources
+        try:
+            if sources["human"]["status"] != "read":
+                raise ValueError(sources["human"]["status"])
+            with pose.open("rb") as stream:
+                raw = pickle.load(stream, encoding="latin1")
+            mapping = self.registry.get("slot_ids", {}).get(sample, {})
+            joints = raw_rows(raw, frames, mapping, result)
+            if joints is None:
+                raise ValueError("incomplete frame or slot binding")
+            xy = joints[..., :2]
+            valid = observed(xy)
+            explicit = self.registry.get("observed", {}).get(sample)
+            if explicit is not None:
+                mask = np.asarray(explicit)
+                if mask.shape != valid.shape or mask.dtype != bool:
+                    errors["mask"] = ["expected 20 x 12 x 17 boolean"]
+                else:
+                    conflicts = np.argwhere(mask & (xy == 0).all(axis=-1))
+                    if conflicts.size:
+                        errors["mask"] = conflicts.tolist()
+                    valid &= mask
+            result.update(pose_counts(xy, valid))
+            for t, m, j in np.argwhere(~np.isfinite(xy).all(axis=-1)).tolist():
+                components = [name for name, x in zip("xy", xy[t, m, j]) if not np.isfinite(x)]
+                errors.setdefault("human", []).append(
+                    dict(frame=frames[t], slot=m, joint=j, components=components)
+                )
+            for t, m, j in np.argwhere(joints[..., 2] != np.arange(17)).tolist():
+                if not np.any(joints[t, m]):
+                    continue  # 已登记格式允许整行全零
+                errors.setdefault("type", []).append(
+                    dict(frame=frames[t], slot=m, joint=j, value=str(joints[t, m, j, 2]))
+                )
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            OSError,
+            EOFError,
+            AttributeError,
+            ImportError,
+            IndexError,
+            OverflowError,
+            pickle.UnpicklingError,
+        ) as e:
+            errors["pose"] = [str(e)]
+            if sources["human"]["status"] == "read":
+                sources["human"]["status"] = "failed"
+        try:
+            if sources["ball"]["status"] != "read":
+                raise ValueError(sources["ball"]["status"])
+            lines = ball.read_text().splitlines()
+            if len(lines) != 41:
+                errors["ball"] = [dict(expected=41, rows=len(lines))]
+            points = []
+            for row, line in enumerate(lines):
+                try:
+                    x, y = map(int, line.split())
+                    points.append((x, y))
+                except ValueError:
+                    errors.setdefault("ball", []).append(dict(row=row, frame=int(a) - 20 + row, raw=line))
+            if "ball" not in errors:
+                track = np.array(points, dtype=np.int64)[10:30]
+                result.update(ball=track.tolist(), missing_ball=np.flatnonzero(~observed(track)).tolist())
+        except (ValueError, OSError, OverflowError) as e:
+            errors["ball"] = [str(e)]
+        if "ball" in errors and sources["ball"]["status"] == "read":
+            sources["ball"]["status"] = "failed"
+        if not errors:
+            try:
+                self.check_alignment(sample, pose, ball, frames, joints, track, result)
+            except (
+                OSError,
+                TypeError,
+                KeyError,
+                IndexError,
+                ValueError,
+                EOFError,
+                pickle.UnpicklingError,
+            ) as exc:
+                errors["alignment"] = [str(exc)]
+        for key in ("human", "ball"):
+            if not result.get("alignment", {}).get(key, True):
+                errors.setdefault(key, []).append("training/experiment mismatch")
+        human_ok = not (set(errors) - {"ball"})
+        result["ready"] = dict(
+            human=human_ok, ball="ball" not in errors and "alignment" not in errors, paired=not errors
+        )
+        return result
+
+    def check_alignment(self, sample, pose, ball, frames, joints, track, result):
+        a = pose.stem
+        xy = joints[..., :2]
+        if result.get("restored"):
+            with TemporaryDirectory() as directory:
+                copy = Path(directory)
+                (copy / pose.name).write_bytes(pickle.dumps(dict(zip(frames, joints))))
+                human, obj = self.train.read_pose(copy, ball.parent, a)
+                cfg = dict(self.exp.cfg, pose_file=str(copy / pose.name))
+                clone = Volleyball(SimpleNamespace(dataset=cfg, root=self.root, models=[]))
+                clip = clone.read(sample)
+        else:
+            human, obj = self.train.read_pose(pose.parent, ball.parent, a)
+            clip = self.exp.read(sample)
+        result["alignment"] = dict(
+            human=np.array_equal(joints, human[10:30])
+            and np.array_equal(joints[..., 2], clip.joint_types)
+            and (
+                result.get("restored") is not None
+                or clip.sources["pose"] == result["sources"]["human"]["sha256"]
+            )
+            and np.array_equal(xy, clip.xy)
+            and np.array_equal(clip.frames, frames)
+            and np.array_equal(clip.persons, np.arange(12)),
+            ball=np.array_equal(track, obj[10:30, 0, :2])
+            and np.array_equal(track, clip.ball)
+            and clip.sources["ball"] == result["sources"]["ball"]["sha256"],
+        )
+
+    def scan(self):
+        roster = self.registry["roster"]
+        issues, labels, unassigned = inventory(
+            self.root, self.registry, self.splits, self.synthetic, self.exp.cfg["classes"]
+        )
+        status, records, coverage = {}, [], {}
+        for split in self.splits:
+            problems = issues[split]
+            names = list(dict.fromkeys(roster[split]))
+            batch = [self.inspect(split, name) for name in names]
+            records.extend(batch)
+            coverage[split] = dict(
+                clips=len(batch),
+                videos=len({s.split("-")[0] for s in names}),
+                requested=len(roster[split]),
+                aligned=sum(bool(r.get("alignment")) and all(r["alignment"].values()) for r in batch),
+            )
+            label_ok = not {"labels", "label_sources", "label_rows"}.intersection(problems)
+            identity = not {"cross_video", "duplicate", "size"}.intersection(problems)
+            for r in batch:
+                if not identity:
+                    r["ready"].update(human=False, ball=False, paired=False)
+                r["ready"]["labels"] = label_ok
+                r["ready"]["paired"] &= label_ok
+            ready = {
+                key: identity
+                and key not in problems
+                and key + "_registry" not in problems
+                and all(r["ready"][key] for r in batch)
+                for key in ("human", "ball")
+            }
+            ready["labels"] = identity and label_ok
+            ready["paired"] = all(ready.values()) and not problems
+            status[split] = ready
+        return dict(
+            coverage=coverage,
+            audit_code=self.code,
+            synthetic=self.synthetic,
+            registry_version=self.registry["version"],
+            source_sha256=self.registry_sha,
+            reader_version=self.registry["reader"],
+            issues=issues,
+            unassigned=unassigned,
+            labels=labels,
+            status=status,
+            records=records,
+            ok=not unassigned and all(v["paired"] for v in status.values()),
+        )
+
+
+def raw_rows(raw, frames, mapping, result):
+    errors = result["errors"]
+    if not isinstance(raw, dict):
+        raise ValueError("expected pose dictionary")
+    keys = [k for k in raw if isinstance(k, (int, np.integer)) and not isinstance(k, bool)]
+    if len(keys) != len(raw) or set(keys) != set(frames):
+        errors["frames"] = [dict(expected=frames, actual=[str(k) for k in raw])]
+    rows = []
+    for f in frames:
+        if f not in keys:
+            continue
+        values = np.asarray(raw[f])
+        if values.ndim != 3 or values.shape[1:] != (17, 3):
+            errors.setdefault("slots", []).append(dict(frame=f, shape=list(values.shape)))
+            continue
+        if values.dtype.kind not in "iuf":
+            numeric = np.full(values.shape, np.nan)
+            for index, value in np.ndenumerate(values):
+                if isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool):
+                    numeric[index] = value
+            values = numeric
+        ids = mapping.get(str(f))
+        if len(values) != 12 or ids is not None:
+            if (
+                not isinstance(ids, list)
+                or len(ids) != len(values)
+                or any(type(i) is not int or i not in range(12) for i in ids)
+                or len(set(ids)) != len(ids)
+            ):
+                errors.setdefault("slots", []).append(dict(frame=f, rows=len(values), ids=ids))
+                continue
+            expanded = np.zeros((12, 17, 3), dtype=values.dtype)
+            expanded[ids] = values
+            values = expanded
+            result.setdefault("restored", []).append(dict(frame=f, original_slots=ids))
+        rows.append(values)
+    if "frames" in errors or "slots" in errors:
+        return None
+    return np.stack(rows)

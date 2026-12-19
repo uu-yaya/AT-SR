@@ -20,3 +20,6 @@ models/mpgcn/*.py
 !models/mpgcn/dataset/atsr_feeders/*.py
 
 .ruff_cache/
+
+# 跨实验共享的核验与输入产物
+/artifacts/

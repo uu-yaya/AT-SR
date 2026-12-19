@@ -429,11 +429,16 @@ def load_clip(folder, manifest, sample):
         )
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--experiment", required=True, type=Path)
     add_options(p)
-    args = p.parse_args()
+    p.add_argument("--audit-raw", action="store_true", help="核验研究划分与原始数据")
+    args = p.parse_args(argv)
+    if args.audit_raw:
+        from .research import prepare_research
+        prepare_research(args.experiment, "raw")
+        return
     with terminal(args) as trace:
         if trace:
             trace.event("加载配置", args.experiment)
