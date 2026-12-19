@@ -95,3 +95,24 @@ uv run --locked atsr-inputs --experiment experiments/my-check/offsets.yaml --off
 - `originals[].E` 以原槽位、关节、窗口帧排列。每个片段先按全部 E 确定计划，再扣除 `screening` 依次引用的 Rand、Part-5f 新增位置并集。清单可在同一模式的 `missing/manifests/<miss_id>.json` 核对。共同池的成员摘要按槽位、关节、帧三个轴计算。加权组只在正权重位置上选点，均匀组使用整个共同池。
 - `selections` 逐组逐轮保存连续段（槽位、关节、起始帧、长度）、上下界、实际尝试及有序输出。计划为零跳过，超过上界直接报告最少缺额。计划位于两界之间且超过下界时可以整单重抽，最多 512 次含首次。保证能抽满却短缺时直接报告异常。`attempts[].conditional` 是该次各步选中位置的条件概率。`totals` 的分布仅计成功清单，不按条件重复计数，不完整批次不报告比例。两组的后续方向和输入核验另行执行。
 - T25 仅限 Verify、独立单片段 `observations` 夹具、单个条件。用 `p0.selection_probe` 指向含 `Rand` 和 `Part-5f` 两组新增位置的 JSON。可选的 `attempts` 每次给出一份按位置绑定的均匀数（加权，位置后附数值）或完整排列（均匀）。两组仍经过真实的排序、互斥及重抽流程。回执中 `controlled` 为真，逐步条件概率见各次 `steps`，不登记为随机生成的清单。见[固定输入、穷举和多进程测试](../../tests/test_offset_manifests.py)。
+
+## 仅训练集的六档证据
+
+实验配置沿用原包核验入口。只选择训练集，在 `p0.table21_receipt` 填入 `--table21` 打印的回执文件路径。合成原包使用同一份 `fixture`。示例如下。
+
+```yaml
+p0:
+  mode: Verify
+  splits: [train]
+  table21_receipt: workdir/inputs/table21/实际回执文件名.json
+```
+
+```bash
+uv run --locked atsr-inputs --experiment experiments/my-check/train.yaml --weight-evidence
+```
+
+该命令复核已登记的训练人体来源和表 21 明细。只要求训练人体分路通过，不读球轨迹、活动标签或其他划分的坐标。缺记录时先恢复训练明细再重跑。通过 `workdir/inputs/weights/` 回执的 `artifact` 查看结果。每次独立重算全量及留一，保留原产物。状态 `awaiting_confirmation` 表示尚未选档和冻结。
+
+- `training.records` 指向原表 21 的训练明细，路径相对原表 21 的产物根。每档按万分位整数算零基秩和余数，线性插值后只计严格超阈。各关节分别报告分母、频率、归一化权重和超阈构成。分母缺失或总频率为零时整组权重留空。
+- `levels[].sources` 提供来源回加与全部并列视频。留一时删除整段来源视频再估计阈值。`leave_one_out` 有每档每视频的有符号差和 TVD，无效值留空并注明原因。`stability` 的 TVD 在 0–1 范围，`table24` 按百分数给出统计。`zeroed` 只记录有效留一导致的正权重归零。提示不参与决策。
+- 图 14 的 `figure14.detail` 相对此次产物根。NPZ 按升序保存横轴 `x`、严格超阈数 `exceed` 和比例 `rate`。分母为全部合格中心数。对数纵轴略去比例为零的点，原始计数保留。

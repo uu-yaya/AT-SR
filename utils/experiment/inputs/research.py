@@ -23,6 +23,10 @@ def prepare_research(config: Path, stage: str):
         allowed.update({"observations", "protocol", "conditions", "operation"})
     if stage == "offsets":
         allowed.update({"fixture_weights","selection_probe"})
+    if stage == "weights":
+        allowed.add("table21_receipt")
+        if options["splits"] != ["train"] or options["mode"] != "Verify":
+            raise ValueError("Weight evidence requires only the training split in Verify")
     unknown = (set(options) - allowed) | (set(spec) - {"schema", "project_root", "dataset", "p0", "name"})
     if unknown:
         raise ValueError(f"Unsupported {stage} overrides: {sorted(unknown)}")
@@ -65,7 +69,12 @@ def prepare_research(config: Path, stage: str):
             result, generation = prepare_missing(source, options, directory, artifacts)
     else:
         source = factory(cfg, root, directory, options)
-        result = source.scan()
+        if stage == "weights":
+            from .training import prepare_evidence
+
+            result = prepare_evidence(source, directory / options["table21_receipt"], dataset, shared, artifacts)
+        else:
+            result = source.scan()
         if stage == "table21":
             from .table21 import summarize
 
@@ -97,7 +106,7 @@ def prepare_research(config: Path, stage: str):
         dataset=cfg,
         config_sha256=sha(config),
         dependencies={
-            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture") if k in options
+            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture", "table21_receipt") if k in options
         },
         dataset_path=str(dataset.resolve()),
         time=now(),
