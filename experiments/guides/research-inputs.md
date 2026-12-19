@@ -152,8 +152,8 @@ uv run --locked atsr-inputs --experiment experiments/my-check/validation.yaml --
 
 无决定文件时返回 `awaiting_confirmation`，六档全无定义则返回 `paused_undefined`。有定义的档位只有一项时仍需确认。人工决定使用 JSON，路径相对该实验配置。文件必须包含 `action`、与证据一致的布尔值 `synthetic`、训练证据产物的 `evidence_sha256`、确认人 `reviewer`、含时区的 ISO 8601 时间 `time` 和留一及提示的复核结论 `review`。
 
-- `pause` 另列受影响的视频编号数组 `videos` 和关节编号数组 `joints`。暂停及待确认均不生成可用的冻结值。
+- `pause` 另列受影响的视频编号数组 `videos` 和关节编号数组 `joints`，两项都不能为空。暂停及待确认均不生成可用的冻结值。
 - `confirm` 另填主要备选 `alternatives`、是否保留 P99.9 及理由 `priority`、极端程度和稳定性的取舍 `tradeoff`、局限 `limitations`。高于 P99.9 的档位还须说明 `research_value`。将研究者选定的那一项 `choices` 完整复制为 `choice`，保留阈值、关节名、计数、频率、权重及摘要的原始精度。不得使用留一估计或表格舍入值。
-- 决定入口按训练记录复算，缺项、版本变化或数值错序会阻断登记。验证复核只沿用已冻结的数值阈值。独立结果中的 `table25a` 分列总体超阈率、各关节超阈频率、超阈点构成及相对训练频率的百分点变化。无分母记为空。此操作不更改训练权重、PAD、ITRC 或 SCG 参数。
+- 决定入口按训练记录复算，一次读取并保存决定原文及其摘要。缺项、读取器版本变化或数值错序会阻断登记。验证前对照回执中的决定文件摘要复核原文与所选档。验证复核只沿用已冻结的数值阈值。独立结果中的 `table25a` 分列总体超阈率、各关节超阈频率、超阈点构成及相对训练频率的百分点变化。无分母记为空。此操作不更改训练权重、PAD、ITRC 或 SCG 参数。
 
 见[人工决定验收样例](../../tests/test_weight_review.py)。合成决定仅用于工程验收。

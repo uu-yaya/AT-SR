@@ -1,15 +1,20 @@
 """B2 只登记人工明确指定的全量估计。验证端不参与选择。"""
 
 from datetime import datetime
+from hashlib import sha256
+import json
+import yaml
 from pathlib import Path
 
 from utils.io import read, sha
 from utils.readers.registry import partition_validator, training_validator
 from .build import fingerprint
 from . import training, weight_evidence
+from .research import code_context
 
 
 def reference(ref, stage, source, dataset):
+    context = code_context(source, yaml.safe_load(dataset.read_bytes()), dataset)
     receipt = read(ref)
     path = Path(receipt["artifact"])
     body = read(path)
@@ -22,9 +27,17 @@ def reference(ref, stage, source, dataset):
         or not body["ok"]
         or body["mode"] != "Verify"
         or body["synthetic"] != source.synthetic
-        or body["dataset_sha256"] != sha(dataset)
+        or any(body.get(k) != v for k, v in context.items())
     ):
         raise ValueError(f"Unverified {stage} receipt")
+    if stage == "decision" and body["state"] == "frozen":
+        original = body["decision_source"].encode("utf-8")
+        if (
+            sha256(original).hexdigest() != receipt["dependencies"]["decision"]
+            or body["decision_sha256"] != receipt["dependencies"]["decision"]
+            or fingerprint(json.loads(original)) != fingerprint(body["decision"])
+        ):
+            raise ValueError("Submitted decision does not match the frozen record")
     return body, receipt["sha256"]
 
 
@@ -54,8 +67,10 @@ def decide(evidence, digest, doc):
             (doc["videos"], evidence["training"]["videos"]),
             (doc["joints"], range(len(evidence["training"]["joints"]))),
         ):
-            if not isinstance(values, list) or any(
-                type(v) is not int or v not in valid for v in values
+            if (
+                not isinstance(values, list)
+                or not values
+                or any(type(v) is not int or v not in valid for v in values)
             ):
                 raise ValueError("Invalid pause scope")
         result["state"] = "paused"
@@ -111,10 +126,18 @@ def review(source, options, directory, dataset, artifacts, stage):
         )
         if any(fingerprint(evidence[k]) != fingerprint(v) for k, v in verified.items()):
             raise ValueError("Regenerate the training evidence before confirming")
-        decision = (
-            read(directory / options["decision"]) if "decision" in options else None
-        )
-        output = decide(evidence, digest, decision)
+        if "decision" in options:
+            submitted = (directory / options["decision"]).read_bytes()
+            doc = json.loads(submitted)
+            if not isinstance(doc, dict):
+                raise ValueError("A decision file must contain one object")
+            output = decide(evidence, digest, doc)
+            output.update(
+                decision_source=submitted.decode("utf-8"),
+                decision_sha256=sha256(submitted).hexdigest(),
+            )
+        else:
+            output = decide(evidence, digest, None)
     else:
         output = validate(
             source,

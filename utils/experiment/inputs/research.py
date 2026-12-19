@@ -13,6 +13,17 @@ from utils.readers.registry import reader_type, reader_identity, audit_factory
 from .build import fingerprint
 
 
+def code_context(source, cfg, dataset):
+    return dict(
+        implementation=sha(Path(__file__)),
+        formal=False,
+        reader=reader_identity(cfg["adapter"], reader_type(cfg["adapter"])),
+        source_reader_sha256=sha(Path(inspect.getfile(type(source)))),
+        dataset_sha256=sha(dataset),
+        numpy=np.__version__,
+    )
+
+
 def prepare_research(config: Path, stage: str):
     config = config.resolve()
     directory = config.parent
@@ -44,7 +55,6 @@ def prepare_research(config: Path, stage: str):
     root = (directory / spec["project_root"]).resolve()
     dataset = directory / spec["dataset"]
     cfg = yaml.safe_load(dataset.read_bytes())
-    adapter = reader_type(cfg["adapter"])
     factory = audit_factory(cfg["adapter"])
     factory.validate_config(cfg)
     artifacts = (root / options.get("artifacts", "artifacts")).resolve()
@@ -94,15 +104,7 @@ def prepare_research(config: Path, stage: str):
             from .table21 import summarize
 
             summarize(source, result, shared, artifacts)
-    result.update(
-        implementation=sha(Path(__file__)),
-        mode=mode,
-        formal=False,
-        reader=reader_identity(cfg["adapter"], adapter),
-        source_reader_sha256=sha(Path(inspect.getfile(type(source)))),
-        dataset_sha256=sha(dataset),
-        numpy=np.__version__,
-    )
+    result.update(mode=mode, **code_context(source,cfg,dataset))
     shared.mkdir(parents=True, exist_ok=True)
     path = shared / (fingerprint(result) + ".json")
     if path.exists():
@@ -121,7 +123,7 @@ def prepare_research(config: Path, stage: str):
         dataset=cfg,
         config_sha256=sha(config),
         dependencies={
-            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture", "table21_receipt", "weight_receipt", "decision", "freeze_receipt") if k in options
+            k: sha(directory / options[k]) for k in ("observations", "protocol", "fixture", "table21_receipt", "weight_receipt", "freeze_receipt") if k in options
         },
         dataset_path=str(dataset.resolve()),
         time=now(),
@@ -129,6 +131,8 @@ def prepare_research(config: Path, stage: str):
         source=str(source.root),
         ok=result["ok"],
     )
+    if "decision" in options:
+        receipt["dependencies"]["decision"] = result["decision_sha256"]
     ref = work / (fingerprint(receipt) + ".json")
     save(ref, receipt)
     print(ref)

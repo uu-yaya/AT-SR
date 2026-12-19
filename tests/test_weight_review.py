@@ -71,7 +71,7 @@ class ReviewCLI(RawFixture):
         ref = Path(buf.getvalue().strip())
         return ref, read(read(ref)["artifact"])
 
-    def training(self):
+    def training(self, validation=False):
         from shutil import copytree
         import pickle
 
@@ -84,6 +84,20 @@ class ReviewCLI(RawFixture):
         frames[100][0, 10, 0] += 50
         frames[106][0, 8, 0] += 37
         f.write_bytes(pickle.dumps(frames))
+        if validation:
+            roster = self.sources["roster"]["validation"] = []
+            for i in range(773):
+                v, a = 32 + i % 8, 100 + (i // 8) * 25
+                roster.append(f"{v}-{a}")
+                for folder in self.raw.iterdir():
+                    (folder / str(v)).mkdir(exist_ok=True)
+                payload = {a + i - 10: frame for i, frame in enumerate(self.pose)}
+                (self.raw / f"joints/{v}/{a}.pickle").write_bytes(pickle.dumps(payload))
+                (self.raw / f"volleyball_ball_annotation/{v}/{a}.txt").write_text(
+                    "51 75\n" * 41
+                )
+                with (self.raw / f"videos/{v}/annotations.txt").open("a") as stream:
+                    stream.write(f"{a}.jpg l-pass\n")
         self.sources["hashes"] = {
             str(p.relative_to(self.raw)): sha(p)
             for p in self.raw.rglob("*")
@@ -109,20 +123,8 @@ class ReviewCLI(RawFixture):
         _, pending = self.stage("--weight-decision", **self.params)
         self.assertEqual(pending["state"], "awaiting_confirmation")
         self.assertNotIn("frozen", pending)
-        choice = self.evidence["choices"][0]
-        doc = dict(
-            action="confirm",
-            synthetic=True,
-            evidence_sha256=sha(read(self.ref)["artifact"]),
-            reviewer="synthetic",
-            time="2026-12-19T12:00:00+08:00",
-            review="来源集中已复核",
-            alternatives="P99.9",
-            priority="合成例先看 P99.9 后比较 P99",
-            tradeoff="仅核验六档稳定性",
-            limitations="仅为合成夹具",
-            choice=choice,
-        )
+        doc = self.confirmation()
+        choice = doc["choice"]
         receipt, frozen = self.decide(doc)
         self.assertEqual(frozen["state"], "frozen")
         self.assertEqual(frozen["frozen"], choice)
@@ -171,6 +173,9 @@ class ReviewCLI(RawFixture):
             joints=[10],
             evidence_sha256=doc["evidence_sha256"],
         )
+        for k in ("videos", "joints"):
+            with self.subTest(field=k), self.assertRaises(SystemExit):
+                self.decide(dict(pause, **{k: []}))
         _, paused = self.decide(pause)
         self.assertEqual(paused["state"], "paused")
         self.assertNotIn("frozen", paused)
@@ -211,3 +216,77 @@ class ReviewCLI(RawFixture):
         self.params["weight_receipt"] = str(ref)
         with self.assertRaises(SystemExit):
             self.stage("--weight-decision", **self.params)
+
+    def confirmation(self):
+        choice = self.evidence["choices"][0]
+        doc = dict(
+            action="confirm",
+            synthetic=True,
+            evidence_sha256=sha(read(self.ref)["artifact"]),
+            reviewer="synthetic",
+            time="2026-12-19T12:00:00+08:00",
+            review="来源集中已复核",
+            alternatives="P99.9",
+            priority="合成例先看 P99.9 后比较 P99",
+            tradeoff="仅核验六档稳定性",
+            limitations="仅为合成夹具",
+            choice=choice,
+        )
+        return doc
+
+    def rebind(self, ref, body):
+        from utils.experiment.inputs.build import fingerprint
+
+        receipt = read(ref)
+        path = Path(receipt["artifact"]).with_name(fingerprint(body) + ".json")
+        save(path, body)
+        receipt.update(artifact=str(path), sha256=sha(path))
+        changed = ref.with_name(fingerprint(receipt) + ".json")
+        save(changed, receipt)
+        return changed
+
+    def test_outer_reader_versions_are_checked(self):
+        self.training()
+        for key in ("reader", "source_reader_sha256"):
+            ref = self.rebind(self.ref, dict(self.evidence, **{key: "old"}))
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                self.stage(
+                    "--weight-decision",
+                    weight_receipt=str(ref),
+                    table21_receipt=str(self.table),
+                )
+
+    def test_validation_cannot_reassign_a_real_choice_to_an_existing_decision(self):
+        self.training(validation=True)
+        ref, freeze = self.decide(self.confirmation())
+        digest = sha(read(ref)["artifact"])
+        v, _ = self.stage("--table21", "validation")
+
+        def validate(f, w):
+            return self.stage(
+                "--weight-validation",
+                "validation",
+                weight_receipt=str(w),
+                freeze_receipt=str(f),
+                table21_receipt=str(v),
+            )
+
+        _, result = validate(ref, self.ref)
+        self.assertEqual(result["clips"], 773)
+        self.assertEqual(len(result["videos"]), 8)
+        self.assertEqual(result["threshold"], freeze["frozen"]["threshold"])
+        self.assertEqual(result["freeze_sha256"], digest)
+        self.assertEqual(result["weights_id"], freeze["frozen"]["weights_id"])
+        self.assertEqual(result["table25a"]["total"], 0)
+        self.assertEqual(sha(read(ref)["artifact"]), digest)
+        other = self.evidence["choices"][1]
+        self.assertNotEqual(freeze["frozen"], other)
+        for k in ("choice", "source_reader_sha256", "evidence_sha256"):
+            changed = deepcopy(freeze)
+            if k == "choice":
+                changed["decision"]["choice"] = changed["frozen"] = other
+            else:
+                changed[k] = "old"
+            with self.subTest(key=k), self.assertRaises(SystemExit):
+                validate(self.rebind(ref, changed), self.ref)
+        self.assertEqual(sha(read(ref)["artifact"]), digest)
