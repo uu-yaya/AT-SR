@@ -437,6 +437,7 @@ def main(argv=None):
     checks.add_argument("--missing-manifests", dest="stage", action="store_const", const="missing", help="生成独立缺失清单与筛选掩码")
     checks.add_argument("--audit-raw", dest="stage", action="store_const", const="raw", help="核验研究划分与原始数据")
     checks.add_argument("--table21", dest="stage", action="store_const", const="table21", help="核验原始统计、训练估权中心与偏移计划")
+    checks.add_argument("--offset-manifests", dest="stage", action="store_const", const="offsets", help="核验共同池、选点与短缺")
     checks.add_argument("--check-c14", dest="stage", action="store_const", const="c14", help="验证集整窗缺失专项")
     args = p.parse_args(argv)
     if args.stage:

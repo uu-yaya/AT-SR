@@ -19,8 +19,10 @@ def prepare_research(config: Path, stage: str):
     spec = yaml.safe_load(config.read_bytes())
     options = spec["p0"]
     allowed = {"mode", "splits", "artifacts", "fixture"}
-    if stage in ("missing", "c14"):
+    if stage in ("missing", "c14", "offsets"):
         allowed.update({"observations", "protocol", "conditions", "operation"})
+    if stage == "offsets":
+        allowed.update({"fixture_weights","selection_probe"})
     unknown = (set(options) - allowed) | (set(spec) - {"schema", "project_root", "dataset", "p0", "name"})
     if unknown:
         raise ValueError(f"Unsupported {stage} overrides: {sorted(unknown)}")
@@ -36,7 +38,7 @@ def prepare_research(config: Path, stage: str):
     artifacts = (root / options.get("artifacts", "artifacts")).resolve()
     shared = artifacts / mode / stage
     generation: dict = {}
-    if stage in ("missing", "c14"):
+    if stage in ("missing", "c14", "offsets"):
         from .manifests import prepare_missing
         from utils.readers.observations import RegisteredObservations
 
@@ -47,7 +49,12 @@ def prepare_research(config: Path, stage: str):
             if "observations" in options
             else factory(cfg, root, directory, options)
         )
-        if stage == "c14":
+        if stage == "offsets":
+            from .selection import prepare_selections
+            from utils.readers.anatomy import joint_names
+
+            result, generation = prepare_selections(source, options, directory, artifacts, joint_names(cfg))
+        elif stage == "c14":
             from .whole_window import prepare_c14
 
             result, generation = prepare_c14(source, options, directory, artifacts, factory.check_window)

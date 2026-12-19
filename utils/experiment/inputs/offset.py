@@ -40,7 +40,7 @@ def require_scale(audit, rule, context):
         raise ValueError(f"{context}: no eligible torso scale; {audit}")
 
 
-def ordered_positions(eligible, mode, rng, weights, requested, gap):
+def ordered_positions(eligible, mode, rng, weights, requested, gap, *, allow_short=False):
     candidates = np.argwhere(eligible)
     if not requested:
         return []
@@ -69,6 +69,8 @@ def ordered_positions(eligible, mode, rng, weights, requested, gap):
             available[s, j, max(0, t - gap + 1) : t + gap] = False
             if len(accepted) == requested:
                 return accepted
+    if allow_short:
+        return accepted
     raise ValueError(f"候选已用尽，要求 {requested} 个单帧位置，实际只选到 {len(accepted)} 个")
 
 
