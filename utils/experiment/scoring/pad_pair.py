@@ -217,6 +217,15 @@ def pair(run_a, run_b, private, rescore, reports=None, display_digits=None):
             record.pop("checking")
             folder = Path(temporary) / "verified"
             folder.mkdir()
+            registered = {pad.token(row): row for row in rows}
+
+            def reload_pair(token):
+                data = {
+                    k: arrays(run / (token + ".npz"), by_token[k][token])
+                    for k, run in runs.items()
+                }
+                return data, scoring.truth_arrays(root, registered[token])
+
             members = []
             coverage: Counter = Counter()
             for row in rows:
@@ -224,23 +233,22 @@ def pair(run_a, run_b, private, rescore, reports=None, display_digits=None):
                 token = pad.token(row)
                 record["current"] = pad.member(row, src)
                 digests = {k: by_token[k][token] for k in runs}
-                data = {
-                    k: arrays(run / (token + ".npz"), digests[k])
-                    for k, run in runs.items()
-                }
-                truth = scoring.truth_arrays(root, row)
+                data, truth = reload_pair(token)
                 member = point_record(
                     row, src, data["A"], data["B"], truth, folder, record
                 )
+                member["predictions"] = digests
                 if analysis:
                     analysis.add(member, data, truth)
-                members.append(dict(member, predictions=digests))
+                members.append(member)
                 coverage[
                     (row["condition"], row["draw"], member["group"], member["check"])
                 ] += 1
             record.pop("current")
             if analysis:
-                analysis.publish(folder, rows, configs[0]["conditions"], record)
+                analysis.publish(
+                    folder, rows, configs[0]["conditions"], record, reload_pair
+                )
             result = dict(
                 record,
                 ok=True,

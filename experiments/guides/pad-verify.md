@@ -127,3 +127,28 @@ uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
   --display-digits 3 --rescore
 uv run --locked python -m unittest tests.test_pad_metrics tests.test_pad_transitions tests.test_pad_alarms -v
 ```
+
+### 图 D1(e) 的轨迹案例
+
+以同一对已封存的 A、B 为输入。单独请求 `cases` 时，评分端一并从同一批成员核算 `transitions` 和 `alarms`，无需事先生成报告。加 `--pad-report metrics` 可同时核对四项指标。以下命令只导出工程复验数据。
+
+```sh
+uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
+  --pad-report cases --rescore
+uv run --locked python -m unittest tests.test_pad_cases -v
+```
+
+先看 `cases.json` 的 `scope`、`batch_id` 和 `conditions`。真实验证只在已登记的 C0、C4、C5 范围内核对，六条件用独立的合成夹具核对。`rule` 保存冻结阈值、分组、次序及评分实现摘要，`rule_id` 与 `pairs.json` 中的值对应。报告依次记录每类各批的适用条件、轮次、点数、各组及原因数、首个非空批次和入选位置。批次只决定先后，各表仍按条件与轮次统计。
+
+| `classes` 键 | 候选来源 | 组内点数相同时的优先顺序 |
+| --- | --- | --- |
+| `recovered_hit` | D1(c) 恢复判定并检出 | 报警 |
+| `recovered_missed` | D1(c) 恢复判定后仍漏检 | 非峰值、峰值未超阈 |
+| `loss` | D1(c) 原先检出后漏检 | 不可判定、非峰值、峰值未超阈 |
+| `added` | D1(d) 未扰动点新增报警 | 报警 |
+
+前三类各自合并同轮的 C5、C6。第四类首批合并 C0 单次及 C1、C2、C4、C5、C6 的第 1 轮，后两批只取后五项条件的对应轮次。C0 的轮次和种子始终为空。每类在首个有候选的批次内选点数最多的组。不可判定组再取点数最多的主要原因，并列按窗口、球员尺度、三个分数排序。其余组取 B 中心分数与阈值的绝对差，选最接近组内中位数的位置。报警组的差即超阈幅度。按封存值精确比较，偶数项的中间两值及所有同值点同等参与。无可比分数或距离并列时，按视频编号、片段标注帧、原槽位、关节、窗口帧、条件编号升序取首项。`median_exact` 保存精确值，无可比分数时为空。
+
+用 `chosen.token` 定位 `pairs.json` 的成员。`analysis.cases` 每行按 `candidate_fields` 解释，`source_index` 和 `chosen.index` 均从 0 起，对应该成员的 `analysis.transitions` 或 `analysis.alarms.changes`。对照 `source` 和 `member` 可回查原位置、轮次、种子与两端预测摘要。`case.panels` 给出同一原槽位 20 帧的原始观测、受扰输入和临时检测骨架，三者共用 `source_frames` 和 `limits`，空坐标断开。`trajectory` 逐帧注明目标关节的缺失来源、填补、左右端点和缺口。`A`、`B` 分别记录相邻三帧的分数及有效性、峰值、阈值和判定原因。
+
+`selected` 表示已选中。已请求的适用数据齐备但三批均无候选时记 `no_case`，范围中没有适用条件时记 `not_run`。缺件、错轮、候选索引或入选身份错位、目标轨迹与同帧面板或封存数组不符时，整次报告停止发布，失败回执记 `input_error`。

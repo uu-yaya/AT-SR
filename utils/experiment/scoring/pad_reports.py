@@ -5,9 +5,14 @@ from pathlib import Path
 
 from utils.io import need, save, sha
 from ..inputs.batch_records import identity, versions
-from . import detection, pad_alarms, pad_metrics, pad_transitions
+from . import detection, pad_alarms, pad_cases, pad_metrics, pad_transitions
 
-REPORTS = {"metrics": pad_metrics, "transitions": pad_transitions, "alarms": pad_alarms}
+REPORTS = {
+    "metrics": pad_metrics,
+    "transitions": pad_transitions,
+    "alarms": pad_alarms,
+    "cases": pad_cases,
+}
 
 
 def round_counts(clips):
@@ -66,7 +71,12 @@ class Reports:
             len(set(names)) == len(names) and set(names) <= REPORTS.keys(),
             "Invalid or duplicate PAD report",
         )
-        self.modules = {name: REPORTS[name] for name in sorted(names)}
+        self.cases = pad_cases.Cases(record) if "cases" in names else None
+        required = set(names)
+        if self.cases:
+            required.remove("cases")
+            required.update(("transitions", "alarms"))
+        self.modules = {name: REPORTS[name] for name in sorted(required)}
         self.digits = digits
         self.groups: dict = defaultdict(list)
         self.seen: set = set()
@@ -76,7 +86,7 @@ class Reports:
             path = Path(module.__file__)
             record["implementation"][path.name] = sha(path)
         record["implementation"]["pad_reports.py"] = sha(__file__)
-        if "alarms" in names:
+        if "alarms" in required:
             for filename in ("manifests.py", "missing.py"):
                 record["implementation"][filename] = sha(
                     Path(__file__).parents[1] / "inputs" / filename
@@ -100,9 +110,11 @@ class Reports:
             )
         if "alarms" in self.modules:
             pad_alarms.verify(member["analysis"]["alarms"], data["A"], data["B"], truth)
+        if self.cases:
+            self.cases.add(member, data)
         self.groups[key[3:]].append(member)
 
-    def publish(self, folder, rows, conditions, record):
+    def publish(self, folder, rows, conditions, record, reload_pair=None):
         need(
             len(rows) == len(self.seen)
             and self.seen == {identity(row) for row in rows},
@@ -138,6 +150,11 @@ class Reports:
         exports = {
             name: module.export(reports[name]) for name, module in self.modules.items()
         }
+        if self.cases:
+            members = (m for batch in self.groups.values() for m in batch)
+            exports["cases"] = self.cases.export(
+                members, conditions, reload_pair, exports
+            )
         record["reports"] = {
             name: write(folder, name, data) for name, data in exports.items()
         }
