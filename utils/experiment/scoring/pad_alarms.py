@@ -4,6 +4,7 @@ from collections import Counter
 import numpy as np
 
 from utils.io import need
+from ..inputs.acceptance import compare
 from ..inputs.manifests import PART_NAMES, PART_JOINTS
 
 PART_BY_JOINT = {
@@ -89,6 +90,49 @@ def check_clip(detail):
     for i, k in zip(*np.nonzero(cells)):
         need((i & k) == k, f"Structural zero conflict: {STRATA[i]} / {STATES[k]}")
     return cells
+
+
+def verify(detail, a, b, truth):
+    """返回逐点记录后，再由已验封数组核对分层计数、变动集合和全窗来源。"""
+    cells = check_clip(detail)
+    mask = (truth["reference_observed"] & ~(truth["missing"] | truth["offset"]))[2:18]
+    for i, stratum in enumerate(STRATA):
+        group = mask & (a["can"] == bool(i & 1)) & (b["can"] == bool(i & 2))
+        for k, state in enumerate(STATES):
+            hits = group & (a["alarm"] == bool(k & 1)) & (b["alarm"] == bool(k & 2))
+            need(
+                cells[i, k] == np.count_nonzero(hits),
+                f"Wrong alarm count at {stratum}/{state}",
+            )
+
+    points = {(v["frame"], v["person"], v["joint"]): v for v in detail["changes"]}
+    for i, p, j in np.argwhere(mask & (a["alarm"] != b["alarm"])):
+        t, person, joint = int(i + 2), int(a["persons"][p]), int(j)
+        loc = t, person, joint
+        # 缺失掩码已逐侧由公开输入复原并核对。独立遍历整条轨迹，保留全部最短距离。
+        gaps = np.flatnonzero(a["explicit_missing"][:, p, j]).tolist()
+        distance = min((abs(u - t) for u in gaps), default=None)
+        sources = [
+            [u, "injected" if truth["missing"][u, p, j] else "native"]
+            for u in gaps
+            if abs(u - t) == distance
+        ]
+        side = "added" if b["alarm"][i, p, j] else "removed"
+        common = a["can"][i, p, j] and b["can"][i, p, j]
+        expected = dict(
+            frame=t,
+            source_frame=int(a["source_frames"][t]),
+            person=person,
+            joint=joint,
+            part=PART_BY_JOINT[joint],
+            stratum="both" if common else ("B_only" if side == "added" else "A_only"),
+            change=side,
+            distance=distance,
+            nearest=sources,
+            gap="nearest" if gaps else "no_gap",
+        )
+        compare(f"Alarm change at {loc}", points.pop(loc, None), expected)
+    need(not points, "Unexpected alarm change")
 
 
 def totals(row):

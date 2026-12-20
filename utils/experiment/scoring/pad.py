@@ -73,6 +73,23 @@ def unseal(run, private, record):
     return prepared, items, predictions
 
 
+def verify_missing(public, data, token):
+    """仅从已核的可观测输入复原两类掩码。空槽、非有限位置不计缺口。"""
+    finite = np.isfinite(public["xy"]).all(-1)
+    missing = public["occupied"][None, :, None] & finite & ~public["observed"]
+    for field, expected in (("nonfinite", ~finite), ("explicit_missing", missing)):
+        actual = data[field]
+        need(
+            actual.dtype == bool and actual.shape == expected.shape,
+            f"Invalid {field} at {token}",
+        )
+        if not np.array_equal(actual, expected):
+            t, p, j = np.argwhere(actual != expected)[0]
+            raise ValueError(
+                f"Wrong {field} at {token}, frame={t}, slot={p}, joint={j}"
+            )
+
+
 def verify_inputs(run, prepared, items, predictions, root, rows, originals, record):
     for item, info, pred, row in zip(
         items, prepared["members"], predictions, rows, strict=True
@@ -95,6 +112,7 @@ def verify_inputs(run, prepared, items, predictions, root, rows, originals, reco
         compare("consumed input", pred["restricted_id"], expected)
         blob = checked_bytes(run / file, pred["sha256"])
         with np.load(BytesIO(blob), allow_pickle=False) as data:
+            verify_missing(public, data, key)
             compare("token", data["token"].item(), key)
             compare("input", data["restricted_id"].item(), expected)
             for field, index in (

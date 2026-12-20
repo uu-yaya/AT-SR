@@ -167,3 +167,113 @@ class Alarms(TestCase):
         self.assertEqual(read(bad)["report_state"], "input_error")
         self.assertNotIn("reports", read(bad))
         self.assertEqual(len(list(bad.parent.rglob("pairs.json"))), 4)
+
+    def test_verify_explicit_missing_excludes_empty_and_nonfinite(self):
+        from utils.experiment.scoring import pad
+
+        xy = np.zeros((20, 2, 17, 2))
+        xy[8, 0, 10] = (np.nan, 0)
+        xy[5, 0, 10] = (7, 9)
+        observed = np.any(xy > 0, axis=-1)
+        public = dict(xy=xy, observed=observed, occupied=np.array([True, False]))
+        expected = np.zeros_like(observed)
+        expected[:, 0] = True
+        expected[[5, 8], 0, 10] = False
+        sealed = dict(explicit_missing=expected, nonfinite=np.isnan(xy).any(-1))
+        pad.verify_missing(public, sealed, "clip")
+        for point in ((4, 0, 10), (5, 0, 10), (8, 0, 10), (8, 1, 10)):
+            wrong = expected.copy()
+            wrong[point] ^= True
+            with self.assertRaisesRegex(ValueError, "explicit_missing"):
+                pad.verify_missing(public, dict(sealed, explicit_missing=wrong), "clip")
+        with self.assertRaisesRegex(ValueError, "nonfinite"):
+            pad.verify_missing(
+                public, dict(sealed, nonfinite=~sealed["nonfinite"]), "clip"
+            )
+
+    def test_paired_missing_and_equally_sized_detail_corruption(self):
+        from tests.test_input_batches import InputBatches
+        from tests.test_pad_verify import VerifyPAD, fingerprint, pad_cli
+        from utils.experiment.predict import pad
+
+        data = InputBatches()
+        data.setUp()
+        self.addCleanup(data.doCleanups)
+        data.xy[:, 7] = data.xy[:, 0]
+        data.xy[:, 0] = 0
+        data.xy[[4, 8], 7, 10] = 0
+        data.xy[6, 7, 10, 0] += 100
+        data.as_test((100,))
+        data.start("C0", stage="--missing-manifests")
+        batch_data = data.batch(["C0"], data.ref)
+        f = VerifyPAD()
+        f.receipt = next(data.base.rglob(fingerprint(batch_data) + ".json"))
+        f.cfg = data.base / "pad.yaml"
+        ticket = f.prepare("C0")
+
+        def seal(name):
+            a = f.cli(
+                pad_cli.predict,
+                "--pad",
+                ticket,
+                "--pad-scheme",
+                "A",
+                "--run-name",
+                name + "a",
+            )
+            return a, f.predict(ticket, name + "b")
+
+        def score(pair, error=None):
+            a, b = pair
+            path = f.score(a, "--pair-with", b, "--pad-report", "alarms", blocked=error)
+            result = read(path)
+            if error:
+                self.assertEqual(result["report_state"], "input_error")
+                self.assertNotIn("reports", result)
+            return result
+
+        def omit(detector):
+            def broken(*args, **kwargs):
+                z = detector(*args, **kwargs)
+                mask = z["explicit_missing"].copy()
+                mask[4, 7, 10] = False
+                return dict(z, explicit_missing=mask)
+
+            return broken
+
+        with (
+            patch.object(pad, "baseline", omit(pad.baseline)),
+            patch.object(pad, "trace", omit(pad.trace)),
+        ):
+            wrong = seal("omitted")
+        with self.subTest(field="both omitted"):
+            score(wrong, "explicit_missing")
+
+        good = seal("normal")
+        clean = score(good)
+        self.assertEqual(
+            clean["members"][0]["analysis"]["alarms"]["changes"][0]["nearest"],
+            [[4, "native"], [8, "native"]],
+        )
+        original = bg.clip
+
+        def broken(*args):
+            result = original(*args)
+            result["changes"][0].update(changes)
+            return result
+
+        for changes in (
+            dict(nearest=[[8, "native"]]),
+            dict(nearest=[[4, "injected"], [8, "native"]]),
+            dict(person=0),
+            dict(joint=9),
+            dict(part="head"),
+            dict(frame=7),
+            dict(distance=1),
+            dict(source_frame=0),
+            dict(gap="no_gap"),
+        ):
+            with self.subTest(changes=changes), patch.object(bg, "clip", broken):
+                score(good, "Alarm change")
+        self.assertEqual(score(good)["members"], clean["members"])
+        self.assertEqual(len(list(good[0].parents[1].glob("pairs/*/pairs.json"))), 2)

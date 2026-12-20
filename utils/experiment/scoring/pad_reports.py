@@ -94,6 +94,8 @@ class Reports:
             name: module.clip(member, data["A"], data["B"], truth)
             for name, module in self.modules.items()
         }
+        if "alarms" in self.modules:
+            pad_alarms.verify(member["analysis"]["alarms"], data["A"], data["B"], truth)
         self.groups[key[3:]].append(member)
 
     def publish(self, folder, rows, conditions, record):
