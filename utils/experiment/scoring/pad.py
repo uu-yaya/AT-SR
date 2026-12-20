@@ -187,7 +187,14 @@ def measure(run, rows, originals, root, predictions, record):
     return scores, rounds
 
 
-def score(run: Path, private: Path, rescore: bool, pair_with: Path | None = None):
+def score(
+    run: Path,
+    private: Path,
+    rescore: bool,
+    pair_with: Path | None = None,
+    reports=None,
+    display_digits=None,
+):
     run = run.resolve()
     need(
         run.is_dir()
@@ -198,7 +205,15 @@ def score(run: Path, private: Path, rescore: bool, pair_with: Path | None = None
     if pair_with is not None:
         from .pad_pair import pair
 
-        return pair(run, pair_with.resolve(), private.absolute(), rescore)
+        return pair(
+            run,
+            pair_with.resolve(),
+            private.absolute(),
+            rescore,
+            reports,
+            display_digits,
+        )
+    need(not reports and display_digits is None, "PAD reports require --pair-with")
     dest = run.parent.parent / "scores" / run.name
     dest.mkdir(parents=True, exist_ok=True)
     with attempt(dest, "atsr-score") as record:

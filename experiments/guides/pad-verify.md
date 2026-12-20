@@ -85,3 +85,20 @@ A 的 `reference_count` 和 `reference_valid` 分别记录参与同帧参考向�
 `coverage` 按条件、轮次、分组和核对状态计片段数。C0、C4 取扰动前同一片段的人体观测计数。至少一个槽位有观测、每个有观测的槽位均有 340 个观测且人体输入通过非有限值检查，才归为 `complete`。空槽和缺失的球坐标不影响分组。完整窗口在各自条件内逐点核对判定、分数、峰值、报警及命中位置。发现差异即停止发布本次配对，在失败回执的 `difference` 中查首个差异。原生缺失窗口单列为 `native_missing`。全空、没有共同可判定中心、输入含非有限值分别标记 `no_original_observations`、`no_comparable_centres`、`nonfinite_input`，都不计为一致性通过。其他条件只记录配对，完整窗口核对标记为 `not_applicable`。
 
 手算与故障回归使用合成数据，可执行 `uv run --locked python -m unittest tests.test_pad_trace tests.test_pad_verify tests.test_detection_scoring tests.test_pad_baseline tests.test_pad_pair -v`。
+
+## 从同一对封存导出逐轮报告
+
+在前面的配对命令中加 `--pad-report` 选择报告。可重复此参数选择不同报告。每次核完两端全部封存及成员，才读取对应评价数组并导出本次结果。评分不重新运行检测。入口文件属于检测版本指纹，#41 的原始封存保留给原提交复查。本版配对使用同一已核验 P0 输入重新准备和封存 A、B，禁止手改指纹。
+
+```sh
+uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
+  --pad-report metrics --display-digits 3
+```
+
+命令返回 `pairs.json` 路径。`reports` 列出同目录各份报告的文件名和 SHA-256。各轮 `tokens` 对应 `members` 的逐片段记录，再按 `details` 与两端预测文件核对位置。`--display-digits` 可选 0–9，只舍入单独的 `display.json` 展示副本。聚合复算须使用未舍入报告和原始整数计数。
+
+`metrics.json` 的 `rounds` 保留 A、B 的四项整数分子分母、0–1 比率、当轮差值和零分母所在侧。`eligibility` 列四类点数，`net` 等于仅 B 减仅 A，`changed_on_both` 分别计共同可判定位置上分数、峰值、报警的变化。`neither_reasons` 分列两侧整窗跳过码或首个无效原因，`skipped` 为各方案跳过窗口数。整窗跳过仍保留适用分母。
+
+- `table_a` 列 C0、C1、C2 的 Cov、UAR，`table_b` 列 C4、C5、C6 的 Cov、Rec、Prec、UAR。`figure_a`、`figure_b` 对应两幅配对点图，纵轴为 0%–100%。以条件查回逐轮记录和同一轮的成员。
+- 每列按有效轮次等权，A、B 用百分数。差值只取双方都有定义的轮次，按未舍入比率算 100 × (B−A)，单位为百分点。`valid` 是有效次数，`sd` 为该列的样本标准差。至少两次才给误差线，只有一次时 `mean` 存单值，C0 仅有一次。
+- 正分母、零分子报告 0。零分母比率记 `null`，无有效次数标记 `undefined`。未请求条件标记 `not_run`。已请求却有重复、缺轮或错配时停止发布本次报告，查看失败回执的 `report_state`、`error` 与可定位的成员或轮次。

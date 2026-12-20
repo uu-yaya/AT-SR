@@ -70,6 +70,7 @@ def score():
 
         return main()
     from .scoring.pad import score as run
+    from .scoring.pad_reports import REPORTS
 
     p = argparse.ArgumentParser(
         description="核对 PAD 封存并评分或执行 A、B 逐点核验", allow_abbrev=False
@@ -79,5 +80,18 @@ def score():
     p.add_argument("--rescore", action="store_true")
     p.add_argument(
         "--pair-with", type=Path, help="以 A 为 run，指定已封存的 B 运行目录"
+    )
+    p.add_argument(
+        "--pad-report",
+        action="append",
+        choices=sorted(REPORTS),
+        dest="reports",
+        help="验封后导出指定配对报告，可重复选择不同报告",
+    )
+    p.add_argument(
+        "--display-digits",
+        type=int,
+        choices=range(10),
+        help="仅调整配对报告展示副本的小数位数",
     )
     dispatch(p, run)

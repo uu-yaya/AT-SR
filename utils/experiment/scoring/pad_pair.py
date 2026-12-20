@@ -12,6 +12,7 @@ from ..inputs import pad
 from ..inputs.acceptance import compare
 from ..pad_contract import arrays, attempt
 from . import pad as scoring
+from .pad_reports import Reports
 
 
 def classify(condition, slots, finite, common):
@@ -143,7 +144,7 @@ def point_record(row, src, a, b, truth, folder, record):
     )
 
 
-def pair(run_a, run_b, private, rescore):
+def pair(run_a, run_b, private, rescore, reports=None, display_digits=None):
     dest = run_a.parent.parent / "pairs"
     dest.mkdir(exist_ok=True)
     runs = {"A": run_a, "B": run_b}
@@ -155,6 +156,11 @@ def pair(run_a, run_b, private, rescore):
                 "pad_pair.py": sha(__file__),
                 "pad.py": sha(scoring.__file__),
             },
+        )
+        analysis = Reports(reports, display_digits, record) if reports else None
+        need(
+            analysis or display_digits is None,
+            "Display precision requires --pad-report",
         )
         prepared, items, predictions = {}, {}, {}
         for scheme, run in runs.items():
@@ -226,11 +232,15 @@ def pair(run_a, run_b, private, rescore):
                 member = point_record(
                     row, src, data["A"], data["B"], truth, folder, record
                 )
+                if analysis:
+                    analysis.add(member, data, truth)
                 members.append(dict(member, predictions=digests))
                 coverage[
                     (row["condition"], row["draw"], member["group"], member["check"])
                 ] += 1
             record.pop("current")
+            if analysis:
+                analysis.publish(folder, rows, configs[0]["conditions"], record)
             result = dict(
                 record,
                 ok=True,
