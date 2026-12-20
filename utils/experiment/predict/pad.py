@@ -1,0 +1,82 @@
+"""仅从公开票据读取输入。每次运行独立封存，不调用修复或识别。"""
+
+import codecs
+from pathlib import Path
+import re
+
+import numpy as np
+
+from utils.io import need, save, sha
+from ..pad_contract import VISIBLE, arrays, arrays_id, attempt, detector, public_ticket
+from .handoff import _serial, only
+from .pad_trace import trace, ScoreReason
+
+
+def one(folder, item, out):
+    token = item["token"]
+    filename = token + ".npz"
+    path = folder / filename
+    with only(path):
+        values = arrays(path, item["sha256"])
+        need(values.keys() == VISIBLE, "Unexpected input channels")
+        measured = arrays_id(values)
+        for value in values.values():
+            value.setflags(write=False)
+        data = trace(
+            values["xy"], observed=values["observed"], occupied=values["occupied"]
+        )
+        need(measured == arrays_id(values), "Detector mutated its input")
+    data.update(
+        token=np.asarray(token),
+        restricted_id=np.asarray(measured),
+        persons=values["persons"],
+        source_frames=values["frames"],
+        anchor=values["anchor"],
+    )
+    np.savez_compressed(out / filename, **data)
+    return dict(
+        token=token,
+        restricted_id=measured,
+        observable_sha256=item["sha256"],
+        sha256=sha(out / filename),
+        reject=int(data["reject"]),
+    )
+
+
+def predict(ticket: Path, name: str):
+    ticket = ticket.absolute()
+    need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name), "Invalid PAD run name")
+    base = ticket.parent.parent
+    need(
+        ticket.parent.name == "public"
+        and base.parent.name == "Verify"
+        and base.resolve() == base,
+        "Expected a public PAD Verify ticket",
+    )
+    run = base / "runs" / name
+    run.mkdir(parents=True, exist_ok=False)
+    with attempt(run, "atsr-predict") as record, _serial:
+        codecs.lookup("cp437")
+        record.update(
+            detector=detector(),
+            run=name,
+            score_reasons={v.name: v.value for v in ScoreReason},
+        )
+        with only(ticket):
+            inputs, digest = public_ticket(ticket)
+        record.update(expected=len(inputs), public_sha256=digest)
+        rows = []
+        for item in inputs:
+            record["current"] = item["token"]
+            rows.append(one(ticket.parent, item, run))
+        record.pop("current")
+        index = run / "predictions.json"
+        save(index, rows)
+        seal = run / "predictions_frozen.json"
+        save(seal, dict(record, ok=True, actual=len(rows), sha256=sha(index)))
+        seals = base / "seals"
+        seals.mkdir(exist_ok=True)
+        # 独立登记封存摘要，改写运行目录不能重签旧结果。
+        with (seals / (name + ".ref")).open("x") as f:
+            f.write(sha(seal) + "\n")
+        return run
