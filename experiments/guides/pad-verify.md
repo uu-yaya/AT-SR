@@ -1,6 +1,6 @@
-# 完整 PAD 单方案核验
+# PAD 单方案与逐点配对核验
 
-实验 1.1 的完整 PAD 方案可以独立运行到姿态异常检测为止。这里给出 [#40](https://github.com/uu-yaya/AT-SR/issues/40) 的工程 Verify 路径。输入来自[已验收的 P0 批次](research-inputs.md)。无需准备活动标签、识别器配置、模型权重或修复结果。
+实验 1.1 在姿态异常检测后停止。可以[单独评分](https://github.com/uu-yaya/AT-SR/issues/40)，也可以[逐点核对两种方案](https://github.com/uu-yaya/AT-SR/issues/41)。两条路径均限工程 Verify。输入来自[已验收的 P0 批次](research-inputs.md)。无需准备活动标签、识别器配置、模型权重或修复结果。
 
 ## 选择已有成员
 
@@ -33,20 +33,55 @@ uv run --locked atsr-score "$run" --pad "$base/private.json" --rescore
 
 1. 准备阶段只读 P0 批次、同版独立验收记录和现行登记。核对成员、轮次、实际输入身份与文件摘要。`private.json` 保留请求、来源及成员绑定，`prepared.json` 记录其摘要。单取条件直接选取原有成员。
 2. 预测只传 `public/` 下的票据。该目录只含不透明成员编号、文件摘要和受限数组。`xy` 屏蔽无观测位置的有限占位，保留非有限值供跳过检查。`observed` 是输入观测，`occupied` 使用扰动前的槽位分类。`frames`、`persons`、`anchor` 保留真实帧、原槽位和标注帧。沿用 P0 的 Python 文件访问审计，读取票据及处理单个成员时限制文件访问，覆盖同进程普通工作线程。这个检查不提供操作系统级隔离。
-3. 预测产生 `runs/<运行名>/`，内有逐成员 NPZ、`predictions.json` 和 `predictions_frozen.json`。`seals/<运行名>.ref` 在运行目录外登记封存摘要。请保留整个目录结构。评分先核对全部成员的封存、输入和定位信息，再打开评价数组。每次评分在 `scores/<运行名>/` 下另存 JSON，`--rescore` 标记复算且不重跑检测。核验失败时查看对应阶段的 `failure-*.json`，按记录定位输入和首个错误。不要手工重签回执。
+3. 预测产生 `runs/<运行名>/`，内有逐成员 NPZ、`predictions.json` 和 `predictions_frozen.json`。`seals/<运行名>.ref` 在运行目录外登记封存摘要。请保留整个目录结构。评分先核对全部成员的封存、输入和定位信息，再打开评价数组。每次单方案评分在 `scores/<运行名>/` 下另存 JSON，`--rescore` 标记复算且不重跑检测。核验失败时查看对应阶段的 `failure-*.json`，按记录定位输入和首个错误。不要手工重签回执。
+
+## 独立重跑与配对
+
+上例省略 `--pad-scheme` 时仍运行完整 PAD（B）。接续同一票据和已封存的 B，只补跑 PAD w/o MCTI（A）即可。也可以另取运行名，显式传入 `--pad-scheme B` 重跑 B。
+
+```sh
+a=$(uv run --locked atsr-predict --pad "$ticket" --run-name no-mcti --pad-scheme A)
+uv run --locked atsr-score "$a" --pad "$base/private.json"
+uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run"
+uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" --rescore
+```
+
+配对的第一个目录属于 A，`--pad` 指向 A 的私有绑定。`--pair-with` 指向 B 的运行目录，评分端从该目录对应的准备记录读取 B 的私有绑定。允许分别准备同一批输入，条件列表可换序。两个请求都须合法，条件不得重复、增删，其余配置、批次、公开票据与逐项成员均须相同。两端全部通过验封及输入核对后，评分端才读取评价数组。仅复算时加 `--rescore`，另写回执。
+
+**版本与参数。** 两份封存中的 `detector.parameters.mode` 均为冻结参数包原值 `scale_filled`。实际方案看 `detector.scheme` 和 `detector.method`，逐球员核对 `scale_valid_frames` 与 `scale`。两方案共用 PAD-G 全局阈值和峰值规则，各自构建判定所需的上下文。表 33 中 H1 比较整套缺失上下文处理策略的差异。即使目标关节五帧连续可见，其他关节的缺失也可能改变同帧参考向量或躯干尺度。
+
+[#40 原版](https://github.com/uu-yaya/AT-SR/commit/7e189ea1bf272bef6fbe9d44a0f33874afa11fec) 的封存没有本版方案和关节轴字段。保留原件，用原提交复查。新配对须从同一已核验 P0 输入在当前版本分别生成 A、B 封存。可以沿用原来的 B 命令，不得给旧封存补字段或重签。
 
 ## 从分数查回报警和计数
 
-由 `private.json` 的 `members` 按划分、视频、标注帧、条件、轮次和 `input_id` 定位 `token`，再看 `runs/<运行名>/<token>.npz`。位置轴为窗口帧、槽位、关节，窗口帧从 0 开始。源帧与原槽位分别查 `source_frames` 和 `persons`。
+由 `private.json` 的 `members` 按划分、视频、标注帧、条件、轮次和 `input_id` 定位 `token`，再看 `runs/<运行名>/<token>.npz`。位置轴为窗口帧、槽位、关节，窗口帧从 0 开始。源帧与原槽位分别查 `source_frames` 和 `persons`，COCO-17 关节编号查 `joints`。
 
 | 数组 | 核对方法 |
 | --- | --- |
-| `raw`、`observed`、`occupied`、`temporary` | 对照受限输入和临时检测骨架。`filled`、`gap_length`、`left_frame`、`right_frame` 给出填补和端点，缺侧为 −1。`gap_kind` 的 1、2、3、4 依次表示仅左、仅右、双侧、无端点 |
+| `raw`、`observed`、`occupied`、`temporary` | 两方案均保留受限输入。只有 B 记录临时检测骨架 `temporary`。`filled`、`gap_length`、`left_frame`、`right_frame` 给出填补和端点，缺侧为 −1。`gap_kind` 的 1、2、3、4 依次表示仅左、仅右、双侧、无端点 |
 | `pre_score`、`score_valid`、`score_reason` | 对应 `score_frames` 的 1–18 帧。对窗口中心 `t` 读取 `pre_score[t-2:t+1]`。有效零分参与比较，无效值记 NaN。原因码见封存的 `score_reasons` |
-| `reference_vector`、`scale`、`scale_valid_frames` | 按同帧同一球员的 17 个关节计算二阶差分的分量中位数。窗口躯干尺度由合格帧估计。不可用尺度对应的分数无效 |
+| `reference_vector`、`scale`、`scale_valid_frames` | A 只取同一球员连续三帧均有效的关节，B 在通过整窗检查的临时检测骨架上取 17 个关节。按分量取二阶差分中位数，偶数项取中间两值的平均。各自在对应骨架上，用双肩、双髋均有效且中点距离有限为正的帧估计尺度中位数 |
 | `detection_domain`、`state`、`reject` | 全窗掩码与状态。`reject` 为 0 表示通过，1 表示临时骨架仍不完整，3 表示输入含非有限值。跳过时保留检测域 |
 | `score`、`reason`、`primary_reason`、`can`、`peak`、`alarm` | 对应 `frames` 的 2–17 帧，窗口帧 `t` 用行 `t-2`。峰值须高于前帧且不低于后帧，严格超过冻结的全局报警阈值才报警。原缺失中心没有报警资格 |
 
 评分回执 `members` 保留逐片段计数，`rounds` 按条件和轮次累加整数分子、分母后计算覆盖率、召回率、精确率及未扰动点报警率。`value` 用 0–1 表示，分母为零时为 `null`，原因记在 `undefined`。整窗跳过仍计入适用分母。单方案不输出配对差。参见[四项指标实现](../../utils/experiment/scoring/detection.py)和[冻结 PAD](../../atsr/pad/temporal_offset_detector.py)。
 
-手算和异常回归可用 `uv run --locked python -m unittest tests.test_pad_trace tests.test_pad_verify tests.test_detection_scoring -v`，均使用合成数据。
+A 的 `reference_count` 和 `reference_valid` 分别记录参与同帧参考向量计算的关节数与参考向量是否有效。中心位置可判定还要求 `five_frame_observed` 五帧均有效。对检测域内的位置，A 的 `reason` 从低位起第 0–5 位依次表示中心分数无效、邻帧分数无效、局部五帧不全、尺度无效、参考向量无效、整窗跳过。多项可同时成立。`primary_reason` 按整窗、五帧、参考、尺度、中心分数、邻帧分数的优先级取首项，记为位号加一，无失效项时为 0。B 沿用冻结算法的原因字段，先看 `reject`，再查对应帧的原因。
+
+## 查看配对明细
+
+在 A 的准备目录下打开 `pairs/<ID>/pairs.json`。由 `runs` 找回两端封存，由 `members` 的 `token` 与 `predictions` 找回同一片段、同一条件及轮次的两个 NPZ 和文件摘要。`details` 指向本次配对的逐点文件，按原槽位、窗口帧、源帧和关节核对。每个成员的 `counts` 按下表前四项的顺序计数。
+
+| `eligibility` | 同一中心的判定资格 |
+| --- | --- |
+| 0 | 均不可判定 |
+| 1 | 仅 A 可判定 |
+| 2 | 仅 B 可判定 |
+| 3 | 均可判定 |
+| 255 | 检测域外，不参加四组计数 |
+
+`alarm_a`、`alarm_b` 为报警掩码，`hit_a`、`hit_b` 为各自报警与人工偏移的交集。需要查无效原因、峰值或三帧分数时回看对应封存。
+
+`coverage` 按条件、轮次、分组和核对状态计片段数。C0、C4 取扰动前同一片段的人体观测计数。至少一个槽位有观测、每个有观测的槽位均有 340 个观测且人体输入通过非有限值检查，才归为 `complete`。空槽和缺失的球坐标不影响分组。完整窗口在各自条件内逐点核对判定、分数、峰值、报警及命中位置。发现差异即停止发布本次配对，在失败回执的 `difference` 中查首个差异。原生缺失窗口单列为 `native_missing`。全空、没有共同可判定中心、输入含非有限值分别标记 `no_original_observations`、`no_comparable_centres`、`nonfinite_input`，都不计为一致性通过。其他条件只记录配对，完整窗口核对标记为 `not_applicable`。
+
+手算与故障回归使用合成数据，可执行 `uv run --locked python -m unittest tests.test_pad_trace tests.test_pad_verify tests.test_detection_scoring tests.test_pad_baseline tests.test_pad_pair -v`。

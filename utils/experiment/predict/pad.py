@@ -10,9 +10,10 @@ from utils.io import need, save, sha
 from ..pad_contract import VISIBLE, arrays, arrays_id, attempt, detector, public_ticket
 from .handoff import _serial, only
 from .pad_trace import trace, ScoreReason
+from .pad_baseline import baseline, BaselineReason
 
 
-def one(folder, item, out):
+def one(folder, item, out, scheme):
     token = item["token"]
     filename = token + ".npz"
     path = folder / filename
@@ -22,12 +23,15 @@ def one(folder, item, out):
         measured = arrays_id(values)
         for value in values.values():
             value.setflags(write=False)
-        data = trace(
+        evaluate = baseline if scheme == "A" else trace
+        data = evaluate(
             values["xy"], observed=values["observed"], occupied=values["occupied"]
         )
         need(measured == arrays_id(values), "Detector mutated its input")
     data.update(
         token=np.asarray(token),
+        scheme=np.asarray(scheme),
+        joints=np.arange(data["observed"].shape[-1]),
         restricted_id=np.asarray(measured),
         persons=values["persons"],
         source_frames=values["frames"],
@@ -43,7 +47,7 @@ def one(folder, item, out):
     )
 
 
-def predict(ticket: Path, name: str):
+def predict(ticket: Path, name: str, scheme="B"):
     ticket = ticket.absolute()
     need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name), "Invalid PAD run name")
     base = ticket.parent.parent
@@ -58,9 +62,12 @@ def predict(ticket: Path, name: str):
     with attempt(run, "atsr-predict") as record, _serial:
         codecs.lookup("cp437")
         record.update(
-            detector=detector(),
+            detector=detector(scheme),
             run=name,
-            score_reasons={v.name: v.value for v in ScoreReason},
+            score_reasons={
+                v.name: v.value
+                for v in (BaselineReason if scheme == "A" else ScoreReason)
+            },
         )
         with only(ticket):
             inputs, digest = public_ticket(ticket)
@@ -68,7 +75,7 @@ def predict(ticket: Path, name: str):
         rows = []
         for item in inputs:
             record["current"] = item["token"]
-            rows.append(one(ticket.parent, item, run))
+            rows.append(one(ticket.parent, item, run, scheme))
         record.pop("current")
         index = run / "predictions.json"
         save(index, rows)

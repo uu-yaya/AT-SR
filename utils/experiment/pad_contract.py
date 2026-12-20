@@ -25,8 +25,12 @@ VISIBLE = {"xy", "observed", "occupied", "persons", "frames", "anchor"}
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def detector():
+METHODS = {"A": "PAD w/o MCTI", "B": "PAD"}
+
+
+def detector(scheme="B"):
     """只使用冻结的全局阈值。以配置中的完整值和源码标识预测版本。"""
+    need(scheme in METHODS, "Unknown PAD scheme")
     pars = asdict(get_parameters("PAD-G"))
     pars["centres"] = list(pars["centres"])
     paths = (
@@ -34,7 +38,11 @@ def detector():
         "atsr/pad/missing_state_parser.py",
         "atsr/pad/gap_endpoint_indexer.py",
         "atsr/resources/volleyball/parameters.json",
-        "utils/experiment/predict/pad_trace.py",
+        (
+            "utils/experiment/predict/pad_trace.py"
+            if scheme == "B"
+            else "utils/experiment/predict/pad_baseline.py"
+        ),
         "utils/experiment/predict/handoff.py",
         "utils/experiment/predict/pad.py",
         "utils/experiment/pad_contract.py",
@@ -42,7 +50,10 @@ def detector():
         "uv.lock",
     )
     return dict(
-        method="PAD", parameters=pars, implementation={p: sha(ROOT / p) for p in paths}
+        scheme=scheme,
+        method=METHODS[scheme],
+        parameters=pars,
+        implementation={p: sha(ROOT / p) for p in paths},
     )
 
 

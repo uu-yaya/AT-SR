@@ -35,7 +35,7 @@ def inputs():
     from .inputs.pad import prepare
 
     p = argparse.ArgumentParser(
-        description="从已验收批次导出完整 PAD 的受限输入", allow_abbrev=False
+        description="从已验收批次导出两种 PAD 方案共用的受限输入", allow_abbrev=False
     )
     p.add_argument("--prepare-pad", action="store_true", default=argparse.SUPPRESS)
     p.add_argument("--experiment", type=Path, required=True)
@@ -50,10 +50,17 @@ def predict():
     from .predict.pad import predict as run
 
     p = argparse.ArgumentParser(
-        description="仅用公开票据运行并封存完整 PAD", allow_abbrev=False
+        description="仅用公开票据运行并封存一种 PAD 方案", allow_abbrev=False
     )
     p.add_argument("--pad", type=Path, required=True, dest="ticket")
     p.add_argument("--run-name", dest="name", required=True)
+    p.add_argument(
+        "--pad-scheme",
+        choices=("A", "B"),
+        default="B",
+        dest="scheme",
+        help="A 为 PAD w/o MCTI，B 为完整 PAD（默认）",
+    )
     dispatch(p, run)
 
 
@@ -65,9 +72,12 @@ def score():
     from .scoring.pad import score as run
 
     p = argparse.ArgumentParser(
-        description="核对完整 PAD 封存并评分", allow_abbrev=False
+        description="核对 PAD 封存并评分或执行 A、B 逐点核验", allow_abbrev=False
     )
     p.add_argument("run", type=Path)
     p.add_argument("--pad", type=Path, required=True, dest="private")
     p.add_argument("--rescore", action="store_true")
+    p.add_argument(
+        "--pair-with", type=Path, help="以 A 为 run，指定已封存的 B 运行目录"
+    )
     dispatch(p, run)

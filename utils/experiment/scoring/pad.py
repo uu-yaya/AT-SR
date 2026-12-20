@@ -1,4 +1,4 @@
-"""单方案完整 PAD。先核对所有成员封存和输入，再关联评分真值。"""
+"""PAD 单方案与双方案共用验封。先核对所有成员封存和输入，再关联评分真值。"""
 
 from collections import defaultdict
 from io import BytesIO
@@ -41,7 +41,7 @@ def unseal(run, private, record):
     anchor = (base / "seals" / (run.name + ".ref")).read_text().strip()
     seal = checked_json(run / "predictions_frozen.json", anchor)
     compare("run", seal["run"], run.name)
-    compare("detector", seal["detector"], detector())
+    compare("detector", seal["detector"], detector(seal["detector"]["scheme"]))
     compare("public ticket", seal["public_sha256"], digest)
     predictions = checked_json(run / "predictions.json", seal["sha256"])
     count = len(items)
@@ -104,6 +104,21 @@ def verify_inputs(run, prepared, items, predictions, root, rows, originals, reco
             ):
                 compare(field, data[field].tolist(), src[index])
             compare("reject", data["reject"].item(), pred["reject"])
+            compare("scheme", data["scheme"].item(), record["detector"]["scheme"])
+            compare(
+                "joints", data["joints"].tolist(), list(range(public["xy"].shape[2]))
+            )
+            compare("centres", data["frames"].tolist(), list(range(2, 18)))
+            compare("score frames", data["score_frames"].tolist(), list(range(1, 19)))
+            for field, channel in (
+                ("raw", "xy"),
+                ("occupied", "occupied"),
+                ("observed", "observed"),
+            ):
+                need(
+                    np.array_equal(data[field], public[channel], equal_nan=True),
+                    f"Wrong {field} at {key}",
+                )
 
 
 def truth_arrays(root, row):
@@ -172,7 +187,7 @@ def measure(run, rows, originals, root, predictions, record):
     return scores, rounds
 
 
-def score(run: Path, private: Path, rescore: bool):
+def score(run: Path, private: Path, rescore: bool, pair_with: Path | None = None):
     run = run.resolve()
     need(
         run.is_dir()
@@ -180,6 +195,10 @@ def score(run: Path, private: Path, rescore: bool):
         and run.parent.parent.parent.name == "Verify",
         "Expected a PAD Verify run directory",
     )
+    if pair_with is not None:
+        from .pad_pair import pair
+
+        return pair(run, pair_with.resolve(), private.absolute(), rescore)
     dest = run.parent.parent / "scores" / run.name
     dest.mkdir(parents=True, exist_ok=True)
     with attempt(dest, "atsr-score") as record:
