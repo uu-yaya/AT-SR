@@ -102,3 +102,11 @@ uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
 - `table_a` 列 C0、C1、C2 的 Cov、UAR，`table_b` 列 C4、C5、C6 的 Cov、Rec、Prec、UAR。`figure_a`、`figure_b` 对应两幅配对点图，纵轴为 0%–100%。以条件查回逐轮记录和同一轮的成员。
 - 每列按有效轮次等权，A、B 用百分数。差值只取双方都有定义的轮次，按未舍入比率算 100 × (B−A)，单位为百分点。`valid` 是有效次数，`sd` 为该列的样本标准差。至少两次才给误差线，只有一次时 `mean` 存单值，C0 仅有一次。
 - 正分母、零分子报告 0。零分母比率记 `null`，无有效次数标记 `undefined`。未请求条件标记 `not_run`。已请求却有重复、缺轮或错配时停止发布本次报告，查看失败回执的 `report_state`、`error` 与可定位的成员或轮次。
+
+### 实际填补端点与九格转移
+
+将报告选项设为 `--pad-report transitions` 可单独生成 `transitions.json`。与四指标同时导出时用 `--pad-report metrics --pad-report transitions`。只统计同条件、同一轮次配对的 C5 和 C6。表 D1(c) 以 A 为行、B 为列，两轴依次为不可判定、可判定但未检出、检出。
+
+- `rounds` 的 `counts` 给出九格点数，`percent` 的分母为该轮全部人工偏移点。`endpoint` 与 `non_endpoint` 按位置区分，逐格相加还原总体。`recovered_missed` 是第一行第二列，指恢复判定后仍漏检。新增漏检 `loss` 只计第三行的前两列。
+- 用每轮 `tokens` 回到 `pairs.json` 中的 `members[].analysis.transitions`，按 `positions` 的列名读取窗口帧、源帧、原槽位、关节、两侧状态编号及端点身份。端点由 B 实际填补的左右端点回查，纳入原生缺失，跳过缺侧 −1，同一位置被多个缺失帧使用也只计一次。端点只能出现在第一行。
+- 图 D1(c)、(d) 使用 `figure_c` 和 `figure_d`。两图共用百分数色标，按各有效轮比例等权取均值，格内另列合计点次。保留所有轮次的分母，某轮没有人工偏移时比例无定义。

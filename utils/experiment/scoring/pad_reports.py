@@ -6,9 +6,9 @@ from pathlib import Path
 
 from utils.io import need, save, sha
 from ..inputs.batch_records import identity, versions
-from . import detection, pad_metrics
+from . import detection, pad_metrics, pad_transitions
 
-REPORTS = {"metrics": pad_metrics}
+REPORTS = {"metrics": pad_metrics, "transitions": pad_transitions}
 
 
 def round_counts(clips):
