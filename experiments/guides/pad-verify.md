@@ -110,3 +110,18 @@ uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
 - `rounds` 的 `counts` 给出九格点数，`percent` 的分母为该轮全部人工偏移点。`endpoint` 与 `non_endpoint` 按位置区分，逐格相加还原总体。`recovered_missed` 是第一行第二列，指恢复判定后仍漏检。新增漏检 `loss` 只计第三行的前两列。
 - 用每轮 `tokens` 回到 `pairs.json` 中的 `members[].analysis.transitions`，按 `positions` 的列名读取窗口帧、源帧、原槽位、关节、两侧状态编号及端点身份。端点由 B 实际填补的左右端点回查，纳入原生缺失，跳过缺侧 −1，同一位置被多个缺失帧使用也只计一次。端点只能出现在第一行。
 - 图 D1(c)、(d) 使用 `figure_c` 和 `figure_d`。两图共用百分数色标，按各有效轮比例等权取均值，格内另列合计点次。保留所有轮次的分母，某轮没有人工偏移时比例无定义。
+
+### 未扰动点的报警变化
+
+`--pad-report alarms` 独立导出 `alarms.json`，不读取九格转移报告。表 D1(d) 按条件和轮次给出 `strata` 及合计行 `total`，按 `group_order` 展示。分母包括中心区全部未扰动点，即第 2–17 帧原有观测中扣除人工缺失与人工偏移的位置。不可判定点也在分母中。`structural_zeros` 标出判定规则排除的报警状态。未扰动点报警不能直接认定为真实误报。
+
+由每轮 `tokens` 查 `members[].analysis.alarms`。`cells` 的行列按 `cell_rows`、`cell_columns` 读取。`changes` 的每条记录给出一次新增或消失的报警、原槽位、关节、部位、窗口帧及源帧。`nearest` 列出同一球员、同一关节在完整 20 帧内距该中心最近的全部缺失帧及来源，`native` 为原生缺失，`injected` 为人工缺失。等距保留所有来源，中心只计一次。`gap=no_gap` 表示同轨迹无缺口。距离只用于回查，不改变 UAR 分母。
+
+同一对封存一次导出三项报告和展示副本的命令如下。
+
+```sh
+uv run --locked atsr-score "$a" --pad "$base/private.json" --pair-with "$run" \
+  --pad-report metrics --pad-report transitions --pad-report alarms \
+  --display-digits 3 --rescore
+uv run --locked python -m unittest tests.test_pad_metrics tests.test_pad_transitions tests.test_pad_alarms -v
+```

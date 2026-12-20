@@ -3,12 +3,11 @@
 from collections import defaultdict
 from pathlib import Path
 
-
 from utils.io import need, save, sha
 from ..inputs.batch_records import identity, versions
-from . import detection, pad_metrics, pad_transitions
+from . import detection, pad_alarms, pad_metrics, pad_transitions
 
-REPORTS = {"metrics": pad_metrics, "transitions": pad_transitions}
+REPORTS = {"metrics": pad_metrics, "transitions": pad_transitions, "alarms": pad_alarms}
 
 
 def round_counts(clips):
@@ -77,6 +76,11 @@ class Reports:
             path = Path(module.__file__)
             record["implementation"][path.name] = sha(path)
         record["implementation"]["pad_reports.py"] = sha(__file__)
+        if "alarms" in names:
+            for filename in ("manifests.py", "missing.py"):
+                record["implementation"][filename] = sha(
+                    Path(__file__).parents[1] / "inputs" / filename
+                )
 
     def add(self, member, data, truth):
         key = identity(member)
