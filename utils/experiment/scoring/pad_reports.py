@@ -94,6 +94,10 @@ class Reports:
             name: module.clip(member, data["A"], data["B"], truth)
             for name, module in self.modules.items()
         }
+        if "transitions" in self.modules and member["condition"] in ("C5", "C6"):
+            pad_transitions.verify(
+                member["analysis"]["transitions"], data["A"], data["B"], truth
+            )
         if "alarms" in self.modules:
             pad_alarms.verify(member["analysis"]["alarms"], data["A"], data["B"], truth)
         self.groups[key[3:]].append(member)

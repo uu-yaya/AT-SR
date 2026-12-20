@@ -107,3 +107,41 @@ class Transitions(TestCase):
             self.assertEqual(
                 sum(map(sum, r["counts"])), r["rates"]["A"]["rec"]["denominator"]
             )
+
+    def test_wrong_slot_source_state_or_endpoint_even_with_same_margins(self):
+        from pathlib import Path
+        from unittest.mock import patch
+
+        f = helpers.Reports()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        path = f.run_reports(["C5", "C6"], ["transitions"])
+        runs = read(path)["runs"]
+        a, b = [Path(runs[k]["run"]) for k in "AB"]
+        original = tr.clip
+
+        def corrupt(*args):
+            positions = original(*args)
+            if positions:
+                row = positions[0]
+                if field == 6:
+                    row[field] = not row[field]
+                elif field in (4, 5):
+                    row[field] = (row[field] + 1) % 2
+                else:
+                    row[field] += 1
+            return positions
+
+        for field in range(7):
+            with self.subTest(field=field), patch.object(tr, "clip", corrupt):
+                bad = f.f.score(
+                    a,
+                    "--pair-with",
+                    b,
+                    "--pad-report",
+                    "transitions",
+                    blocked="Offset transition",
+                )
+                self.assertEqual(read(bad)["report_state"], "input_error")
+                self.assertNotIn("reports", read(bad))
+        self.assertEqual(len(list(path.parents[1].glob("*/pairs.json"))), 1)

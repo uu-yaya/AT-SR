@@ -6,6 +6,7 @@ from statistics import mean
 import numpy as np
 
 from utils.io import need
+from ..inputs.acceptance import compare
 
 
 def endpoint_mask(b):
@@ -64,6 +65,32 @@ def clip(member, a, b, truth):
             strict=True,
         )
     ]
+
+
+def verify(positions, a, b, truth):
+    """从真值与原始端点引用独立回查各列，防止同数错位或换组。"""
+    refs: set[tuple[int, int, int]] = set()
+    frame, slot, joint = np.nonzero(b["filled"])
+    for side in ("left_frame", "right_frame"):
+        endpoints = b[side][frame, slot, joint]
+        valid = endpoints >= 0
+        refs.update(zip(endpoints[valid], slot[valid], joint[valid], strict=True))
+
+    offsets = np.argwhere(truth["offset"])
+    need(len(positions) == len(offsets), "Offset transition count differs")
+    # 输出顺序由真值的窗口帧、槽索引和关节决定，槽位编号取已核对的原数组。
+    for point, (t, p, j) in zip(positions, offsets, strict=True):
+        loc = t - 2, p, j
+        expected = [
+            int(t),
+            int(a["source_frames"][t]),
+            int(a["persons"][p]),
+            int(j),
+            2 if a["alarm"][loc] else int(a["can"][loc]),
+            2 if b["alarm"][loc] else int(b["can"][loc]),
+            (t, p, j) in refs,
+        ]
+        compare(f"Offset transition at {expected[:4]}", point, expected)
 
 
 def round_data(condition, batch, rates):
