@@ -16,6 +16,8 @@ from ..pad_contract import (
     arrays_id,
     attempt,
     detector,
+    checked_json,
+    key,
     public_ticket,
 )
 from .handoff import _serial, only
@@ -57,6 +59,24 @@ def one(folder, item, out, scheme):
     )
 
 
+def baseline_registration(base, ticket):
+    # 这里只核对准备端的纯摘要。用途、成员和评价数据仍归评分端。
+    ref = base / "baseline.ref"
+    with only(ref):
+        digest = key(ref.read_text().strip())
+    path = base / "prepared.json"
+    with only(path):
+        reg = checked_json(path, digest)
+        need(
+            isinstance(reg, dict)
+            and set(reg) == {"public", "private_sha256"}
+            and reg["public"] == ticket.stem,
+            "Wrong baseline registration",
+        )
+        key(reg["private_sha256"])
+    return digest
+
+
 def predict(ticket: Path, name: str, scheme="B"):
     ticket = ticket.absolute()
     need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name), "Invalid PAD run name")
@@ -85,6 +105,9 @@ def predict(ticket: Path, name: str, scheme="B"):
             need(schema in (PUBLIC, BASELINE), "Invalid public ticket")
             need(schema != BASELINE or scheme == "B", "P2 requires complete PAD")
             inputs, digest = public_ticket(ticket, schema=schema, raw=raw)
+        if schema == BASELINE or (base / "baseline.ref").exists():
+            need(schema == BASELINE, "Wrong baseline registration")
+            record["preparation_sha256"] = baseline_registration(base, ticket)
         record.update(input_schema=schema)
         record.update(expected=len(inputs), public_sha256=digest)
         rows = []

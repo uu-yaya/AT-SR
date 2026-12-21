@@ -128,7 +128,7 @@ class Baseline(TestCase):
         with patch(
             "utils.experiment.scoring.pad.truth_arrays", side_effect=AssertionError
         ):
-            f.score(out, blocked="direction_id")
+            f.score(out, blocked="digest")
 
     def test_staged_restrictions_and_substitution(self):
         from utils.io import save, sha
@@ -168,7 +168,7 @@ class Baseline(TestCase):
                     base / "prepared.json",
                     dict(reg, private_sha256=sha(base / "private.json")),
                 )
-                f.score(run, blocked="draw")
+                f.score(run, blocked="digest")
                 private["config"]["draws"] = [1, 3]
                 save(base / "private.json", private)
                 save(
@@ -179,3 +179,102 @@ class Baseline(TestCase):
                     (run / (third["token"] + ".npz")).read_bytes()
                 )
                 f.score(run, blocked="digest")
+
+    def test_purpose_cannot_change_after_seal_even_when_both_allow_c3(self):
+        from unittest.mock import patch
+        from utils.io import save, sha
+        from tests.test_input_batches import InputBatches
+        from utils.experiment.inputs.build import fingerprint
+
+        p = InputBatches()
+        p.setUp()
+        self.addCleanup(p.doCleanups)
+        p.as_test((100,))
+        p.start("C3", "C4", "C5")
+        batch = p.batch(["C3", "C4", "C5"], p.ref)
+        f = self.f
+        f.receipt = next(p.base.rglob(fingerprint(batch) + ".json"))
+
+        def select(use):
+            return f.prepare("C3", schema="atsr.pad.baseline.v1", purpose=use)
+
+        ticket = select("1.2")
+        other = select("1.3B")
+        self.assertEqual(read(ticket), read(other))
+        self.assertEqual(read(f.score(f.predict(other)))["purpose"], "1.3B")
+        base = ticket.parents[1]
+        run = f.predict(ticket)
+        self.assertEqual(read(f.score(run))["purpose"], "1.2")
+        private = base / "private.json"
+        doc = read(private)
+        doc["config"]["purpose"] = "1.3B"
+        save(private, doc)
+        save(
+            base / "prepared.json",
+            dict(read(base / "prepared.json"), private_sha256=sha(private)),
+        )
+        with patch(
+            "utils.experiment.scoring.pad.truth_arrays", side_effect=AssertionError
+        ):
+            f.score(run, blocked="digest")
+
+    def test_relabel_public_before_prediction_and_late_damage_before_truth(self):
+        from utils.io import save
+        from utils.experiment.inputs.build import fingerprint
+        from unittest.mock import patch
+
+        ticket = self.prepare("C3")
+        changed = read(ticket)
+        changed["inputs"][-1], changed["inputs"][0] = (
+            changed["inputs"][0],
+            changed["inputs"][-1],
+        )
+        wrong = ticket.with_name(fingerprint(changed) + ".json")
+        save(wrong, changed)
+        with patch("utils.experiment.predict.pad.one", side_effect=AssertionError):
+            self.f.predict(wrong, "replaced", blocked="registration")
+        self.assertFalse((ticket.parents[1] / "seals/replaced.ref").exists())
+        run = self.f.predict(ticket)
+        path = run / (read(ticket)["inputs"][-1]["token"] + ".npz")
+        path.write_bytes(b"damaged")
+        with patch(
+            "utils.experiment.scoring.pad.truth_arrays", side_effect=AssertionError
+        ):
+            self.f.score(run, blocked="digest")
+
+    def test_selected_sparse_json_must_match_at_preparation_and_scoring(self):
+        from utils.io import save
+        from unittest.mock import patch
+
+        f = self.f
+        root = Path(read(f.receipt)["batch"]["path"]).parents[2] / "Verify"
+        ticket = self.prepare("C3", draws=[1])
+        run = f.predict(ticket)
+        row = read(ticket.parents[1] / "private.json")["offsets"][0]
+        for kind, folder in [
+            ("off_id", "offsets/manifests"),
+            ("direction_id", "directions/records"),
+        ]:
+            path = root / folder / (row[kind] + ".json")
+            old = path.read_bytes()
+            change = read(path)
+            points = change["points"]
+            points[0], points[1] = points[1], points[0]
+            replacements: tuple[dict | None, ...] = (None, {}, change)
+            for replacement in replacements:
+                with self.subTest(kind=kind, empty=not replacement):
+                    try:
+                        if replacement is None:
+                            path.unlink()
+                        else:
+                            save(path, replacement)
+                        with patch(
+                            "utils.experiment.scoring.pad.truth_arrays",
+                            side_effect=AssertionError,
+                        ):
+                            self.prepare("C3", draws=[1], blocked=kind)
+                            f.score(run, blocked=kind)
+                        self.prepare("C3", draws=[2])
+                    finally:
+                        path.write_bytes(old)
+        self.assertTrue(read(f.score(run, "--rescore"))["ok"])

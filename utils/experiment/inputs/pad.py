@@ -104,6 +104,30 @@ def registration(root, receipt, requested, rows):
         compare("registered member", {k: row[k] for k in expected}, expected)
 
 
+def check_sparse(root, rows):
+    """基准索引已绑定各清单身份。按本次成员分组复核工作文件，不加载整批稀疏快照。"""
+    checked = set()
+    for row in rows:
+        if row["condition"] == "C0":
+            continue
+        ids = (
+            key(row["off_id"]),
+            key(row["direction_id"]),
+            row.get("miss_id"),
+            tuple(row["screening"]),
+        )
+        if ids in checked:
+            continue
+        try:
+            # P0 依据含有序 points 的全文复算键，同时检查筛选掩码与实际缺失清单。
+            acceptance.records(root, [row])
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            raise ValueError(
+                f"Sparse record {identity(row)} off_id={ids[0]} direction_id={ids[1]}: {exc}"
+            ) from exc
+        checked.add(ids)
+
+
 def validate(spec):
     baseline = isinstance(spec, dict) and spec.get("schema") == pad_scope.BASELINE
     extra = {"purpose"} if baseline else set()
@@ -217,6 +241,8 @@ def verify_batch(spec, receipt, root, path):
     selected = [r for r in rows if (r["condition"], r["draw"]) in wanted]
     check_members(members, wanted, selected)
     registration(root, receipt, requested, selected)
+    if spec["schema"] == pad_scope.BASELINE:
+        check_sparse(root, selected)
     for row in selected:
         src = originals[row["source_id"]]
         compare(
@@ -354,4 +380,6 @@ def prepare(config):
             dict(private_sha256=sha(base / "private.json"), public=fingerprint(ticket)),
         )
         save(path, ticket)
+        if spec["schema"] == pad_scope.BASELINE:
+            (base / "baseline.ref").write_text(sha(base / "prepared.json") + "\n")
         return path

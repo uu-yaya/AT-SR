@@ -33,7 +33,17 @@ def unseal(run, private, record):
         and private == base / "private.json",
         "Wrong PAD run or private binding",
     )
-    registration = read(base / "prepared.json")
+    anchor = (base / "seals" / (run.name + ".ref")).read_text().strip()
+    seal = checked_json(run / "predictions_frozen.json", anchor)
+    if seal["input_schema"] == pad.pad_scope.BASELINE:
+        digest = seal["preparation_sha256"]
+        compare(
+            "preparation digest", (base / "baseline.ref").read_text().strip(), digest
+        )
+        registration = checked_json(base / "prepared.json", digest)
+        record["preparation_sha256"] = digest
+    else:
+        registration = read(base / "prepared.json")
     prepared = checked_json(private, registration["private_sha256"])
     compare("preparation version", prepared["implementation"], sha(pad.__file__))
     ticket = base / "public" / prepared["public"]
@@ -54,8 +64,6 @@ def unseal(run, private, record):
             conditions=spec["conditions"],
         )
     items, digest = public_ticket(ticket, schema=schema)
-    anchor = (base / "seals" / (run.name + ".ref")).read_text().strip()
-    seal = checked_json(run / "predictions_frozen.json", anchor)
     compare("run", seal["run"], run.name)
     compare("ticket usage", seal["input_schema"], schema)
     need(not baseline or seal["detector"]["scheme"] == "B", "P2 requires complete PAD")
