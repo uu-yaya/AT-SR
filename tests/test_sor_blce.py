@@ -254,3 +254,51 @@ class Supplemental(TestCase):
             self.assertEqual(
                 read(score(f, run, stage="blce"))["report"], result["report"]
             )
+
+
+class BeforeSeal(TestCase):
+    def test_mirror_and_fallback_before_publish(self):
+        from utils.experiment.predict import sor_stage as stages
+
+        f, pad = source(self, ["C4"], (100,))
+        tickets = {k: prepare(f, pad, k, ["C4"], draws=[1]) for k in ("2.1", "2.2A")}
+        x = window()
+        x[7:12, 0, 7] = 0
+        fallback = trace(x)
+        for method, probe, index in (
+            ("O0", critical(), 1),
+            ("O2", critical(), 1),
+            ("O-FB", fallback, 0),
+            ("BLCE", fallback, 0),
+            ("BLCE", critical(), 1),
+        ):
+            module = blce if method == "BLCE" else stages
+            ticket = tickets["2.2A" if method == "BLCE" else "2.1"]
+            name = f"mismatch-{method}-{index}"
+            good = module.compute(probe, full_alarm(probe), method)
+            wrong = good["candidate_xy"].copy()
+            if index == 1:
+                np.testing.assert_array_equal(
+                    good["ref_xy"][index], [[88.0, 100.0], [88.0, 100.0]]
+                )
+                wrong[index] = [1112.0, 100.0]
+                self.assertEqual(np.linalg.norm(wrong[index] - [600.0, 100.0]), 512.0)
+            else:
+                self.assertEqual(good["source"][index], 4)
+                wrong[index, 0] = np.nextafter(wrong[index, 0], np.inf)
+            with (
+                self.subTest(method=method, index=index),
+                patch(
+                    "utils.experiment.predict.sor.window",
+                    return_value=(probe, full_alarm(probe)),
+                ),
+                patch.object(
+                    module, "compute", return_value=dict(good, candidate_xy=wrong)
+                ),
+            ):
+                predict(f, ticket, method, name, blocked="candidate_xy")
+                base = ticket.parents[1]
+                self.assertFalse((base / "seals" / (name + ".ref")).exists())
+                self.assertFalse(
+                    (base / "runs" / name / "predictions_frozen.json").exists()
+                )

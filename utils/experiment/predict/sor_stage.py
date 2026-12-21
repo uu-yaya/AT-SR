@@ -62,6 +62,72 @@ def predict(ticket: Path, name: str, method: str):
     return seal_stage(ticket, name, method, "offsets", compute, version("offsets"))
 
 
+def check_coordinates(z, alarm, rows, method):
+    """在生产侧逐点核实坐标与实际参考。等骨长不能证明等坐标。"""
+    idx = rows["idx"]
+    mask = rows["available"]
+    n = int(alarm.sum())
+    need(
+        idx.shape == (n, 4)
+        and idx.dtype.kind == "i"
+        and not idx[:, 0].any()
+        and np.array_equal(idx[:, 1:], np.argwhere(alarm))
+        and mask.shape == (n,)
+        and mask.dtype == bool
+        and rows["candidate_xy"].shape == (n, 2)
+        and rows["candidate_xy"].dtype == np.float64
+        and rows["ref_frames"].shape == (n, 2)
+        and rows["ref_frames"].dtype.kind == "i"
+        and rows["ref_xy"].shape == (n, 2, 2)
+        and rows["source"].shape == (n,),
+        "Invalid candidate_xy layout",
+    )
+    choices = {"O0": (1,), "O2": (3,), "O-FB": (3, 4), "BLCE": (3, 4)}
+    need(
+        np.array_equal(mask, np.isin(rows["source"], choices[method]))
+        and np.isnan(rows["candidate_xy"][~mask]).all(),
+        "Invalid candidate_xy availability",
+    )
+    for source in choices[method]:
+        selected = np.flatnonzero(rows["source"] == source)
+        if not len(selected):
+            continue
+        t, p, j = idx[selected, 1:].T
+        a, b = rows["ref_frames"][selected].T
+        need(np.all((0 <= a) & (a < t) & (t < b) & (b < 20)), "Invalid reference frame")
+        if source == 3:
+            need(
+                np.array_equal(a, rows["left"][selected])
+                and np.array_equal(b, rows["right"][selected]),
+                "Wrong independent reference",
+            )
+            xy = z["raw"]
+            left = xy[a, p, j].astype(np.float64)
+            right = xy[b, p, j].astype(np.float64)
+            weight = (t - a) / (b - a)
+            expected = left + weight[:, None] * (right - left)
+        else:
+            need(
+                np.array_equal(a, t - 1) and np.array_equal(b, t + 1),
+                "Wrong adjacent reference",
+            )
+            left = z["temporary"][a, p, j]
+            right = z["temporary"][b, p, j]
+            expected = (left + right) / 2
+        pairs = rows["ref_xy"][selected]
+        bad = np.flatnonzero(
+            ~np.isfinite(expected).all(1)
+            | (expected != rows["candidate_xy"][selected]).any(1)
+            | (pairs[:, 0] != left).any(1)
+            | (pairs[:, 1] != right).any(1)
+        )
+        if len(bad):
+            pos = selected[bad[0]]
+            raise ValueError(
+                f"candidate_xy {method} {idx[pos].tolist()} expected {expected[bad[0]].tolist()}, got {rows['candidate_xy'][pos].tolist()}"
+            )
+
+
 def seal_stage(
     ticket, name, method, stage, evaluate, dependencies, load_groups=sor.public_groups
 ):
@@ -102,6 +168,7 @@ def seal_stage(
                 # 计算阶段也受同一读取限制，禁止回查私有清单。
                 with only(ticket.parent / (token + ".npz")):
                     data = evaluate(z, alarm, method)
+                    check_coordinates(z, alarm, data, method)
                 file = run / (token + ".npz")
                 np.savez_compressed(file, token=token, method=method, **data)
                 index.append(dict(m, group=g["group"], result=sha(file)))
