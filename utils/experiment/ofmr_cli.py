@@ -8,6 +8,15 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--mpgcn-fixed" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .inputs.mpgcn_fixed import prepare as fixed_inputs
+        from .mpgcn_verify import dispatch
+
+        def paths(parser):
+            parser.add_argument("--raw-root", type=Path, required=True)
+
+        return dispatch("--mpgcn-fixed", fixed_inputs, "registered-fixed", extra=paths)
+
     if "--mpgcn-synthetic" in sys.argv[1:]:
         from .inputs.mpgcn_validation import prepare as make_synthetic
         from .mpgcn_verify import dispatch
@@ -60,6 +69,19 @@ def _round(parser):
 
 
 def predict():
+    if "--mpgcn-batch" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_batch import verify as fixed_batch
+        from .mpgcn_verify import dispatch
+
+        def partition(parser):
+            parser.add_argument(
+                "--split", choices=("train", "validation"), required=True
+            )
+
+        return dispatch(
+            "--mpgcn-batch", fixed_batch, "registered-fixed", extra=partition
+        )
+
     if "--mpgcn-validation" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.mpgcn_validation import predict as validate
         from .mpgcn_verify import dispatch
