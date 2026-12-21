@@ -1,13 +1,23 @@
 """仅从公开票据读取输入。每次运行独立封存，不调用修复或识别。"""
 
 import codecs
+import json
 from pathlib import Path
 import re
 
 import numpy as np
 
 from utils.io import need, save, sha
-from ..pad_contract import VISIBLE, arrays, arrays_id, attempt, detector, public_ticket
+from ..inputs.pad_scope import BASELINE
+from ..pad_contract import (
+    PUBLIC,
+    VISIBLE,
+    arrays,
+    arrays_id,
+    attempt,
+    detector,
+    public_ticket,
+)
 from .handoff import _serial, only
 from .pad_trace import trace, ScoreReason
 from .pad_baseline import baseline, BaselineReason
@@ -70,7 +80,12 @@ def predict(ticket: Path, name: str, scheme="B"):
             },
         )
         with only(ticket):
-            inputs, digest = public_ticket(ticket)
+            raw = ticket.read_bytes()
+            schema = json.loads(raw)["schema"]
+            need(schema in (PUBLIC, BASELINE), "Invalid public ticket")
+            need(schema != BASELINE or scheme == "B", "P2 requires complete PAD")
+            inputs, digest = public_ticket(ticket, schema=schema, raw=raw)
+        record.update(input_schema=schema)
         record.update(expected=len(inputs), public_sha256=digest)
         rows = []
         for item in inputs:

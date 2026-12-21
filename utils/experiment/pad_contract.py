@@ -118,18 +118,19 @@ def attempt(directory, entry):
         raise
 
 
-def public_ticket(path):
+def public_ticket(path, *, schema=PUBLIC, raw=None):
     need(
         path.parent.name == "public"
         and path.resolve() == path
         and path.name == key(path.stem) + ".json",
         "Expected a public PAD ticket",
     )
-    raw = path.read_bytes()
+    if raw is None:
+        raw = path.read_bytes()
     data = json.loads(raw)
     need(
         set(data) == {"schema", "mode", "inputs"}
-        and data["schema"] == PUBLIC
+        and data["schema"] == schema
         and data["mode"] == "Verify"
         and path.stem == fingerprint(data),
         "Invalid public ticket",

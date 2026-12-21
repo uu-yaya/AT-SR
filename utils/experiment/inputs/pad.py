@@ -24,7 +24,7 @@ from ..pad_contract import (
     checked_json,
     key,
 )
-from . import acceptance, batch, dependencies
+from . import acceptance, batch, dependencies, pad_scope
 from .acceptance import compare
 from .batch_records import check_members, identity, versions
 from .build import fingerprint
@@ -105,10 +105,15 @@ def registration(root, receipt, requested, rows):
 
 
 def validate(spec):
+    baseline = isinstance(spec, dict) and spec.get("schema") == pad_scope.BASELINE
+    extra = {"purpose"} if baseline else set()
+    if baseline and "draws" in spec:
+        extra.add("draws")
     need(
         isinstance(spec, dict)
         and set(spec)
-        == {
+        == extra
+        | {
             "mode",
             "schema",
             "scope",
@@ -118,7 +123,7 @@ def validate(spec):
             "batch_sha256",
         }
         and spec["mode"] == "Verify"
-        and spec["schema"] == SCHEMA,
+        and (baseline or spec["schema"] == SCHEMA),
         "Expected PAD Verify configuration",
     )
     requested = spec["conditions"]
@@ -128,6 +133,7 @@ def validate(spec):
         and len(set(requested)) == len(requested),
         "Empty or duplicate condition",
     )
+    pad_scope.validate(spec)
     if spec["scope"] == "registered-Verify":
         need(
             spec["split"] == "validation", "Real PAD Verify is restricted to validation"
@@ -190,10 +196,7 @@ def verify_batch(spec, receipt, root, path):
         batch.scope(split, receipt["request"]["experiments"], len(members), matrix),
     )
     requested = set(spec["conditions"])
-    need(
-        requested <= {f"C{i}" for i in matrix["test"]["1.1"]} & set(plan["conditions"]),
-        "Unexpected or unregistered PAD condition",
-    )
+    pad_scope.restrict(spec, matrix, plan["conditions"])
     synthetic = spec["scope"] == "synthetic-Verify"
     if not synthetic:
         compare("registered clips", len(members), plan["protocol_clips"])
@@ -210,8 +213,9 @@ def verify_batch(spec, receipt, root, path):
         and declared.keys() <= {tuple(k) for k in scan["checked"]},
         "Incomplete P0 scan",
     )
-    selected = [r for r in rows if r["condition"] in requested]
-    check_members(members, versions(requested), selected)
+    wanted = pad_scope.selected(spec, versions(requested))
+    selected = [r for r in rows if (r["condition"], r["draw"]) in wanted]
+    check_members(members, wanted, selected)
     registration(root, receipt, requested, selected)
     for row in selected:
         src = originals[row["source_id"]]
@@ -312,12 +316,18 @@ def prepare(config):
             config_sha256=sha256(raw).hexdigest(), implementation=sha(__file__)
         )
         spec = yaml.safe_load(raw)
+        if isinstance(spec, dict) and spec.get("schema") == pad_scope.PLAN:
+            target = base / "plan.json"
+            save(target, dict(receipt, ok=True, config=spec, **pad_scope.plan(spec)))
+            return target
         validate(spec)
         spec["batch_receipt"] = str((config.parent / spec["batch_receipt"]).resolve())
         receipt.update(config=spec, scope=spec["scope"])
         with accepted(spec) as (root, rows, originals, batch_ref):
             items, members = [], []
             receipt.update(expected=len(rows), batch=batch_ref)
+            if spec["schema"] == pad_scope.BASELINE:
+                receipt["offsets"] = pad_scope.offsets(rows)
             for row in rows:
                 receipt["current"] = identity(row)
                 src = originals[row["source_id"]]
@@ -329,6 +339,9 @@ def prepare(config):
                 members.append(dict(info, restricted_id=arrays_id(obs)))
         receipt.pop("current")
         ticket = dict(schema=PUBLIC, mode="Verify", inputs=items)
+        if spec["schema"] == pad_scope.BASELINE:
+            ticket["schema"] = pad_scope.BASELINE
+            receipt["selection_version"] = sha(pad_scope.__file__)
         path = public / (fingerprint(ticket) + ".json")
         save(
             base / "private.json",

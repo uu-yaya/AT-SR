@@ -11,6 +11,7 @@ from utils.io import need, read, save, sha
 from ..inputs import pad
 from ..inputs.acceptance import compare
 from ..pad_contract import (
+    PUBLIC,
     SCHEMA,
     arrays,
     arrays_id,
@@ -37,10 +38,27 @@ def unseal(run, private, record):
     compare("preparation version", prepared["implementation"], sha(pad.__file__))
     ticket = base / "public" / prepared["public"]
     compare("ticket registration", ticket.stem, registration["public"])
-    items, digest = public_ticket(ticket)
+    spec = prepared["config"]
+    pad.validate(spec)
+    baseline = spec["schema"] == pad.pad_scope.BASELINE
+    schema = pad.pad_scope.BASELINE if baseline else PUBLIC
+    if baseline:
+        compare(
+            "selection version",
+            prepared["selection_version"],
+            sha(pad.pad_scope.__file__),
+        )
+        record.update(
+            purpose=spec["purpose"],
+            selection_version=prepared["selection_version"],
+            conditions=spec["conditions"],
+        )
+    items, digest = public_ticket(ticket, schema=schema)
     anchor = (base / "seals" / (run.name + ".ref")).read_text().strip()
     seal = checked_json(run / "predictions_frozen.json", anchor)
     compare("run", seal["run"], run.name)
+    compare("ticket usage", seal["input_schema"], schema)
+    need(not baseline or seal["detector"]["scheme"] == "B", "P2 requires complete PAD")
     compare("detector", seal["detector"], detector(seal["detector"]["scheme"]))
     compare("public ticket", seal["public_sha256"], digest)
     predictions = checked_json(run / "predictions.json", seal["sha256"])
@@ -246,10 +264,20 @@ def score(
         compare("scope", spec["scope"], prepared["scope"])
         with pad.accepted(spec) as (root, rows, originals, ref):
             compare("P0 reference", prepared["batch"], ref)
+            if spec["schema"] == pad.pad_scope.BASELINE:
+                record["offsets"] = pad.pad_scope.offsets(rows)
+                compare("selection offsets", prepared["offsets"], record["offsets"])
             verify_inputs(
                 run, prepared, items, predictions, root, rows, originals, record
             )
             scores, rounds = measure(run, rows, originals, root, predictions, record)
+            if spec["schema"] == pad.pad_scope.BASELINE:
+                for r in rounds:
+                    r["reported"] = {
+                        k: v["value"]
+                        for k, v in r["metrics"].items()
+                        if r["condition"] != "C0" or k in ("cov", "uar")
+                    }
         record.pop("current")
         file = dest / (uuid4().hex + ".json")
         save(
