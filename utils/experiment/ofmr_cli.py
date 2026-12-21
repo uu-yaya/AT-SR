@@ -71,6 +71,16 @@ def _round(parser):
 
 
 def predict():
+    if "--mpgcn-two-steps" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_updates import verify as update
+        from .mpgcn_verify import dispatch
+
+        def training(parser):
+            parser.add_argument("--p0", type=Path, required=True)
+            parser.add_argument("--annotations", type=Path, required=True)
+
+        return dispatch("--mpgcn-two-steps", update, "registered-train", extra=training)
+
     if "--mpgcn-series" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.mpgcn_series import issue as series_issue
         from .mpgcn_verify import dispatch
@@ -160,6 +170,18 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--check-mpgcn-updates" in flags:
+        from .scoring.mpgcn_updates import verify as review
+        from .mpgcn_verify import dispatch
+
+        def updates(parser):
+            parser.add_argument("--receipt-sha256", required=True)
+            parser.add_argument("--p0", type=Path, required=True)
+
+        return dispatch(
+            "--check-mpgcn-updates", review, "registered-train", extra=updates
+        )
+
     if flags.intersection({"--score-mpgcn-series", "--review-mpgcn"}):
         from .scoring import mpgcn_series
         from .mpgcn_verify import dispatch
