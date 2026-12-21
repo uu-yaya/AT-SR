@@ -1,6 +1,6 @@
 # P4 工程核验 · 缺口、端点与特征分量
 
-本页覆盖 [P4 规格](https://github.com/uu-yaya/AT-SR/issues/72) 中的上游交接、恢复封存、表 D11–D13、表 57 与单窗检查。仓库根目录运行 `uv sync --locked` 后，三个命令可在不同进程调用。定量检查入口仅处理已登记的合成 Verify，可从完整 SOR 继续封存 M-A 或 M-B 的最终骨架。单窗检查使用冻结的缺失恢复与特征构建函数，不启动识别器。
+本页覆盖 [P4 规格](https://github.com/uu-yaya/AT-SR/issues/72) 中的上游交接、恢复封存、表 D11–D14、表 57、消融输入交接与单窗检查。仓库根目录运行 `uv sync --locked` 后，三个命令可在不同进程调用。定量检查入口仅处理已登记的合成 Verify，可从完整 SOR 继续封存 M-A 或 M-B 的最终骨架。单窗检查使用冻结的缺失恢复与特征构建函数，不启动识别器。
 
 ## 查询范围
 
@@ -102,10 +102,41 @@ pair=$(.venv/bin/atsr-predict --rmfm "$features" --run-name paired)
 
 D13(a) 与 D13(b) 可分别复评。前者只重复首行，后者只重复末行。`D13a` 中 `remaining` 含原生和人工剩余缺失，`artificial_remaining` 单列人工部分。轮内去重片段后，以实际片段数为分母。跨轮累计点次，涉及片段数与占比按轮等权汇总。C0 仅一次，轮次与种子均为空。
 
-`workdir/rmfm/Verify/<ID>/public` 保存匿名终态和原球轨迹。每个成员保留原样 Xrep，另按掩码转换模型坐标。球轨迹保留原文件类型，构建时使用双精度。每个 `runs/<名称>/<token>.npz` 含模型坐标 `human`、有限非零占位转零掩码 `converted` 和同源双精度 `pre`、`post`。用 `members[].features` 的 `sha256` 和 `result` 分别核对公开输入及封存文件。`utils.experiment.scoring.rmfm_stage.unseal` 在公开验封阶段核对身份和张量，`rebind` 再核私有来源。独立复评不调用预测、构建或屏蔽函数。
+`workdir/rmfm/Verify/<ID>/public` 保存匿名终态和原球轨迹。每个成员保留原样 Xrep，另按掩码转换模型坐标。球轨迹保留原文件类型，构建时使用双精度。每个 `runs/<名称>/<token>.npz` 含模型坐标 `human`、有限非零占位转零掩码 `converted` 和同源双精度 `pre`、`post`。用 `members[].features` 的 `sha256` 和 `result` 分别核对公开输入及封存文件。`utils.experiment.scoring.rmfm_stage.unseal` 在公开验封阶段核对身份和张量，`rebind` 再核私有来源。D13(b) 独立复评不调用预测、构建或屏蔽函数。
 
 - D13(b) 的 `rounds[].groups` 先以路、通道、帧、节点去重，记录八组的有定义、依赖、实际变化数和依赖占比。每路先合计两组分子分母。跨轮按分量次求和、占比按有效轮等权汇总。无剩余缺失仍核对全部有定义分量。C2、C6 通过 `pairs` 核对同一片段、轮次、缺失清单和观测。两者端点可用性与写回相同时再核对剩余掩码及依赖。
 - `members[].audit` 中 `dependent_bits` 和 `remaining_bits` 分别为 [4,4,20,216] 与 [20,12,17] 的布尔掩码，按 C 顺序展平，低位优先打包后编码为 Base64。逐分量追溯使用下方 `trace`。表 57 分别记录非依赖、依赖角度与依赖像素的检查结果。`nonfinite` 按前、后、并集列实际索引。前值非有限时仍可检查依赖项的后值。异常分量保留依赖计数，排除变化。失败回执保留 `faults`、逐项检查和独立通过的条件，先恢复对应可信封存再复评。若上游完整而构建有误，使用新运行名重新封存。
+
+## 从同一对特征复算 D14 与图 19(b)
+
+只需上节的特征运行目录 `pair` 和对应 `feature_binding`，无需已有 D13 回执。以下三项评分各自生成新的 `verification.json`，可单独重放。
+
+```sh
+d14=$(.venv/bin/atsr-score --score-rmfm "$pair" --binding "$feature_binding" --d14 --output-root "$dir/d14")
+```
+
+先检查全部匿名成员与表 57，再核对 M-B 及 P0 登记。评分阶段只构建扰动前原始观测的双精度 Fclean。Fpre、Fpost 始终来自同一封存。原生剩余缺失可使特征被屏蔽。评价还要求该分量依赖至少一个未恢复人工缺失点，所需原始人体与球坐标有效且三个读数都有限。只检查实际使用的球帧。屏蔽前后数值相同的可评价分量仍计入。
+
+- 按 `members[].bias` 查阅可评价掩码 `eligible_bits` 和未恢复人工缺失掩码 `artificial_remaining_bits`，分别沿用表 57 的两种掩码布局。由 `reference_id` 核对参照张量。片段内的 `groups` 记录每组共同分量数和两项绝对误差和。
+- `bias_rounds` 先在同一轮合计各片段的分子与分母，分别计算 MAE，再取开启减关闭。D14 累计分量次，各均值及差值按各自有效轮等权汇总。`delta.draws` 给出有效轮次。单轮不报标准差，空分母用 null 和原因表示。骨方向角为弧度，其余为像素。
+- `D14` 对请求的 C14 固定列八组。C2、C6 各有任意组可评价才单独追加八组，全空时保存在 `D14_notes`。未请求的条件标为 `not_requested`。C0 仅计 D13。`H9` 分别记录相对位置、骨向量的方向与 `common_draws`，交集为空时不能解释为同轮改善。
+- 图 19(b) 从本次已请求、已核验的 C14 轮次选例。`figure19b.candidates` 按轮次、视频、标注帧排序。首例的 `selected.point` 依次是原槽位、关节、窗口帧。相对位置、相邻帧关节差分、相邻帧骨向量差分优先，缺组按表 13 补齐。组内按节点、起始帧、通道取首项。每个 `components` 项保留依赖及坐标、窗口帧 `window_frames`、真实帧 `source_frames`、三态读数与两次绝对误差。未找到案例时检查 `reason`。
+
+## 表 62(b) 消融输入交接
+
+恢复分支需含 C5 或 C6 的同源 M-A、M-B，特征分支需含 C14。两条命令彼此独立。可只提供对应实验单跑的封存，也可以使用两个实验合跑的封存。命令仅复核局部处理，不加载识别器。
+
+```sh
+skeleton=$(.venv/bin/atsr-score --score-recovery "$a" "$b" --binding "$private" --p6 --output-root "$dir/p6-ofmr")
+feature=$(.venv/bin/atsr-score --score-rmfm "$pair" --binding "$feature_binding" --p6 --output-root "$dir/p6-rmfm")
+```
+
+1. w/o OFMR 使用 M-A，完整方法使用 M-B。由 `seals[方案].run` 与 `members[].p6.file` 定位每份 NPZ，通过 `methods[方案].result` 查文件摘要，通过 `p6.tensors` 查 `coordinates`、`write`、`post_valid` 和 `M_remain`。在同一运行的上两级目录下，`public/<token>.npz` 提供显式缺失、槽位与球。索引顺序为窗口帧、槽位下标、关节，按 `source_frames` 与 `persons` 回到原位置。
+2. 两方案比较全窗显式缺失，包含原生缺失。填补状态不同或共同填补坐标欧氏距离严格大于 10⁻⁶ 像素的位置进入 `affected`。两份封存的填补掩码不一致时，前置验封会记录差异并暂停交接。按轮读取 `rounds[].local_tokens`，同一片段只计一次。D11(b) 使用已修改端点的计数不参与这项计算。
+3. w/o RMFM 取 `pre`，完整方法取 `post`。按 C14 成员的 `p6.file` 在 `run` 读取同一 NPZ，文件摘要见 `features.result`。对应公开件含 `xrep`、`valid`、`remaining`、`occupied` 与 `ball`，摘要见 `features.sha256`。两侧分别保留原始 float64 和转为 float32 后的张量类型、形状与内容摘要。逐态检查有限性，在各精度的已存值上比较绝对差是否严格大于 10⁻⁶。非有限值保留索引并阻止放行。
+4. 成员的 `p6.only_float64`、`p6.only_float32` 是分量差集，`crossings` 给出两种精度的四个读数。顶层 `p6.rounds` 保存按片段去重后的双向差集。即使片段集合一致，分量集合也可能不同。`local_tokens` 取 float32 的变化片段。后续 P6 须单独读取实际送入模型的四路特征，再逐轮核对片段集合。当前 `model_input` 为 `not_run`。
+
+出现摘要、版本、登记或成员差异时先检查失败回执及对应的源文件。恢复同版可信原件后仅重放相应评分命令。若上游输出本身需要修正，应另建运行并重新封存。故障轮不可视作空分母删除。
 
 ## 单列验证集 C14 专项
 
@@ -144,5 +175,5 @@ ball_motion = trace("M", 2, 0, 17)
 单独复核 3.2 可只调用 M-B。Fpre 和 Fpost 保持 float64，J、V、B、M 顺序固定。表 57 的异常索引依次为路、通道、起始帧、节点，均从零开始。V 和 M 的末两帧结构零单列，排除整窗空槽。球节点的两帧骨向量差分依赖对应两帧的球与本槽右腕，隔帧时不取中间帧。表 57 检查覆盖全部有定义分量。偏差能否评价还取决于原始观测及所需球帧的有效性。
 
 ```sh
-.venv/bin/python -m unittest -v tests.test_ofmr_verify tests.test_ofmr tests.test_ofmr_recovery tests.test_ofmr_endpoints tests.test_ofmr_fill tests.test_ofmr_remaining tests.test_rmfm tests.test_rmfm_stage
+.venv/bin/python -m unittest -v tests.test_ofmr_verify tests.test_ofmr tests.test_ofmr_recovery tests.test_ofmr_endpoints tests.test_ofmr_fill tests.test_ofmr_remaining tests.test_rmfm tests.test_rmfm_stage tests.test_rmfm_bias tests.test_ofmr_handoff
 ```
