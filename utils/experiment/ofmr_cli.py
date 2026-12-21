@@ -8,6 +8,12 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--mpgcn-roster" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .inputs.mpgcn_roster import verify
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-roster", verify, "registered-metadata")
+
     if "--prepare-rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .inputs.rmfm_stage import prepare as features
 
