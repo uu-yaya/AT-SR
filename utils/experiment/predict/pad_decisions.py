@@ -196,7 +196,7 @@ def check_or_build(run, rows, policy, rec, expected=None):
     from io import BytesIO
 
     output = []
-    evidence = []
+    evidence: list[dict] = []
     if expected is not None:
         need(
             expected.dtype == bool and len(expected) == len(rows),

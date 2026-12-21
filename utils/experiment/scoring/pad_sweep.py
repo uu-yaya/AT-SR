@@ -56,7 +56,7 @@ def detail(z, truth, alarms, policies):
 
 def export(members, rounds, policies):
     groups = defaultdict(list)
-    matched = {}
+    matched: dict[tuple, tuple] = {}
     for m in members:
         c, d = m["condition"], m["draw"]
         groups[c, d].append(m)
@@ -74,7 +74,7 @@ def export(members, rounds, policies):
     preset = next(iter(policies.values()))["preset"]
     axis = [100 * p["alpha"] for p in levels]
     need(axis == sorted(set(axis)) and 100 * preset in axis, "Invalid sweep levels")
-    figure = {"rec": [], "uar": []}
+    figure: dict[str, list[dict]] = {"rec": [], "uar": []}
     intervals = []
     paired = []
     summaries = {}
@@ -115,7 +115,7 @@ def export(members, rounds, policies):
                     data[field] = dict(
                         added=numerator,
                         denominator=n,
-                        delta_pp=float(change) if n else None,
+                        delta_pp=float(change) if change is not None else None,
                     )
                     summaries[c, i, d, field] = change
                 entries.append(dict(draw=d, **data))

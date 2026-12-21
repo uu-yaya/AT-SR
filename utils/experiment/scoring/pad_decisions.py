@@ -104,7 +104,7 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
     policies = {rule: doc["policy"] for rule, doc in rec["decisions"].items()}
     grouped = defaultdict(list)
     members = []
-    holder = defaultdict(list)
+    holder: defaultdict[str, list[np.ndarray]] = defaultdict(list)
     group = rec.get("group")
     ablation = set(masks) <= set(decisions.METHODS)
     for i, (row, pred) in enumerate(zip(rows, predictions, strict=True)):

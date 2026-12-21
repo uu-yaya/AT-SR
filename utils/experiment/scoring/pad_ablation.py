@@ -37,7 +37,7 @@ def detail(z, truth, alarms, policies, group, holder):
     frames = z["frames"]
     bg = (truth["reference_observed"] & ~truth["missing"] & ~truth["offset"])[frames]
     off = truth["offset"][frames]
-    result = {}
+    result: dict[str, object] = {}
     if "ScaleNorm" in alarms:
         scale = comp.variant(z, "ScaleNorm")
         diffs = comp.peak_differences(z, scale)
@@ -106,7 +106,7 @@ def number(value):
 
 
 def pooled(rows, label):
-    group = Counter()
+    group: Counter[str] = Counter()
     for m in rows:
         group.update(m["detail"]["groups"][label])
     return dict(group)
@@ -260,7 +260,7 @@ def export(members, rounds, policies, group, holder):
                         ],
                     )
                 )
-    result = dict(
+    result: dict[str, object] = dict(
         table_D2=table,
         figure_D2=figure,
         paired=paired,
