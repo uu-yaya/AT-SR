@@ -1,10 +1,10 @@
 """在加载识别器或 P0 生成入口之前，分派单独的 PAD Verify 请求。"""
 
 import argparse
-from pathlib import Path
 import sys
-from zipfile import BadZipFile
 import zlib
+from pathlib import Path
+from zipfile import BadZipFile
 
 import yaml
 
@@ -56,7 +56,7 @@ def inputs():
 def predict():
     keys = {a.split("=")[0] for a in sys.argv[1:]}
     if "--derive-pad" in keys:
-        from .predict.pad_decisions import derive, RULES
+        from .predict.pad_decisions import RULES, derive
 
         p = argparse.ArgumentParser(
             description="用完整 PAD 封存独立登记派生判定", allow_abbrev=False
@@ -67,9 +67,9 @@ def predict():
         p.add_argument("--calibration-run", type=Path)
         return dispatch(p, derive)
     if keys.intersection({"--calibrate-pad", "--verify-calibration"}):
-        from .predict.pad_training import process
         from .predict import pad_component_fit
         from .predict.pad_components import COMPONENTS
+        from .predict.pad_training import process
 
         p = argparse.ArgumentParser(
             description="完整 PAD 训练标定，或复用已核验参数", allow_abbrev=False
@@ -129,6 +129,7 @@ def score():
         p.add_argument("--pad", type=Path, required=True, dest="private")
         p.add_argument("--rescore", action="store_true")
         p.add_argument("--group-run", type=Path)
+        p.add_argument("--transfer", action="store_true")
         return dispatch(p, compare_decisions)
     if "--score-calibration" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring.pad_training import score as training

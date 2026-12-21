@@ -16,7 +16,7 @@ from ..inputs.acceptance import compare
 from ..pad_contract import arrays, attempt, checked_json, checked_ref
 from ..predict import pad_decisions as decisions
 from ..predict.handoff import _serial
-from . import pad, pad_ablation, pad_peak_cost, pad_policies, pad_sweep
+from . import pad, pad_ablation, pad_peak_cost, pad_policies, pad_sweep, pad_transfer
 from .detection import aggregate_detection_metrics, detection_metrics
 
 
@@ -203,7 +203,7 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
     return dict(members=members, rounds=rounds, report=report)
 
 
-def score(runs, private, rescore, group_run=None):
+def score(runs, private, rescore, group_run=None, transfer=False):
     paths = [r.absolute() for r in runs]
     base = paths[0].parents[1]
     need(
@@ -217,6 +217,7 @@ def score(runs, private, rescore, group_run=None):
     with attempt(dest, "atsr-score") as rec:
         rec.update(
             rescore=rescore,
+            transfer=transfer,
             expected_binding="same baseline, approved scope and sealed decisions in request order",
             impact=[str(p) for p in paths],
             recovery="check first mismatch and original seals, score unaffected runs separately",
@@ -227,6 +228,8 @@ def score(runs, private, rescore, group_run=None):
                     "pad_peak_cost.py",
                     "pad_ablation.py",
                     "pad_sweep.py",
+                    "pad_transfer.py",
+                    "pad_training.py",
                     "pad_policies.py",
                     "pad.py",
                     "detection.py",
@@ -237,6 +240,8 @@ def score(runs, private, rescore, group_run=None):
         with _serial:
             codecs.lookup("cp437")
             run, masks = unseal(paths, base, rec)
+            if transfer:
+                need(tuple(masks) == decisions.STRATEGIES, "Transfer requires G and J")
             if group_run is not None:
                 pair = tuple(masks)
                 need(
@@ -284,6 +289,8 @@ def score(runs, private, rescore, group_run=None):
                 run, prepared, items, predictions, root, rows, originals, rec
             )
             results = evaluate(run, rows, originals, root, predictions, masks, rec)
+        if transfer:
+            results["report"]["transfer"] = pad_transfer.export(results, rec, spec)
         rec.pop("expected_binding")
         rec.pop("impact")
         rec.pop("recovery")

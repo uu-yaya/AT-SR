@@ -1,6 +1,7 @@
 """阶段 B 的分档依据、部位贡献及跨幅度配对。"""
 
 from unittest import TestCase
+
 import numpy as np
 
 
@@ -67,11 +68,12 @@ class Policies(TestCase):
             cross(values, "C3", "C4")
 
     def test_two_seals_all_conditions_and_mismatched_calibration(self):
-        from tests import test_pad_calibration, test_pad_verify, test_input_batches
+        from unittest.mock import patch
+
+        from tests import test_input_batches, test_pad_calibration, test_pad_verify
         from utils.experiment import pad_cli
         from utils.experiment.inputs.build import fingerprint
         from utils.io import read
-        from unittest.mock import patch
 
         p = test_input_batches.InputBatches()
         p.setUp()
@@ -127,6 +129,9 @@ class Policies(TestCase):
         g = make("G", calibrated, "global")
         j = make("J", calibrated, "joint")
         result = read(score(g, j))
+        # 合成样本的训练预设档得到 0，不能用它代替冻结 G 比较跨划分 UAR。
+        score(g, j, "--transfer", blocked="global threshold")
+        score(g, "--transfer", blocked="G and J")
         self.assertEqual(len(result["report"]["table_D3"]), 10)
         self.assertEqual(len(result["report"]["by_round"]), 12)
         self.assertEqual(set(result["report"]["differences"]), {"C3", "C4", "C5", "C6"})
