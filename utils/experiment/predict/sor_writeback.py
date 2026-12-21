@@ -7,19 +7,19 @@ from utils.io import sha
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
 from ..pad_contract import ROOT, checked_ref
-from . import sor_blce, sor_gates, sor_stage, sor_extra
+from . import sor_blce, sor_gates, sor_extra
 from .handoff import only
 
 ALL_KEYS = frozenset(("all_accepted", "all_changed", "all_after_offsets"))
 
 
-def version():
+def version(grouped=False):
     v = sor_gates.version("full")
     v.update(stage="writeback", comparison="G0")
     for key in ("predict", "inputs"):
         path = f"utils/experiment/{key}/sor_writeback.py"
         v["implementation"][path] = sha(ROOT / path)
-    return v
+    return sor_blce.scope(v, grouped)
 
 
 def groups(ticket):
@@ -47,6 +47,4 @@ def compute(z, alarm, method):
 
 
 def predict(ticket, name):
-    return sor_stage.seal_stage(
-        ticket, name, "O-FB", "writeback", compute, version(), load_groups=groups
-    )
+    return sor_blce.seal(ticket, name, "O-FB", "writeback", compute, version, groups)

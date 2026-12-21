@@ -5,7 +5,7 @@ import numpy as np
 
 from atsr.pipeline import _config
 from utils.io import need
-from ..predict import sor_blce as blce
+from .. import sor_evidence as blce
 from . import sor_references
 
 

@@ -64,3 +64,34 @@ class Integrity(TestCase):
                 verify(both)
             self.assertEqual(verify(clean), isolated)
         self.assertEqual(verify(both), digest)
+
+
+class Scope(TestCase):
+    def test_only_grouped_public_tickets_require_c7(self):
+        from utils.experiment.predict import (
+            sor_blce,
+            sor_gates,
+            sor_sweep,
+            sor_writeback,
+        )
+
+        extra = {
+            "utils/experiment/predict/sor_extra.py",
+            "utils/experiment/inputs/sor_extra.py",
+            "utils/experiment/inputs/sor_joint.py",
+        }
+        for version in (sor_blce.version, sor_writeback.version):
+            plain = version()["implementation"]
+            self.assertFalse(plain.keys() & extra)
+            self.assertEqual(
+                version(True)["implementation"].keys() - plain.keys(), extra
+            )
+        for v in (sor_gates.version("full"), sor_sweep.version()):
+            self.assertFalse(v["implementation"].keys() & extra)
+            self.assertIn("utils/experiment/sor_evidence.py", v["implementation"])
+
+    def test_scoring_is_not_a_topk_producer(self):
+        from utils.experiment import sor_topk
+
+        self.assertFalse(any(k.startswith("scoring/") for k in sor_topk.version()))
+        self.assertIn("predict/sor_topk", sor_topk.version())

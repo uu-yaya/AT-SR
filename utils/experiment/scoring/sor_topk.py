@@ -118,7 +118,7 @@ def unseal(run, base, rec):
         "Invalid topk seal",
     )
     ticket = base / "public" / (key(seal["public"]) + ".json")
-    reg, upstream, groups = contract.authorized(ticket, rec)
+    reg, upstream, groups = contract.authorized(ticket, rec, rescore=True)
     for k in (
         "schema",
         "mode",

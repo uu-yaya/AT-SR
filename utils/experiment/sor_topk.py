@@ -16,16 +16,8 @@ SCHEMA = "atsr.sor.topk.v1"
 
 
 def version():
-    paths = (
-        "sor_topk",
-        "inputs/sor_topk",
-        "predict/sor_topk",
-        "scoring/sor_stage",
-        "scoring/sor_writeback",
-        "scoring/sor_gates",
-        "scoring/sor_blce",
-        "scoring/sor_references",
-    )
+    # B 的预测依赖和公开封存每次由 parent 全量核验。表图汇总不参与排序。
+    paths = ("sor_topk", "inputs/sor_topk", "predict/sor_topk")
     return {p: sha(ROOT / "utils/experiment" / (p + ".py")) for p in paths}
 
 
@@ -64,7 +56,7 @@ def ticket_data(groups, proof):
     )
 
 
-def authorized(ticket, rec):
+def authorized(ticket, rec, *, rescore=False):
     base = ticket.parents[1]
     need(
         ticket.resolve() == ticket
@@ -96,7 +88,12 @@ def authorized(ticket, rec):
         "Invalid topk registration",
     )
     key(reg["private_sha256"])
-    compare("topk version", reg["implementation"], version())
+    if rescore:
+        from .scoring.sor_legacy import check
+
+        check("topk", reg["implementation"], version())
+    else:
+        compare("topk version", reg["implementation"], version())
     with only(ticket):
         doc = json.loads(ticket.read_bytes())
     compare("ticket digest", fingerprint(doc), ticket.stem)

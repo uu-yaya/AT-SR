@@ -13,7 +13,7 @@ from ..inputs.build import fingerprint
 from ..inputs.sor_stage import PURPOSE, check_source
 from ..inputs import sor_joint
 from ..predict import sor_extra, sor_gates as policy
-from . import sor_gates
+from . import sor_gates, sor_legacy
 from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial, only
@@ -74,25 +74,31 @@ LEGACY_INPUT = "b5346dafc667a40878c5d7ab3609a42938b2a21f5adb068563d3de2041a4b3e4
 SCOPED_INPUT = "a67c6da256e5c6c9c803ab339c666ec889fa2d1631258da0bda883f09205c268"
 
 
-def writeback_version(version, rec):
-    expected = writes.version()
+def writeback_version(version, rec, grouped=False):
+    expected = writes.version(grouped)
     current = expected["implementation"][WRITEBACK_INPUT]
     recorded = version["implementation"][WRITEBACK_INPUT]
     if (current, recorded) == (SCOPED_INPUT, LEGACY_INPUT):
-        expected["implementation"][WRITEBACK_INPUT] = LEGACY_INPUT
-    compare("writeback version", version, expected)
+        version = dict(
+            version,
+            implementation={**version["implementation"], WRITEBACK_INPUT: current},
+        )
+    sor_legacy.check("writeback", version, expected)
     rec["writeback_input_sha256"] = recorded
-    return expected
 
 
-def writeback_groups(ticket, digest):
-    groups, binding, reg = sor_extra.groups(ticket)
-    compare(
-        "writeback permission",
-        checked_ref(ticket.parents[1] / "writeback.ref"),
-        fingerprint([binding, digest]),
-    )
-    return groups, binding, reg
+def verify_version(stage, method, version, grouped, rec):
+    if stage == "writeback":
+        return writeback_version(version, rec, grouped)
+    if stage == "sweep":
+        expected = sweep.version()
+    elif stage == "gate":
+        expected = policy.version(method)
+    elif stage == "blce":
+        expected = evidence.version(grouped)
+    else:
+        expected = producer.version(stage)
+    sor_legacy.check(stage, version, expected)
 
 
 def unseal(runs, base, stage, rec):
@@ -130,33 +136,27 @@ def unseal(runs, base, stage, rec):
             and seal["stage"] == stage,
             "Invalid stage seal",
         )
-        compare(
-            "version",
-            seal["version"],
-            writeback_version(seal["version"], rec)
-            if stage == "writeback"
-            else sweep.version()
-            if stage == "sweep"
-            else policy.version(method)
-            if stage == "gate"
-            else evidence.version()
-            if stage == "blce"
-            else producer.version(stage),
-        )
         if groups is None:
             ticket = base / "public" / (key(seal["public"]) + ".json")
-            if stage == "writeback":
-                groups, binding, reg = writeback_groups(
-                    ticket, rec["writeback_input_sha256"]
-                )
-            else:
-                groups, binding, reg = (
-                    sor_extra.groups if stage == "blce" else public.public_groups
-                )(ticket)
+            loader = (
+                sor_extra.groups
+                if stage in ("blce", "writeback")
+                else public.public_groups
+            )
+            groups, binding, reg = loader(ticket)
             producer.permission(base, stage, binding)
             if stage == "gate":
                 policy.permission(base, method, binding)
             members = [dict(m, group=g["group"]) for g in groups for m in g["members"]]
+        verify_version(
+            stage, method, seal["version"], reg.get("schema") == sor_extra.PUBLIC, rec
+        )
+        if stage == "writeback":
+            compare(
+                "writeback permission",
+                checked_ref(base / "writeback.ref"),
+                fingerprint([binding, rec["writeback_input_sha256"]]),
+            )
         compare("registration", seal["preparation_sha256"], binding)
         compare("PAD", seal["detector"], reg["detector"])
         compare("ticket", seal["public"], ticket.stem)
