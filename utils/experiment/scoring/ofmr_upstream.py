@@ -1,10 +1,12 @@
 """先验完整公开封存，再回到私有来源核对当前登记。此处不调用预测或计算效果。"""
 
+from pathlib import Path
 from uuid import uuid4
 
 from utils.io import need, save, sha
 from .. import ofmr_contract as contract
 from ..inputs import ofmr_input
+from ..inputs.build import fingerprint
 from ..inputs.acceptance import compare
 from ..pad_contract import checked_json, checked_ref, arrays, arrays_id, attempt
 from ..predict.handoff import only, _serial
@@ -95,8 +97,22 @@ def rebind(base, binding, doc, reg, rec):
         and private["schema"] == ofmr_input.SCHEMA,
         "Unexpected input purpose",
     )
+    compare("private ticket", private["public"], fingerprint(doc) + ".json")
+    # 回执外层声明由 snapshot 核对。内层配置也必须属于同一合成批次，
+    # 否则不能把公开预测用于评分或继续投影到下一阶段。
+    config = private["config"]
+    receipt = checked_json(Path(config["batch_receipt"]), config["batch_sha256"])
+    spec = receipt["config"]
+    p0 = spec["p0"]
+    compare("P0 batch purpose.schema", spec["schema"], "atsr.experiment.v2")
+    compare("P0 batch purpose.mode", p0["mode"], "Verify")
+    compare("P0 batch purpose.splits", p0["splits"], [config["split"]])
+    need(
+        len({"observations", "fixture"}.intersection(p0)) == 1,
+        "P0 batch purpose requires exactly one synthetic source",
+    )
     actual, source = ofmr_input.snapshot(
-        private["config"], base / "public", rec, issue=False
+        config, base / "public", rec, issue=False
     )
     compare("current P0/P3", source, private["source"])
     compare("current groups", actual, doc)
