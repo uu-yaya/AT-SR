@@ -18,8 +18,11 @@ def verify(doc, model, epoch):
         and fingerprint(doc["meta"]) == fingerprint(meta),
         "Prediction metadata mismatch",
     )
+    verify_rows(doc, meta, ticket()["members"])
+
+
+def verify_rows(doc, meta, keys):
     rows = doc["rows"]
-    keys = ticket()["members"]
     need(
         len(rows) == len(keys) == sum(meta["sizes"]),
         "Expected a complete validation round",
@@ -78,6 +81,20 @@ def score(source, *, binding, seal_sha256, model, epoch, out=None):
     rows = doc["rows"]
     truth, digest = join(binding, rows)
     sizes = doc["meta"]["sizes"]
+    counts = count(rows, truth, sizes)
+    return dict(
+        seal_sha256=seal_sha256,
+        binding_sha256=digest,
+        metadata=doc["meta"],
+        version=version(
+            "utils/experiment/scoring/mpgcn_validation.py",
+            "utils/experiment/inputs/mpgcn_validation.py",
+        ),
+        **counts,
+    )
+
+
+def count(rows, truth, sizes):
     hits = [int(t == r["prediction"]) for t, r in zip(truth, rows, strict=True)]
     batch_correct = []
     start = 0
@@ -93,13 +110,6 @@ def score(source, *, binding, seal_sha256, model, epoch, out=None):
         "Count or diagonal mismatch",
     )
     return dict(
-        seal_sha256=seal_sha256,
-        binding_sha256=digest,
-        metadata=doc["meta"],
-        version=version(
-            "utils/experiment/scoring/mpgcn_validation.py",
-            "utils/experiment/inputs/mpgcn_validation.py",
-        ),
         correct=correct,
         denominator=len(rows),
         sizes=sizes,

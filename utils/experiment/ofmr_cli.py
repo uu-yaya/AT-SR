@@ -71,6 +71,25 @@ def _round(parser):
 
 
 def predict():
+    if "--mpgcn-series" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_series import issue as series_issue
+        from .mpgcn_verify import dispatch
+
+        def scenario(parser):
+            parser.add_argument("--scenario", choices=("tie", "zero"), required=True)
+
+        return dispatch("--mpgcn-series", series_issue, "synthetic", extra=scenario)
+
+    if "--mpgcn-reload" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_series import reload as series_reload
+        from .mpgcn_verify import dispatch
+
+        def replay(parser):
+            parser.add_argument("--series-sha256", required=True)
+            parser.add_argument("--epoch", type=int, required=True)
+
+        return dispatch("--mpgcn-reload", series_reload, "synthetic", extra=replay)
+
     if "--mpgcn-batch" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.mpgcn_batch import verify as fixed_batch
         from .mpgcn_verify import dispatch
@@ -140,6 +159,26 @@ def predict():
 
 
 def score():
+    flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if flags.intersection({"--score-mpgcn-series", "--review-mpgcn"}):
+        from .scoring import mpgcn_series
+        from .mpgcn_verify import dispatch
+
+        def series_args(parser):
+            parser.add_argument("--series-sha256", required=True)
+            parser.add_argument("--binding", type=Path, required=True)
+            if "--review-mpgcn" in flags:
+                parser.add_argument("--ledger-sha256", required=True)
+                parser.add_argument("--series", type=Path, required=True)
+
+        if "--review-mpgcn" in flags:
+            return dispatch(
+                "--review-mpgcn", mpgcn_series.review, "synthetic", extra=series_args
+            )
+        return dispatch(
+            "--score-mpgcn-series", mpgcn_series.score, "synthetic", extra=series_args
+        )
+
     if "--score-mpgcn" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .scoring.mpgcn_validation import score as validate
         from .mpgcn_verify import dispatch
