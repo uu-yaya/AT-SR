@@ -65,7 +65,12 @@ def deltas(row, control):
 
 
 def trend(rows, get):
-    result = direction(rows, get)
+    def value(row):
+        # 整数计数及差值在求均值前转分数，避免非整均值先被转成浮点数。
+        x = get(row)
+        return Fraction(x) if isinstance(x, int) else x
+
+    result = direction(rows, value)
     avg = result["mean"]
     result["mean_exact"] = str(avg) if isinstance(avg, (Fraction, int)) else None
     result["direction"] = None if avg is None else (avg > 0) - (avg < 0)

@@ -71,6 +71,22 @@ def fixture(draw, keys, k, unobserved=0):
 
 
 class Tables(TestCase):
+    def test_exact_means_of_integer_counts_and_paired_differences(self):
+        rows = [
+            fixture(1, [0.25, -0.5, None, None], 1),
+            fixture(2, [0.25, -0.5, None, None], 2),
+            fixture(3, [0.25, -0.5], 2),
+        ]
+        out = summary.report(*zip(*rows))
+        c = out["D10c"]["C5"]["methods"]
+        d = out["D10d"]["C5"]
+        for name, exact in (("full", "5/3"), ("topk", "4/3"), ("random", "17/12")):
+            self.assertEqual(c[name]["modified_per_draw"]["mean_exact"], exact)
+            self.assertIsNone(c[name]["nmeoff"]["mean_exact"])
+        self.assertEqual(d["topk"]["modified"]["mean_exact"], "1/3")
+        self.assertEqual(d["random"]["modified"]["mean_exact"], "1/4")
+        self.assertIsNone(d["topk"]["nmeoff"]["mean_exact"])
+
     def test_points_and_expectation(self):
         m, c = fixture(1, [0.5, 0.25, 1e-6, -0.5], 1, 1)
         out = summary.report([m], [c])
