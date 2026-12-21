@@ -57,6 +57,7 @@ def verified(run, rule, scope, gate):
     return dict(
         calibration_run=str(path),
         calibration=record["seal"],
+        training=doc["public_sha256"],
         status=doc["checks"][rule],
         parameter=doc["parameters"][rule],
         unit=profile["unit"],

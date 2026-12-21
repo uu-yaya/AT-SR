@@ -12,7 +12,7 @@ from ..inputs.acceptance import compare
 from ..pad_contract import checked_ref, arrays, attempt, checked_json
 from ..predict import pad_decisions as decisions
 from ..predict.handoff import _serial
-from . import pad, pad_peak_cost, pad_policies
+from . import pad, pad_peak_cost, pad_policies, pad_ablation
 from utils.readers import pad_parts
 from .detection import detection_metrics, aggregate_detection_metrics
 
@@ -54,12 +54,32 @@ def unseal(runs, base, rec):
             "Wrong alarm content",
         )
         masks[rule] = decisions.check_or_build(run, rows, policy, rec, stored["alarm"])
+        if rule in decisions.pad_components.ABLATIONS:
+            compare(
+                "derived scores and eligibility", rec.pop("derived"), doc["derived"]
+            )
         receipts[rule] = dict(path=str(out), sha256=seal, policy=policy)
     need(
         len(masks) == len(runs)
-        and (len(runs) == 1 or tuple(masks) in (decisions.PEAK, decisions.STRATEGIES)),
+        and (
+            len(runs) == 1
+            or tuple(masks)
+            in (
+                decisions.PEAK,
+                decisions.STRATEGIES,
+                decisions.METHODS,
+                ("Full", "MedSub"),
+                ("Full", "ScaleNorm"),
+                ("Full", "PeakFilter"),
+            )
+        ),
         "Wrong pair or order",
     )
+    if set(masks) <= set(decisions.METHODS):
+        need(
+            len({r["policy"]["training"] for r in receipts.values()}) == 1,
+            "Different training rosters",
+        )
     if tuple(masks) == decisions.STRATEGIES:
         compare(
             "paired calibration",
@@ -75,6 +95,9 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
     policies = {rule: doc["policy"] for rule, doc in rec["decisions"].items()}
     grouped = defaultdict(list)
     members = []
+    holder = defaultdict(list)
+    group = rec.get("group")
+    ablation = set(masks) <= set(decisions.METHODS)
     for i, (row, pred) in enumerate(zip(rows, predictions, strict=True)):
         token = pred["token"]
         rec["current"] = token
@@ -104,7 +127,12 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
         }
         info = source_pad.member(row, src)
         data = dict(info, metrics=metrics)
-        if len(masks) == 2:
+        if ablation:
+            use_group = group and row["condition"] in group["conditions"]
+            data["detail"] = pad_ablation.detail(
+                z, truth, alarms, policies, group if use_group else None, holder
+            )
+        elif len(masks) == 2:
             offset = truth["offset"][z["frames"]]
             background = (reference & ~truth["missing"] & ~truth["offset"])[z["frames"]]
             if tuple(masks) == decisions.STRATEGIES:
@@ -143,7 +171,9 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
         for (c, d, s), items in grouped.items()
     ]
     report = None
-    if tuple(masks) == decisions.PEAK:
+    if ablation:
+        report = pad_ablation.export(members, rounds, policies, group, holder)
+    elif tuple(masks) == decisions.PEAK:
         report = pad_peak_cost.export(members)
     elif tuple(masks) == decisions.STRATEGIES:
         report = pad_policies.export(members, rounds, policies["G"]["joints"])
@@ -159,7 +189,7 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
     return dict(members=members, rounds=rounds, report=report)
 
 
-def score(runs, private, rescore):
+def score(runs, private, rescore, group_run=None):
     paths = [r.absolute() for r in runs]
     base = paths[0].parents[1]
     need(
@@ -173,11 +203,15 @@ def score(runs, private, rescore):
     with attempt(dest, "atsr-score") as rec:
         rec.update(
             rescore=rescore,
+            expected_binding="same baseline, approved scope and sealed decisions in request order",
+            impact=[str(p) for p in paths],
+            recovery="check first mismatch and original seals, score unaffected runs separately",
             implementation={
                 p: sha(Path(__file__).with_name(p))
                 for p in (
                     "pad_decisions.py",
                     "pad_peak_cost.py",
+                    "pad_ablation.py",
                     "pad_policies.py",
                     "pad.py",
                     "detection.py",
@@ -188,9 +222,31 @@ def score(runs, private, rescore):
         with _serial:
             codecs.lookup("cp437")
             run, masks = unseal(paths, base, rec)
+            if group_run is not None:
+                pair = tuple(masks)
+                need(
+                    pair in (("Full", "MedSub"), ("Full", "ScaleNorm")),
+                    "Grouping requires paired full and one applicable ablation",
+                )
+                kind, conditions = (
+                    ("reference_norm", ["C0"])
+                    if pair[1] == "MedSub"
+                    else ("reference_scale", ["C3", "C4"])
+                )
+                full = rec["decisions"]["Full"]["policy"]
+                bound = decisions.component_policy(group_run, kind, full["scope"])
+                compare("group training", bound["training"], full["training"])
+                rec.update(group=dict(kind=kind, conditions=conditions, **bound))
         prepared, items, predictions = pad.unseal(run, private.absolute(), rec)
         spec = prepared["config"]
-        if next(iter(masks)) in decisions.PEAK:
+        if set(masks) <= set(decisions.METHODS):
+            need(spec["purpose"] in ("1.2", "P2-check"), "Wrong ablation purpose")
+            if group_run is not None:
+                need(
+                    set(rec["group"]["conditions"]) & set(spec["conditions"]),
+                    "No applicable group conditions",
+                )
+        elif next(iter(masks)) in decisions.PEAK:
             need(
                 spec["conditions"] == ["C4"] and spec["purpose"] in ("1.2", "P2-check"),
                 "Expected C4 peak cost",
@@ -208,6 +264,9 @@ def score(runs, private, rescore):
                 run, prepared, items, predictions, root, rows, originals, rec
             )
             results = evaluate(run, rows, originals, root, predictions, masks, rec)
+        rec.pop("expected_binding")
+        rec.pop("impact")
+        rec.pop("recovery")
         target = dest / (uuid4().hex + ".json")
         save(target, dict(rec, ok=True, actual=len(rows), **results))
         return target

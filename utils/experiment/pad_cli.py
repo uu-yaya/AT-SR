@@ -128,6 +128,7 @@ def score():
         )
         p.add_argument("--pad", type=Path, required=True, dest="private")
         p.add_argument("--rescore", action="store_true")
+        p.add_argument("--group-run", type=Path)
         return dispatch(p, compare_decisions)
     if "--score-calibration" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring.pad_training import score as training

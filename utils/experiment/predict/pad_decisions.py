@@ -2,6 +2,7 @@
 
 import codecs
 import re
+from pathlib import Path
 import numpy as np
 
 from utils.io import need, save, sha
@@ -19,11 +20,13 @@ from ..pad_contract import (
 )
 from .handoff import only, _serial
 from .pad import baseline_registration
-from . import pad_policies
+from . import pad_policies, pad_components, pad_component_fit
+from ..inputs.manifests import content
 
 PEAK = ("peak-off", "peak-on")
 STRATEGIES = ("G", "J")
-RULES = PEAK + STRATEGIES
+METHODS = ("Full", *pad_components.ABLATIONS)
+RULES = PEAK + STRATEGIES + METHODS
 
 
 def source(run):
@@ -82,10 +85,12 @@ def contract(reg, rule, calibration_run=None):
     allowed = [
         scope
         for scope in ("registered-Verify", "synthetic-Verify")
+        for purpose in (
+            ("1.3B", "P2-check") if rule in STRATEGIES else ("1.2", "P2-check")
+        )
         for peak in (True, False)
-        for stage_b in (True, False)
-        if fingerprint([reg["public"], scope, peak, stage_b]) == reg.get("permission")
-        and (peak if rule in PEAK else stage_b)
+        if fingerprint([reg["public"], scope, purpose, peak]) == reg.get("permission")
+        and (rule not in PEAK or peak)
     ]
     need(len(allowed) == 1, "Wrong preparation purpose or conditions for decision")
     gate = detector("B")["parameters"]["threshold"]
@@ -94,17 +99,48 @@ def contract(reg, rule, calibration_run=None):
         scope=allowed[0],
         full_threshold=gate,
         threshold=gate,
-        peak=rule != "peak-off",
+        peak=rule not in ("peak-off", "PeakFilter"),
         implementation=sha(__file__),
     )
-    if rule in STRATEGIES:
-        policy.update(pad_policies.verified(calibration_run, rule, allowed[0], gate))
+    if rule in STRATEGIES or rule == "Full":
+        policy.update(
+            pad_policies.verified(
+                calibration_run, "G" if rule == "Full" else rule, allowed[0], gate
+            )
+        )
+    elif rule in pad_components.ABLATIONS:
+        policy.update(component_policy(calibration_run, rule, allowed[0]))
     else:
         need(calibration_run is None, "Peak cost uses fixed global threshold")
     return policy
 
 
-def decide(z, policy):
+def component_policy(run, rule, scope):
+    need(run is not None, "Expected component calibration")
+    run = Path(run).absolute()
+    param, doc, seal = pad_component_fit.verified(run, rule, {})
+    compare("component scope", doc["scope"], scope)
+    values = checked_json(param, doc["parameter"])
+    profile = doc["contract"]["profile"]
+    compare(
+        "component unit",
+        values["unit"],
+        "pixel"
+        if rule == "ScaleNorm" or rule in pad_components.GROUPS
+        else profile["unit"],
+    )
+    return dict(
+        training=doc["public_sha256"],
+        calibration_run=str(run),
+        calibration=seal,
+        parameter=doc["parameter"],
+        unit=values["unit"],
+        threshold=values["value"],
+        joints=profile["joints"],
+    )
+
+
+def decide(z, policy, evidence=None):
     can = z["can"]
     score = z["score"]
     peak = z["peak"]
@@ -128,6 +164,14 @@ def decide(z, policy):
         np.array_equal(z["alarm"], peak & (score > policy["full_threshold"])),
         "Full alarm mismatch",
     )
+    if policy["rule"] in pad_components.ABLATIONS:
+        data = pad_components.variant(z, policy["rule"])
+        need(np.array_equal(data["can"], can), "Common eligibility differs")
+        score = data["scores"][1:-1]
+        need(np.isfinite(score[can]).all(), "Missing ablation score on eligible point")
+        if evidence is not None:
+            evidence.append({k: content(v) for k, v in data.items()})
+        return data["selected"] & (score > policy["threshold"])
     if policy["rule"] in STRATEGIES:
         compare("joint order", z["joints"].tolist(), list(range(len(policy["joints"]))))
         return pad_policies.apply(score, peak, policy["threshold"])
@@ -139,6 +183,7 @@ def check_or_build(run, rows, policy, rec, expected=None):
     from io import BytesIO
 
     output = []
+    evidence = []
     if expected is not None:
         need(
             expected.dtype == bool and len(expected) == len(rows),
@@ -155,12 +200,14 @@ def check_or_build(run, rows, policy, rec, expected=None):
         ):
             compare("trace token", z["token"].item(), row["token"])
             compare("trace input", z["restricted_id"].item(), row["restricted_id"])
-            value = decide(z, policy)
+            value = decide(z, policy, evidence)
             if expected is not None:
                 need(np.array_equal(expected[i], value), "Wrong sealed decisions")
             else:
                 output.append(value)
     rec.pop("current")
+    if evidence:
+        rec["derived"] = evidence
     if expected is None:
         return np.stack(output)
     return expected

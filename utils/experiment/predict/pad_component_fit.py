@@ -252,38 +252,54 @@ def reuse(run, component):
         "Expected component run",
     )
     with attempt(run, "atsr-predict") as rec, _serial:
-        rec.update(component=component, run=run.name)
-        folder = run / component
-        seal = checked_ref(base / "component_seals" / run.name / (component + ".ref"))
-        doc = checked_json(folder / "receipt.json", seal)
-        need(
-            doc["ok"]
-            and doc["mode"] == "Verify"
-            and doc["component"] == component
-            and doc["run"] == run.name,
-            "Wrong component seal",
+        return verified(run, component, rec)[0]
+
+
+def verified(run, component, rec):
+    """调用方持有 _serial。逐用途验封，不联读其它分界或消融。"""
+    need(component in comp.COMPONENTS, "Unexpected component")
+
+    run = run.absolute()
+    base = run.parents[1]
+    need(
+        run.resolve() == run
+        and run.parent.name == "components"
+        and base.parent.name == "Verify"
+        and run.is_dir(),
+        "Expected component run",
+    )
+    rec.update(component=component, run=run.name)
+    folder = run / component
+    seal = checked_ref(base / "component_seals" / run.name / (component + ".ref"))
+    doc = checked_json(folder / "receipt.json", seal)
+    need(
+        doc["ok"]
+        and doc["mode"] == "Verify"
+        and doc["component"] == component
+        and doc["run"] == run.name,
+        "Wrong component seal",
+    )
+    ticket = base / "public" / (doc["ticket_id"] + ".json")
+    public, _ = train.public(ticket, doc)
+    compare("component context", doc["contract"], context(public["adapter"]))
+    compare("scope", doc["scope"], public["scope"])
+    rows = checked_json(run / "predictions.json", doc["index"])
+    need(
+        len(rows) == doc["actual"] == doc["expected"] == len(public["inputs"]),
+        "Incomplete component",
+    )
+    for row, item in zip(rows, public["inputs"], strict=True):
+        rec["current"] = item["token"]
+        compare(
+            "component member",
+            item,
+            dict(token=row["token"], sha256=row["observable_sha256"]),
         )
-        ticket = base / "public" / (doc["ticket_id"] + ".json")
-        public, _ = train.public(ticket, doc)
-        compare("component context", doc["contract"], context(public["adapter"]))
-        compare("scope", doc["scope"], public["scope"])
-        rows = checked_json(run / "predictions.json", doc["index"])
-        need(
-            len(rows) == doc["actual"] == doc["expected"] == len(public["inputs"]),
-            "Incomplete component",
-        )
-        for row, item in zip(rows, public["inputs"], strict=True):
-            rec["current"] = item["token"]
-            compare(
-                "component member",
-                item,
-                dict(token=row["token"], sha256=row["observable_sha256"]),
-            )
-            checked_bytes(run / (item["token"] + ".npz"), row["sha256"])
-        rec.pop("current")
-        checked_bytes(folder / "samples.npz", doc["samples"])
-        param = folder / "parameter.json"
-        with only(ticket):
-            expected = parameter(doc)
-        compare("component parameter", checked_json(param, doc["parameter"]), expected)
-        return param
+        checked_bytes(run / (item["token"] + ".npz"), row["sha256"])
+    rec.pop("current")
+    checked_bytes(folder / "samples.npz", doc["samples"])
+    param = folder / "parameter.json"
+    with only(ticket):
+        expected = parameter(doc)
+    compare("component parameter", checked_json(param, doc["parameter"]), expected)
+    return param, doc, seal
