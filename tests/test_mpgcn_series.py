@@ -162,6 +162,48 @@ class Ledger(TestCase):
             path.write_bytes(original)
         self.assertEqual(sha(path), self.series["series_sha256"])
 
+    def test_replaced_scores_precede_labels_and_selection(self):
+        from shutil import copytree
+
+        original = Path(self.series["series"])
+        for epoch, index, component in ((1, 737, 1), (65, 771, 0)):
+            with self.subTest(epoch=epoch):
+                folder = copytree(original.parent, self.root / f"replacement-{epoch}")
+                manifest = folder / original.name
+                ledger = folder / "ledger.json"
+                path = folder / f"round-{epoch:02d}.json"
+                record = read(original.parent / path.name)
+                if epoch == 1:
+                    other = read(folder / "round-32.json")
+                    record.update(rows=other["rows"], padded_tail=other["padded_tail"])
+                else:
+                    # 末批非最大分量变化，类别、直接末批与补齐裁回仍然一致。
+                    row = record["rows"][index]
+                    self.assertNotEqual(row["prediction"], component)
+                    row["scores"][component] = 0.125
+                    record["padded_tail"] = record["rows"][-5:]
+                save(path, record)
+                doc = read(original)
+                claims = read(self.claims["ledger"])
+                for data in (doc, claims):
+                    data["rounds"][epoch - 1]["prediction"] = sha(path)
+                save(manifest, doc)
+                claims["series_sha256"] = sha(manifest)
+                save(ledger, claims)
+                args = dict(series_sha256=sha(manifest), binding=self.labels)
+                error = rf"Epoch {epoch}: synthetic/validation/{index:04d}.*component {component}"
+                with (
+                    patch.object(spec.Probe, "forward", side_effect=AssertionError),
+                    patch.object(review.validation, "join", side_effect=AssertionError),
+                ):
+                    with self.assertRaisesRegex(ValueError, error):
+                        review.score(manifest, out=self.root, **args)
+                    with self.assertRaisesRegex(ValueError, error):
+                        review.review(
+                            ledger, ledger_sha256=sha(ledger), series=manifest, **args
+                        )
+        self.assertFalse((self.root / "ledger.json").exists())
+
     def test_isolation(self):
         with patch.object(
             spec.Probe, "forward", side_effect=lambda *args: read(self.labels)

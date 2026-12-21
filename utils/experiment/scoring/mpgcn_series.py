@@ -9,14 +9,30 @@ from ..pad_contract import checked_json
 from . import mpgcn_validation as validation
 
 
+def verify_probe_scores(rows, inputs, snapshot):
+    """仅用于固定合成探针。由已验参数和公开成员顺序核对八类分量，不调用前向。"""
+    boundary = snapshot["parameters"]["boundary"]["values"][0]
+    shift = int(snapshot["buffers"]["shift"]["values"][0])
+    for ordinal, (row, x) in enumerate(zip(rows, inputs, strict=True)):
+        base = x[:8].index(max(x[:8]))
+        target = (base + (shift if ordinal >= boundary else 0)) % 8
+        for component, actual in enumerate(row["scores"]):
+            expected = float(component == target)
+            if actual.hex() != expected.hex():
+                raise ValueError(
+                    f"{row['member']}: component {component} expected {expected}, got {actual}"
+                )
+
+
 def sealed(source, digest):
     head, rounds = spec.manifest(source, digest)
-    keys = ticket()["members"]
+    public = ticket()
     checked = []
     for r in rounds:
         snapshot, record = spec.fetch(source.absolute().parent, head, r)
         try:
-            validation.verify_rows(record, record["meta"], keys)
+            validation.verify_rows(record, record["meta"], public["members"])
+            verify_probe_scores(record["rows"], public["inputs"], snapshot)
         except (KeyError, ValueError, TypeError) as exc:
             raise ValueError(f"Epoch {r['epoch']}: {exc}") from exc
         checked.append((r, snapshot, record["rows"]))
