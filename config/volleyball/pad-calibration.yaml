@@ -1,0 +1,6 @@
+version: P2.02.v1
+adapter: volleyball_hrnet
+table21_sha256: 034eb585fb16d79407862656e2b41d26b1e7a1464d1902781411808307dd7ebe
+global_alpha: [0.001, 0.002, 0.005, 0.01, 0.02]
+joint_alpha: 0.005
+unit: torso_length

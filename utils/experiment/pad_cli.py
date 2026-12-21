@@ -28,6 +28,17 @@ def dispatch(parser, call):
 
 
 def inputs():
+    if "--prepare-calibration" in sys.argv[1:]:
+        from .inputs.pad_training import prepare
+
+        p = argparse.ArgumentParser(
+            description="从已核验训练人体准备无扰动标定输入", allow_abbrev=False
+        )
+        p.add_argument(
+            "--prepare-calibration", action="store_true", default=argparse.SUPPRESS
+        )
+        p.add_argument("--experiment", type=Path, required=True)
+        return dispatch(p, lambda experiment, prepare_calibration: prepare(experiment))
     if "--prepare-pad" not in sys.argv[1:]:
         from .inputs.build import main
 
@@ -43,6 +54,19 @@ def inputs():
 
 
 def predict():
+    keys = {a.split("=")[0] for a in sys.argv[1:]}
+    if keys.intersection({"--calibrate-pad", "--verify-calibration"}):
+        from .predict.pad_training import process
+
+        p = argparse.ArgumentParser(
+            description="完整 PAD 训练标定，或复用已核验参数", allow_abbrev=False
+        )
+        choice = p.add_mutually_exclusive_group(required=True)
+        choice.add_argument("--calibrate-pad", type=Path)
+        choice.add_argument("--verify-calibration", type=Path)
+        p.add_argument("--run-name")
+        p.add_argument("--strategy", choices=("G", "J"))
+        return dispatch(p, process)
     if not any(a.split("=")[0] == "--pad" for a in sys.argv[1:]):
         from atsr.recognition import main
 
@@ -65,6 +89,15 @@ def predict():
 
 
 def score():
+    if "--score-calibration" in {a.split("=")[0] for a in sys.argv[1:]}:
+        from .scoring.pad_training import score as training
+
+        p = argparse.ArgumentParser(
+            description="从训练标定封存复核 C0", allow_abbrev=False
+        )
+        p.add_argument("--score-calibration", type=Path, required=True, dest="run")
+        p.add_argument("--rescore", action="store_true")
+        return dispatch(p, training)
     if not any(a.split("=")[0] == "--pad" for a in sys.argv[1:]):
         from .scoring.score import main
 
