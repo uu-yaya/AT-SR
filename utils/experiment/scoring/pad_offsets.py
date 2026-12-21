@@ -85,10 +85,36 @@ def study_levels(rec):
 
 def inventory(groups, levels, rec):
     lookup: dict = {}
-    sources = set()
+    roster: dict = {}
+    # 每项独立预测均须覆盖同一份物理片段清单，按版本相加会重复计算片段。
+
     for group, seal in zip(groups, rec["sources"], strict=True):
         compare("scope", seal["scope"], rec["scope"])
         compare("split", seal["config"]["split"], rec["split"])
+        current: dict = {}
+        for e in group:
+            row = e.row
+            physical = row["split"], row["video"], row["anchor"]
+            compare(
+                f"source roster {physical}",
+                row["source_id"],
+                current.setdefault(physical, row["source_id"]),
+            )
+        if not roster:
+            roster = current
+        compare("source roster", current, roster)
+        spec = seal["config"]
+        ref = checked_json(Path(spec["batch_receipt"]), spec["batch_sha256"])
+        versions_used = ref["upstream"][0]["versions"]
+        binding = dict(
+            protocol=ref["protocol"],
+            b2=ref["b2"] if rec["scope"] == "registered-Verify" else ref.get("b2"),
+            source={
+                k: versions_used[k]
+                for k in ("dataset_sha256", "source_reader_sha256", "reader")
+            },
+        )
+        compare("P0 version", binding, rec.setdefault("basis", binding))
         selected = 0
         for e in group:
             r = e.row
@@ -100,10 +126,11 @@ def inventory(groups, levels, rec):
             need(key not in lookup, f"Duplicate PAD member {key}")
             lookup[key] = e
             selected += 1
-            sources.add(sid)
         need(selected, "No applicable PAD members in run")
         seal["selected"] = selected
-    rec.update(conditions=levels, expected=len(versions(levels)) * len(sources))
+    sources = set(roster.values())
+    need(len(sources) == len(roster), "Repeated identity in source roster")
+    rec.update(conditions=levels, expected=len(versions(levels)) * len(roster))
     for c, d in versions(levels):
         for sid in sources:
             need(

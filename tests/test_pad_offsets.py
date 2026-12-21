@@ -119,8 +119,37 @@ class Amplitude(TestCase):
                 )
                 self.assertFalse(read(failure)["ok"])
 
+    def test_different_source_same_clip(self):
+        check_overlap(self, LEVELS, "A")
 
-def prepared(case, conditions):
+
+def check_overlap(case, conditions, study):
+    from utils.experiment import pad_cli
+    from utils.io import read
+
+    f, fit, runs = prepared(case, conditions)
+    _, _, altered = prepared(case, conditions, shift=True)
+
+    def score(items, block=None):
+        return read(
+            f.cli(
+                pad_cli.score,
+                "--score-pad-offsets",
+                study,
+                "--runs",
+                *items,
+                "--calibration-run",
+                fit,
+                blocked=block,
+            )
+        )
+
+    before = score(runs)
+    case.assertFalse(score(runs + altered, "source roster")["ok"])
+    case.assertEqual(before["members_sha256"], score(runs)["members_sha256"])
+
+
+def prepared(case, conditions, shift=False):
     from tests.test_pad_calibration import Training
     from tests.test_pad_verify import VerifyPAD
     from tests.test_input_batches import InputBatches
@@ -130,6 +159,8 @@ def prepared(case, conditions):
     p = InputBatches()
     p.setUp()
     case.addCleanup(p.doCleanups)
+    if shift:
+        p.xy[:, 7, 8, 0] += 1
     p.as_test((100, 200))
     p.start(*conditions)
     r = p.batch(["1.4A"] if conditions == LEVELS else ["1.4B"], p.ref)
