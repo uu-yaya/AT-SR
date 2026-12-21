@@ -19,9 +19,11 @@ from ..pad_contract import (
 )
 from .handoff import only, _serial
 from .pad import baseline_registration
+from . import pad_policies
 
 PEAK = ("peak-off", "peak-on")
-RULES = PEAK
+STRATEGIES = ("G", "J")
+RULES = PEAK + STRATEGIES
 
 
 def source(run):
@@ -75,21 +77,31 @@ def source(run):
     )
 
 
-def contract(reg, rule):
-    need(rule in PEAK, "Unknown rule")
+def contract(reg, rule, calibration_run=None):
+    need(rule in RULES, "Unknown rule")
     allowed = [
         scope
         for scope in ("registered-Verify", "synthetic-Verify")
-        if fingerprint([reg["public"], scope, True]) == reg.get("permission")
+        for peak in (True, False)
+        for stage_b in (True, False)
+        if fingerprint([reg["public"], scope, peak, stage_b]) == reg.get("permission")
+        and (peak if rule in PEAK else stage_b)
     ]
-    need(len(allowed) == 1, "Expected authorized C4-only preparation")
-    return dict(
+    need(len(allowed) == 1, "Wrong preparation purpose or conditions for decision")
+    gate = detector("B")["parameters"]["threshold"]
+    policy = dict(
         rule=rule,
         scope=allowed[0],
-        threshold=detector("B")["parameters"]["threshold"],
+        full_threshold=gate,
+        threshold=gate,
         peak=rule != "peak-off",
         implementation=sha(__file__),
     )
+    if rule in STRATEGIES:
+        policy.update(pad_policies.verified(calibration_run, rule, allowed[0], gate))
+    else:
+        need(calibration_run is None, "Peak cost uses fixed global threshold")
+    return policy
 
 
 def decide(z, policy):
@@ -113,9 +125,12 @@ def decide(z, policy):
         "Peak mismatch",
     )
     need(
-        np.array_equal(z["alarm"], peak & (score > policy["threshold"])),
+        np.array_equal(z["alarm"], peak & (score > policy["full_threshold"])),
         "Full alarm mismatch",
     )
+    if policy["rule"] in STRATEGIES:
+        compare("joint order", z["joints"].tolist(), list(range(len(policy["joints"]))))
+        return pad_policies.apply(score, peak, policy["threshold"])
     mask = peak if policy["peak"] else can
     return mask & (score > policy["threshold"])
 
@@ -151,7 +166,7 @@ def check_or_build(run, rows, policy, rec, expected=None):
     return expected
 
 
-def derive(run, name, rule):
+def derive(run, name, rule, calibration_run=None):
     run = run.absolute()
     base = run.parents[1]
     need(
@@ -168,7 +183,7 @@ def derive(run, name, rule):
         codecs.lookup("cp437")
         rec.update(name=name, rule=rule)
         origin, reg, rows = source(run)
-        policy = contract(reg, rule)
+        policy = contract(reg, rule, calibration_run)
         rec.update(origin=origin, policy=policy, expected=len(rows))
         mask = check_or_build(run, rows, policy, rec)
         path = out / "alarm.npz"

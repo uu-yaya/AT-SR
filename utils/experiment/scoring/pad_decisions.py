@@ -12,7 +12,8 @@ from ..inputs.acceptance import compare
 from ..pad_contract import checked_ref, arrays, attempt, checked_json
 from ..predict import pad_decisions as decisions
 from ..predict.handoff import _serial
-from . import pad, pad_peak_cost
+from . import pad, pad_peak_cost, pad_policies
+from utils.readers import pad_parts
 from .detection import detection_metrics, aggregate_detection_metrics
 
 
@@ -41,7 +42,7 @@ def unseal(runs, base, rec):
             source = decisions.source(run)
         origin, reg, rows = source
         compare("shared baseline", doc["origin"], origin)
-        policy = decisions.contract(reg, rule)
+        policy = decisions.contract(reg, rule, doc["policy"].get("calibration_run"))
         compare("decision policy", doc["policy"], policy)
         need(
             doc["expected"] == doc["actual"] == len(rows),
@@ -55,15 +56,23 @@ def unseal(runs, base, rec):
         masks[rule] = decisions.check_or_build(run, rows, policy, rec, stored["alarm"])
         receipts[rule] = dict(path=str(out), sha256=seal, policy=policy)
     need(
-        len(masks) == len(runs) and (len(runs) == 1 or tuple(masks) == decisions.PEAK),
+        len(masks) == len(runs)
+        and (len(runs) == 1 or tuple(masks) in (decisions.PEAK, decisions.STRATEGIES)),
         "Wrong pair or order",
     )
+    if tuple(masks) == decisions.STRATEGIES:
+        compare(
+            "paired calibration",
+            receipts["G"]["policy"]["calibration"],
+            receipts["J"]["policy"]["calibration"],
+        )
     rec.pop("checking")
     rec.update(decisions=receipts)
     return run, masks
 
 
 def evaluate(run, rows, originals, root, predictions, masks, rec):
+    policies = {rule: doc["policy"] for rule, doc in rec["decisions"].items()}
     grouped = defaultdict(list)
     members = []
     for i, (row, pred) in enumerate(zip(rows, predictions, strict=True)):
@@ -98,19 +107,27 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
         if len(masks) == 2:
             offset = truth["offset"][z["frames"]]
             background = (reference & ~truth["missing"] & ~truth["offset"])[z["frames"]]
-            data["detail"] = pad_peak_cost.clip(
-                offset, background, z["can"], *alarms.values()
-            )
-            counts = data["detail"]
-            n, k, d = (
-                sum(counts[g][key] for g in ("apart2", "isolated")) for key in "NKD"
-            )
-            off, on = (metrics[label]["rec"] for label in decisions.PEAK)
-            compare(
-                "peak cost counts",
-                (n, k, k - d),
-                (off["denominator"], off["numerator"], on["numerator"]),
-            )
+            if tuple(masks) == decisions.STRATEGIES:
+                data.update(
+                    off_id=row.get("off_id"), direction_id=row.get("direction_id")
+                )
+                data["detail"] = pad_policies.clip(
+                    z, offset, background, alarms["G"], alarms["J"], policies
+                )
+            else:
+                data["detail"] = pad_peak_cost.clip(
+                    offset, background, z["can"], *alarms.values()
+                )
+                counts = data["detail"]
+                n, k, d = (
+                    sum(counts[g][key] for g in ("apart2", "isolated")) for key in "NKD"
+                )
+                off, on = (metrics[label]["rec"] for label in decisions.PEAK)
+                compare(
+                    "peak cost counts",
+                    (n, k, k - d),
+                    (off["denominator"], off["numerator"], on["numerator"]),
+                )
         grouped[(row["condition"], row["draw"], row["seed"])].append(metrics)
         members.append(data)
     rec.pop("current")
@@ -125,7 +142,20 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
         )
         for (c, d, s), items in grouped.items()
     ]
-    report = pad_peak_cost.export(members) if len(masks) == 2 else None
+    report = None
+    if tuple(masks) == decisions.PEAK:
+        report = pad_peak_cost.export(members)
+    elif tuple(masks) == decisions.STRATEGIES:
+        report = pad_policies.export(members, rounds, policies["G"]["joints"])
+    for row in rounds:
+        row["reported"] = {
+            rule: {
+                k: value["value"]
+                for k, value in metrics.items()
+                if row["condition"] != "C0" or k in ("cov", "uar")
+            }
+            for rule, metrics in row["metrics"].items()
+        }
     return dict(members=members, rounds=rounds, report=report)
 
 
@@ -148,6 +178,7 @@ def score(runs, private, rescore):
                 for p in (
                     "pad_decisions.py",
                     "pad_peak_cost.py",
+                    "pad_policies.py",
                     "pad.py",
                     "detection.py",
                     "pad_metrics.py",
@@ -159,10 +190,14 @@ def score(runs, private, rescore):
             run, masks = unseal(paths, base, rec)
         prepared, items, predictions = pad.unseal(run, private.absolute(), rec)
         spec = prepared["config"]
-        need(
-            spec["conditions"] == ["C4"] and spec["purpose"] in ("1.2", "P2-check"),
-            "Expected C4 peak cost",
-        )
+        if next(iter(masks)) in decisions.PEAK:
+            need(
+                spec["conditions"] == ["C4"] and spec["purpose"] in ("1.2", "P2-check"),
+                "Expected C4 peak cost",
+            )
+        else:
+            need(spec["purpose"] in ("1.3B", "P2-check"), "Wrong stage B purpose")
+            rec["parts_version"] = sha(pad_parts.__file__)
         for receipt in rec["decisions"].values():
             compare("decision scope", receipt["policy"]["scope"], spec["scope"])
         compare("scope", spec["scope"], prepared["scope"])

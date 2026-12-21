@@ -106,4 +106,5 @@ def permission(spec, ticket):
     from .build import fingerprint
 
     peak = spec["purpose"] in ("1.2", "P2-check") and spec["conditions"] == ["C4"]
-    return fingerprint([ticket, spec["scope"], peak])
+    stage_b = spec["purpose"] in ("1.3B", "P2-check")
+    return fingerprint([ticket, spec["scope"], peak, stage_b])

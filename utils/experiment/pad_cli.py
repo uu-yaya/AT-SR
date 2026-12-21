@@ -64,6 +64,7 @@ def predict():
         p.add_argument("--derive-pad", required=True, type=Path, dest="run")
         p.add_argument("--rule", choices=RULES, required=True)
         p.add_argument("--run-name", dest="name", required=True)
+        p.add_argument("--calibration-run", type=Path)
         return dispatch(p, derive)
     if keys.intersection({"--calibrate-pad", "--verify-calibration"}):
         from .predict.pad_training import process
