@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from utils.io import need, save, sha
 from ..inputs import sor as preparation
+from ..inputs.sor_stage import check_source
 from ..inputs.acceptance import compare
 from ..pad_contract import attempt, checked_json, checked_ref, key
 from ..predict import sor as prediction
@@ -55,7 +56,9 @@ def verify(run, private):
         "Wrong SOR run or private binding",
     )
     digest, index, groups, reg = unseal(run)
-    return digest, index, bind(private, groups, reg)
+    prepared = bind(private, groups, reg)
+    check_source(prepared["source"])
+    return digest, index, prepared
 
 
 def bind(private, groups, reg):

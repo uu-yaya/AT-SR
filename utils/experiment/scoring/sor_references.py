@@ -102,3 +102,24 @@ def verify(z, alarm, d, method):
         expected[use_ind] = v[use_ind] if isinstance(v, np.ndarray) else v
         check(k, expected)
     check("n_self", np.where(valid, d["self_ref"].sum(1), -1), np.int8)
+
+    # 参考和来源已从 PAD 逐列核实。仅对已存行核对冻结运算次序，
+    # 不调用候选构造。候选和写回坐标同时错位时也必须拒绝。
+    for source in (1, 3, 4):
+        ids = np.flatnonzero(d["source"] == source)
+        if not len(ids):
+            continue
+        left, right = d["ref_xy"][ids].transpose(1, 0, 2)
+        if source == 3:
+            a, b = d["ref_frames"][ids].T
+            weight = (t[ids] - a) / (b - a)
+            value = left + weight[:, None] * (right - left)
+        else:
+            value = (left + right) / 2
+        bad = np.flatnonzero((d["candidate_xy"][ids] != value).any(1))
+        if len(bad):
+            i = ids[bad[0]]
+            raise ValueError(
+                f"candidate_xy {method} {d['idx'][i].tolist()} expected "
+                f"{value[bad[0]].tolist()}, got {d['candidate_xy'][i].tolist()}"
+            )
