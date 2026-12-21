@@ -84,7 +84,16 @@ def score():
         parser.add_argument("--score-rmfm", type=Path, required=True, dest="run")
         parser.add_argument("--binding", type=Path, required=True)
         parser.add_argument("--output-root", type=Path, required=False)
-        return pad_cli.dispatch(parser, features)
+        parser.add_argument("--d14", action="store_true")
+
+        def feature_review(d14, **kwargs):
+            if d14:
+                from .scoring import rmfm_bias
+
+                return features(**kwargs, report=rmfm_bias)
+            return features(**kwargs)
+
+        return pad_cli.dispatch(parser, feature_review)
 
     if "--check-recovery-c14" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .scoring.ofmr_c14 import score as validation

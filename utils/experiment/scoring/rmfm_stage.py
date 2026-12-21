@@ -133,7 +133,7 @@ def pairs(rows):
     return checks
 
 
-def score(run, binding, output_root=None):
+def score(run, binding, output_root=None, *, report=None):
     run = run.absolute()
     dest = (output_root or run.parents[1] / "scores") / uuid4().hex
     dest.mkdir(parents=True)
@@ -145,12 +145,14 @@ def score(run, binding, output_root=None):
             scope="synthetic-Verify",
             formal=False,
         )
+        if report is not None:
+            rec.update(schema=report.SCHEMA, extra=report.versions())
         with _serial:
             doc, reg, rows = unseal(run, rec)
         selection = rebind(run.parents[1], binding, doc, reg, rec)
         index = {m["token"]: m for m in rows}
         detailed = []
-        for m, z, methods, _, _, _, _ in ofmr_review.members(
+        for m, z, methods, truth, _, _, _ in ofmr_review.members(
             rec["recovery"], selection
         ):
             t = m["token"]
@@ -167,6 +169,10 @@ def score(run, binding, output_root=None):
                     ),
                 )
             )
+            if report is not None and m["condition"] in report.CONDITIONS:
+                with _serial:
+                    data = load(run, index[t])
+                detailed[-1].update(report.clip(m, z, truth, data))
         rec["members"] = detailed
         rec.pop("inspection")
         rec["pairs"] = pairs(detailed)
@@ -205,6 +211,8 @@ def score(run, binding, output_root=None):
             rec["D13b"][condition] = (
                 summary(subset) if all(r["ok"] for r in subset) else dict(blocked=True)
             )
+        if report is not None:
+            report.summarize(rec)
         need(not rec["faults"], "Table 57 or feature validity failure")
         rec.update(ok=True)
         save(dest / "verification.json", rec)
