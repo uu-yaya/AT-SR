@@ -55,6 +55,16 @@ def inputs():
 
 def predict():
     keys = {a.split("=")[0] for a in sys.argv[1:]}
+    if "--derive-pad" in keys:
+        from .predict.pad_decisions import derive, RULES
+
+        p = argparse.ArgumentParser(
+            description="用完整 PAD 封存独立登记派生判定", allow_abbrev=False
+        )
+        p.add_argument("--derive-pad", required=True, type=Path, dest="run")
+        p.add_argument("--rule", choices=RULES, required=True)
+        p.add_argument("--run-name", dest="name", required=True)
+        return dispatch(p, derive)
     if keys.intersection({"--calibrate-pad", "--verify-calibration"}):
         from .predict.pad_training import process
         from .predict import pad_component_fit
@@ -106,6 +116,18 @@ def predict():
 
 
 def score():
+    if "--score-pad-decisions" in sys.argv[1:]:
+        from .scoring.pad_decisions import score as compare_decisions
+
+        p = argparse.ArgumentParser(
+            description="先核验判定封存，再关联评分真值", allow_abbrev=False
+        )
+        p.add_argument(
+            "--score-pad-decisions", type=Path, nargs="+", dest="runs", required=True
+        )
+        p.add_argument("--pad", type=Path, required=True, dest="private")
+        p.add_argument("--rescore", action="store_true")
+        return dispatch(p, compare_decisions)
     if "--score-calibration" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring.pad_training import score as training
 

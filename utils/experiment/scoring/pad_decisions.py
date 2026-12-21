@@ -1,0 +1,178 @@
+"""先逐套验封和复算，再连接 P0 真值。单侧故障不改写另一侧。"""
+
+import codecs
+from collections import defaultdict
+from pathlib import Path
+from uuid import uuid4
+import numpy as np
+
+from utils.io import need, save, sha
+from ..inputs import pad_scope, pad as source_pad
+from ..inputs.acceptance import compare
+from ..pad_contract import checked_ref, arrays, attempt, checked_json
+from ..predict import pad_decisions as decisions
+from ..predict.handoff import _serial
+from . import pad, pad_peak_cost
+from .detection import detection_metrics, aggregate_detection_metrics
+
+
+def unseal(runs, base, rec):
+    masks = {}
+    receipts = {}
+    source = None
+    for out in runs:
+        need(
+            out == out.resolve() and out.parent == base / "decisions",
+            "Unexpected decision path",
+        )
+        seal = checked_ref(base / "decision_seals" / (out.name + ".ref"))
+        doc = checked_json(out / "decision.json", seal)
+        rule = doc["rule"]
+        rec["checking"] = rule
+        need(
+            doc["name"] == out.name
+            and doc["entry"] == "atsr-predict"
+            and doc["mode"] == "Verify"
+            and doc["ok"] is True,
+            "Invalid decision seal",
+        )
+        if source is None:
+            run = base / "runs" / doc["origin"]["run"]
+            source = decisions.source(run)
+        origin, reg, rows = source
+        compare("shared baseline", doc["origin"], origin)
+        policy = decisions.contract(reg, rule)
+        compare("decision policy", doc["policy"], policy)
+        need(
+            doc["expected"] == doc["actual"] == len(rows),
+            "Incomplete decision coverage",
+        )
+        stored = arrays(out / "alarm.npz", doc["sha256"])
+        need(
+            set(stored) == {"alarm"} and int(stored["alarm"].sum()) == doc["alarms"],
+            "Wrong alarm content",
+        )
+        masks[rule] = decisions.check_or_build(run, rows, policy, rec, stored["alarm"])
+        receipts[rule] = dict(path=str(out), sha256=seal, policy=policy)
+    need(
+        len(masks) == len(runs) and (len(runs) == 1 or tuple(masks) == decisions.PEAK),
+        "Wrong pair or order",
+    )
+    rec.pop("checking")
+    rec.update(decisions=receipts)
+    return run, masks
+
+
+def evaluate(run, rows, originals, root, predictions, masks, rec):
+    grouped = defaultdict(list)
+    members = []
+    for i, (row, pred) in enumerate(zip(rows, predictions, strict=True)):
+        token = pred["token"]
+        rec["current"] = token
+        z = arrays(run / (token + ".npz"), pred["sha256"])
+        truth = pad.truth_arrays(root, row)
+        src = originals[row["source_id"]]
+        reference = truth["reference_observed"]
+        compare("slot observations", reference.sum((0, 2)).tolist(), src["slots"])
+        need(
+            np.array_equal(
+                z["observed"], reference & ~truth["missing"] & ~z["nonfinite"]
+            ),
+            "Observed mask differs",
+        )
+        alarms = {r: v[i] for r, v in masks.items()}
+        metrics = {
+            r: detection_metrics(
+                frames=z["frames"],
+                detection_domain=z["detection_domain"],
+                can=z["can"],
+                alarm=a,
+                reference_observed=reference,
+                offset=truth["offset"],
+                missing=truth["missing"],
+            )
+            for r, a in alarms.items()
+        }
+        info = source_pad.member(row, src)
+        data = dict(info, metrics=metrics)
+        if len(masks) == 2:
+            offset = truth["offset"][z["frames"]]
+            background = (reference & ~truth["missing"] & ~truth["offset"])[z["frames"]]
+            data["detail"] = pad_peak_cost.clip(
+                offset, background, z["can"], *alarms.values()
+            )
+            counts = data["detail"]
+            n, k, d = (
+                sum(counts[g][key] for g in ("apart2", "isolated")) for key in "NKD"
+            )
+            off, on = (metrics[label]["rec"] for label in decisions.PEAK)
+            compare(
+                "peak cost counts",
+                (n, k, k - d),
+                (off["denominator"], off["numerator"], on["numerator"]),
+            )
+        grouped[(row["condition"], row["draw"], row["seed"])].append(metrics)
+        members.append(data)
+    rec.pop("current")
+    rounds = [
+        dict(
+            condition=c,
+            draw=d,
+            seed=s,
+            metrics={
+                r: aggregate_detection_metrics(x[r] for x in items) for r in masks
+            },
+        )
+        for (c, d, s), items in grouped.items()
+    ]
+    report = pad_peak_cost.export(members) if len(masks) == 2 else None
+    return dict(members=members, rounds=rounds, report=report)
+
+
+def score(runs, private, rescore):
+    paths = [r.absolute() for r in runs]
+    base = paths[0].parents[1]
+    need(
+        base == base.resolve()
+        and base.parent.name == "Verify"
+        and paths[0].parent.name == "decisions",
+        "Expected decision directory",
+    )
+    dest = base / "comparison"
+    dest.mkdir(exist_ok=True)
+    with attempt(dest, "atsr-score") as rec:
+        rec.update(
+            rescore=rescore,
+            implementation={
+                p: sha(Path(__file__).with_name(p))
+                for p in (
+                    "pad_decisions.py",
+                    "pad_peak_cost.py",
+                    "pad.py",
+                    "detection.py",
+                    "pad_metrics.py",
+                )
+            },
+        )
+        with _serial:
+            codecs.lookup("cp437")
+            run, masks = unseal(paths, base, rec)
+        prepared, items, predictions = pad.unseal(run, private.absolute(), rec)
+        spec = prepared["config"]
+        need(
+            spec["conditions"] == ["C4"] and spec["purpose"] in ("1.2", "P2-check"),
+            "Expected C4 peak cost",
+        )
+        for receipt in rec["decisions"].values():
+            compare("decision scope", receipt["policy"]["scope"], spec["scope"])
+        compare("scope", spec["scope"], prepared["scope"])
+        with source_pad.accepted(spec) as (root, rows, originals, ref):
+            compare("P0 reference", prepared["batch"], ref)
+            compare("offset registration", prepared["offsets"], pad_scope.offsets(rows))
+            pad.verify_inputs(
+                run, prepared, items, predictions, root, rows, originals, rec
+            )
+            results = evaluate(run, rows, originals, root, predictions, masks, rec)
+        target = dest / (uuid4().hex + ".json")
+        save(target, dict(rec, ok=True, actual=len(rows), **results))
+        return target

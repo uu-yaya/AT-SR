@@ -1,0 +1,187 @@
+"""不接触评价端。用完整 PAD 已封存的分数、资格和峰值生成独立判定。"""
+
+import codecs
+import re
+import numpy as np
+
+from utils.io import need, save, sha
+from ..inputs.acceptance import compare
+from ..inputs.build import fingerprint
+from ..inputs.pad_scope import BASELINE
+from ..pad_contract import (
+    checked_ref,
+    attempt,
+    checked_bytes,
+    checked_json,
+    detector,
+    key,
+    public_ticket,
+)
+from .handoff import only, _serial
+from .pad import baseline_registration
+
+PEAK = ("peak-off", "peak-on")
+RULES = PEAK
+
+
+def source(run):
+    base = run.parents[1]
+    need(
+        run == run.resolve()
+        and run.parent.name == "runs"
+        and base.parent.name == "Verify",
+        "Expected PAD Verify run",
+    )
+    anchor = checked_ref(base / "seals" / (run.name + ".ref"))
+    doc = checked_json(run / "predictions_frozen.json", anchor)
+    need(
+        doc["ok"] is True
+        and doc["entry"] == "atsr-predict"
+        and doc["mode"] == "Verify"
+        and doc["run"] == run.name
+        and doc["input_schema"] == BASELINE,
+        "Invalid baseline",
+    )
+    compare("complete PAD", doc["detector"], detector("B"))
+    reg = checked_json(base / "prepared.json", doc["preparation_sha256"])
+    ticket = base / "public" / (key(reg["public"]) + ".json")
+    compare(
+        "preparation", baseline_registration(base, ticket), doc["preparation_sha256"]
+    )
+    with only(ticket):
+        items, digest = public_ticket(ticket, schema=BASELINE)
+    compare("ticket digest", digest, doc["public_sha256"])
+    rows = checked_json(run / "predictions.json", doc["sha256"])
+    need(
+        len(items) == len(rows) == doc["expected"] == doc["actual"],
+        "Incomplete baseline",
+    )
+    for item, row in zip(items, rows, strict=True):
+        compare(
+            "sealed member",
+            item,
+            dict(token=row["token"], sha256=row["observable_sha256"]),
+        )
+    return (
+        dict(
+            run=run.name,
+            sha256=anchor,
+            index=doc["sha256"],
+            ticket=digest,
+            preparation=doc["preparation_sha256"],
+        ),
+        reg,
+        rows,
+    )
+
+
+def contract(reg, rule):
+    need(rule in PEAK, "Unknown rule")
+    allowed = [
+        scope
+        for scope in ("registered-Verify", "synthetic-Verify")
+        if fingerprint([reg["public"], scope, True]) == reg.get("permission")
+    ]
+    need(len(allowed) == 1, "Expected authorized C4-only preparation")
+    return dict(
+        rule=rule,
+        scope=allowed[0],
+        threshold=detector("B")["parameters"]["threshold"],
+        peak=rule != "peak-off",
+        implementation=sha(__file__),
+    )
+
+
+def decide(z, policy):
+    can = z["can"]
+    score = z["score"]
+    peak = z["peak"]
+    pre = z["pre_score"]
+    centre = pre[1:-1]
+    expected = (
+        z["detection_domain"][z["frames"]]
+        & np.isfinite(pre[:-2])
+        & np.isfinite(centre)
+        & np.isfinite(pre[2:])
+    )
+    need(
+        np.array_equal(can, expected) and np.array_equal(score[can], centre[can]),
+        "Eligibility or score mismatch",
+    )
+    need(
+        np.array_equal(peak, can & (centre > pre[:-2]) & (centre >= pre[2:])),
+        "Peak mismatch",
+    )
+    need(
+        np.array_equal(z["alarm"], peak & (score > policy["threshold"])),
+        "Full alarm mismatch",
+    )
+    mask = peak if policy["peak"] else can
+    return mask & (score > policy["threshold"])
+
+
+def check_or_build(run, rows, policy, rec, expected=None):
+    from io import BytesIO
+
+    output = []
+    if expected is not None:
+        need(
+            expected.dtype == bool and len(expected) == len(rows),
+            "Wrong decision count",
+        )
+    for i, row in enumerate(rows):
+        rec["current"] = row["token"]
+        path = run / (row["token"] + ".npz")
+        with (
+            only(path),
+            np.load(
+                BytesIO(checked_bytes(path, row["sha256"])), allow_pickle=False
+            ) as z,
+        ):
+            compare("trace token", z["token"].item(), row["token"])
+            compare("trace input", z["restricted_id"].item(), row["restricted_id"])
+            value = decide(z, policy)
+            if expected is not None:
+                need(np.array_equal(expected[i], value), "Wrong sealed decisions")
+            else:
+                output.append(value)
+    rec.pop("current")
+    if expected is None:
+        return np.stack(output)
+    return expected
+
+
+def derive(run, name, rule):
+    run = run.absolute()
+    base = run.parents[1]
+    need(
+        run.is_dir()
+        and run == run.resolve()
+        and run.parent.name == "runs"
+        and base.parent.name == "Verify"
+        and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", name),
+        "Invalid decision request",
+    )
+    out = base / "decisions" / name
+    out.mkdir(parents=True)
+    with attempt(out, "atsr-predict") as rec, _serial:
+        codecs.lookup("cp437")
+        rec.update(name=name, rule=rule)
+        origin, reg, rows = source(run)
+        policy = contract(reg, rule)
+        rec.update(origin=origin, policy=policy, expected=len(rows))
+        mask = check_or_build(run, rows, policy, rec)
+        path = out / "alarm.npz"
+        np.savez_compressed(path, alarm=mask)
+        receipt = out / "decision.json"
+        save(
+            receipt,
+            dict(
+                rec, ok=True, actual=len(mask), alarms=int(mask.sum()), sha256=sha(path)
+            ),
+        )
+        seals = base / "decision_seals"
+        seals.mkdir(exist_ok=True)
+        with (seals / (name + ".ref")).open("x") as f:
+            f.write(sha(receipt) + "\n")
+        return out

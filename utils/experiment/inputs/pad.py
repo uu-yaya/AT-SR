@@ -375,10 +375,12 @@ def prepare(config):
                 receipt, ok=True, members=members, actual=len(items), public=path.name
             ),
         )
-        save(
-            base / "prepared.json",
-            dict(private_sha256=sha(base / "private.json"), public=fingerprint(ticket)),
+        binding = dict(
+            private_sha256=sha(base / "private.json"), public=fingerprint(ticket)
         )
+        if spec.get("purpose") in ("P2-check", "1.2", "1.3B"):
+            binding["permission"] = pad_scope.permission(spec, binding["public"])
+        save(base / "prepared.json", binding)
         save(path, ticket)
         if spec["schema"] == pad_scope.BASELINE:
             (base / "baseline.ref").write_text(sha(base / "prepared.json") + "\n")

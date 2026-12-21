@@ -69,11 +69,17 @@ def baseline_registration(base, ticket):
         reg = checked_json(path, digest)
         need(
             isinstance(reg, dict)
-            and set(reg) == {"public", "private_sha256"}
+            and set(reg)
+            in (
+                {"public", "private_sha256"},
+                {"public", "private_sha256", "permission"},
+            )
             and reg["public"] == ticket.stem,
             "Wrong baseline registration",
         )
         key(reg["private_sha256"])
+        if "permission" in reg:
+            key(reg["permission"])
     return digest
 
 

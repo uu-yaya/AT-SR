@@ -39,7 +39,7 @@ def validate(spec):
         return
     split = spec["split"]
     need(
-        (split == "validation" and spec["purpose"] == "1.3A")
+        (split == "validation" and spec["purpose"] in ("1.3A", "P2-check"))
         or (split == "test" and spec["purpose"] in TEST),
         "Invalid baseline purpose or split",
     )
@@ -57,7 +57,15 @@ def validate(spec):
 
 def restrict(spec, matrix, registered):
     if spec["schema"] == BASELINE:
-        allowed = scope(spec["split"], [spec["purpose"]], 0, matrix)["conditions"]
+        if spec["purpose"] == "P2-check":
+            # 仅取已登记的工程交集。1.3 A 仍只含 C0、C3、C4。
+            allowed = [
+                f"C{i}"
+                for i in matrix["validation"]["2.3A2"]
+                if i in matrix["test"]["1.2"]
+            ]
+        else:
+            allowed = scope(spec["split"], [spec["purpose"]], 0, matrix)["conditions"]
     else:
         allowed = [f"C{i}" for i in matrix["test"]["1.1"]]
     need(
@@ -91,3 +99,11 @@ def offsets(rows):
         for row in rows
         if row["condition"] != "C0"
     ]
+
+
+def permission(spec, ticket):
+    """允许的派生判定与工程范围只以摘要绑定，不公开私有条件和清单。"""
+    from .build import fingerprint
+
+    peak = spec["purpose"] in ("1.2", "P2-check") and spec["conditions"] == ["C4"]
+    return fingerprint([ticket, spec["scope"], peak])
