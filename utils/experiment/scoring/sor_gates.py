@@ -309,6 +309,10 @@ def round_result(clips, names):
     for category in ("beneficial", "neutral", "harmful"):
         values = [p["gain"] for p in altered if p["category"] == category]
         groups[category] = dict(n=len(values), gain_sum=fsum(values))
+    need(
+        sum(v["n"] for v in groups.values()) == len(altered),
+        "Affected offset categories do not partition this draw",
+    )
     r.update(
         delta=diff,
         restoration=dict(
@@ -357,6 +361,17 @@ def summary(clips, names):
                 )
             table[method] = cells
         if coverage:
+            totals = {
+                kind: sum(r["restoration"]["categories"][kind]["n"] for r in rows)
+                for kind in ("beneficial", "neutral", "harmful")
+            }
+            offsets = sum(r["restoration"]["offset_candidates"] for r in rows)
+            need(
+                sum(totals.values()) == offsets <= table["offsets"]
+                and offsets + table["avoided"] <= table["rejected"] <= table["added"],
+                "D8 rejected offset counts disagree",
+            )
+            table.update(rejected_offsets=offsets, rejected_offset_categories=totals)
             common = [r["delta"] for r in rows if r["valid"] and r["untouched"]]
             table["H6b"] = dict(
                 sec_increase=direction(rows, lambda r: r["delta"]["sec"]),

@@ -195,3 +195,5 @@ uv run --locked atsr-score --score-sor "$retain" --stage gate --pair "$full" --b
 `branch`、`decision` 按报警行保存，`accepted` 和 `changed` 按 20 帧全窗保存。固定决定后一次生成 `after_offsets`，仅当欧氏距离大于 10⁻⁶ 像素才记实际修改。下游按已验封的组与成员取用 Xoff、`observed` 和 `occupied`，保留原槽位，不恢复缺失。评分明细的 `full_id` 绑定成员、公开 PAD 及逐点结果，可核对复用或独立生成的一致性。
 
 `report.rounds` 和 `clips.json` 可回查各轮分母、候选及位置。D8 分列新增证据、由写回转拒和实际避免的未扰动点修改，D9 列无证据数及直接写回实际修改的未扰动点数。`restoration` 以全部人工偏移数为分母，分别以转拒处 G 之和及无证据处 G 之和的相反数还原完整方案减对照的误差差。C0 仅一次，无偏移误差。SEC 以全部有效候选为分母，UMR 以全窗未扰动点为分母。百分数的差值均用百分点。`figure_D6b` 保留每轮 SEC、配对差值及有效轮汇总。空分母在该轮列明原因，单轮标准差为空。
+
+D8 条件行的 `rejected` 统计全部转拒，含未扰动点。`avoided` 仅统计实际避免修改的未扰动点。`rejected_offsets` 仅统计新增拒绝的人工偏移候选，等于 `rejected_offset_categories` 中有益、误差近似不变、有害三类点次之和。C4、C5、C6 各自按轮核对后累计，同一位置跨轮分别计数。C0 的三类和总数均为零，NMEoff 仍无定义。未舍入的 G 及其位置见逐片段 `affected`。

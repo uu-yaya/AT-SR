@@ -140,6 +140,50 @@ class Decisions(TestCase):
                 clip["affected"][0]["gain"] = -4.0
                 gates.round_result([clip], methods)
 
+    def test_rejected_offset_counts_are_cumulative(self):
+        # 三轮同一位置各算一次。每轮另有两个未扰动转拒，只有一个实际避免修改。
+        clips = []
+        for i, (kind, gain) in enumerate(
+            [("beneficial", 1.0), ("neutral", 1e-6), ("harmful", -1.0)], 1
+        ):
+            clips.append(
+                dict(
+                    condition="C5",
+                    draw=i,
+                    seed=i,
+                    group=str(i),
+                    valid=4,
+                    offsets=1,
+                    untouched=3,
+                    methods=dict(
+                        limb=dict(evidence=0, accepted=4, modified=1, error_sum=2.0),
+                        full=dict(
+                            evidence=4, accepted=1, modified=0, error_sum=2.0 + gain
+                        ),
+                    ),
+                    added=[0, 1, 2, 3],
+                    rejected=[0, 1, 2],
+                    avoided=[1],
+                    no_evidence=[],
+                    affected=[
+                        dict(offset=True, gain=gain, category=kind),
+                        dict(offset=False),
+                        dict(offset=False),
+                    ],
+                )
+            )
+        row = gates.summary(clips, ("limb", "full"))["D8"][0]
+        self.assertEqual(
+            row["rejected_offset_categories"], dict(beneficial=1, neutral=1, harmful=1)
+        )
+        self.assertEqual(
+            [row[k] for k in ("added", "rejected", "avoided", "rejected_offsets")],
+            [12, 9, 3, 3],
+        )
+        self.assertEqual(
+            sum(row["rejected_offset_categories"].values()), row["rejected_offsets"]
+        )
+
     def test_tiny_change(self):
         z = critical()
         d = self.verify(z, "full")
@@ -181,6 +225,22 @@ class Reuse(TestCase):
             self.assertEqual(d8["actual"], 20)
             self.assertEqual(len(d9["report"]["rounds"]), 10)
             self.assertEqual(len(d8["report"]["figure_D6b"]), 4)
+            for table in d8["report"]["D8"]:
+                subset = [
+                    c
+                    for c in read(d8["details"])
+                    if c["condition"] == table["condition"]
+                ]
+                points = [p for c in subset for p in c["affected"] if p["offset"]]
+                self.assertEqual(table["rejected_offsets"], len(points))
+                for label in ("beneficial", "neutral", "harmful"):
+                    self.assertEqual(
+                        table["rejected_offset_categories"][label],
+                        sum(p["category"] == label for p in points),
+                    )
+                if table["condition"] == "C0":
+                    self.assertEqual(table["rejected_offsets"], 0)
+                    self.assertIsNone(table["delta"]["nmeoff"]["mean"])
             self.assertIsNone(d8["report"]["rounds"][0]["delta"]["nmeoff"])
             for x, y in zip(
                 d8["report"]["rounds"], d9["report"]["rounds"], strict=True
