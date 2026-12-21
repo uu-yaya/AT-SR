@@ -57,6 +57,8 @@ def predict():
     keys = {a.split("=")[0] for a in sys.argv[1:]}
     if keys.intersection({"--calibrate-pad", "--verify-calibration"}):
         from .predict.pad_training import process
+        from .predict import pad_component_fit
+        from .predict.pad_components import COMPONENTS
 
         p = argparse.ArgumentParser(
             description="完整 PAD 训练标定，或复用已核验参数", allow_abbrev=False
@@ -65,8 +67,23 @@ def predict():
         choice.add_argument("--calibrate-pad", type=Path)
         choice.add_argument("--verify-calibration", type=Path)
         p.add_argument("--run-name")
-        p.add_argument("--strategy", choices=("G", "J"))
-        return dispatch(p, process)
+        p.add_argument("--strategy", choices=("G", "J", *COMPONENTS))
+        p.add_argument("--component", action="append", choices=COMPONENTS)
+
+        def calibration(
+            calibrate_pad, verify_calibration, run_name, strategy, component
+        ):
+            if component is not None:
+                if calibrate_pad is None or strategy is not None:
+                    p.error("--component requires --calibrate-pad without --strategy")
+                return pad_component_fit.fit(calibrate_pad, run_name, component)
+            if strategy in COMPONENTS:
+                if verify_calibration is None or run_name is not None:
+                    p.error("Expected --verify-calibration")
+                return pad_component_fit.reuse(verify_calibration, strategy)
+            return process(calibrate_pad, verify_calibration, run_name, strategy)
+
+        return dispatch(p, calibration)
     if not any(a.split("=")[0] == "--pad" for a in sys.argv[1:]):
         from atsr.recognition import main
 
