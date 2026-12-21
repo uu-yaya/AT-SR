@@ -14,6 +14,7 @@ from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
 from ..predict.sor_candidates import DirectOffsets
+from . import sor_references
 from . import pad, sor, sor_offsets
 
 
@@ -25,40 +26,23 @@ def output(run, m, method, digest):
 
 
 def validate(z, alarm, data, method):
-    expected_source = {"O0": (1,), "O2": (3,), "O-FB": (3, 4)}
-    need(
-        np.array_equal(
-            data["available"], np.isin(data["source"], expected_source[method])
-        )
-        and np.array_equal(data["fallback_used"], data["source"] == 4)
-        and not np.any((~data["available"]) & (data["source"] != 0)),
-        "Wrong candidate source",
-    )
-    idx = data["idx"]
-    need(
-        idx.dtype.kind == "i"
-        and idx.shape == (int(alarm.sum()), 4)
-        and not idx[:, 0].any()
-        and np.array_equal(idx[:, 1:], np.argwhere(alarm)),
-        "Wrong alarm locations",
-    )
-    loc = tuple(idx[:, 1:].T)
+    sor_references.verify(z, alarm, data, method)
+    loc = tuple(data["idx"][:, 1:].T)
     valid = data["available"]
     need(
-        valid.dtype == bool
-        and valid.shape == (len(idx),)
-        and np.array_equal(data["observed_xy"], z["raw"][loc])
-        and np.array_equal(data["score"], z["score"][alarm[2:18]])
-        and np.array_equal(valid, np.isfinite(data["candidate_xy"]).all(1))
-        and np.array_equal(valid, data["reason"] == 0),
-        "Invalid sealed candidates",
+        {"after_offsets", "observed", "occupied", "accepted", "changed"} <= data.keys(),
+        "Missing Xoff evidence",
     )
     x, seen, slots, accepted, changed = (
         data.pop(k)
         for k in ("after_offsets", "observed", "occupied", "accepted", "changed")
     )
     need(
-        np.array_equal(seen, z["observed"])
+        x.shape == z["raw"].shape
+        and x.dtype == np.float64
+        and accepted.shape == changed.shape == alarm.shape
+        and seen.dtype == slots.dtype == bool
+        and np.array_equal(seen, z["observed"])
         and np.array_equal(slots, z["occupied"])
         and accepted.dtype == changed.dtype == bool
         and np.array_equal(accepted[loc], valid)
@@ -238,6 +222,7 @@ def score(run: Path, private: Path, stage, pair):
             formal=False,
             stage=stage,
             implementation=sha(__file__),
+            references_sha256=sha(sor_references.__file__),
             measure_sha256=sha(sor_offsets.__file__),
             binding_sha256=sha(sor.__file__),
         )
