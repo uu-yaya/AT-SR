@@ -147,3 +147,70 @@ class ScoreVerification(TestCase):
                 path.write_bytes(data)
         self.assertEqual(read(call(*args))["report"], read(report)["report"])
         self.assertEqual(len(list(root.rglob("verification.json"))), 4)
+
+
+class Handoff(TestCase):
+    def test_b_projection_without_prediction_or_score(self):
+        from tests.test_sor_writeback import upstream
+        from tests.test_sor_offsets import prepare, predict, score
+        from utils.experiment.inputs.sor_handoff import read_xoff
+        from utils.io import read
+
+        f, pad, c7 = upstream(self)
+        for conditions in (["C4"], ["C0", "C7"]):
+            kw = {"c7_run": str(c7)} if "C7" in conditions else {}
+            ticket = prepare(f, pad, "2.3B", conditions, draws=[1], **kw)
+            run = predict(f, ticket, "writeback")
+            with patch.object(producer, "compute", side_effect=AssertionError):
+                projections = list(read_xoff(run))
+            self.assertEqual(len(projections), len(conditions) * 2)
+            self.assertFalse((ticket.parents[1] / "scores").exists())
+            details = read(read(score(f, run, stage="writeback"))["details"])
+            ids = {c["token"]: c["full_id"] for c in details}
+            self.assertEqual({x.token: x.full_id for x in projections}, ids)
+            for x in projections:
+                with np.load(run / (x.token + ".npz")) as d:
+                    np.testing.assert_equal(x.xoff, d["after_offsets"])
+                    for k in ("observed", "occupied", "accepted", "changed"):
+                        np.testing.assert_equal(getattr(x, k), d[k])
+                with np.load(ticket.parent / (x.token + ".npz")) as z:
+                    np.testing.assert_equal(x.persons, z["persons"])
+                    np.testing.assert_equal(x.source_frames, z["source_frames"])
+                    np.testing.assert_equal(x.xoff[~x.observed], z["raw"][~x.observed])
+                self.assertFalse(x.xoff.flags.writeable)
+                self.assertFalse(x.accepted.flags.writeable)
+            last = run / (projections[-1].token + ".npz")
+            before = last.read_bytes()
+            last.write_bytes(b"wrong member")
+            with self.assertRaises(ValueError):
+                next(read_xoff(run))
+            last.write_bytes(before)
+            self.assertEqual(
+                [x.full_id for x in read_xoff(run)], [x.full_id for x in projections]
+            )
+
+    def test_accepted_without_movement_is_preserved(self):
+        from utils.experiment.inputs.sor_handoff import project
+
+        obs = np.ones((20, 1, 17), bool)
+        d = dict(
+            observed=obs,
+            occupied=np.ones(1, bool),
+            accepted=obs.copy(),
+            changed=np.zeros_like(obs),
+            after_offsets=np.zeros((*obs.shape, 2)),
+        )
+        z = dict(
+            persons=np.array([7]),
+            source_frames=np.arange(90, 110),
+            anchor=np.array(100),
+        )
+        m = dict(token="a" * 64, sha256="b" * 64, group="c" * 64, position=0)
+        x = project(m, z, d)
+        self.assertTrue(x.accepted.all())
+        self.assertFalse(x.changed.any())
+        self.assertEqual(x.persons.tolist(), [7])
+        z["source_frames"] = z["source_frames"].copy()
+        z["source_frames"][8] += 1
+        with self.assertRaises(ValueError):
+            project(m, z, d)
