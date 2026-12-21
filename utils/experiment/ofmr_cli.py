@@ -13,7 +13,9 @@ def inputs():
         from .mpgcn_verify import dispatch
 
         def paths(parser):
-            parser.add_argument("--raw-root", type=Path, required=True)
+            origin = parser.add_mutually_exclusive_group(required=True)
+            origin.add_argument("--raw-root", type=Path)
+            origin.add_argument("--snapshots", type=Path)
 
         return dispatch("--mpgcn-fixed", fixed_inputs, "registered-fixed", extra=paths)
 

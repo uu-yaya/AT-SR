@@ -46,6 +46,13 @@ class Batch(TestCase):
             for i in range(16)
         ]
         self.digest = fixed.fingerprint(self.rows)
+        self.enterContext(
+            patch.object(
+                fixed,
+                "commitments",
+                return_value=[fixed.fingerprint(r) for r in self.rows],
+            )
+        )
 
     def test_exact_members(self):
         with patch.dict(fixed.IDS, train=self.digest):
@@ -156,3 +163,20 @@ class Batch(TestCase):
                 bad.flat[0] = not bad.flat[0]
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
                 batch.check_window(dict(x, **{field: bad}), y)
+
+    def test_first_difference(self):
+        # 格式正确但内容变化，逐项承诺仍能定位第 8 件。
+        with patch.dict(fixed.IDS, train=self.digest):
+            for key, value in (
+                ("anchor", 998),
+                ("human", "f" * 64),
+                ("ball", "0" * 64),
+            ):
+                wrong = self.rows.copy()
+                wrong[7] = dict(wrong[7], **{key: value})
+                with self.assertRaisesRegex(ValueError, "train.*8.*0-"):
+                    fixed.validate("train", wrong)
+            wrong = self.rows.copy()
+            wrong[7], wrong[8] = wrong[8], wrong[7]
+            with self.assertRaisesRegex(ValueError, "train.*8.*0-108"):
+                fixed.validate("train", wrong)

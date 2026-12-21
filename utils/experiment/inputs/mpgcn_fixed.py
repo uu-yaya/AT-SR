@@ -1,9 +1,10 @@
 """V04。先核完两份登记，再仅快照指定的两批人体与球文件。"""
 
 import json
+import yaml
 from utils.io import need, save
 from utils.readers.volleyball_roster import VIDEOS
-from ..mpgcn_verify import version
+from ..mpgcn_verify import ROOT, version
 from ..pad_contract import checked_bytes, key
 from ..predict.handoff import only
 from . import mpgcn_roster
@@ -16,10 +17,23 @@ IDS = {
 }
 
 
+MEMBERS = "config/volleyball/mpgcn-fixed.yaml"
+
+
+def commitments(split):
+    return yaml.safe_load(
+        checked_bytes(
+            ROOT / MEMBERS,
+            "7b96418b22e891c35a654f029f1c52d0ce978ce63c64e9c9801bc2a5b493d514",
+        )
+    )[split]
+
+
 def validate(split, rows):
     need(split in IDS and type(rows) is list and len(rows) == 16, "Invalid fixed batch")
+    expected = commitments(split)
     seen = set()
-    for i, row in enumerate(rows):
+    for i, row in enumerate(rows, 1):
         need(
             type(row) is dict
             and set(row) == {"split", "video", "anchor", "human", "ball"}
@@ -28,6 +42,10 @@ def validate(split, rows):
             and row["video"] in VIDEOS[split]
             and type(row["anchor"]) is int,
             f"{split} member {i}: wrong fields or key",
+        )
+        need(
+            fingerprint(row) == expected[i - 1],
+            f"{split} member {i} (index {i - 1}) {row['video']}-{row['anchor']}: unexpected identity, order or source",
         )
         pair = row["video"], row["anchor"]
         need(pair not in seen, f"{split} member {i}: duplicate")
@@ -68,6 +86,7 @@ def document(split, rows):
         split=split,
         members=rows,
         version=version(
+            MEMBERS,
             mpgcn_roster.LOCK,
             mpgcn_roster.DATASET,
             "utils/experiment/inputs/mpgcn_roster.py",
@@ -126,16 +145,17 @@ def get(root, row):
     return tuple(data)
 
 
-def prepare(source, *, raw_root, out):
+def prepare(source, *, raw_root=None, snapshots=None, out):
+    need((raw_root is None) != (snapshots is None), "Provide one input source")
     roster = mpgcn_roster.verify(source)
     groups = {s: select(roster, s) for s in IDS}
     out.chmod(0o700)
-    root = raw_root.absolute()
+    root = (raw_root if snapshots is None else snapshots).absolute()
     need(root.resolve() == root, "Use the canonical raw root")
     access = []
     for split, rows in groups.items():
         for row in rows:
-            pair = get(root, row)
+            pair = get(root if snapshots is None else root / split, row)
             for (role, path), data in zip(
                 paths(out / split, row).items(), pair, strict=True
             ):
@@ -148,6 +168,7 @@ def prepare(source, *, raw_root, out):
         ids=IDS,
         registration={s: roster["partitions"][s]["p0"]["identity"] for s in groups},
         accessed=access,
+        source_kind="registered-original" if snapshots is None else "controlled-copy",
         labels_read=0,
         version=roster["version"],
     )
