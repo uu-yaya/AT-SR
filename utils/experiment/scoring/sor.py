@@ -2,9 +2,9 @@
 
 import codecs
 from pathlib import Path
-from uuid import uuid4
 
-from utils.io import need, save, sha
+from utils.io import need, sha
+from . import sor_receipt
 from ..inputs import sor as preparation
 from ..inputs.sor_stage import check_source
 from ..inputs.acceptance import compare
@@ -79,7 +79,7 @@ def bind(private, groups, reg):
     return prepared
 
 
-def score(run: Path, private: Path):
+def score(run: Path, private: Path, output_root=None, comparison=None):
     run = run.absolute()
     private = private.absolute()
     base = run.parent.parent
@@ -91,8 +91,7 @@ def score(run: Path, private: Path):
         and (base / "scores").resolve() == base / "scores",
         "Expected a SOR Verify run",
     )
-    dest = base / "scores" / uuid4().hex
-    dest.mkdir(parents=True)
+    dest = sor_receipt.destination(run, output_root)
     with attempt(dest, "atsr-score") as record:
         digest, index, prepared = verify(run, private)
         rounds = []
@@ -108,7 +107,7 @@ def score(run: Path, private: Path):
                 )
             )
         path = dest / "verification.json"
-        save(
+        return sor_receipt.publish(
             path,
             dict(
                 record,
@@ -124,5 +123,5 @@ def score(run: Path, private: Path):
                 actual=len(index),
                 rounds=rounds,
             ),
+            comparison,
         )
-        return path

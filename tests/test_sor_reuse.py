@@ -95,3 +95,55 @@ class Scope(TestCase):
 
         self.assertFalse(any(k.startswith("scoring/") for k in sor_topk.version()))
         self.assertIn("predict/sor_topk", sor_topk.version())
+
+
+class ScoreVerification(TestCase):
+    def test_compare_report_details_and_error_files(self):
+        from tests.test_sor_offsets import predict
+        from tests.test_sor_sweep import fixture, prepare
+        from utils.experiment import sor_cli
+        from utils.io import sha, read
+
+        f, pad, conditions = fixture(self)
+        run = predict(f, prepare(f, pad, "2.3A2", conditions, "validation"), "sweep")
+        root = f.cfg.parent / "external"
+
+        def call(*args, blocked=None):
+            return f.cli(
+                sor_cli.score,
+                "--score-sor",
+                run,
+                "--stage",
+                "sweep",
+                "--binding",
+                run.parents[1] / "private.json",
+                "--output-root",
+                root,
+                *args,
+                blocked=blocked,
+            )
+
+        report = call()
+        self.assertFalse((run.parents[1] / "scores").exists())
+        digest = sha(report)
+        args = ("--compare-score", report)
+        self.assertEqual(read(call(*args))["compared_sha256"], digest)
+        ref = root / "Verify/score-seals" / (report.parent.name + ".ref")
+        original = ref.read_bytes()
+        ref.unlink()
+        call(*args, blocked="No such file")
+        self.assertEqual(read(call(*args, "--score-sha256", digest))["actual"], 10)
+        ref.write_bytes(original)
+        for path in (
+            report,
+            report.parent / "clips.json",
+            next((report.parent / "errors").glob("*.npz")),
+        ):
+            data = path.read_bytes()
+            try:
+                path.write_bytes(data[:-1])
+                call(*args, blocked="digest")
+            finally:
+                path.write_bytes(data)
+        self.assertEqual(read(call(*args))["report"], read(report)["report"])
+        self.assertEqual(len(list(root.rglob("verification.json"))), 4)

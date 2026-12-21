@@ -2,11 +2,11 @@
 
 import codecs
 from pathlib import Path
-from uuid import uuid4
 
 import numpy as np
 
 from utils.io import need, save, sha
+from . import sor_receipt
 from ..inputs.acceptance import compare
 from ..inputs.pad import token
 from ..inputs.build import fingerprint
@@ -285,7 +285,7 @@ def summary_points(base, prepared, members, runs, rec):
     return clips, report
 
 
-def score(run: Path, private: Path, stage, pair):
+def score(run: Path, private: Path, stage, pair, output_root=None, comparison=None):
     run = run.absolute()
     base = run.parents[1]
     need(
@@ -296,8 +296,7 @@ def score(run: Path, private: Path, stage, pair):
         and (base / "scores").resolve() == base / "scores",
         "Wrong SOR binding",
     )
-    dest = base / "scores" / uuid4().hex
-    dest.mkdir(parents=True)
+    dest = sor_receipt.destination(run, output_root)
     with attempt(dest, "atsr-score") as rec:
         rec.update(
             schema=producer.SCHEMA,
@@ -413,7 +412,7 @@ def score(run: Path, private: Path, stage, pair):
         details = dest / "clips.json"
         save(details, clips)
         path = dest / "verification.json"
-        save(
+        return sor_receipt.publish(
             path,
             dict(
                 rec,
@@ -422,5 +421,5 @@ def score(run: Path, private: Path, stage, pair):
                 details=str(details),
                 details_sha256=sha(details),
             ),
+            comparison,
         )
-        return path

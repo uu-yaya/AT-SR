@@ -106,6 +106,19 @@ def score():
     )
     p.add_argument("--score-sor", type=Path, required=True, dest="run")
     p.add_argument("--binding", type=Path, required=True, dest="private")
+    p.add_argument("--output-root", type=Path, help="单独保存复评结果")
+    p.add_argument(
+        "--compare-score", type=Path, help="与已登记的 verification.json 比对"
+    )
+    p.add_argument("--score-sha256", help="旧版报告的外部登记摘要")
+
+    def target(compare_score, score_sha256):
+        if compare_score is None:
+            if score_sha256 is not None:
+                raise ValueError("Expected --compare-score")
+            return None
+        return compare_score, score_sha256
+
     if "--stage" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring import sor_stage
 
@@ -125,24 +138,27 @@ def score():
         )
         p.add_argument("--pair", type=Path, nargs="+", default=[])
 
-        p.add_argument("--output-root", type=Path, help="单独保存 matched 复评结果")
-
-        def evaluate(run, private, stage, pair, output_root):
+        def evaluate(
+            run, private, stage, pair, output_root, compare_score, score_sha256
+        ):
+            comparison = target(compare_score, score_sha256)
             if stage == "matched":
                 from .scoring import sor_matched
 
                 if pair:
                     raise ValueError("Both comparisons are bound by the topk ticket")
-                return sor_matched.score(run, private, output_root)
-            if output_root is not None:
-                raise ValueError("Only matched scoring accepts --output-root")
+                return sor_matched.score(run, private, output_root, comparison)
             if stage == "topk":
                 from .scoring import sor_topk
 
                 if pair:
                     raise ValueError("B is bound by the topk ticket")
-                return sor_topk.score(run, private)
-            return sor_stage.score(run, private, stage, pair)
+                return sor_topk.score(run, private, output_root, comparison)
+            return sor_stage.score(run, private, stage, pair, output_root, comparison)
 
         return pad_cli.dispatch(p, evaluate)
-    return pad_cli.dispatch(p, check)
+
+    def index(run, private, output_root, compare_score, score_sha256):
+        return check(run, private, output_root, target(compare_score, score_sha256))
+
+    return pad_cli.dispatch(p, index)

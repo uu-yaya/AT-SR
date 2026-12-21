@@ -1,10 +1,10 @@
 """V12 独立验封。由 B、PAD 和数值顺序重建名次，核对整轮写回后才连接私有身份。"""
 
 import codecs
-from uuid import uuid4
 from pathlib import Path
 import numpy as np
 from utils.io import need, save, sha
+from . import sor_receipt
 from .. import sor_topk as contract
 from ..sor_topk import verify_result
 from ..inputs import sor_topk as preparation
@@ -157,7 +157,7 @@ def unseal(run, base, rec):
     return reg, upstream, groups, rounds, details
 
 
-def score(run, private):
+def score(run, private, output_root=None, comparison=None):
     run = run.absolute()
     base = run.parents[1]
     need(
@@ -168,8 +168,7 @@ def score(run, private):
         and (base / "scores").resolve() == base / "scores",
         "Wrong topk binding",
     )
-    dest = base / "scores" / uuid4().hex
-    dest.mkdir(parents=True)
+    dest = sor_receipt.destination(run, output_root)
     with attempt(dest, "atsr-score") as rec:
         with _serial:
             codecs.lookup("cp437")
@@ -203,7 +202,7 @@ def score(run, private):
         detail = dest / "clips.json"
         save(detail, details)
         path = dest / "verification.json"
-        save(
+        return sor_receipt.publish(
             path,
             dict(
                 rec,
@@ -217,5 +216,5 @@ def score(run, private):
                 details_sha256=sha(detail),
                 report=dict(rounds=rows),
             ),
+            comparison,
         )
-        return path

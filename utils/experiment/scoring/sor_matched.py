@@ -1,11 +1,11 @@
 """V13–14。复用 V12 的只读验封结果，随后连接 P0 真值，按位置比较等量写回。"""
 
 import codecs
-from uuid import uuid4
 
 import numpy as np
 
 from utils.io import need, save, sha
+from . import sor_receipt
 from ..inputs import sor_topk as preparation
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
@@ -137,25 +137,17 @@ def verify_points(clip, z, truth, scales, b, topk):
     clip["poffsel"] = common
 
 
-def score(run, private, output_root=None):
+def score(run, private, output_root=None, comparison=None):
     run = run.absolute()
     base = run.parents[1]
-    dest = (
-        base / "scores"
-        if output_root is None
-        else output_root.resolve() / "Verify" / "scores"
-    )
     need(
         run.resolve() == run
         and run.parent.name == "runs"
         and base.parent.name == "Verify"
-        and private.absolute() == base / "private.json"
-        and dest.resolve() == dest
-        and not dest.is_relative_to(run),
+        and private.absolute() == base / "private.json",
         "Wrong matched binding or score destination",
     )
-    dest = dest / uuid4().hex
-    dest.mkdir(parents=True)
+    dest = sor_receipt.destination(run, output_root)
     with attempt(dest, "atsr-score") as rec:
         rec["requested_stage"] = "matched"
         with _serial:
@@ -204,7 +196,7 @@ def score(run, private, output_root=None):
         detail = dest / "clips.json"
         save(detail, clips)
         path = dest / "verification.json"
-        save(
+        return sor_receipt.publish(
             path,
             dict(
                 rec,
@@ -218,5 +210,5 @@ def score(run, private, output_root=None):
                 details_sha256=sha(detail),
                 report=report,
             ),
+            comparison,
         )
-        return path
