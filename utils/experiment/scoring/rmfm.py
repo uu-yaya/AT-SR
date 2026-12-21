@@ -44,6 +44,7 @@ def trace(stream, channel, t, node):
 
 
 def _touches(human, occupied, invalid_ball=None):
+    need(occupied.shape == (12,) and occupied.dtype == bool, "Invalid slot mask")
     # 布尔并集使多个所需节点、两帧同时缺失仍只计一个标量。
     unavailable = np.zeros((20, 12, 18), bool)
     unavailable[:, :, :17] = human

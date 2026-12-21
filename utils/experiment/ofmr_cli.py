@@ -8,6 +8,17 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--prepare-rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .inputs.rmfm_stage import prepare as features
+
+        parser = argparse.ArgumentParser(
+            description="P4 剩余缺失特征屏蔽", allow_abbrev=False
+        )
+        parser.add_argument("--prepare-rmfm", type=Path, required=True, dest="run")
+        parser.add_argument("--binding", type=Path, required=True)
+        parser.add_argument("--output-root", type=Path, required=True)
+        return pad_cli.dispatch(parser, features)
+
     if "--prepare-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .inputs.ofmr_recovery import prepare as recovery
 
@@ -32,6 +43,16 @@ def inputs():
 
 
 def predict():
+    if "--rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .predict.rmfm_stage import predict as features
+
+        parser = argparse.ArgumentParser(
+            description="P4 剩余缺失特征屏蔽", allow_abbrev=False
+        )
+        parser.add_argument("--rmfm", type=Path, required=True, dest="ticket")
+        parser.add_argument("--run-name", required=True, dest="name")
+        return pad_cli.dispatch(parser, features)
+
     if "--recover-ofmr" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .predict.ofmr_recovery import predict as recovery
 
@@ -54,6 +75,17 @@ def predict():
 
 
 def score():
+    if "--score-rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .scoring.rmfm_stage import score as features
+
+        parser = argparse.ArgumentParser(
+            description="P4 剩余缺失特征屏蔽", allow_abbrev=False
+        )
+        parser.add_argument("--score-rmfm", type=Path, required=True, dest="run")
+        parser.add_argument("--binding", type=Path, required=True)
+        parser.add_argument("--output-root", type=Path, required=False)
+        return pad_cli.dispatch(parser, features)
+
     if "--check-recovery-c14" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .scoring.ofmr_c14 import score as validation
 
