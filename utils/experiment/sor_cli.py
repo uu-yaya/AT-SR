@@ -79,7 +79,7 @@ def score():
     if "--stage" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring import sor_stage
 
-        p.add_argument("--stage", choices=["offsets", "blce"], required=True)
+        p.add_argument("--stage", choices=["offsets", "blce", "ranking"], required=True)
         p.add_argument("--pair", type=Path, nargs=2, default=[])
         return pad_cli.dispatch(p, sor_stage.score)
     return pad_cli.dispatch(p, check)

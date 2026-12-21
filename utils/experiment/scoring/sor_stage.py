@@ -16,7 +16,7 @@ from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
 from ..predict.sor_candidates import DirectOffsets
-from . import sor_references
+from . import sor_references, sor_quality, sor_ranking
 from . import pad, sor, sor_offsets, sor_blce
 from ..predict import sor_blce as evidence
 
@@ -238,17 +238,18 @@ def score(run: Path, private: Path, stage, pair):
             references_sha256=sha(sor_references.__file__),
             measure_sha256=sha((sor_blce if stage == "blce" else sor_offsets).__file__),
         )
+        upstream = "blce" if stage == "ranking" else stage
         with _serial:
             codecs.lookup("cp437")
             groups, reg, members, runs = unseal(
-                [run, *[p.absolute() for p in pair]], base, stage, rec
+                [run, *[p.absolute() for p in pair]], base, upstream, rec
             )
         binding = sor_joint if reg.get("schema") == sor_extra.PUBLIC else sor
         rec["binding_sha256"] = sha(binding.__file__)
         prepared = binding.bind(private.absolute(), groups, reg)
         check_source(prepared["source"])
         cfg = prepared["config"]
-        compare("purpose", cfg["purpose"], PURPOSE[stage])
+        compare("purpose", cfg["purpose"], PURPOSE[upstream])
         rec.update(
             config=cfg,
             config_sha256=prepared["config_sha256"],
@@ -257,7 +258,17 @@ def score(run: Path, private: Path, stage, pair):
             actual=len(members),
             scope=cfg["scope"],
         )
-        if stage == "blce":
+        if stage == "ranking":
+            rec.update(
+                measure_sha256=sha(sor_ranking.__file__),
+                quality_sha256=sha(sor_quality.__file__),
+                stats_sha256=sha(sor_offsets.__file__),
+                blce_check_sha256=sha(sor_blce.__file__),
+            )
+            clips, report = sor_ranking.summarize(
+                base, prepared, members, runs, output, rec
+            )
+        elif stage == "blce":
             clips, report = sor_blce.summarize(prepared, members, runs, output, rec)
         else:
             clips, report = summary_points(base, prepared, members, runs, rec)
