@@ -8,6 +8,15 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--prepare-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .inputs.ofmr_recovery import prepare as recovery
+
+        parser = argparse.ArgumentParser(description="P4 缺失恢复", allow_abbrev=False)
+        parser.add_argument("--prepare-recovery", type=Path, required=True, dest="run")
+        parser.add_argument("--binding", type=Path, required=True)
+        parser.add_argument("--output-root", type=Path, required=True)
+        return pad_cli.dispatch(parser, recovery)
+
     if "--prepare-ofmr" not in sys.argv[1:]:
         return sor_cli.inputs()
     from .inputs.ofmr_input import prepare
@@ -23,6 +32,15 @@ def inputs():
 
 
 def predict():
+    if "--recover-ofmr" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .predict.ofmr_recovery import predict as recovery
+
+        parser = argparse.ArgumentParser(description="P4 缺失恢复", allow_abbrev=False)
+        parser.add_argument("--recover-ofmr", type=Path, required=True, dest="ticket")
+        parser.add_argument("--method", choices=["M-A", "M-B"], required=True)
+        parser.add_argument("--run-name", required=True, dest="name")
+        return pad_cli.dispatch(parser, recovery)
+
     if "--ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
         return sor_cli.predict()
     from .predict.ofmr_upstream import predict as run
@@ -36,6 +54,17 @@ def predict():
 
 
 def score():
+    if "--score-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .scoring.ofmr_recovery import score as recovery
+
+        parser = argparse.ArgumentParser(description="P4 缺失恢复", allow_abbrev=False)
+        parser.add_argument(
+            "--score-recovery", type=Path, nargs="+", required=True, dest="runs"
+        )
+        parser.add_argument("--binding", type=Path, required=True)
+        parser.add_argument("--output-root", type=Path)
+        return pad_cli.dispatch(parser, recovery)
+
     if "--score-ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
         return sor_cli.score()
     from .scoring.ofmr_upstream import score as check
