@@ -316,3 +316,48 @@ echo "$report"
 | `H7b` | `random` 与 `topk` 分开。各项 `single` 还须满足 0 < K < N。`joint` 只用两项共同可判断轮次，重新计算两个百分点差均值。 |
 
 零分母的比例为 `null`，原因见逐轮 `undefined`。近似不变、无证据、不可评价、未生成候选和漏检单列。C0 仅有总体修改统计。各项 `n`、`draws` 对应实际有效轮次。`sd` 为至少两轮时的样本标准差，随机组按各轮期望计算。方向用有理数判断，分数见 `exact` 和 `mean_exact`。共同轮次不足两轮时 `both_means_higher` 为 `null`。至少两轮且两个共同轮均值严格大于零时该字段才为真。另以 `both_positive / n` 报告同一轮两项都提高的次数与共同轮数。合成数据仅用于程序核验。
+
+## V15　只读复评与下游交接
+
+[工单 #70](https://github.com/uu-yaya/AT-SR/issues/70) 覆盖基础报警和上述各项 `--stage`。独立复评只运行 `atsr-score`。先核对每个预测封存、版本、匿名成员和公开数组，随后核对准备登记、实际引用的 P0 稀疏清单与绑定。验封时按已有参考帧和坐标核对候选的浮点运算顺序，按同一组有效骨段核对证据。全程不重新检测、选点、生成候选或写回。
+
+### 在新目录复评
+
+以下以 2.3 A2 为例。将 `A2_RUN` 设为已有的 `…/Verify/<ID>/runs/<运行名>` 绝对路径，将 `REVIEW_ROOT` 设为独立可写目录。移动预测时应保留对应准备目录中的公开票据、数组、私有绑定、权限、封存登记和运行文件。复制时保留原运行名。原配置中指向的上游登记仍须可核验。
+
+```sh
+base=$(dirname "$(dirname "$A2_RUN")")
+first=$(uv run --locked atsr-score --score-sor "$A2_RUN" --stage sweep \
+  --binding "$base/private.json" --output-root "$REVIEW_ROOT")
+uv run --locked atsr-score --score-sor "$A2_RUN" --stage sweep \
+  --binding "$base/private.json" --output-root "$REVIEW_ROOT" --compare-score "$first"
+```
+
+- 每次复评另建 `Verify/scores/<ID>/`。成功回执为 `verification.json`，对应登记为 `Verify/score-seals/<ID>.ref`。省略 `--output-root` 时沿用准备目录中的 `scores` 和 `score-seals`。保留原预测或旧回执只读时，应指定新输出根目录。
+- `--compare-score` 对照已登记回执及同目录的 `clips.json`，A2 还逐件核对 `errors/<token>.npz` 及其完整名单。保留相同的阶段、方法及配对参数。验封后只在封存定位字段中忽略 `runs` 上层目录，包括 B 引用的对照和 C 引用的 B。保留运行名、摘要、真实配置、来源、成员、端点、轮次和统计的检查。核对成功后 `compared_sha256` 指向原回执摘要。
+- 旧评分缺少登记时，另传 `--score-sha256 "$RECORDED_SHA256"`，值须取自先前独立保存的索引。没有可信摘要时只重算并另存，不能用待验文件现算摘要证明自身正确。旧评分缺少分层版本记录时，仍按当前代码从已验封预测完整复算。
+- 补充 C7 的实现只绑定使用这条来源的封存。前 K 选择独立绑定准备和预测，复用时每次核对上游 B。评分代码变化不会单独触发重做选择。只读兼容范围见[版本对照](../../utils/experiment/scoring/sor_legacy.py)，逐一核对原版本及对应现行版本的完整摘要。旧版 B 另须满足既有准备版本和写回权限检查。兼容关系不为旧票据签发新预测。
+
+### 失效与恢复
+
+| 首个差异 | 受影响范围及恢复 |
+| --- | --- |
+| 公开成员、原始输入、条件、配置或稀疏登记不符 | 暂停引用该来源的步骤。按原始登记恢复缺件并重新核验。输入发生有效变化时从准备开始另建版本。 |
+| 候选、骨段、阈值、写回或排序不符 | 停用该封存及依赖它的分支。恢复原件后复评。无法恢复时从通过核验的上一级另行封存。仅排序损坏时可保留 B。 |
+| 评分私有真值或配对错位 | 阻断对应评价。恢复同版绑定和真值后单独复评，预测端不取用真值。 |
+| 评分版本、报告、明细或 A2 误差文件不符 | 旧评分不可复用。核对失败回执中的首差，恢复后重做比对，或从通过核验的预测独立复评。 |
+
+### 只读获取偏移校正骨架
+
+输入准备侧可从实验 2.3 B 完整 SCG 封存取出尚未恢复缺失的骨架。以下读取已登记的 Verify 工程样例。仅将返回的匿名窗口交给下游，私有绑定留在准备端。
+
+```python
+from pathlib import Path
+from utils.experiment.inputs.sor_handoff import read_xoff
+
+for window in read_xoff(Path(writeback_run)):
+    assert window.xoff.shape == (*window.observed.shape, 2)
+    assert not (window.changed & ~window.accepted).any()
+```
+
+读取首个窗口前核验整批成员与来源。按 `group`、`position`、`token` 回查匿名成员，`full_id` 与 B 的完整写回明细一致。`anchor`、`source_frames` 和 `persons` 保留标注帧、20 帧映射与原槽位。`occupied` 记录槽位占用，`observed` 界定输入已有观测。`accepted` 记录接受写回，`changed` 仅记录实际移动超过 10⁻⁶ 像素的位置。两种掩码分别读取。此处只校验交接，不调用 OFMR。
