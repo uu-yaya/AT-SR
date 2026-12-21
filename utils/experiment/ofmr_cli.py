@@ -84,9 +84,15 @@ def score():
         parser.add_argument("--score-rmfm", type=Path, required=True, dest="run")
         parser.add_argument("--binding", type=Path, required=True)
         parser.add_argument("--output-root", type=Path, required=False)
-        parser.add_argument("--d14", action="store_true")
+        table = parser.add_mutually_exclusive_group()
+        table.add_argument("--d14", action="store_true")
+        table.add_argument("--p6", action="store_true")
 
-        def feature_review(d14, **kwargs):
+        def feature_review(d14, p6, **kwargs):
+            if p6:
+                from .scoring import rmfm_handoff
+
+                return features(**kwargs, report=rmfm_handoff)
             if d14:
                 from .scoring import rmfm_bias
 
@@ -109,8 +115,10 @@ def score():
 
     if "--score-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
 
-        def recovery(d11, d13a, **kwargs):
-            if d11:
+        def recovery(d11, d13a, p6, **kwargs):
+            if p6:
+                from .scoring.ofmr_handoff import score as review
+            elif d11:
                 from .scoring.ofmr_fill import score as review
             elif d13a:
                 from .scoring.ofmr_remaining import score as review
@@ -127,6 +135,7 @@ def score():
         table = parser.add_mutually_exclusive_group()
         table.add_argument("--d11", action="store_true")
         table.add_argument("--d13a", action="store_true")
+        table.add_argument("--p6", action="store_true")
         return pad_cli.dispatch(parser, recovery)
 
     if "--score-ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
