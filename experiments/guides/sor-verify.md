@@ -197,3 +197,27 @@ uv run --locked atsr-score --score-sor "$retain" --stage gate --pair "$full" --b
 `report.rounds` 和 `clips.json` 可回查各轮分母、候选及位置。D8 分列新增证据、由写回转拒和实际避免的未扰动点修改，D9 列无证据数及直接写回实际修改的未扰动点数。`restoration` 以全部人工偏移数为分母，分别以转拒处 G 之和及无证据处 G 之和的相反数还原完整方案减对照的误差差。C0 仅一次，无偏移误差。SEC 以全部有效候选为分母，UMR 以全窗未扰动点为分母。百分数的差值均用百分点。`figure_D6b` 保留每轮 SEC、配对差值及有效轮汇总。空分母在该轮列明原因，单轮标准差为空。
 
 D8 条件行的 `rejected` 统计全部转拒，含未扰动点。`avoided` 仅统计实际避免修改的未扰动点。`rejected_offsets` 仅统计新增拒绝的人工偏移候选，等于 `rejected_offset_categories` 中有益、误差近似不变、有害三类点次之和。C4、C5、C6 各自按轮核对后累计，同一位置跨轮分别计数。C0 的三类和总数均为零，NMEoff 仍无定义。未舍入的 G 及其位置见逐片段 `affected`。
+
+## 2.3 A2 冻结阈值核验
+
+仅使用同一已登记验证集的 C0 一份与 C3、C4、C5 各三轮。以下 `prior` 指向完整的 P2-check 验证基线。合成验证将 `scope` 设为 `synthetic-Verify`。准备入口可按旧协议查询子集，只有十组齐全的 2.3 A2 票据能生成阈值封存。
+
+```sh
+cat > "$dir/a2.yaml" <<YAML
+schema: atsr.sor.verify.v1
+mode: Verify
+scope: registered-Verify
+split: validation
+purpose: "2.3A2"
+conditions: [C0, C3, C4, C5]
+pad_run: "$prior"
+YAML
+ticket=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/a2.yaml")
+base=$(dirname "$(dirname "$ticket")")
+run=$(uv run --locked atsr-predict --sor "$ticket" --method sweep --run-name a2)
+uv run --locked atsr-score --score-sor "$run" --stage sweep --binding "$base/private.json"
+```
+
+每个片段共用同一份 O-FB 候选及骨长证据。六行按冻结阈值的 0、0.5、1、1.5、2 倍及独立全写 G0 排列。前五行按 G2/F3、后备 F1 严格大于阈值判定。零档仍拒绝有证据的零分和负分。各档的 `decision` 与 `branch` 按报警行保存，`accepted`、`changed`、`after_offsets` 保留全窗。原观测和占用掩码共用。高档接受集合允许与低档相等。
+
+复评只需最后一条命令。在输出目录中按 `clips.json` 的令牌和摘要查 `errors/<token>.npz`，`idx` 为帧、槽位、关节，`slots` 为原槽位，`scale` 为参考躯干尺度，`errors` 六行对应各方案全部人工偏移点的归一化误差。`report.rounds` 保留未扰动点、人工偏移点、有效候选、接受和修改计数、误差和及各轮指标。`D7_1` 按有效轮等权计算，单次不报标准差。`figure_D7` 将 G0 单列，冻结值标在 1 倍。C0 只列 UMR。用途限核验，不按误差结果重选阈值。

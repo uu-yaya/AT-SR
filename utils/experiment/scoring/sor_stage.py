@@ -17,6 +17,8 @@ from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
 from ..predict.sor_candidates import DirectOffsets
+from ..predict import sor_sweep as sweep
+from . import sor_sweep
 from . import sor_references, sor_quality, sor_ranking
 from . import pad, sor, sor_offsets, sor_blce
 from ..predict import sor_blce as evidence
@@ -67,6 +69,8 @@ def unseal(runs, base, stage, rec):
     groups = None
     members: list[dict] = []
     methods = ("BLCE",) if stage == "blce" else producer.METHODS
+    if stage == "sweep":
+        methods = ("O-FB",)
     if stage == "gate":
         methods = policy.METHODS
         need(len(runs) == 1, "Verify each gate seal separately")
@@ -98,7 +102,9 @@ def unseal(runs, base, stage, rec):
         compare(
             "version",
             seal["version"],
-            policy.version(method)
+            sweep.version()
+            if stage == "sweep"
+            else policy.version(method)
             if stage == "gate"
             else evidence.version()
             if stage == "blce"
@@ -138,7 +144,9 @@ def unseal(runs, base, stage, rec):
         )
         for method, (run, results) in receipts.items():
             data = output(run, m, method, results[m["token"]])
-            if stage == "gate":
+            if stage == "sweep":
+                sor_sweep.check(z, alarm, data)
+            elif stage == "gate":
                 sor_gates.check(z, alarm, data, method)
             elif stage == "blce":
                 sor_blce.check(z, alarm, data)
@@ -275,7 +283,11 @@ def score(run: Path, private: Path, stage, pair):
             runs = sor_gates.pair(prepared, verified, rec)
             rec["policies"] = {m: policy.rule(m) for m in runs}
         else:
-            compare("purpose", cfg["purpose"], PURPOSE[upstream])
+            compare(
+                "purpose",
+                cfg["purpose"],
+                "2.3A2" if upstream == "sweep" else PURPOSE[upstream],
+            )
         rec.update(
             config=cfg,
             config_sha256=prepared["config_sha256"],
@@ -284,7 +296,17 @@ def score(run: Path, private: Path, stage, pair):
             actual=len(members),
             scope=cfg["scope"],
         )
-        if stage == "gate":
+        if stage == "sweep":
+            rec.update(
+                measure_sha256=sha(sor_sweep.__file__),
+                quality_sha256=sha(sor_quality.__file__),
+                stats_sha256=sha(sor_offsets.__file__),
+                blce_check_sha256=sha(sor_blce.__file__),
+            )
+            clips, report = sor_sweep.summarize(
+                base, prepared, members, runs, output, rec, dest
+            )
+        elif stage == "gate":
             rec.update(
                 measure_sha256=sha(sor_gates.__file__),
                 quality_sha256=sha(sor_quality.__file__),
