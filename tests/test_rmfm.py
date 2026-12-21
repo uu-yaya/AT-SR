@@ -89,6 +89,19 @@ class Mask(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_window()
 
+    def test_native_and_injected_share_mask_but_not_reference(self):
+        f = self.run_window()
+        loc = [(0, 2, 0, 10), (1, 0, 0, 10)]
+        dep = dependencies(self.m, self.slots)
+        self.assertEqual(sum(int(dep[k]) for k in loc), 2)
+        self.assertEqual(
+            sum(int(abs(f["pre"][k][0] - f["post"][k][0]) > 1e-6) for k in loc), 1
+        )
+        for native, n in [(False, 2), (True, 0)]:
+            original = ~self.m if native else np.ones_like(self.m)
+            eligible = available(original, self.slots, self.ball)
+            self.assertEqual(sum(int(eligible[k]) for k in loc), n)
+
     def test_table57(self):
         f = self.run_window()
         p, q = f["pre"], f["post"]

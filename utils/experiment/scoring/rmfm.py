@@ -29,7 +29,7 @@ def trace(stream, channel, t, node):
         "Invalid feature index",
     )
     motion = stream in ("V", "M")
-    frames = (t, t + 1 + channel // 2) if motion else (t,)
+    frames: tuple[int, ...] = (t, t + 1 + channel // 2) if motion else (t,)
     if motion and t >= 18:
         frames = ()
     angle = stream == "B" and channel >= 2

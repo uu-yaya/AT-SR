@@ -146,7 +146,7 @@ def compare_recovery(a, b):
         "M_remain",
     ):
         if not np.array_equal(a[k], b[k], equal_nan=True):
-            different = (
+            different: np.ndarray | list = (
                 np.argwhere(~((a[k] == b[k]) | (np.isnan(a[k]) & np.isnan(b[k]))))
                 if a[k].shape == b[k].shape
                 else []
