@@ -35,6 +35,20 @@ def roster(rows):
 
 def video_report(train, clean, offset, split):
     need(train and clean and split in ("validation", "test"), "Missing clean records")
+    # 两个策略只改变报警阈值，不能从汇总数反推每个片段是否配对。
+    for label, records in (
+        ("train C0", train),
+        ("target C0", clean),
+        ("target C4", offset),
+    ):
+        for i, item in enumerate(records):
+            metrics = item["metrics"]
+            for metric in ("cov", "rec", "uar"):
+                compare(
+                    f"{label}[{i}] {metric} denominator (J vs G)",
+                    metrics["J"][metric]["denominator"],
+                    metrics["G"][metric]["denominator"],
+                )
     expected = roster(clean)
     need(
         all(m["draw"] is None and m["seed"] is None for m in clean),

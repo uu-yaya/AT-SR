@@ -79,6 +79,30 @@ class Transfer(TestCase):
             with self.assertRaises(ValueError):
                 video_report(c0, c0, corrupt, "test")
 
+    def test_v12_member_denominators_are_paired_before_pooling(self):
+        for field in ("rec", "cov", "uar"):
+            with self.subTest(field=field):
+                c0, c4 = fixture(3)
+                cell = c4[-1]["metrics"]["J"][field]
+                cell["denominator"] += 9
+                # 整轮汇集仍可保持不变，不得只核总数。
+                if field == "rec":
+                    c4[-2]["metrics"]["J"][field]["denominator"] -= 9
+                with self.assertRaisesRegex(ValueError, field):
+                    video_report(c0, c0, c4, "test")
+        for training in (True, False):
+            c0, c4 = fixture(0)
+            train, _ = fixture(0)
+            (train if training else c0)[0]["metrics"]["G"]["uar"]["denominator"] += 1
+            with self.assertRaisesRegex(ValueError, "uar"):
+                video_report(train, c0, c4, "test")
+        c0, c4 = fixture(3)
+        c4[0]["metrics"]["J"]["prec"]["denominator"] += 1
+        c4[0]["metrics"]["J"]["rec"]["numerator"] = 0
+        c4[0]["metrics"]["J"]["prec"]["numerator"] = 0
+        output = video_report(c0, c0, c4, "test")
+        self.assertEqual(output["J"]["valid_videos"], "15/16")
+
     def test_validation_has_no_test_reference(self):
         c0, c4 = fixture()
         data = video_report(c0, c0[:8], [r for r in c4 if r["video"] < 8], "validation")
