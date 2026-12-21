@@ -119,12 +119,23 @@ def score():
                 "sweep",
                 "writeback",
                 "topk",
+                "matched",
             ],
             required=True,
         )
         p.add_argument("--pair", type=Path, nargs="+", default=[])
 
-        def evaluate(run, private, stage, pair):
+        p.add_argument("--output-root", type=Path, help="单独保存 matched 复评结果")
+
+        def evaluate(run, private, stage, pair, output_root):
+            if stage == "matched":
+                from .scoring import sor_matched
+
+                if pair:
+                    raise ValueError("Both comparisons are bound by the topk ticket")
+                return sor_matched.score(run, private, output_root)
+            if output_root is not None:
+                raise ValueError("Only matched scoring accepts --output-root")
             if stage == "topk":
                 from .scoring import sor_topk
 

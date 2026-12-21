@@ -288,3 +288,31 @@ done
 - 各成员的 `rank` 与 B 报警行对齐。有证据的候选从 1 起排名，0 同时用于无证据候选和不可用行，区分时查 B 的 `available`。输出另存 `decision`、`accepted`、`changed`、`after_offsets` 和观测、槽位掩码。
 - 评分先用 B 掩码、证据与 PAD 原分数独立复算全部名次及逐点坐标，验封通过后再关联私有登记。`verification.json` 的 `report.rounds` 记录组内成员数、N、K、M、排序摘要、接受数及两种方案的实际改动数。`clips.json` 的 `full_id` 可与 B 的逐片段明细核对。`fallback` 列出无证据固定写回的报警行，`full_rows` 与 `topk_rows` 均为从 0 开始的行号。
 - 本入口只核验按 PAD 排序的方案和 B 的配对预算。随机方案期望及后续研究指标另行处理。
+
+## 实验 2.3 C　等量写回与均匀随机选择的精确期望（V13–14）
+
+从上节的前 K 方案运行目录独立评分。命令中的 `forward` 也可换成已验封的 `reverse`。无需指定 B 配对目录或事先运行 V12 评分。评分会先重验 C 及其绑定的 B 全部封存，再关联 P0 私有登记、原始观测与人工扰动。
+
+```sh
+report=$(uv run --locked atsr-score --score-sor "$forward" --stage matched \
+  --binding "$base_c/private.json" --output-root "$dir/matched")
+echo "$report"
+```
+
+复用历史封存时指定新的 `--output-root`，结果存入该目录的 `Verify/scores/<ID>/`。省略时沿用当前准备目录下的 `scores/<ID>/`。每次评分新建目录。旧的 `--stage topk` 仍可独立使用。两种评分均不重跑预测。
+
+### 逐点与逐轮回查
+
+`verification.json` 的 `details` 指向 `clips.json`。每段保留 B、C 及 P0 的成员身份。以令牌和从 0 开始的报警行号 `alarm_index` 连接有效候选 `candidates` 和全部人工偏移 `offsets`。位置 `key` 依次为原槽位、关节、窗口帧。`candidates.modified` 表示该候选若写回，坐标是否实际改变。与 `full` 或 `topk` 的接受标记相交可得相应方案的实际修改点。`poffsel` 给出三个方案共同评价的报警行号，含接受和拒绝的有证据、可评价的人工偏移候选。`offsets.quality` 用候选的误差减少量分类，`offsets.state` 记录完整方案的处理终态。两者用途不同。
+
+`report.rounds` 按条件与轮次记录 N、K、M 和各方案分子分母。每轮的 `fixed` 只写回无证据的有效候选，`all` 写回全部有效候选。对有固定分母的指标，均匀无放回抽取 K 项的期望等于固定项加上 K/N 乘以全写与固定项之差。N 为零时只保留固定项。计算使用位置贡献，不生成随机骨架、选择索引或种子。三种方法键为 `random`、`topk`、`full`，分别代表均匀随机选择的数学期望、按 PAD 分数选择、完整 SCG。
+
+| 字段 | 对应内容与统计单位 |
+|---|---|
+| `D10c` | 逐条件累计 K、K+M（`accepted`）和全体有效候选的实际修改点次。UMR 用全窗未扰动点作分母，NMEoff 覆盖全部偏移。 |
+| `D10d` | 完整 SCG 减各对照的逐轮配对差再汇总。UMR 差用百分点，NMEoff 差保留原单位。 |
+| `D10e` | 有益、有害候选数 B、H 及写回的有益数 b、拒绝的有害数 r 按轮累计。两项比例分别在 B、H 非零的轮次等权计算，含无选择空间的轮次。 |
+| `figure_D7_2` | 子图 a 和 b 分别使用表 D10(e) 的有益保留率与有害拒绝率。`series` 为原表统计，`eligible_draws` 与 `eligible_delta_pp` 单列可判断轮次及配对差。 |
+| `H7b` | `random` 与 `topk` 分开。各项 `single` 还须满足 0 < K < N。`joint` 只用两项共同可判断轮次，重新计算两个百分点差均值。 |
+
+零分母的比例为 `null`，原因见逐轮 `undefined`。近似不变、无证据、不可评价、未生成候选和漏检单列。C0 仅有总体修改统计。各项 `n`、`draws` 对应实际有效轮次。`sd` 为至少两轮时的样本标准差，随机组按各轮期望计算。方向用有理数判断，分数见 `exact` 和 `mean_exact`。共同轮次不足两轮时 `both_means_higher` 为 `null`。至少两轮且两个共同轮均值严格大于零时该字段才为真。另以 `both_positive / n` 报告同一轮两项都提高的次数与共同轮数。合成数据仅用于程序核验。
