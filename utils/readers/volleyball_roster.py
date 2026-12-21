@@ -59,7 +59,9 @@ def index(split, records, labels, videos):
             f"{split}/{name}: duplicate or wrong video/split",
         )
         need(
-            item["label_key"] == name and item["frames"] == list(range(a - 10, a + 10)),
+            item["label_key"] == name
+            and item["frames"] == list(range(a - 10, a + 10))
+            and all(type(f) is int for f in item["frames"]),
             f"{name}: frame or annotation mismatch",
         )
         need(
@@ -106,8 +108,10 @@ def compare(expected, received):
         f"Roster size {len(received)}, expected {len(expected)}",
     )
     for i, (a, b) in enumerate(zip(expected, received, strict=True)):
-        for key in ("split", "video", "anchor", "hashes"):
+        fields = ("split", "video", "anchor", "hashes")
+        need(set(a) == set(b) == set(fields), f"Member {i}: unexpected fields")
+        for key in fields:
             need(
-                a[key] == b[key],
+                type(a[key]) is type(b[key]) and a[key] == b[key],
                 f"Member {i} {a['video']}-{a['anchor']}: changed {key}",
             )

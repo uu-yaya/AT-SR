@@ -47,6 +47,7 @@ class Roster(unittest.TestCase):
         for field, value in [
             ("label_key", "0-200"),
             ("frames", list(range(91, 111))),
+            ("frames", list(map(float, range(90, 110)))),
             ("video", 2),
             ("split", "validation"),
             ("complete", False),
@@ -68,6 +69,10 @@ class Roster(unittest.TestCase):
             with self.assertRaises(ValueError):
                 v.compare(rows, inspect(bad))
         self.assertEqual(rows[0]["anchor"], 100)
+        v.compare(rows, deepcopy(rows))
+        for change in (dict(video=False), dict(anchor=100.0), dict(label="r_pass")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                v.compare(rows, [dict(rows[0], **change), rows[1]])
 
     def test_label(self):
         for i, c in enumerate(v.CLASSES):
