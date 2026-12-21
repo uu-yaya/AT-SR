@@ -65,3 +65,58 @@ class Raw(unittest.TestCase):
         self.assertEqual(r["shape"], [1, 4, 4, 20, 216, 1])
         self.assertEqual(r["different"], 0)
         self.assertEqual(r["entries"], 69120)
+
+    def test_prebound_calls_and_scope(self):
+        import sys
+        from atsr.msfe.residual_missing_feature_masking import mask_residual_features
+        from atsr.ofmr.boundary_aware_linear_interpolator import interpolate
+        from atsr.pad.temporal_offset_detector import detect_window
+        from atsr.pipeline import repair_window
+        from atsr.sor.selective_candidate_gate import gate
+
+        x = proof.fixture()
+        y = direct.streams(**x)
+        i = np.array([10])
+        g = proof.volleyball_graph()
+        obs = x["observed"]
+        kwargs = dict(observed=obs, occupied=x["occupied"])
+        old = sys.getprofile()
+        seen = []
+
+        def previous(frame, event, arg):
+            if event == "call" and frame.f_code is direct.streams.__code__:
+                seen.append(1)
+
+        calls = [
+            lambda: detect_window(x["xy"], **kwargs),
+            lambda: gate({"available": np.array([True])}, "G0"),
+            lambda: interpolate(x["xy"], i, i, i, i - 1, i + 1),
+            lambda: mask_residual_features(
+                y, np.zeros_like(obs), g.center, g.connect_joint
+            ),
+            lambda: repair_window(x["xy"], **kwargs),
+        ]
+        try:
+            sys.setprofile(previous)
+            for fn in calls:
+                fn()
+                with (
+                    self.subTest(fn=fn),
+                    self.assertRaisesRegex(ValueError, "Forbidden processing"),
+                ):
+                    with proof.direct_only():
+                        fn()
+                self.assertIs(sys.getprofile(), previous)
+                fn()
+            with proof.direct_only():
+                direct.streams(**x)
+            self.assertEqual(seen, [1])
+            with self.assertRaisesRegex(ValueError, "Forbidden processing"):
+                with proof.direct_only():
+                    try:
+                        calls[1]()
+                    except ValueError:
+                        pass
+            self.assertIs(sys.getprofile(), previous)
+        finally:
+            sys.setprofile(old)

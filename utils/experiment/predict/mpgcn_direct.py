@@ -1,6 +1,8 @@
 """V03。只用合成窗口，独立复算邻接矩阵和模型前钩子取得的全部标量。"""
 
+from contextlib import contextmanager
 from pathlib import Path
+import sys
 import numpy as np
 from scipy.sparse.csgraph import shortest_path
 import torch
@@ -15,6 +17,34 @@ from .handoff import only
 
 PARENT = np.array([0, 0, 0, 1, 2, 0, 0, 5, 6, 7, 8, 0, 0, 11, 12, 13, 14, 10])
 PROVENANCE = "atsr/resources/volleyball/provenance.json"
+
+
+@contextmanager
+def direct_only():
+    """核对当前同步调用栈。由函数定义的模块识别提前绑定的别名。"""
+    previous = sys.getprofile()
+    need(previous is None or callable(previous), "Cannot chain active profiler")
+    blocked = []
+    protected = ("atsr.pad.", "atsr.sor.", "atsr.ofmr.", "atsr.msfe.", "atsr.pipeline.")
+
+    def guard(frame, event, arg):
+        if event == "call":
+            module = frame.f_globals.get("__name__") or ""
+            if (module + ".").startswith(protected):
+                blocked.append(f"Forbidden processing: {module}.{frame.f_code.co_name}")
+                raise ValueError(blocked[0])
+        if previous is not None:
+            previous(frame, event, arg)
+
+    sys.setprofile(guard)
+    try:
+        yield
+        # 内部捕获了异常，也不能将这次运算登记为直接识别。
+        if blocked:
+            raise ValueError(blocked[0])
+        need(sys.getprofile() is guard, "Direct-input call guard removed")
+    finally:
+        sys.setprofile(previous)
 
 
 def network_spec():
@@ -167,7 +197,7 @@ def verify(*, out=None):
 
         hook = net.register_forward_pre_hook(before)
         try:
-            with torch.inference_mode(), only(ROOT / "uv.lock"):
+            with torch.inference_mode(), only(ROOT / "uv.lock"), direct_only():
                 a = mpgcn_direct.streams(**x)
                 logits, _ = net(torch.from_numpy(a[None]))
         finally:
@@ -204,6 +234,7 @@ def verify(*, out=None):
         actual=content(y),
         entries=int(y.size),
         different=0,
+        forbidden_calls=[],
         masked_placeholder=[float(x["xy"][5, 2, 9, 0]), float(y[0, 0, 5, 45, 0])],
         wrist=[float(x["xy"][10, 7, 10, 0]), float(y[0, 0, 10, 136, 0])],
         outputs=content(logits.numpy()),
