@@ -1,6 +1,6 @@
 # 含球 MP-GCN 的分项工程核验
 
-适用 P5 的 #86–89、#91、#93。所有命令只生成 Verify 证据。仅 V04 在授权区读取已固定的训练、验证各 16 份人球输入。以下操作不读取真实活动标签、测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
+适用 P5 的 #86–91、#93。所有命令只生成 Verify 证据。V04 在授权区读取已固定的训练、验证各 16 份人球输入。V05 仅复用训练批快照，并仅在监督环节读取该批的群体活动标签。禁止读取验证标签、测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
 
 ## 准备
 
@@ -66,6 +66,36 @@ done
 
 后续 V05、V07 复用同一票据与受控快照。调用 `utils.experiment.predict.mpgcn_batch.inputs` 时传入票据路径和划分，得到无标签的成员、模型输入张量、独立参考值和逐项依据。监督和评分在各自允许读取标签的阶段另行接续，禁止用验证标签检查输入。发现成员、来源、帧或数值差异时暂停该批，查看首次差异，不替换或删减成员。
 
+## V05　一次受控的两步更新
+
+只允许明确启动一次。已有更新回执时直接进入离线核对。首次执行必须先核实训练票据、合成双步检查及可用容量。设 `FIXED` 为 V04 的受控准备回执，`ANNOTATIONS` 为已授权的 `videos` 根目录，`P0` 为 V01 的登记根目录，`PRIVATE` 为仓库外新建的私有运行区。保持先前约定的线程设置。
+
+```bash
+umask 077
+train_ticket="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["tickets"]["train"])' "$FIXED")"
+report="$(atsr-predict --mpgcn-two-steps "$train_ticket" --p0 "$P0" \
+  --annotations "$ANNOTATIONS" --output-root "$PRIVATE")"
+printf '%s\n' "$report"
+shasum -a 256 "$report"
+```
+
+在受控登记中单独保存原回执路径与 SHA-256。不要用待验副本生成新摘要。每个运行区在监督开始前独占登记，保留失败和中断痕迹。失败先核对实际完成的步骤，禁止自动重训或换目录补跑。
+
+只读训练划分的表 21 登记、固定训练票据及 16 组人球快照。对入选视频的标注文件核对完整字节摘要，用锚帧键定位且只解码这 16 个群体活动字段。回执的 `access.annotation_files` 和 `annotation_bytes` 记录整文件核验范围，`activities` 记录实际取值数。原列、字段字节区间和监督值仅保留在私有 `training.json`。人员动作、其余片段标签和验证标签均不进入监督。严禁发布训练文件、输入张量、得分和权重。
+
+以 seed=1 在 CPU 初始化作者含球网络，使用单线程 float32 和确定性算法。交叉熵取批均值。每次更新只把同一份 `batch.pt` 对应的四路输入传给网络，先反向，再做 SGD 更新，最后推进一次调度。首步学习率 0，动量建立，参数不变。第二步学习率为 0.1 × (1 / 850)，至少一个可训练参数改变。沿用 V06 的倍率运算顺序和独立公式容差。BatchNorm 缓冲单独统计。无梯度权限的参数不建立动量。
+
+### 离线核对及 V07 接续
+
+```bash
+atsr-score --check-mpgcn-updates "$report" --receipt-sha256 "$receipt_sha256" \
+  --p0 "$P0" --output-root "$out"
+```
+
+`receipt_sha256` 取自上述独立登记。离线入口只需受控运行文件、P0 训练登记和同版本工程。先核验来源和分量摘要，重建初值，检查 `state-0.pt` 至 `state-2.pt` 的参数、缓冲、优化器、动量、调度器和 CPU 随机状态。两份 `step-*.pt` 保留更新前 16×8 原始得分、逐项及平均损失、未加权重衰减的梯度。从得分以双精度 logsumexp 复算损失，逐项绝对及相对容差均为 1e−6。按 SGD 原运算顺序先加权重衰减，再计算动量与 Nesterov 方向，核对全部参数和动量精确相等。此入口不读原始标注、不做前向、反向或参数更新，不独立求导。
+
+V07 可通过 `utils.experiment.mpgcn_updates.training_state(Path(report), receipt_sha256)` 仅取第二步状态和运行身份，在同环境用 `net.load_state_dict(state["model"], strict=True)` 装载。不要把优化器或训练监督交给验证预测。此状态未完成一个训练轮次，仅用于 Verify 重载，不能恢复为 Formal、参与正式选模或充当正式冻结模型。
+
 ## V06　优化器及学习率
 
 ```bash
@@ -126,7 +156,8 @@ done
 uv run --locked --offline python -B -m unittest -v \
   tests.test_mpgcn_roster tests.test_mpgcn_direct tests.test_mpgcn_schedule \
   tests.test_mpgcn_validation tests.test_mpgcn_batch tests.test_mpgcn_series \
-  tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias
+  tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias \
+  tests.test_mpgcn_supervision tests.test_mpgcn_updates
 ```
 
-上述回归覆盖本批和相邻入口的合成样例。V04 的真实输入需在授权区另行核对。真实监督、选模、权重重载、整轮恢复和冻结均未执行。
+上述回归覆盖本批和相邻入口的合成样例。V04 的真实输入与 V05 的真实单批双步核验需在授权区按上文单独执行。回归测试不触发真实更新、验证、选模、整轮恢复或冻结。
