@@ -23,7 +23,8 @@ from ..pad_contract import ROOT, arrays, attempt, checked_json, checked_ref
 from ..predict.handoff import _serial
 from ..predict.pad_policies import verified
 from ..predict.pad_trace import ScoreReason
-from . import pad, pad_amplitude as amplitude
+from . import pad, pad_amplitude as amplitude, pad_endpoints as endpoints
+from . import pad_endpoint_stats as stats
 from .detection import aggregate_detection_metrics, detection_metrics
 
 
@@ -40,10 +41,14 @@ def parser():
     p = argparse.ArgumentParser(
         description="完整 PAD 偏移点配对复核", allow_abbrev=False
     )
-    p.add_argument("--score-pad-offsets", dest="study", choices=["A"], required=True)
+    p.add_argument(
+        "--score-pad-offsets", dest="study", choices=["A", "B"], required=True
+    )
     p.add_argument("--runs", type=Path, nargs="+", required=True)
     p.add_argument("--calibration-run", type=Path, required=True)
     p.add_argument("--rescore", action="store_true")
+    p.add_argument("--compound", choices=["C5", "C6"], action="append")
+    p.add_argument("--without-mcti", type=Path, nargs="+")
     return p
 
 
@@ -253,7 +258,7 @@ def observe(e, z, truth, points, policy):
     return member
 
 
-def detail(entries, policy):
+def detail(entries, policy, *, gaps=False, companions=None):
     points = identities(entries)
     z = load(entries[0])
     truth = pad.truth_arrays(entries[0].root, entries[0].row)
@@ -289,24 +294,56 @@ def detail(entries, policy):
             )
         c = e.row["condition"]
         member = observe(e, data, actual, points, policy)
+        if gaps:
+            without = None
+            if companions is not None and c != "C4":
+                side = companions[c, row["draw"], row["source_id"]]
+                compare(
+                    "D1(c) member",
+                    inputs.member(side.row, side.src),
+                    inputs.member(e.row, e.src),
+                )
+                compare(
+                    "D1(c) public input",
+                    side.pred["restricted_id"],
+                    e.pred["restricted_id"],
+                )
+                compare(
+                    "D1(c) offsets",
+                    inputs.pad_scope.offsets([side.row]),
+                    inputs.pad_scope.offsets([e.row]),
+                )
+                without = load(side, "A")
+                member["without_mcti_sha256"] = side.pred["sha256"]
+            endpoints.bind(member, data, actual, [p["point"] for p in points], without)
         clip["members"][c] = member
     return clip
 
 
-def evaluate(file, lookup, sources, rec):
+def evaluate(file, lookup, sources, rec, companions=None):
     levels = rec["conditions"]
     rounds: dict = {c: [] for c in levels}
+    gaps = rec["experiment"] == "1.4B"
+    comparisons: dict = {c: [] for c in levels[1:]} if gaps else {}
     actual = 0
     with file.open("x", encoding="utf8") as stream:
         for _, d in versions(["C4"]):
             metrics: dict = {c: [] for c in levels}
             counts: dict = {c: [] for c in levels}
+            grouped: dict = {c: {g: [] for g in stats.GROUPS} for c in comparisons}
+            destinations = {
+                c: ([0, 0, 0] if companions is not None else None) for c in comparisons
+            }
             seeds = set()
             for sid in sources:
                 rec["current"] = dict(draw=d, source_id=sid)
                 entries = [lookup[c, d, sid] for c in levels]
                 seeds.add(entries[0].row["seed"])
-                clip = detail(entries, rec["policy"])
+                clip = detail(entries, rec["policy"], gaps=gaps, companions=companions)
+                if gaps:
+                    endpoints.collect(
+                        clip, rec["policy"]["threshold"], grouped, destinations
+                    )
                 for c, m in clip["members"].items():
                     metrics[c].append(m["metrics"])
                     counts[c].extend(
@@ -325,13 +362,43 @@ def evaluate(file, lookup, sources, rec):
                     metrics=rates, draw=d, seed=next(iter(seeds)), clips=len(sources)
                 )
                 rounds[c].append(row)
+            for c, batch in comparisons.items():
+                rates_by_condition = {
+                    name: rs[-1]["metrics"] for name, rs in rounds.items()
+                }
+                batch.append(
+                    stats.round_data(
+                        grouped[c],
+                        rates_by_condition,
+                        c,
+                        d,
+                        next(iter(seeds)),
+                        destinations[c],
+                    )
+                )
     compare("scored members", actual, rec["expected"])
     rec.pop("current")
     rec["actual"] = actual
+    if gaps:
+        return dict(states=amplitude.STATES, **endpoints.report(rounds, comparisons))
     return amplitude.curves(levels, rounds)
 
 
-def score(study, runs, calibration_run, rescore):
+def companion_index(stack, paths, rec, sources):
+    d1: dict = dict(scope=rec["scope"], split=rec["split"], sources=[])
+    rec["d1"] = d1
+    groups = []
+    for path in paths:
+        seal: dict = {}
+        d1["sources"].append(seal)
+        groups.append(open_run(stack, path.absolute(), seal, "A"))
+    lookup, ids = inventory(groups, rec["conditions"][1:], d1)
+    compare("D1(c) source set", ids, sources)
+    compare("D1(c) basis", d1["basis"], rec["basis"])
+    return lookup
+
+
+def score(study, runs, calibration_run, rescore, compound=None, without_mcti=None):
     runs = [r.absolute() for r in runs]
     need(
         all(
@@ -349,6 +416,13 @@ def score(study, runs, calibration_run, rescore):
         rec.update(
             experiment="1.4" + study,
             formal=False,
+            impact="1.4" + study,
+            independent="Other complete PAD runs and previous reports remain available",
+            recovery="Restore the matching seal or explicitly prepare and predict the failed inputs, then rescore",
+            requested_runs=list(map(str, runs)),
+            requested_compounds=compound,
+            calibration_run=str(calibration_run),
+            expected_check="One complete PAD record per registered source, condition and draw, with matching ordered offsets and calibration",
             rescore=rescore,
             sources=[],
             score_reasons={s.name: int(s) for s in ScoreReason},
@@ -363,13 +437,37 @@ def score(study, runs, calibration_run, rescore):
                 )
             },
         )
+        need(
+            study == "B" or (not compound and not without_mcti),
+            "Endpoint options require B",
+        )
+        if study == "B":
+            rec["implementation"].update(
+                {
+                    p: sha(Path(__file__).with_name(p))
+                    for p in (
+                        "pad_endpoints.py",
+                        "pad_endpoint_stats.py",
+                        "pad_transitions.py",
+                    )
+                }
+            )
         groups = []
         for r in runs:
             source: dict = {}
             rec["sources"].append(source)
             groups.append(open_run(stack, r, source))
         levels = study_levels(rec)
+        if compound:
+            need(
+                len(set(compound)) == len(compound) and set(compound) <= set(levels),
+                "Invalid compound selection",
+            )
+            levels = [c for c in levels if c == "C4" or c in compound]
         lookup, sources = inventory(groups, levels, rec)
+        companions = (
+            companion_index(stack, without_mcti, rec, sources) if without_mcti else None
+        )
         with _serial:
             rec["policy"] = verified(
                 calibration_run,
@@ -378,9 +476,10 @@ def score(study, runs, calibration_run, rescore):
                 rec["sources"][0]["detector"]["parameters"]["threshold"],
             )
         name = uuid4().hex
+        rec["output"] = str(dest / name / "report.json")
         with TemporaryDirectory(dir=dest) as tmp:
             file = Path(tmp) / "members.jsonl"
-            result = evaluate(file, lookup, sources, rec)
+            result = evaluate(file, lookup, sources, rec, companions)
             save(
                 Path(tmp) / "report.json",
                 dict(
