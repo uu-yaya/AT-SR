@@ -54,11 +54,25 @@ def predict():
 
 
 def score():
+    if "--check-recovery-c14" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .scoring.ofmr_c14 import score as validation
+
+        parser = argparse.ArgumentParser(
+            description="验证集 C14 专项回查", allow_abbrev=False
+        )
+        parser.add_argument(
+            "--check-recovery-c14", type=Path, required=True, dest="ref"
+        )
+        parser.add_argument("--output-root", type=Path, required=True)
+        return pad_cli.dispatch(parser, validation)
+
     if "--score-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
 
-        def recovery(d11, **kwargs):
+        def recovery(d11, d13a, **kwargs):
             if d11:
                 from .scoring.ofmr_fill import score as review
+            elif d13a:
+                from .scoring.ofmr_remaining import score as review
             else:
                 from .scoring.ofmr_recovery import score as review
             return review(**kwargs)
@@ -69,7 +83,9 @@ def score():
         )
         parser.add_argument("--binding", type=Path, required=True)
         parser.add_argument("--output-root", type=Path)
-        parser.add_argument("--d11", action="store_true")
+        table = parser.add_mutually_exclusive_group()
+        table.add_argument("--d11", action="store_true")
+        table.add_argument("--d13a", action="store_true")
         return pad_cli.dispatch(parser, recovery)
 
     if "--score-ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
