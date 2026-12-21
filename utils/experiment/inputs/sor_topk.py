@@ -80,7 +80,12 @@ def prepare(experiment):
         spec = yaml.safe_load(raw)
     except yaml.YAMLError:
         spec = None
-    if not isinstance(spec, dict) or spec.get("purpose") != "2.3C":
+    # 早期 2.3C 的 pad_run 只核对 PAD 交接。只有 writeback_run 才能选前 K。
+    if (
+        not isinstance(spec, dict)
+        or spec.get("purpose") != "2.3C"
+        or "writeback_run" not in spec
+    ):
         return sor_writeback.prepare(experiment)
     base = cfg.parent / "workdir/sor/Verify" / uuid4().hex
     folder = base / "public"

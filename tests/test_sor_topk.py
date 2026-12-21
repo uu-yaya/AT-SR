@@ -108,6 +108,11 @@ class Order(TestCase):
         conds = ["C0", "C4", "C7"]
         b = predict(f, prepare(f, pad, "2.3B", conds, c7_run=str(c7)), "writeback")
 
+        legacy = prepare(f, pad, "2.3C", ["C4"])
+        self.assertNotIn("parent_sha256", read(legacy))
+        predict(f, legacy, "topk", "wrong-source", blocked="registration")
+        prepare(f, pad, "2.3C", ["C4"], writeback_run=str(b), blocked="writeback_run")
+
         def prep(keys, **kw):
             return prepare(f, None, "2.3C", keys, writeback_run=str(b), **kw)
 
