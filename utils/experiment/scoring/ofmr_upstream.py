@@ -111,9 +111,7 @@ def rebind(base, binding, doc, reg, rec):
         len({"observations", "fixture"}.intersection(p0)) == 1,
         "P0 batch purpose requires exactly one synthetic source",
     )
-    actual, source = ofmr_input.snapshot(
-        config, base / "public", rec, issue=False
-    )
+    actual, source = ofmr_input.snapshot(config, base / "public", rec, issue=False)
     compare("current P0/P3", source, private["source"])
     compare("current groups", actual, doc)
     return source

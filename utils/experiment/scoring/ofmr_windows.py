@@ -1,15 +1,17 @@
 """逐点验封和 P0 评价登记。只检查已有轨迹，不调用缺失恢复和写回入口。"""
 
 from math import fsum
+from types import SimpleNamespace
 import numpy as np
-from utils.io import need
+from utils.io import need, sha
 from utils.readers.anatomy import COCO, torso_scales
-from ..inputs import pad as registration
+from ..inputs import pad as registration, reconstruction
 from ..inputs.ofmr_source import registered
 from ..inputs.acceptance import compare
 from ..predict.ofmr import endpoints
 from ..predict.sor import full_alarm
 from .pad import truth_arrays
+from . import ofmr_c14
 
 
 def equal(name, x, y):
@@ -105,6 +107,11 @@ def validate(z, y, take, method, r):
 
 
 def evaluation(src, cfg, rec, selected):
+    for info, truth, scales, ordered, _, _ in review_rows(src, cfg, rec, selected):
+        yield info, truth, scales, ordered
+
+
+def review_rows(src, cfg, rec, selected):
     """须在公开结果全数验封后调用。确认评价位置与实际登记清单及参考尺度同源。"""
     with registered(cfg, src["plan"]["requests"]) as (
         root,
@@ -114,12 +121,21 @@ def evaluation(src, cfg, rec, selected):
         sparse,
     ):
         compare("batch", batch, src["batch"])
+        expected = {
+            m["token"]: {k: v for k, v in m.items() if k != "prior"}
+            for m in src["members"]
+        }
+        seen: set[str] = set()
         for row in rows:
             token = registration.token(row)
             if token not in selected:
                 continue
             rec["current"] = token
             raw = originals[row["source_id"]]
+            info = registration.member(row, raw)
+            compare("registered member", info, expected[token])
+            need(token not in seen, "Duplicate evaluation member")
+            seen.add(token)
             truth = truth_arrays(root, row)
             obs = truth["reference_observed"]
             off, miss = truth["offset"], truth["missing"]
@@ -127,19 +143,35 @@ def evaluation(src, cfg, rec, selected):
                 not ((miss & off) | ((miss | off) & ~obs)).any(),
                 "Invalid artificial positions",
             )
-            ordered: list = []
-            for mask, field, points in (
-                (miss, "miss_id", "added"),
-                (off, "off_id", "points"),
-            ):
-                items = sparse[field][row[field]][points] if row.get(field) else []
-                compare(
-                    field,
-                    sorted(items),
-                    sorted([[p, j, t] for t, p, j in np.argwhere(mask).tolist()]),
+            # 从同一登记快照取得位置、轮次、部位与原始尺度。不能只比新增点总数。
+            mask = None
+            if row.get("miss_id"):
+                mask = sparse["miss_id"][row["miss_id"]]
+                compare("missing record", mask["miss_id"], row["miss_id"])
+                restored = reconstruction.restore_mask(
+                    SimpleNamespace(observed=obs),
+                    row,
+                    mask,
+                    reconstruction.MISSING[row["condition"]],
                 )
-                if field == "off_id":
-                    ordered = items
+                need(np.array_equal(restored, miss), "Mismatched artificial positions")
+                if row["condition"] == "C14":
+                    if "mask_check" not in rec:
+                        rec["mask_check"] = sha(ofmr_c14.__file__)
+                    ofmr_c14.check_mask(obs, miss, mask)
+            else:
+                need(row["condition"] == "C0" and not miss.any(), "Missing mask record")
+            ordered: list = []
+            if row.get("off_id"):
+                offset = sparse["off_id"][row["off_id"]]
+                reconstruction.bound(offset, row)
+                compare("offset record", offset["off_id"], row["off_id"])
+                ordered = offset["points"]
+            compare(
+                "off_id",
+                sorted(ordered),
+                sorted([[p, j, t] for t, p, j in np.argwhere(off).tolist()]),
+            )
             scales, _ = torso_scales(truth["reference"], obs, COCO)
             people = np.nonzero(off)[1]
             need(
@@ -151,7 +183,8 @@ def evaluation(src, cfg, rec, selected):
                 scales[people].tolist(),
                 [raw["scales"][p] for p in people],
             )
-            yield registration.member(row, raw), truth, scales, ordered
+            yield info, truth, scales, ordered, raw, mask
+        need(seen == set(selected), "Incomplete evaluation")
         rec.pop("current")
 
 

@@ -4,8 +4,7 @@ from pathlib import Path
 import numpy as np
 from utils.io import need, sha
 from .. import recovery_contract
-from ..inputs import ofmr_source, pad
-from ..inputs.acceptance import compare
+from ..inputs import ofmr_source
 from ..pad_contract import arrays
 from ..predict.handoff import _serial
 from . import ofmr_recovery, ofmr_windows, sor_offsets
@@ -62,40 +61,25 @@ def load(base, rec, row):
 
 
 def members(rec, selection):
-    base, src, cfg, groups, rows = selection
-    with ofmr_source.registered(cfg, src["plan"]["requests"]) as (
-        _,
-        batch,
-        inputs,
-        originals,
-        sparse,
+    base, src, cfg, _, rows = selection
+    for info, truth, scale, _, original, mask in ofmr_windows.review_rows(
+        src, cfg, rec, rows
     ):
-        compare("review batch", batch, src["batch"])
-        index = {pad.token(m): m for m in inputs}
-    seen: set[str] = set()
-    for info, truth, scale, _ in ofmr_windows.evaluation(src, cfg, rec, rows):
-        token = info["token"]
-        m = index[token]
-        compare("input", info["input_id"], m["input_id"])
-        row = rows[token]
+        row = rows[info["token"]]
         z, results = load(base, rec, row)
         need(
-            token not in seen
-            and np.array_equal(
+            np.array_equal(
                 z["observed"], truth["reference_observed"] & ~truth["missing"]
             ),
-            "Duplicate or mismatched member",
+            "Mismatched member observations",
         )
-        seen.add(token)
-        mask = sparse["miss_id"][m["miss_id"]] if m.get("miss_id") else None
         yield (
-            dict(row, **info, miss_id=m.get("miss_id")),
+            dict(row, **info, miss_id=mask["miss_id"] if mask is not None else None),
             z,
             results,
             truth,
             scale,
-            originals[m["source_id"]],
+            original,
             mask,
         )
-    need(seen == rows.keys(), "Incomplete evaluation")
-    rec["actual"] = len(seen)
+    rec["actual"] = len(rows)

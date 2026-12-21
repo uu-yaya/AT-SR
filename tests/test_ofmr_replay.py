@@ -95,3 +95,109 @@ class Replay(unittest.TestCase):
         run = self.stage.issue(self.stage.stage(conditions=["C2"]))
         with no_predictions():
             self.assertEqual(read(self.stage.rescore(run))["actual"], 1)
+
+    def seal(self, **request):
+        cli = self.stage.f.cli
+        source = self.stage.issue(self.stage.stage(**request))
+
+        def prepare(option, path):
+            return cli(
+                ofmr_cli.inputs,
+                option,
+                path,
+                "--binding",
+                path.parents[1] / "private.json",
+                "--output-root",
+                self.directory,
+            )
+
+        ticket = prepare("--prepare-recovery", source)
+
+        def run(method):
+            return cli(
+                ofmr_cli.predict,
+                "--recover-ofmr",
+                ticket,
+                "--method",
+                method,
+                "--run-name",
+                method,
+            )
+
+        a = run("M-A") if "3.1" in request.get("experiments", ["3.1"]) else None
+        b = run("M-B")
+        pair = None
+        if "3.2" in request.get("experiments", ["3.2"]):
+            t = prepare("--prepare-rmfm", b)
+            pair = cli(ofmr_cli.predict, "--rmfm", t, "--run-name", "pair")
+        return source, a, b, pair
+
+    def score(self, flag, run, *options, blocked=None):
+        with no_predictions():
+            report = self.stage.f.cli(
+                ofmr_cli.score,
+                flag,
+                run,
+                *options,
+                "--binding",
+                run.parents[1] / "private.json",
+                "--output-root",
+                self.directory / "review",
+                blocked=blocked,
+            )
+        result = read(report)
+        self.assertEqual(result["ok"], blocked is None)
+        if blocked is not None:
+            self.assertFalse((report.parent / "verification.json").exists())
+        return result
+
+    def test_mask_provenance_in_all_feature_reviews(self):
+        from utils.experiment.scoring import ofmr_windows
+
+        _, _, b, pair = self.seal(experiments=["3.2"], conditions=["C14"])
+        registered = ofmr_windows.registered
+
+        @contextmanager
+        def wrong_redraw(*args):
+            # 仅模拟登记解包后拿到错误的抽取记录，保留遮挡位置及文件摘要。
+            with registered(*args) as result:
+                (mask,) = result[-1]["miss_id"].values()
+                mask["retries"] += 1
+                yield result
+
+        for args in (
+            ("--score-recovery", b, "--d13a"),
+            ("--score-rmfm", pair),
+            ("--score-rmfm", pair, "--d14"),
+            ("--score-rmfm", pair, "--p6"),
+        ):
+            with (
+                self.subTest(args=args),
+                patch.object(ofmr_windows, "registered", wrong_redraw),
+            ):
+                self.score(*args, blocked="Invalid C14 attempts")
+            self.assertEqual(self.score(*args)["actual"], 1)
+
+    def test_wrong_draw_in_projected_mask(self):
+        from utils.experiment.scoring import ofmr_windows
+
+        source, a, b, _ = self.seal(experiments=["3.1"], conditions=["C6"])
+        registered = ofmr_windows.registered
+
+        @contextmanager
+        def wrong_draw(*args):
+            with registered(*args) as result:
+                (row,) = result[2]
+                result[-1]["miss_id"][row["miss_id"]]["draw"] = 2
+                yield result
+
+        for args in (
+            ("--score-ofmr", source, "--d12"),
+            ("--score-recovery", a, b, "--d11"),
+        ):
+            with (
+                self.subTest(args=args),
+                patch.object(ofmr_windows, "registered", wrong_draw),
+            ):
+                self.score(*args, blocked="draw")
+            self.assertEqual(self.score(*args)["actual"], 1)

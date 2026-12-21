@@ -5,7 +5,7 @@ import numpy as np
 from utils.io import need, save, sha
 from ..pad_contract import attempt
 from ..inputs.manifests import totals
-from . import ofmr_review, ofmr_c14
+from . import ofmr_review
 from .sor_offsets import stats
 
 
@@ -54,7 +54,6 @@ def score(runs, binding, output_root=None):
         rec.update(
             schema="atsr.ofmr.D13a.v1",
             verifier=sha(__file__),
-            mask_check=sha(ofmr_c14.__file__),
             members=[],
         )
         selection = ofmr_review.select(runs, binding, rec, "3.2")
@@ -62,7 +61,6 @@ def score(runs, binding, output_root=None):
         for m, z, r, truth, _, _, mask in ofmr_review.members(rec, selection):
             row = counts(z, r["M-B"], truth["missing"])
             if m["condition"] == "C14":
-                ofmr_c14.check_mask(truth["reference_observed"], truth["missing"], mask)
                 masks[m["token"]] = mask
                 need(not row["artificial_filled"], "C14 artificial endpoint exists")
             rec["members"].append(dict(m, **row))
