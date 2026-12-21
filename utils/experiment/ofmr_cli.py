@@ -49,6 +49,12 @@ def inputs():
 
 
 def predict():
+    if "--mpgcn-direct" in sys.argv[1:]:
+        from .predict.mpgcn_direct import verify
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-direct", verify, "synthetic", flag=True)
+
     if "--rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .predict.rmfm_stage import predict as features
 
