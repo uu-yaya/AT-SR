@@ -18,7 +18,9 @@ from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
 from ..predict.sor_candidates import DirectOffsets
 from ..predict import sor_sweep as sweep
-from . import sor_sweep
+from . import sor_sweep, sor_writeback
+from ..inputs import sor_writeback as write_inputs
+from ..predict import sor_writeback as writes
 from . import sor_references, sor_quality, sor_ranking
 from . import pad, sor, sor_offsets, sor_blce
 from ..predict import sor_blce as evidence
@@ -69,7 +71,7 @@ def unseal(runs, base, stage, rec):
     groups = None
     members: list[dict] = []
     methods = ("BLCE",) if stage == "blce" else producer.METHODS
-    if stage == "sweep":
+    if stage in ("sweep", "writeback"):
         methods = ("O-FB",)
     if stage == "gate":
         methods = policy.METHODS
@@ -102,7 +104,9 @@ def unseal(runs, base, stage, rec):
         compare(
             "version",
             seal["version"],
-            sweep.version()
+            writes.version()
+            if stage == "writeback"
+            else sweep.version()
             if stage == "sweep"
             else policy.version(method)
             if stage == "gate"
@@ -113,7 +117,11 @@ def unseal(runs, base, stage, rec):
         if groups is None:
             ticket = base / "public" / (key(seal["public"]) + ".json")
             groups, binding, reg = (
-                sor_extra.groups if stage == "blce" else public.public_groups
+                writes.groups
+                if stage == "writeback"
+                else sor_extra.groups
+                if stage == "blce"
+                else public.public_groups
             )(ticket)
             producer.permission(base, stage, binding)
             if stage == "gate":
@@ -144,7 +152,9 @@ def unseal(runs, base, stage, rec):
         )
         for method, (run, results) in receipts.items():
             data = output(run, m, method, results[m["token"]])
-            if stage == "sweep":
+            if stage == "writeback":
+                sor_writeback.check(z, alarm, data)
+            elif stage == "sweep":
                 sor_sweep.check(z, alarm, data)
             elif stage == "gate":
                 sor_gates.check(z, alarm, data, method)
@@ -268,18 +278,36 @@ def score(run: Path, private: Path, stage, pair):
         paths = [run, *[p.absolute() for p in pair]]
         with _serial:
             codecs.lookup("cp437")
-            if stage == "gate":
+            if stage == "writeback":
+                need(len(paths) <= 3, "Expected B with optional D8 and D9")
+                groups, reg, members, runs = unseal([run], base, stage, rec)
+                rec["comparisons"] = []
+                peers = []
+                for p in paths[1:]:
+                    audit: dict = {}
+                    rec["comparisons"].append(audit)
+                    peers.append(unseal([p], p.parents[1], "gate", audit))
+            elif stage == "gate":
                 need(len(paths) <= 2, "Expected one gate result or a pair")
                 verified = [unseal([p], p.parents[1], stage, rec) for p in paths]
                 groups, reg, members, runs = verified[0]
             else:
                 groups, reg, members, runs = unseal(paths, base, upstream, rec)
-        binding = sor_joint if reg.get("schema") == sor_extra.PUBLIC else sor
+        binding = (
+            write_inputs
+            if stage == "writeback" and reg.get("schema") == sor_extra.PUBLIC
+            else sor_joint
+            if reg.get("schema") == sor_extra.PUBLIC
+            else sor
+        )
         rec["binding_sha256"] = sha(binding.__file__)
         prepared = binding.bind(private.absolute(), groups, reg)
         check_source(prepared["source"])
         cfg = prepared["config"]
-        if stage == "gate":
+        if stage == "writeback":
+            compare("purpose", cfg["purpose"], write_inputs.PURPOSE)
+            shared = sor_writeback.comparisons(prepared, groups, peers, rec)
+        elif stage == "gate":
             runs = sor_gates.pair(prepared, verified, rec)
             rec["policies"] = {m: policy.rule(m) for m in runs}
         else:
@@ -296,7 +324,18 @@ def score(run: Path, private: Path, stage, pair):
             actual=len(members),
             scope=cfg["scope"],
         )
-        if stage == "sweep":
+        if stage == "writeback":
+            rec.update(
+                measure_sha256=sha(sor_writeback.__file__),
+                quality_sha256=sha(sor_quality.__file__),
+                stats_sha256=sha(sor_offsets.__file__),
+                gate_sha256=sha(sor_gates.__file__),
+                blce_check_sha256=sha(sor_blce.__file__),
+            )
+            clips, report = sor_writeback.summarize(
+                base, prepared, members, runs, output, rec, shared
+            )
+        elif stage == "sweep":
             rec.update(
                 measure_sha256=sha(sor_sweep.__file__),
                 quality_sha256=sha(sor_quality.__file__),

@@ -221,3 +221,33 @@ uv run --locked atsr-score --score-sor "$run" --stage sweep --binding "$base/pri
 每个片段共用同一份 O-FB 候选及骨长证据。六行按冻结阈值的 0、0.5、1、1.5、2 倍及独立全写 G0 排列。前五行按 G2/F3、后备 F1 严格大于阈值判定。零档仍拒绝有证据的零分和负分。各档的 `decision` 与 `branch` 按报警行保存，`accepted`、`changed`、`after_offsets` 保留全窗。原观测和占用掩码共用。高档接受集合允许与低档相等。
 
 复评只需最后一条命令。在输出目录中按 `clips.json` 的令牌和摘要查 `errors/<token>.npz`，`idx` 为帧、槽位、关节，`slots` 为原槽位，`scale` 为参考躯干尺度，`errors` 六行对应各方案全部人工偏移点的归一化误差。`report.rounds` 保留未扰动点、人工偏移点、有效候选、接受和修改计数、误差和及各轮指标。`D7_1` 按有效轮等权计算，单次不报标准差。`figure_D7` 将 G0 单列，冻结值标在 1 倍。C0 只列 UMR。用途限核验，不按误差结果重选阈值。
+
+## 2.3 B 全部写回与完整 SCG
+
+本节仅运行合成 Verify。复用同一 P0 批次上 P2 的完整 PAD-G 和前文单独封存的 C7。只请求 C7 时省去 `pad_run`，只请求其余条件时省去 `c7_run`。可用 `draws` 选择偏移轮次。C0 始终只计一次。
+
+```sh
+cat > "$dir/b.yaml" <<YAML
+schema: atsr.sor.verify.v1
+mode: Verify
+scope: synthetic-Verify
+split: test
+purpose: "2.3B"
+conditions: [C0, C3, C4, C5, C6, C7]
+pad_run: "$prior"
+c7_run: "$extra"
+YAML
+ticket=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/b.yaml")
+base=$(dirname "$(dirname "$ticket")")
+run=$(uv run --locked atsr-predict --sor "$ticket" --method writeback --run-name comparison)
+uv run --locked atsr-score --score-sor "$run" --stage writeback --binding "$base/private.json"
+uv run --locked atsr-score --score-sor "$run" --stage writeback --binding "$base/private.json" --pair "$full_d8" "$full_d9"
+```
+
+最后一条命令另核 D8、D9 的完整方案，可仅提供其中一个。全部预测通过验封后才接入私有材料。按 B 请求的 C0、C4–C6 组核对批次、封存、数值排序和完整成员。任一对应组缺项均拒绝联合评分，保留独立评分能力。`reused_members` 按提供的封存顺序计数。对每个成员核对完整方案的候选、决定、坐标与掩码摘要 `full_id`，再比对有效和接受数、未扰动点修改位置、误差和及分母。
+
+后续按匿名组及 `position` 定位 `predictions.json` 的成员，验封后按 `token` 取 NPZ。两方案共用 `idx`、`candidate_xy` 与证据。完整 SCG 保留 `has_evidence`、`decision`、`branch` 和全窗 `accepted`、`changed`、`after_offsets`。G0 对所有 `available` 为真的候选写回，三项全窗数组带 `all_` 前缀。两者沿用原 `observed`、`occupied` 和公开 PAD 槽位，均停在偏移修复。N 为有证据的有效候选数，K 为其中完整 SCG 接受数，M 为无证据的有效候选数，三项均覆盖未扰动点与人工偏移点。
+
+- `D10a` 和 `rounds` 分别给出条件汇总和逐轮明细。UMR 的分母覆盖全窗未扰动点。两方案分别在实际移动超过 10⁻⁶ 像素的未扰动点内按 (n−1)p 线性插值求 P50、P95，再对有定义的轮等权汇总。零修改时距离留空，分母非空时 UMR 为零。单轮无样本标准差。每轮按视频和标注帧去重。`modified_point_occurrences` 为跨轮修改点次，`modified_clip_occurrences` 为各轮去重后相加的片段次，`distinct_clips` 为跨轮并集的片段数。
+- `D10b` 的 `umr` 为完整方案减全部写回的百分点差，`nmeoff` 为同方向偏移误差差，`all_input` 和 `full_input` 分别为两方案减受扰输入。C0 只有 UMR 可比。`H7a.lower_umr_vs_all_and_lower_nmeoff_vs_input` 统计同轮内完整方案相对全部写回减少未扰动点修改、且相对受扰输入降低偏移误差的次数。`vs_all_` 各项的两个指标均相对全部写回。
+- `clips.json` 中 `methods` 逐例给出未扰动点修改距离和原位置，`points` 在全部人工偏移点上记录原槽位、关节、帧、报警行号、无证据直接写回标记、实际 G 和三个误差。`state_order` 给出九态优先级。每一终态的残余误差和除以本轮全部偏移数，九项相加还原完整方案 NMEoff。总残差为零时保留零贡献，距离占比留空。被拒绝点按未舍入 G 求和再除以全部偏移数，还原完整方案减全部写回的差。C3–C7 按轮留存，`figure_D7_1` 仅给 C5 和 C6 的作图数据。

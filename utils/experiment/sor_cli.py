@@ -23,7 +23,7 @@ def inputs():
         )
     if "--prepare-sor" not in sys.argv[1:]:
         return pad_cli.inputs()
-    from .inputs.sor_sweep import prepare
+    from .inputs.sor_writeback import prepare
 
     p = argparse.ArgumentParser(
         description="查询 P3 矩阵或复用完整 PAD", allow_abbrev=False
@@ -58,10 +58,20 @@ def predict():
         p.add_argument(
             "--method",
             required=True,
-            choices=(*sor_stage.METHODS, "BLCE", "sweep", *sor_gates.METHODS),
+            choices=(
+                *sor_stage.METHODS,
+                "BLCE",
+                "sweep",
+                "writeback",
+                *sor_gates.METHODS,
+            ),
         )
 
         def produce(ticket, name, method):
+            if method == "writeback":
+                from .predict import sor_writeback
+
+                return sor_writeback.predict(ticket, name)
             if method == "sweep":
                 from .predict import sor_sweep
 
@@ -91,7 +101,7 @@ def score():
 
         p.add_argument(
             "--stage",
-            choices=["offsets", "blce", "ranking", "gate", "sweep"],
+            choices=["offsets", "blce", "ranking", "gate", "sweep", "writeback"],
             required=True,
         )
         p.add_argument("--pair", type=Path, nargs="+", default=[])
