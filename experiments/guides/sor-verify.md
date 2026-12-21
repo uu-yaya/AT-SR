@@ -91,3 +91,47 @@ uv run --locked atsr-score --score-sor "$base/runs/O0" --binding "$base/private.
 单方案仅汇总该方案的 D6。三方比较要求同一次准备、三个不同方法，顺序任意。验封失败时可独立复评完好分支。重跑受损方案须另取运行名。三者都跳过 BLCE、SCG 和缺失恢复。每个成员文件的 `idx` 依次为窗口内固定编号 0、帧、槽位、关节，`after_offsets`、`accepted`、`changed` 保留全窗。
 
 复评分输出 `verification.json`。按 `details` 与 `details_sha256` 回查逐片段清单。D5(a) 为 O2 减 O0，D5(b) 和 D6 回退差为 O-FB 减 O2。`fallback_ratio` 是小数，`percent` 是百分数。无定义值使用 null，有效轮数为 1 时标准差为 null。图 D5 的柱高、样本标准差、各轮计数与按中位数选取的轨迹见 `report.figure_D5`。无可评价位置保留空组。全部数据只供工程复核。
+
+验封时每个方案各自按完整 PAD 轨迹核对中心位置、相邻帧可用性、双侧查找、跨度、状态、实际参考坐标、端点依赖及回退原因。检查独立于另两个方案。预测版本由该阶段实际依赖的源码和配置决定，评分回执另存验封及统计模块的摘要。单独变更命令分派或下游评分不需要重签 Xoff。
+
+## 2.2 A 骨长证据与独立复评分
+
+[实验 2.2 A 的 V06 核验](https://github.com/uu-yaya/AT-SR/issues/63) 使用完整 ITRC，止于 PAD、单侧骨长偏差减少量和双向骨长偏差减少量。以下均为合成 Verify。变量 `dir` 指向可写的配置目录，`receipt` 为已验收的合成 P0 批次回执绝对路径，`prior` 为该批次 C3–C6 的 P2 实验 1.2 完整 PAD-G 封存目录。五个条件合跑时，先在同一合成批次登记 C3–C7。
+
+C7 属于 P3 新增条件。两个补充命令只接受已登记的合成 C7，先核 P0 原始成员、协议、三轮清单和独立登记，再以公开观测调用冻结的完整 PAD-G。P2 的实验用途与入口保持原约束。
+
+```sh
+digest=$(shasum -a 256 "$receipt" | cut -d ' ' -f 1)
+cat > "$dir/extra.yaml" <<YAML
+schema: atsr.sor.extra.v1
+mode: Verify
+scope: synthetic-Verify
+purpose: "2.2A"
+split: test
+conditions: [C7]
+batch_receipt: "$receipt"
+batch_sha256: "$digest"
+YAML
+extra=$(uv run --locked atsr-inputs --prepare-sor-c7 --experiment "$dir/extra.yaml")
+c7=$(uv run --locked atsr-predict --sor-c7 "$extra" --run-name B)
+cat > "$dir/blce.yaml" <<YAML
+schema: atsr.sor.verify.v1
+mode: Verify
+scope: synthetic-Verify
+purpose: "2.2A"
+split: test
+conditions: [C3, C4, C5, C6, C7]
+pad_run: "$prior"
+c7_run: "$c7"
+YAML
+ticket=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/blce.yaml")
+base=$(dirname "$(dirname "$ticket")")
+run=$(uv run --locked atsr-predict --sor "$ticket" --method BLCE --run-name evidence)
+uv run --locked atsr-score --score-sor "$run" --stage blce --binding "$base/private.json"
+```
+
+单取 C7 时在第二份配置里保留 `c7_run`，去掉 `pad_run`。仅取 C3–C6 中的条件时保留 `pad_run`，去掉 `c7_run`，可跳过补充命令。可用 `draws: [1]` 只查一轮。合跑要求批次登记、矩阵和权重依据相同。只读复评分重用最后一条命令，保留原始 P0、PAD 和当前封存。原件损坏时核对失败记录，恢复同版原件后再验。
+
+每份成员 NPZ 按 `idx` 定位报警。中心分数读取 `score[t-2]`，肩部报警读取映射到全窗的第 t 帧。`history` 和 `reference_lengths` 保留逐段参考帧及其正有限长度，前两列为四肢骨段，末列为头肩虚拟骨段。`segment_reason`、`used` 标记实际选用情况。无候选和无证据分别记为 `no_candidate`、`no_evidence`，分数为空。有限零分计入 `finite`。数值异常阻断封存。此阶段不写回坐标。
+
+`score`、`ext`、`abs` 分别保留三种原始分数。后两项先按同一组有效骨段分别求前后均值再相减。`alt_ext` 与 `alt_abs` 只用于检查逐段先作差的浮点影响。`clips.json` 的 `affected` 给出受影响的报警行号。回执 `report.rounds` 列出同一轮内并列对数、严格超阈数及其变化。这里的 N 和 K 仅为浮点顺序诊断，分母为该轮全部有证据的有效候选，双向分数的阈值比较也只用于诊断。实验 2.2 A 的下游评价需另按人工偏移和共同有限集合筛选。

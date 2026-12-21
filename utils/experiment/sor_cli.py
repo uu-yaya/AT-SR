@@ -8,9 +8,22 @@ from . import pad_cli
 
 
 def inputs():
+    if "--prepare-sor-c7" in sys.argv[1:]:
+        from .inputs.sor_extra import prepare
+
+        p = argparse.ArgumentParser(
+            description="准备 P3 合成补充观测", allow_abbrev=False
+        )
+        p.add_argument(
+            "--prepare-sor-c7", action="store_true", default=argparse.SUPPRESS
+        )
+        p.add_argument("--experiment", type=Path, required=True)
+        return pad_cli.dispatch(
+            p, lambda experiment, prepare_sor_c7: prepare(experiment)
+        )
     if "--prepare-sor" not in sys.argv[1:]:
         return pad_cli.inputs()
-    from .inputs.sor_stage import prepare
+    from .inputs.sor_joint import prepare
 
     p = argparse.ArgumentParser(
         description="查询 P3 矩阵或复用完整 PAD", allow_abbrev=False
@@ -21,6 +34,15 @@ def inputs():
 
 
 def predict():
+    if "--sor-c7" in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        from .predict.sor_extra import predict
+
+        p = argparse.ArgumentParser(
+            description="仅为补充观测封存 PAD-G", allow_abbrev=False
+        )
+        p.add_argument("--sor-c7", type=Path, required=True, dest="ticket")
+        p.add_argument("--run-name", required=True, dest="name")
+        return pad_cli.dispatch(p, predict)
     if "--sor" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
         return pad_cli.predict()
     from .predict.sor import predict
@@ -31,10 +53,16 @@ def predict():
     p.add_argument("--sor", type=Path, required=True, dest="ticket")
     p.add_argument("--run-name", required=True, dest="name")
     if "--method" in {a.split("=")[0] for a in sys.argv[1:]}:
-        from .predict import sor_stage
+        from .predict import sor_stage, sor_blce
 
-        p.add_argument("--method", required=True, choices=sor_stage.METHODS)
-        return pad_cli.dispatch(p, sor_stage.predict)
+        p.add_argument("--method", required=True, choices=(*sor_stage.METHODS, "BLCE"))
+
+        def produce(ticket, name, method):
+            return (sor_blce if method == "BLCE" else sor_stage).predict(
+                ticket, name, method
+            )
+
+        return pad_cli.dispatch(p, produce)
     return pad_cli.dispatch(p, predict)
 
 
@@ -51,7 +79,7 @@ def score():
     if "--stage" in {a.split("=")[0] for a in sys.argv[1:]}:
         from .scoring import sor_stage
 
-        p.add_argument("--stage", choices=["offsets"], required=True)
+        p.add_argument("--stage", choices=["offsets", "blce"], required=True)
         p.add_argument("--pair", type=Path, nargs=2, default=[])
         return pad_cli.dispatch(p, sor_stage.score)
     return pad_cli.dispatch(p, check)

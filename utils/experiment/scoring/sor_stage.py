@@ -10,12 +10,15 @@ from utils.io import need, save, sha
 from ..inputs.acceptance import compare
 from ..inputs.pad import token
 from ..inputs.sor_stage import PURPOSE
+from ..inputs import sor_joint
+from ..predict import sor_extra
 from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
 from ..predict.sor_candidates import DirectOffsets
 from . import sor_references
-from . import pad, sor, sor_offsets
+from . import pad, sor, sor_offsets, sor_blce
+from ..predict import sor_blce as evidence
 
 
 def output(run, m, method, digest):
@@ -59,7 +62,8 @@ def unseal(runs, base, stage, rec):
     receipts = {}
     groups = None
     members: list[dict] = []
-    need(len(runs) in (1, 3), "Expected one method or all three")
+    methods = ("BLCE",) if stage == "blce" else producer.METHODS
+    need(len(runs) in (1, len(methods)), "Expected one method or all three")
     for run in runs:
         need(
             run.parent == base / "runs" and run.resolve() == run,
@@ -69,7 +73,7 @@ def unseal(runs, base, stage, rec):
         seal = checked_json(run / "predictions_frozen.json", digest)
         method = seal["method"]
         need(
-            method in producer.METHODS and method not in receipts,
+            method in methods and method not in receipts,
             "Duplicate or invalid method",
         )
         need(
@@ -81,10 +85,16 @@ def unseal(runs, base, stage, rec):
             and seal["stage"] == stage,
             "Invalid stage seal",
         )
-        compare("version", seal["version"], producer.version(stage))
+        compare(
+            "version",
+            seal["version"],
+            evidence.version() if stage == "blce" else producer.version(stage),
+        )
         if groups is None:
             ticket = base / "public" / (key(seal["public"]) + ".json")
-            groups, binding, reg = public.public_groups(ticket)
+            groups, binding, reg = (
+                sor_extra.groups if stage == "blce" else public.public_groups
+            )(ticket)
             producer.permission(base, stage, binding)
             members = [dict(m, group=g["group"]) for g in groups for m in g["members"]]
         compare("registration", seal["preparation_sha256"], binding)
@@ -112,7 +122,10 @@ def unseal(runs, base, stage, rec):
         )
         for method, (run, results) in receipts.items():
             data = output(run, m, method, results[m["token"]])
-            validate(z, alarm, data, method)
+            if stage == "blce":
+                sor_blce.check(z, alarm, data)
+            else:
+                validate(z, alarm, data, method)
     rec.pop("current")
     return groups, reg, members, receipts
 
@@ -223,15 +236,16 @@ def score(run: Path, private: Path, stage, pair):
             stage=stage,
             implementation=sha(__file__),
             references_sha256=sha(sor_references.__file__),
-            measure_sha256=sha(sor_offsets.__file__),
-            binding_sha256=sha(sor.__file__),
+            measure_sha256=sha((sor_blce if stage == "blce" else sor_offsets).__file__),
         )
         with _serial:
             codecs.lookup("cp437")
             groups, reg, members, runs = unseal(
                 [run, *[p.absolute() for p in pair]], base, stage, rec
             )
-        prepared = sor.bind(private.absolute(), groups, reg)
+        binding = sor_joint if reg.get("schema") == sor_extra.PUBLIC else sor
+        rec["binding_sha256"] = sha(binding.__file__)
+        prepared = binding.bind(private.absolute(), groups, reg)
         cfg = prepared["config"]
         compare("purpose", cfg["purpose"], PURPOSE[stage])
         rec.update(
@@ -242,7 +256,10 @@ def score(run: Path, private: Path, stage, pair):
             actual=len(members),
             scope=cfg["scope"],
         )
-        clips, report = summary_points(base, prepared, members, runs, rec)
+        if stage == "blce":
+            clips, report = sor_blce.summarize(prepared, members, runs, output, rec)
+        else:
+            clips, report = summary_points(base, prepared, members, runs, rec)
         details = dest / "clips.json"
         save(details, clips)
         path = dest / "verification.json"
