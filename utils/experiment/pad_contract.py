@@ -71,6 +71,17 @@ def arrays_id(arrays):
     )
 
 
+def checked_ref(path):
+    """封存登记的自身位置也要验证，不能先跟随链接读取。"""
+    need(
+        path.resolve() == path and path.is_file(),
+        f"Unexpected registration location: {path}"
+        if path.exists()
+        else f"No such file: {path}",
+    )
+    return key(path.read_text().strip())
+
+
 def checked_bytes(path, digest):
     need(path.resolve() == path, f"Unexpected file location {path}")
     raw = path.read_bytes()

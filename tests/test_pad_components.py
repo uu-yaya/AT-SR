@@ -117,6 +117,13 @@ class Components(TestCase):
             self.assertGreater(proof["result"]["included"], 0)
             self.assertEqual(read(reuse(run, label))["component"], label)
         self.assertEqual(read(reuse(run, "ScaleNorm")), read(reuse(solo, "ScaleNorm")))
+        ref = ticket.parents[1] / "component_seals/all/ScaleNorm.ref"
+        old = ref.rename(ref.with_suffix(".old"))
+        ref.symlink_to(old)
+        reuse(run, "ScaleNorm", "location")
+        ref.unlink()
+        old.rename(ref)
+        reuse(run, "ScaleNorm")
         (run / "ScaleNorm" / "samples.npz").write_bytes(b"wrong")
         reuse(run, "ScaleNorm", "digest")
         reuse(run, "MedSub")

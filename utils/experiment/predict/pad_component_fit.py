@@ -10,7 +10,7 @@ from utils.io import need, save, sha
 from utils.readers import anatomy
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
-from ..pad_contract import attempt, checked_json, checked_bytes, arrays
+from ..pad_contract import attempt, checked_json, checked_bytes, arrays, checked_ref
 from . import calibration, pad, pad_training as train, pad_components as comp
 from .handoff import _serial, only
 
@@ -254,11 +254,7 @@ def reuse(run, component):
     with attempt(run, "atsr-predict") as rec, _serial:
         rec.update(component=component, run=run.name)
         folder = run / component
-        seal = (
-            (base / "component_seals" / run.name / (component + ".ref"))
-            .read_text()
-            .strip()
-        )
+        seal = checked_ref(base / "component_seals" / run.name / (component + ".ref"))
         doc = checked_json(folder / "receipt.json", seal)
         need(
             doc["ok"]

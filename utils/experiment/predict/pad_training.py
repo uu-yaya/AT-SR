@@ -13,7 +13,14 @@ from utils.readers import pad_training as profiles
 from ..inputs import pad_training as source
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
-from ..pad_contract import attempt, checked_json, checked_bytes, key, detector
+from ..pad_contract import (
+    checked_ref,
+    attempt,
+    checked_json,
+    checked_bytes,
+    key,
+    detector,
+)
 from . import calibration, pad
 from .handoff import _serial, only
 
@@ -257,7 +264,7 @@ def _unseal(run, record):
         and base.parent.name == "Verify",
         "Invalid training run",
     )
-    seal = (base / "seals" / (run.name + ".ref")).read_text().strip()
+    seal = checked_ref(base / "seals" / (run.name + ".ref"))
     doc = checked_json(run / "calibration.json", seal)
     record.update(schema=source.SCHEMA, seal=seal, scope=doc["scope"], run=str(run))
     need(
