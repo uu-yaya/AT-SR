@@ -4,17 +4,20 @@ import codecs
 from collections import defaultdict
 from pathlib import Path
 from uuid import uuid4
+
 import numpy as np
 
 from utils.io import need, save, sha
-from ..inputs import pad_scope, pad as source_pad
+from utils.readers import pad_parts
+
+from ..inputs import pad as source_pad
+from ..inputs import pad_scope
 from ..inputs.acceptance import compare
-from ..pad_contract import checked_ref, arrays, attempt, checked_json
+from ..pad_contract import arrays, attempt, checked_json, checked_ref
 from ..predict import pad_decisions as decisions
 from ..predict.handoff import _serial
-from . import pad, pad_peak_cost, pad_policies, pad_ablation
-from utils.readers import pad_parts
-from .detection import detection_metrics, aggregate_detection_metrics
+from . import pad, pad_ablation, pad_peak_cost, pad_policies, pad_sweep
+from .detection import aggregate_detection_metrics, detection_metrics
 
 
 def unseal(runs, base, rec):
@@ -68,6 +71,7 @@ def unseal(runs, base, rec):
                 decisions.PEAK,
                 decisions.STRATEGIES,
                 decisions.METHODS,
+                decisions.SWEEP,
                 ("Full", "MedSub"),
                 ("Full", "ScaleNorm"),
                 ("Full", "PeakFilter"),
@@ -75,6 +79,11 @@ def unseal(runs, base, rec):
         ),
         "Wrong pair or order",
     )
+    if tuple(masks) == decisions.SWEEP:
+        need(
+            len({r["policy"]["calibration"] for r in receipts.values()}) == 1,
+            "Different sweep calibration",
+        )
     if set(masks) <= set(decisions.METHODS):
         need(
             len({r["policy"]["training"] for r in receipts.values()}) == 1,
@@ -132,6 +141,9 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
             data["detail"] = pad_ablation.detail(
                 z, truth, alarms, policies, group if use_group else None, holder
             )
+        elif tuple(masks) == decisions.SWEEP:
+            data.update(off_id=row.get("off_id"), direction_id=row.get("direction_id"))
+            data["detail"] = pad_sweep.detail(z, truth, alarms, policies)
         elif len(masks) == 2:
             offset = truth["offset"][z["frames"]]
             background = (reference & ~truth["missing"] & ~truth["offset"])[z["frames"]]
@@ -173,6 +185,8 @@ def evaluate(run, rows, originals, root, predictions, masks, rec):
     report = None
     if ablation:
         report = pad_ablation.export(members, rounds, policies, group, holder)
+    elif tuple(masks) == decisions.SWEEP:
+        report = pad_sweep.export(members, rounds, policies)
     elif tuple(masks) == decisions.PEAK:
         report = pad_peak_cost.export(members)
     elif tuple(masks) == decisions.STRATEGIES:
@@ -212,6 +226,7 @@ def score(runs, private, rescore, group_run=None):
                     "pad_decisions.py",
                     "pad_peak_cost.py",
                     "pad_ablation.py",
+                    "pad_sweep.py",
                     "pad_policies.py",
                     "pad.py",
                     "detection.py",
@@ -246,6 +261,11 @@ def score(runs, private, rescore, group_run=None):
                     set(rec["group"]["conditions"]) & set(spec["conditions"]),
                     "No applicable group conditions",
                 )
+        elif next(iter(masks)) in decisions.SWEEP:
+            need(
+                spec["purpose"] == "1.3A" and spec["split"] == "validation",
+                "Expected validation 1.3A",
+            )
         elif next(iter(masks)) in decisions.PEAK:
             need(
                 spec["conditions"] == ["C4"] and spec["purpose"] in ("1.2", "P2-check"),

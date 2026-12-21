@@ -3,30 +3,33 @@
 import codecs
 import re
 from pathlib import Path
+
 import numpy as np
 
 from utils.io import need, save, sha
+
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
+from ..inputs.manifests import content
 from ..inputs.pad_scope import BASELINE
 from ..pad_contract import (
-    checked_ref,
     attempt,
     checked_bytes,
     checked_json,
+    checked_ref,
     detector,
     key,
     public_ticket,
 )
-from .handoff import only, _serial
+from . import pad_component_fit, pad_components, pad_policies
+from .handoff import _serial, only
 from .pad import baseline_registration
-from . import pad_policies, pad_components, pad_component_fit
-from ..inputs.manifests import content
 
 PEAK = ("peak-off", "peak-on")
 STRATEGIES = ("G", "J")
 METHODS = ("Full", *pad_components.ABLATIONS)
-RULES = PEAK + STRATEGIES + METHODS
+SWEEP = tuple(f"sweep-{i}" for i in range(1, 6))
+RULES = PEAK + STRATEGIES + METHODS + SWEEP
 
 
 def source(run):
@@ -86,7 +89,11 @@ def contract(reg, rule, calibration_run=None):
         scope
         for scope in ("registered-Verify", "synthetic-Verify")
         for purpose in (
-            ("1.3B", "P2-check") if rule in STRATEGIES else ("1.2", "P2-check")
+            ("1.3A",)
+            if rule in SWEEP
+            else ("1.3B", "P2-check")
+            if rule in STRATEGIES
+            else ("1.2", "P2-check")
         )
         for peak in (True, False)
         if fingerprint([reg["public"], scope, purpose, peak]) == reg.get("permission")
@@ -102,7 +109,13 @@ def contract(reg, rule, calibration_run=None):
         peak=rule not in ("peak-off", "PeakFilter"),
         implementation=sha(__file__),
     )
-    if rule in STRATEGIES or rule == "Full":
+    if rule in SWEEP:
+        policy.update(
+            pad_policies.verified(
+                calibration_run, "G", allowed[0], gate, level=SWEEP.index(rule)
+            )
+        )
+    elif rule in STRATEGIES or rule == "Full":
         policy.update(
             pad_policies.verified(
                 calibration_run, "G" if rule == "Full" else rule, allowed[0], gate

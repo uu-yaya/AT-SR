@@ -1,7 +1,7 @@
 """只读已经通过 P0 独立回放的登记。预测票据没有生成和评价路径。"""
 
-from contextlib import contextmanager
 import fcntl
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,6 +13,7 @@ import yaml
 from atsr.observations import observed_coordinates
 from utils.io import need, read, save, sha
 from utils.readers.registry import audit_factory
+
 from ..pad_contract import (
     PUBLIC,
     ROOT,
@@ -378,7 +379,7 @@ def prepare(config):
         binding = dict(
             private_sha256=sha(base / "private.json"), public=fingerprint(ticket)
         )
-        if spec.get("purpose") in ("P2-check", "1.2", "1.3B"):
+        if spec.get("purpose") in ("P2-check", "1.2", "1.3A", "1.3B"):
             binding["permission"] = pad_scope.permission(spec, binding["public"])
         save(base / "prepared.json", binding)
         save(path, ticket)
