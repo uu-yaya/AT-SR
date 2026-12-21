@@ -55,7 +55,13 @@ def predict():
 
 def score():
     if "--score-recovery" in {arg.split("=")[0] for arg in sys.argv[1:]}:
-        from .scoring.ofmr_recovery import score as recovery
+
+        def recovery(d11, **kwargs):
+            if d11:
+                from .scoring.ofmr_fill import score as review
+            else:
+                from .scoring.ofmr_recovery import score as review
+            return review(**kwargs)
 
         parser = argparse.ArgumentParser(description="P4 缺失恢复", allow_abbrev=False)
         parser.add_argument(
@@ -63,6 +69,7 @@ def score():
         )
         parser.add_argument("--binding", type=Path, required=True)
         parser.add_argument("--output-root", type=Path)
+        parser.add_argument("--d11", action="store_true")
         return pad_cli.dispatch(parser, recovery)
 
     if "--score-ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
