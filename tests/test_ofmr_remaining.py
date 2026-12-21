@@ -97,3 +97,82 @@ class Remaining(unittest.TestCase):
             )
         self.assertEqual((rec["sealed"], rec["actual"]), (6, 2))
         self.assertEqual(rec["D13a"]["C0"]["ratio"]["draws"], [None])
+
+
+class C14Receipt(unittest.TestCase):
+    def test_checked_members_are_ordered_and_complete(self):
+        rows = [
+            dict(split="validation", video=2, anchor=10, condition="C14", draw=d)
+            for d in range(1, 4)
+        ]
+        items = [["validation", 2, 10, "C14", d] for d in range(1, 4)]
+        scan = [["validation", 2, 10, "C0", None], *items]
+        c.coverage(rows, items, scan)
+        for broken in (
+            items[:-1],
+            items[::-1],
+            items[:2] + [items[0]],
+            items[:2] + [["validation", 2, 11, "C14", 3]],
+        ):
+            with self.assertRaises(ValueError):
+                c.coverage(rows, broken, scan)
+            with self.assertRaises(ValueError):
+                c.coverage(rows, items, broken)
+
+    def test_special_and_batch_purposes(self):
+        from utils.experiment.inputs import batch
+        from utils.experiment.pad_contract import ROOT
+        from utils.readers.registry import audit_factory
+        from copy import deepcopy
+
+        spec: dict = dict(
+            schema="atsr.experiment.v2", p0=dict(mode="Verify", splits=["validation"])
+        )
+        plan = batch.scope(
+            "validation",
+            ["C0"],
+            773,
+            batch.matrix_config(ROOT, audit_factory("volleyball_hrnet")),
+        )
+        row = dict(
+            special=True, stage="c14", blocked=[], errors=[], receipt="/c14.json"
+        )
+        a = dict(
+            config=spec,
+            plan=plan,
+            request=dict(experiments=["C0"], special=row["receipt"]),
+            upstream=[row],
+            gates=dict(verify_gaps=[]),
+            scan=dict(blocked=[], not_checked=[]),
+        )
+        self.assertEqual(c.purpose(a), row)
+        for section, k, value in (
+            ("plan", "split", "test"),
+            ("gates", "verify_gaps", ["bad"]),
+            ("scan", "blocked", ["bad"]),
+            ("config", "p0", dict(mode="Verify", splits=["test"])),
+        ):
+            alt = deepcopy(a)
+            alt[section][k] = value
+            with self.assertRaises(ValueError):
+                c.purpose(alt)
+        for items in (
+            [],
+            [row, row],
+            [dict(row, stage="paired")],
+            [dict(row, errors=["bad"])],
+            [dict(row, blocked=["bad"])],
+        ):
+            with self.assertRaises(ValueError):
+                c.purpose(dict(a, upstream=items))
+        c.validation_config(spec, special=True)
+        for change in (
+            dict(conditions=["C0"]),
+            dict(mode="Formal"),
+            dict(splits=["train"]),
+            dict(fixture="x"),
+        ):
+            with self.assertRaises(ValueError):
+                c.validation_config(
+                    dict(spec, p0=dict(spec["p0"], **change)), special=True
+                )

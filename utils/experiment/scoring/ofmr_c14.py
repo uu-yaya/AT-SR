@@ -1,18 +1,19 @@
 """C14 独立回查。只读 P0 的已登记验证专项，不生成缺失或进入定量汇总。"""
 
 from pathlib import Path
-from uuid import uuid4
+from uuid import uuid4, UUID
 import fcntl
 import numpy as np
 from utils.io import need, read, save, sha
 from utils.readers.volleyball_features import feature_versions
-from ..inputs import acceptance, dependencies, whole_window
+from utils.readers.registry import audit_factory
+from ..inputs import acceptance, batch, batch_records, dependencies, whole_window
 from ..inputs.acceptance import compare
 from ..inputs.build import fingerprint
 from ..inputs.manifests import PART_NAMES, PART_JOINTS, totals
-from ..inputs.ofmr_source import observable
+from ..inputs.ofmr_source import ADAPTER, observable
 from ..inputs.reconstruction import check_identity
-from ..pad_contract import arrays, attempt, checked_json
+from ..pad_contract import ROOT, arrays, attempt, checked_json
 from .pad import truth_arrays
 from . import rmfm
 
@@ -65,11 +66,71 @@ def check_mask(observed, missing, m):
     need(np.array_equal(mask, missing), "C14 mask mismatch")
 
 
+def validation_config(spec, *, special):
+    opts = spec["p0"]
+    need(
+        spec["schema"] == "atsr.experiment.v2"
+        and opts["mode"] == "Verify"
+        and opts["splits"] == ["validation"]
+        and not ({"fixture", "observations", "fixture_weights"} & opts.keys()),
+        "Expected registered validation source",
+    )
+    if special:
+        compare("special conditions", opts.get("conditions", ["C14"]), ["C14"])
+
+
+def purpose(a):
+    validation_config(a["config"], special=False)
+    matrix = batch.matrix_config(ROOT, audit_factory(ADAPTER))
+    compare(
+        "validation plan",
+        a["plan"],
+        batch.scope("validation", a["request"]["experiments"], 773, matrix),
+    )
+    for k, v in (
+        ("gaps", a["gates"]["verify_gaps"]),
+        ("blocked", a["scan"]["blocked"]),
+        ("not_checked", a["scan"]["not_checked"]),
+    ):
+        compare(k, v, [])
+    special = [
+        u
+        for u in a["upstream"]
+        if u["special"]
+        or u["stage"] == "c14"
+        or u["receipt"] == a["request"]["special"]
+    ]
+    need(
+        len(special) == 1
+        and special[0]["special"] is True
+        and special[0]["stage"] == "c14",
+        "Expected exactly one C14 special",
+    )
+    entry = special[0]
+    compare("special errors", entry["errors"], [])
+    compare("special blocked", entry["blocked"], [])
+    compare("special receipt", entry["receipt"], a["request"]["special"])
+    return entry
+
+
+def coverage(rows, checked, scan):
+    expected = [list(batch_records.identity(r)) for r in rows]
+    need(
+        len(expected) == len(set(map(tuple, expected)))
+        and expected == sorted(expected),
+        "Duplicate or unsorted C14 cohort",
+    )
+    compare("C14 checked", checked, expected)
+    compare("C14 batch scan", [x for x in scan if x[3] == "C14"], expected)
+
+
 def registration(ref):
     a = read(ref)
     compare("batch fingerprint", ref.stem, fingerprint(a))
     need(
         a["state"] == "verified"
+        and a["entry"] == "atsr-inputs"
+        and a["operation"] in ("verify", "restore")
         and a["ok"] is True
         and a["scope"] == "registered-Verify"
         and a["mode"] == "Verify"
@@ -77,14 +138,24 @@ def registration(ref):
         and not a["gates"]["formal_allowed"],
         "Expected registered validation Verify",
     )
-    receipt = Path(a["request"]["special"])
-    r = read(receipt)
+    entry = purpose(a)
+    receipt = Path(entry["receipt"])
+    r = checked_json(receipt, entry["sha256"])
+    validation_config(r["experiment"], special=True)
+    compare("special acceptance", entry["acceptance"], r["acceptance"])
     compare("special fingerprint", receipt.stem, fingerprint(r))
     need(r["ok"] is True and r["independent_checks"] == 2319, "Incomplete validation")
     s = r["acceptance"]
     folder = Path(s["path"]).parent
     root = folder.parents[1]
     need(folder.resolve() == root / "Verify" / "accepted", "Invalid C14 location")
+    proof = root / "Verify/generations" / (UUID(hex=r["run_id"]).hex + ".json")
+    need(proof.resolve() == proof, "Unexpected special registration location")
+    compare(
+        "special generation",
+        read(proof),
+        dict(receipt=receipt.stem, binding=s["binding"]),
+    )
     return a, r, root
 
 
@@ -98,6 +169,10 @@ def authorized(a, r, root):
         acceptance.consumers(folder, active=True)[s["binding"]],
         acceptance.usage(s, base["inputs"]),
     )
+    entry = purpose(a)
+    coverage(base["inputs"], entry["checked"], a["scan"]["checked"])
+    compare("special versions", entry["versions"], base["versions"])
+    compare("special verifier", entry["verifier"], base["implementation"])
     compare("P0 verifier", base["implementation"], acceptance.verifier_version())
     material = Path(r["artifact"])
     need(
