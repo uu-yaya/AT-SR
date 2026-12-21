@@ -87,9 +87,9 @@ def detail(z, truth, alarms, policies, group, holder):
             for k, a in alarms.items():
                 counts[label][k + "_hits"] = int((pos & a).sum())
                 counts[label][k + "_alerts"] = int((clean & a).sum())
-    result.update(
-        groups=counts, reference=np.where(np.isfinite(values), values, None).tolist()
-    )
+    reference = values.astype(object)
+    reference[~np.isfinite(values)] = None
+    result.update(groups=counts, reference=reference.tolist())
     return result
 
 
