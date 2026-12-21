@@ -12,7 +12,7 @@ import yaml
 from utils.io import need, read, save, sha
 from utils.readers.registry import audit_factory
 from ..pad_contract import ROOT, arrays_id, attempt, checked_json, key, detector
-from . import pad, batch, sor
+from . import pad, batch, sor, sor_stage
 from .batch_records import check_members, versions, identity
 from .reconstruction import check_identity
 from .acceptance import compare
@@ -31,7 +31,7 @@ FIELDS = dict(
 
 
 def implementation(grouped=False):
-    versions = {m.__name__: sha(m.__file__) for m in (pad, sor)} | {
+    versions = {m.__name__: sha(m.__file__) for m in (pad, sor, sor_stage)} | {
         "extra": sha(__file__)
     }
     if grouped:
@@ -183,6 +183,7 @@ def prepare(experiment: Path):
             implementation=implementation(),
         )
         with accepted(spec) as (root, rows, src, ref, _, _):
+            sor_stage.bindings(root, rows)
             items = []
             rec.update(batch=ref, members=[], expected=len(rows))
             for row in rows:

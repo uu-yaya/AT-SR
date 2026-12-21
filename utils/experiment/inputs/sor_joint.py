@@ -19,7 +19,7 @@ from ..predict import sor_extra as producer
 from ..predict.handoff import _serial
 from ..predict.sor import window
 from ..scoring.pad import verify_inputs
-from . import sor, sor_extra as extra
+from . import sor, sor_extra as extra, sor_stage
 from .acceptance import compare
 
 
@@ -140,6 +140,7 @@ def prepare(experiment):
         )
         groups, ref = source(spec)
         rec["source"] = ref
+        sor_stage.check_source(ref)
         source_paths = {
             g["group"]: Path(spec["c7_run" if g["condition"] == "C7" else "pad_run"])
             for g in ref["groups"]

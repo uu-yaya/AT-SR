@@ -9,7 +9,7 @@ import numpy as np
 from utils.io import need, save, sha
 from ..inputs.acceptance import compare
 from ..inputs.pad import token
-from ..inputs.sor_stage import PURPOSE
+from ..inputs.sor_stage import PURPOSE, check_source
 from ..inputs import sor_joint
 from ..predict import sor_extra
 from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
@@ -246,6 +246,7 @@ def score(run: Path, private: Path, stage, pair):
         binding = sor_joint if reg.get("schema") == sor_extra.PUBLIC else sor
         rec["binding_sha256"] = sha(binding.__file__)
         prepared = binding.bind(private.absolute(), groups, reg)
+        check_source(prepared["source"])
         cfg = prepared["config"]
         compare("purpose", cfg["purpose"], PURPOSE[stage])
         rec.update(
