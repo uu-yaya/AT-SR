@@ -155,3 +155,43 @@ uv run --locked atsr-score --score-sor "$run" --stage ranking --binding "$base/p
 `verification.json` 中的 `report.rounds` 保留各轮分母和 AUC。G 在闭区间 [−10⁻⁶, 10⁻⁶] 内时只计数和进入分布。高分预测有益，正负例同分计半，缺类轮次的三项 AUC 和差值均为 null。`D7` 累加点数，对共同有效轮等权计算均值与样本标准差，单轮不报标准差。`delta` 为单侧减 PAD，`abs` 为双向。H6a 分别统计单侧超过 0.5 和差值为正的轮数，`both` 仅计同轮同时满足的次数。
 
 `figure_D6a` 为分条件点图数据。`density` 优先取有共同样本的 C5，含缺类轮次的全部合格样本，按单侧分数与 G 存储。案例按类别取首个有例轮次中最接近 G 中位数的一条，等距按五元键升序。两者均为工程核验数据。
+
+## 2.2 B 和 2.3 A1 共用完整写回
+
+这两项只在合成 Verify 测试夹具上运行。以下 `prior` 为同一已验收 P0 批次、覆盖 C0 和 C4–C6 的 P2 完整 PAD-G 封存目录。每次使用新的空运行目录 `dir`。
+
+```sh
+for purpose in 2.2B 2.3A1
+do
+  cat > "$dir/$purpose.yaml" <<YAML
+schema: atsr.sor.verify.v1
+mode: Verify
+scope: synthetic-Verify
+split: test
+purpose: "$purpose"
+conditions: [C0, C4, C5, C6]
+pad_run: "$prior"
+YAML
+done
+tb=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/2.2B.yaml")
+ta=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/2.3A1.yaml")
+limb=$(uv run --locked atsr-predict --sor "$tb" --method limb --run-name limb)
+full=$(uv run --locked atsr-predict --sor "$tb" --method full --run-name full)
+retain=$(uv run --locked atsr-predict --sor "$ta" --method retain --run-name retain)
+uv run --locked atsr-score --score-sor "$limb" --stage gate --pair "$full" --binding "$(dirname "$(dirname "$tb")")/private.json"
+uv run --locked atsr-score --score-sor "$retain" --stage gate --pair "$full" --binding "$(dirname "$(dirname "$ta")")/private.json"
+```
+
+不带 `--pair` 可单独复核一个封存，输出 `single`。2.3 A1 也可用自己的票据独立生成 `full`。跨用途复用时由当前比较的对照方案发起，`--pair` 指向已封存的 `full`。先验两侧全部成员，再按 P0 批次、PAD 封存、分组和逐成员内容核对。按视频号与标注帧数值升序核定组内位置。完整封存可有额外组，主请求的任一组缺件都会阻断，恢复后仅需重新评分。
+
+| 子实验 | 预测参数 | 使用的证据与无证据时的决定 |
+|---|---|---|
+| 2.2 B 对照 | `limb` | G2/F1，仅四肢。无证据时写回 |
+| 两项共同方案 | `full` | G2/F3，补充头肩，无证据时按 F1 写回 |
+| 2.3 A1 对照 | `retain` | G2/F3，补充头肩，无证据时按 F2 保留输入 |
+
+封存的 `method` 记录共同的 O-FB 候选算法。`version.scheme`、`version.rule` 与逐件 `scheme` 指明写回方案。三者保留同一份完整结构证据，`has_evidence` 表示该方案实际采用的证据范围。有限零分有证据。只有单侧减少量严格大于冻结阈值 0.18359375 才通过有证据的判定。无有效候选时不写回。
+
+`branch`、`decision` 按报警行保存，`accepted` 和 `changed` 按 20 帧全窗保存。固定决定后一次生成 `after_offsets`，仅当欧氏距离大于 10⁻⁶ 像素才记实际修改。下游按已验封的组与成员取用 Xoff、`observed` 和 `occupied`，保留原槽位，不恢复缺失。评分明细的 `full_id` 绑定成员、公开 PAD 及逐点结果，可核对复用或独立生成的一致性。
+
+`report.rounds` 和 `clips.json` 可回查各轮分母、候选及位置。D8 分列新增证据、由写回转拒和实际避免的未扰动点修改，D9 列无证据数及直接写回实际修改的未扰动点数。`restoration` 以全部人工偏移数为分母，分别以转拒处 G 之和及无证据处 G 之和的相反数还原完整方案减对照的误差差。C0 仅一次，无偏移误差。SEC 以全部有效候选为分母，UMR 以全窗未扰动点为分母。百分数的差值均用百分点。`figure_D6b` 保留每轮 SEC、配对差值及有效轮汇总。空分母在该轮列明原因，单轮标准差为空。

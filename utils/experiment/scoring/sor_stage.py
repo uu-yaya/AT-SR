@@ -11,7 +11,8 @@ from ..inputs.acceptance import compare
 from ..inputs.pad import token
 from ..inputs.sor_stage import PURPOSE, check_source
 from ..inputs import sor_joint
-from ..predict import sor_extra
+from ..predict import sor_extra, sor_gates as policy
+from . import sor_gates
 from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
 from ..predict.handoff import _serial
@@ -24,6 +25,9 @@ from ..predict import sor_blce as evidence
 def output(run, m, method, digest):
     data = arrays(run / (m["token"] + ".npz"), digest)
     compare("token", data.pop("token").item(), m["token"])
+    if method in policy.METHODS:
+        compare("gate scheme", data["scheme"].item(), method)
+        method = "O-FB"
     compare("method", data.pop("method").item(), method)
     return data
 
@@ -63,6 +67,9 @@ def unseal(runs, base, stage, rec):
     groups = None
     members: list[dict] = []
     methods = ("BLCE",) if stage == "blce" else producer.METHODS
+    if stage == "gate":
+        methods = policy.METHODS
+        need(len(runs) == 1, "Verify each gate seal separately")
     need(len(runs) in (1, len(methods)), "Expected one method or all three")
     for run in runs:
         need(
@@ -72,6 +79,9 @@ def unseal(runs, base, stage, rec):
         digest = checked_ref(base / "seals" / (run.name + ".ref"))
         seal = checked_json(run / "predictions_frozen.json", digest)
         method = seal["method"]
+        if stage == "gate":
+            compare("candidate method", method, "O-FB")
+            method = seal["version"]["scheme"]
         need(
             method in methods and method not in receipts,
             "Duplicate or invalid method",
@@ -88,7 +98,11 @@ def unseal(runs, base, stage, rec):
         compare(
             "version",
             seal["version"],
-            evidence.version() if stage == "blce" else producer.version(stage),
+            policy.version(method)
+            if stage == "gate"
+            else evidence.version()
+            if stage == "blce"
+            else producer.version(stage),
         )
         if groups is None:
             ticket = base / "public" / (key(seal["public"]) + ".json")
@@ -96,6 +110,8 @@ def unseal(runs, base, stage, rec):
                 sor_extra.groups if stage == "blce" else public.public_groups
             )(ticket)
             producer.permission(base, stage, binding)
+            if stage == "gate":
+                policy.permission(base, method, binding)
             members = [dict(m, group=g["group"]) for g in groups for m in g["members"]]
         compare("registration", seal["preparation_sha256"], binding)
         compare("PAD", seal["detector"], reg["detector"])
@@ -122,7 +138,9 @@ def unseal(runs, base, stage, rec):
         )
         for method, (run, results) in receipts.items():
             data = output(run, m, method, results[m["token"]])
-            if stage == "blce":
+            if stage == "gate":
+                sor_gates.check(z, alarm, data, method)
+            elif stage == "blce":
                 sor_blce.check(z, alarm, data)
             else:
                 validate(z, alarm, data, method)
@@ -239,17 +257,25 @@ def score(run: Path, private: Path, stage, pair):
             measure_sha256=sha((sor_blce if stage == "blce" else sor_offsets).__file__),
         )
         upstream = "blce" if stage == "ranking" else stage
+        paths = [run, *[p.absolute() for p in pair]]
         with _serial:
             codecs.lookup("cp437")
-            groups, reg, members, runs = unseal(
-                [run, *[p.absolute() for p in pair]], base, upstream, rec
-            )
+            if stage == "gate":
+                need(len(paths) <= 2, "Expected one gate result or a pair")
+                verified = [unseal([p], p.parents[1], stage, rec) for p in paths]
+                groups, reg, members, runs = verified[0]
+            else:
+                groups, reg, members, runs = unseal(paths, base, upstream, rec)
         binding = sor_joint if reg.get("schema") == sor_extra.PUBLIC else sor
         rec["binding_sha256"] = sha(binding.__file__)
         prepared = binding.bind(private.absolute(), groups, reg)
         check_source(prepared["source"])
         cfg = prepared["config"]
-        compare("purpose", cfg["purpose"], PURPOSE[upstream])
+        if stage == "gate":
+            runs = sor_gates.pair(prepared, verified, rec)
+            rec["policies"] = {m: policy.rule(m) for m in runs}
+        else:
+            compare("purpose", cfg["purpose"], PURPOSE[upstream])
         rec.update(
             config=cfg,
             config_sha256=prepared["config_sha256"],
@@ -258,7 +284,17 @@ def score(run: Path, private: Path, stage, pair):
             actual=len(members),
             scope=cfg["scope"],
         )
-        if stage == "ranking":
+        if stage == "gate":
+            rec.update(
+                measure_sha256=sha(sor_gates.__file__),
+                quality_sha256=sha(sor_quality.__file__),
+                stats_sha256=sha(sor_offsets.__file__),
+                blce_check_sha256=sha(sor_blce.__file__),
+            )
+            clips, report = sor_gates.summarize(
+                base, prepared, members, runs, output, rec
+            )
+        elif stage == "ranking":
             rec.update(
                 measure_sha256=sha(sor_ranking.__file__),
                 quality_sha256=sha(sor_quality.__file__),
