@@ -195,4 +195,5 @@ def prepare(config):
             base / "training.ref",
             dict(public=sha(path), preparation=sha(base / "prepared.json")),
         )
+        (base / "training.sha256").write_text(sha(base / "training.ref") + "\n")
         return path

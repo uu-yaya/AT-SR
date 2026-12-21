@@ -316,3 +316,131 @@ class Gates(TestCase):
         )
         self.assertEqual(alarm.sum() / rates["cov"]["numerator"], 0.05)
         self.assertEqual(rates["uar"]["value"], 0.04)
+
+
+class TrainingBinding(TestCase):
+    def setUp(self):
+        self.f = Training()
+        self.f.setUp()
+        self.addCleanup(self.f.doCleanups)
+        self.ticket = self.f.ticket()
+        self.base = self.ticket.parents[1]
+
+    def fit(self, name, ticket=None, blocked=None):
+        from utils.experiment import pad_cli
+
+        run = self.f.cli(
+            pad_cli.predict,
+            "--calibrate-pad",
+            ticket or self.ticket,
+            "--run-name",
+            name,
+            blocked=blocked,
+        )
+        self.assertEqual(
+            (self.base / "seals" / (name + ".ref")).exists(), blocked is None
+        )
+        return run
+
+    def test_registration_is_checked_before_first_observation(self):
+        from utils.io import read, save, sha
+        from utils.experiment.inputs.build import fingerprint
+        from unittest.mock import patch
+
+        anchor = self.base / "training.ref"
+        reg = read(anchor)
+        prepared = self.base / "prepared.json"
+        binding = read(prepared)
+
+        def update_outer_digest():
+            (self.base / "training.sha256").write_text(sha(anchor) + "\n")
+
+        with patch("utils.experiment.predict.pad.one", side_effect=AssertionError):
+            for kind in ("subset", "same-count"):
+                doc = read(self.ticket)
+                if kind == "subset":
+                    doc["inputs"] = doc["inputs"][:1]
+                else:
+                    doc["inputs"][-1]["token"] = "a" * 64
+                changed = self.ticket.with_name(fingerprint(doc) + ".json")
+                save(changed, doc)
+                save(anchor, dict(reg, public=sha(changed)))
+                self.fit(kind, changed, blocked="registration")
+                update_outer_digest()
+                self.fit(kind + "-outer", changed, blocked="prepared registration")
+            save(anchor, dict(reg, private={"extra": "private"}))
+            update_outer_digest()
+            self.fit("extra", blocked="registration fields")
+            save(prepared, dict(binding, member={"sample": "private"}))
+            save(anchor, dict(reg, preparation=sha(prepared)))
+            update_outer_digest()
+            self.fit("extra2", blocked="registration fields")
+
+    def test_reuse_checks_all_digests_without_reading_private_or_input(self):
+        from utils.experiment import pad_cli
+
+        run = self.fit("fit")
+
+        def verify(blocked=None):
+            for k in ("G", "J"):
+                self.f.cli(
+                    pad_cli.predict,
+                    "--verify-calibration",
+                    run,
+                    "--strategy",
+                    k,
+                    blocked=blocked,
+                )
+
+        private = self.base / "private.json"
+        private.unlink()
+        next(self.ticket.parent.glob("*.npz")).unlink()
+        verify()
+        for path in [
+            self.base / "prepared.json",
+            self.base / "training.ref",
+            self.ticket,
+        ]:
+            original = path.read_bytes()
+            try:
+                path.write_bytes(original + b" ")
+                verify("digest")
+            finally:
+                path.write_bytes(original)
+        verify()
+
+    def test_pure_calibration_callbacks_cannot_read_private(self):
+        from unittest.mock import patch
+        from utils.experiment import pad_cli
+
+        def attempt(*args, **kwargs):
+            (self.base / "private.json").read_bytes()
+            raise AssertionError("read escaped guard")
+
+        for name in ("reference_check", "alarms"):
+            with patch(
+                "utils.experiment.predict.calibration." + name, side_effect=attempt
+            ):
+                self.fit(name, blocked="outside observable")
+                for strategy in ("G", "J"):
+                    self.assertFalse(
+                        (
+                            self.base / "calibration" / name / (strategy + ".json")
+                        ).exists()
+                    )
+        run = self.fit("valid")
+        with patch(
+            "utils.experiment.predict.calibration.reference_check", side_effect=attempt
+        ):
+            self.f.cli(
+                pad_cli.predict,
+                "--verify-calibration",
+                run,
+                "--strategy",
+                "G",
+                blocked="outside observable",
+            )
+            self.f.cli(
+                pad_cli.score, "--score-calibration", run, blocked="outside observable"
+            )
+        self.assertTrue((self.base / "private.json").is_file())

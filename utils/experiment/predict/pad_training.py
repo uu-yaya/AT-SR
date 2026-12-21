@@ -39,7 +39,48 @@ def context(adapter):
     )
 
 
-def public(ticket):
+def registration(base, digest, sealed):
+    """只读三份摘要记录。标定依据和已封存的公开清单都须指向同一准备结果。"""
+    anchor = base / "training.sha256"
+    with only(anchor):
+        version = key(anchor.read_text().strip())
+        if sealed is not None:
+            compare(
+                "training registration digest", version, sealed["registration_sha256"]
+            )
+    ref = base / "training.ref"
+    with only(ref):
+        raw = ref.read_bytes()
+        need(
+            sha256(raw).hexdigest() == version, "Training registration digest mismatch"
+        )
+        reg = json.loads(raw)
+        need(
+            isinstance(reg, dict) and set(reg) == {"public", "preparation"},
+            "Unexpected training registration fields",
+        )
+        compare("ticket digest", digest, reg["public"])
+        preparation = key(reg["preparation"])
+        if sealed is not None:
+            compare("preparation digest", preparation, sealed["preparation_sha256"])
+            compare("public digest", digest, sealed["public_sha256"])
+    path = base / "prepared.json"
+    with only(path):
+        binding = checked_json(path, preparation)
+        need(
+            isinstance(binding, dict) and set(binding) == {"public", "private"},
+            "Unexpected preparation registration fields",
+        )
+        compare("prepared registration", binding["public"], digest)
+        key(binding["private"])
+    return dict(
+        public_sha256=digest,
+        preparation_sha256=preparation,
+        registration_sha256=version,
+    )
+
+
+def public(ticket, sealed=None):
     base = ticket.parents[1]
     need(
         ticket.resolve() == ticket
@@ -49,7 +90,7 @@ def public(ticket):
     )
     with only(ticket):
         data = ticket.read_bytes()
-    doc = json.loads(data)
+        doc = json.loads(data)
     need(
         doc["schema"] == source.TRAIN
         and doc["mode"] == "Verify"
@@ -59,12 +100,7 @@ def public(ticket):
         and key(ticket.stem) == fingerprint(doc),
         "Wrong training ticket",
     )
-    digest = sha256(data).hexdigest()
-    ref = base / "training.ref"
-    with only(ref):
-        reg = json.loads(ref.read_bytes())
-    compare("training registration", reg["public"], digest)
-    key(reg["preparation"])
+    reg = registration(base, sha256(data).hexdigest(), sealed)
     profile = profiles.calibration_profile(doc["adapter"])
     compare("training profile", doc["profile"], profile["sha256"])
     compare("preparation code", doc["implementation"], sha(source.__file__))
@@ -77,6 +113,13 @@ def public(ticket):
         need(set(x) == {"token", "sha256"}, "Unexpected training metadata")
         key(x["sha256"])
     return doc, reg
+
+
+def check_reference(ticket, common, joints, profile, scope):
+    g = get_parameters("PAD-G").threshold
+    j = get_parameters("PAD-J").threshold
+    with only(ticket):
+        return calibration.reference_check(common, joints, profile, scope, g, j)
 
 
 def fit(ticket, name):
@@ -98,14 +141,12 @@ def fit(ticket, name):
         codecs.lookup("cp437")
         record.update(schema=source.SCHEMA, run=name)
         doc, reg = public(ticket)
-        digest = reg["public"]
-        record["preparation_sha256"] = reg["preparation"]
+        record.update(reg, ticket_id=ticket.stem)
+        digest = reg["public_sha256"]
         ctx = context(doc["adapter"])
         profile = ctx["profile"]
         inputs = doc["inputs"]
-        record.update(
-            scope=doc["scope"], public_sha256=digest, contract=ctx, expected=len(inputs)
-        )
+        record.update(scope=doc["scope"], contract=ctx, expected=len(inputs))
         size = len(profile["joints"])
         traces = []
         rows = []
@@ -124,20 +165,47 @@ def fit(ticket, name):
         del traces
         with only(ticket):
             common, joints = calibration.thresholds(score, can, peak, profile)
-        checks = calibration.reference_check(
-            common,
-            joints,
-            profile,
-            doc["scope"],
-            get_parameters("PAD-G").threshold,
-            get_parameters("PAD-J").threshold,
-        )
+        checks = check_reference(ticket, common, joints, profile, doc["scope"])
         index = run / "predictions.json"
         save(index, rows)
         gates = {}
         decisions = {}
         for strategy, values in [("G", common), ("J", joints)]:
             if checks[strategy] == "blocked":
+                continue
+            # 逐点登记判定。评分只消费已封存的 G 目标档，不再选择阈值。
+            folder = run / "decisions"
+            folder.mkdir(exist_ok=True)
+            decision = folder / (strategy + ".npz")
+            with only(ticket):
+                cutoffs = np.asarray([v["threshold"] for v in values])
+                if strategy == "G":
+                    marked = {
+                        f"g{i}": calibration.alarms(score, peak, cutoff)
+                        for i, cutoff in enumerate(cutoffs)
+                    }
+                    for i in range(1, len(cutoffs)):
+                        need(
+                            not (marked[f"g{i - 1}"] & ~marked[f"g{i}"]).any(),
+                            "Global alarms not nested",
+                        )
+                    compare(
+                        "G alarms",
+                        [int(x.sum()) for x in marked.values()],
+                        [v["alarms"] for v in values],
+                    )
+                else:
+                    marked = {"j": calibration.alarms(score, peak, cutoffs)}
+                    compare(
+                        "J alarms",
+                        marked["j"].sum(0).tolist(),
+                        [v["alarms"] for v in values],
+                    )
+            np.savez_compressed(decision, **marked)
+            decisions[strategy] = sha(decision)
+        # 通过全部计算检查后才导出对应参数。回调失败不能留下可误取的参数文件。
+        for strategy, values in [("G", common), ("J", joints)]:
+            if strategy not in decisions:
                 continue
             link = run / (strategy + ".json")
             save(
@@ -153,35 +221,6 @@ def fit(ticket, name):
                 ),
             )
             gates[strategy] = sha(link)
-            # 逐点登记判定。评分只消费已封存的 G 目标档，不再选择阈值。
-            folder = run / "decisions"
-            folder.mkdir(exist_ok=True)
-            decision = folder / (strategy + ".npz")
-            cutoffs = np.asarray([v["threshold"] for v in values])
-            if strategy == "G":
-                marked = {
-                    f"g{i}": calibration.alarms(score, peak, cutoff)
-                    for i, cutoff in enumerate(cutoffs)
-                }
-                for i in range(1, len(cutoffs)):
-                    need(
-                        not (marked[f"g{i - 1}"] & ~marked[f"g{i}"]).any(),
-                        "Global alarms not nested",
-                    )
-                compare(
-                    "G alarms",
-                    [int(x.sum()) for x in marked.values()],
-                    [v["alarms"] for v in values],
-                )
-            else:
-                marked = {"j": calibration.alarms(score, peak, cutoffs)}
-                compare(
-                    "J alarms",
-                    marked["j"].sum(0).tolist(),
-                    [v["alarms"] for v in values],
-                )
-            np.savez_compressed(decision, **marked)
-            decisions[strategy] = sha(decision)
         receipt = run / "calibration.json"
         save(
             receipt,
@@ -205,6 +244,12 @@ def fit(ticket, name):
 
 
 def unseal(run, record):
+    # 与标定共用进程内串行审计，评分只在该作用域退出后关联私有映射。
+    with _serial:
+        return _unseal(run, record)
+
+
+def _unseal(run, record):
     base = run.parent.parent
     need(
         run.resolve() == run
@@ -223,20 +268,14 @@ def unseal(run, record):
         and doc["scope"] in ("registered-Verify", "synthetic-Verify"),
         "Invalid training seal",
     )
-    compare(
-        "training registration",
-        dict(public=doc["public_sha256"], preparation=doc["preparation_sha256"]),
-        json.loads((base / "training.ref").read_bytes()),
-    )
+    ticket = base / "public" / (key(doc["ticket_id"]) + ".json")
+    roster, _ = public(ticket, doc)
+    compare("training scope", roster["scope"], doc["scope"])
     profile = doc["contract"]["profile"]
     compare("calibration version", doc["contract"], context(profile["adapter"]))
-    checks = calibration.reference_check(
-        doc["global"],
-        doc["joints"],
-        profile,
-        doc["scope"],
-        get_parameters("PAD-G").threshold,
-        get_parameters("PAD-J").threshold,
+    compare("training profile", roster["profile"], profile["sha256"])
+    checks = check_reference(
+        ticket, doc["global"], doc["joints"], profile, doc["scope"]
     )
     compare("calibration status", doc["checks"], checks)
     rows = checked_json(run / "predictions.json", doc["predictions"])
@@ -253,8 +292,13 @@ def unseal(run, record):
         sorted(f.stem for f in run.glob("*.npz")),
         sorted(x["token"] for x in rows),
     )
-    for row in rows:
+    for row, item in zip(rows, roster["inputs"], strict=True):
         record["current"] = key(row["token"])
+        compare(
+            "training member",
+            item,
+            dict(token=row["token"], sha256=row["observable_sha256"]),
+        )
         checked_bytes(run / (row["token"] + ".npz"), row["sha256"])
     record.pop("current")
     return doc, rows
