@@ -1,4 +1,4 @@
-"""V15。独立合成 Verify 登记，复评分不得用预测填补任何缺件。"""
+"""V15–16。独立合成 Verify 登记，复评分不得用预测填补任何缺件。"""
 
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -259,3 +259,83 @@ class Replay(unittest.TestCase):
             f.cache_clear()
         for key in reversed(jobs):
             self.assertEqual(replay(key), original[key])
+
+    def test_complete_matrix_handoffs(self):
+        """V16。单片段合成夹具，按条件和轮次核对跨表身份及下游索引。"""
+        source, a, b, pair = self.seal(draws=[3, 1, 2])
+        full = self.score("--score-ofmr", source)
+        d11 = self.score("--score-recovery", b, a, "--d11")
+        d12 = self.score("--score-ofmr", source, "--d12")
+        d13a = self.score("--score-recovery", b, "--d13a")
+        d13b = self.score("--score-rmfm", pair)
+        d14 = self.score("--score-rmfm", pair, "--d14")
+        skeleton = self.score("--score-recovery", a, b, "--p6")
+        features = self.score("--score-rmfm", pair, "--p6")
+
+        def inventory(report, conditions):
+            wanted = {
+                (c, d)
+                for c in conditions
+                for d in ((None,) if c == "C0" else (1, 2, 3))
+            }
+            rows = {(m["condition"], m["draw"]): m for m in report["members"]}
+            self.assertEqual(rows.keys(), wanted)
+            self.assertEqual(len(report["members"]), len(wanted))
+            self.assertEqual(report["actual"], len(wanted))
+            self.assertEqual(report["expected"], len(wanted))
+            return rows
+
+        gaps = inventory(d11, ["C1", "C2", "C5", "C6", "C7"])
+        endpoints = inventory(d12, ["C5", "C6", "C7"])
+        scope = ["C0", "C2", "C6", "C14"]
+        remain = inventory(d13a, scope)
+        streams = inventory(d13b, scope)
+        errors = inventory(d14, scope)
+        bones = inventory(skeleton, ["C5", "C6"])
+        precision = inventory(features, scope)
+        union = gaps | remain
+        self.assertEqual((len(gaps.keys() & remain.keys()), len(union)), (6, 19))
+        sealed = {m["token"]: m for m in full["members"]}
+        self.assertEqual(len(sealed), 19)
+        self.assertEqual({m["token"] for m in union.values()}, sealed.keys())
+        for rows in (gaps, endpoints, remain, streams, errors, bones, precision):
+            for key, row in rows.items():
+                ref = union[key]
+                for field in (
+                    "token",
+                    "source_id",
+                    "input_id",
+                    "truth_id",
+                    "observable_id",
+                    "seed",
+                ):
+                    self.assertEqual(row[field], ref[field], (key, field))
+                if "methods" in row:
+                    self.assertEqual(row["methods"]["M-B"], ref["methods"]["M-B"])
+        for row in endpoints.values():
+            self.assertEqual(row["result_id"], sealed[row["token"]]["result_id"])
+        for key, row in bones.items():
+            self.assertEqual(row["methods"], gaps[key]["methods"])
+            self.assertEqual(row["p6"]["file"], row["token"] + ".npz")
+        for key, row in precision.items():
+            self.assertEqual(row["features"], streams[key]["features"])
+            self.assertEqual(row["features"], errors[key]["features"])
+            self.assertEqual("p6" in row, key[0] == "C14")
+            if "p6" in row:
+                self.assertEqual(row["p6"]["file"], row["token"] + ".npz")
+        self.assertIsNone(remain["C0", None]["seed"])
+        self.assertEqual(d13a["D13a"]["C0"]["ratio"]["draws"], [None])
+        self.assertIsNone(d13a["D13a"]["C0"]["ratio"]["sd"])
+        self.assertEqual(
+            set(d14["D14"]["C14"]), set(d13b["D13b"]["C14"]) - {"J", "V", "B", "M"}
+        )
+        self.assertEqual(skeleton["model_input"], "not_run")
+        self.assertEqual(features["p6"]["model_input"], "not_run")
+        self.assertEqual(d13b["D13b"], d14["D13b"])
+        self.assertEqual(d13b["table57"], features["table57"])
+        self.assertEqual(len(d14["D14"]["C14"]), 8)
+        case = d14["figure19b"]["selected"]
+        self.assertIsNotNone(case)
+        item = errors["C14", case["draw"]]
+        self.assertEqual(case["token"], item["token"])
+        self.assertEqual(case["components"], item["bias"]["candidate"]["components"])
