@@ -67,11 +67,18 @@ def score():
 
     if "--score-ofmr" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
         return sor_cli.score()
-    from .scoring.ofmr_upstream import score as check
+
+    def check(d12, **kwargs):
+        if d12:
+            from .scoring.ofmr_endpoints import score as review
+        else:
+            from .scoring.ofmr_upstream import score as review
+        return review(**kwargs)
 
     parser = argparse.ArgumentParser(
         description="复核 P4 登记和已封存的上游写回", allow_abbrev=False
     )
+    parser.add_argument("--d12", action="store_true", help="从上游独立复核人工偏移端点")
     parser.add_argument("--score-ofmr", type=Path, required=True, dest="run")
     parser.add_argument("--binding", type=Path, required=True)
     parser.add_argument("--output-root", type=Path)
