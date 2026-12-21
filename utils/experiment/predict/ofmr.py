@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from atsr.ofmr.boundary_aware_linear_interpolator import interpolate
 from atsr.ofmr.post_offset_endpoint_sampler import restore_missing
 from utils.io import need
 from .sor import full_alarm
@@ -19,7 +20,8 @@ def endpoints(z):
     )
     finite = np.isfinite(x).all(-1)
     need(
-        not (obs & (~finite | ~slots[None, :, None])).any(), "Invalid OFMR observation"
+        not (obs & (~finite | (x == 0).all(-1) | ~slots[None, :, None])).any(),
+        "Invalid OFMR observation",
     )
     missing = finite & ~obs & slots[None, :, None]
     need(np.array_equal(missing, z["explicit_missing"]), "Invalid explicit_missing")
@@ -49,6 +51,14 @@ def endpoints(z):
             data.shape == obs.shape and np.array_equal(data[missing], v),
             f"Invalid PAD {name}",
         )
+    # 临时骨架使用原始观测，不能用 Xoff。无端、空槽、非有限输入位置维持零。
+    tmp = np.where(obs[..., None], x, 0.0)
+    have = code > 0
+    with np.errstate(over="ignore", invalid="ignore"):
+        tmp[t[have], p[have], j[have]] = interpolate(
+            x, t[have], p[have], j[have], left[have], right[have]
+        )
+    need(np.array_equal(tmp, z["temporary"], equal_nan=True), "Invalid PAD temporary")
     weights = present.astype(float)
     both = present.all(axis=1)
     weights[both, 1] = (t[both] - left[both]) / (right[both] - left[both])
@@ -118,6 +128,13 @@ def compare_recovery(a, b):
     for k in (
         "idx",
         "gap",
+        "left",
+        "right",
+        "original_left",
+        "original_right",
+        "gap_kind",
+        "temporary",
+        "reason",
         "endpoints",
         "weights",
         "endpoint_alarm",
@@ -128,8 +145,12 @@ def compare_recovery(a, b):
         "post_valid",
         "M_remain",
     ):
-        if not np.array_equal(a[k], b[k]):
-            different = np.argwhere(a[k] != b[k]) if a[k].shape == b[k].shape else []
+        if not np.array_equal(a[k], b[k], equal_nan=True):
+            different = (
+                np.argwhere(~((a[k] == b[k]) | (np.isnan(a[k]) & np.isnan(b[k]))))
+                if a[k].shape == b[k].shape
+                else []
+            )
             raise ValueError(
                 f"OFMR mismatch {k}: {len(different)} differences, indices {different}"
             )

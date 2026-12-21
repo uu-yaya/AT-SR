@@ -111,6 +111,36 @@ class Recovery(unittest.TestCase):
         self.assertEqual(b["reason"].tolist(), [4] * 3)
         self.assertFalse(b["written"].any())
 
+    def test_temporaries_origin_and_pair_fields(self):
+        x = sample()
+        x[6, 0, 8] = 0
+        z = state(x)
+        take = np.zeros_like(z["observed"])
+        a, b = [recover(z, x, take, m) for m in ("M-A", "M-B")]
+        for field in (
+            "left",
+            "right",
+            "original_left",
+            "original_right",
+            "gap_kind",
+            "temporary",
+            "reason",
+        ):
+            bad = b[field].copy()
+            bad[0] += 1
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                compare_recovery(a, dict(b, **{field: bad}))
+        z["temporary"][6, 0, 8] += 1
+        with self.assertRaisesRegex(ValueError, "temporary"):
+            recover(z, x, take, "M-B")
+        z["raw"][7, 0, 8] = 0
+        with self.assertRaisesRegex(ValueError, "observation"):
+            recover(z, z["raw"], take, "M-B")
+        z = state(x)
+        z["alarm"][5, 0, 8] = take[7, 0, 8] = True
+        x[7, 0, 8] = 0
+        self.assertTrue(recover(z, x, take, "M-B")["post_valid"][7, 0, 8])
+
     def test_frozen(self):
         rng = np.random.default_rng(71)
         for _ in range(6):
