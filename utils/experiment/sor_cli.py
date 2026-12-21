@@ -23,7 +23,7 @@ def inputs():
         )
     if "--prepare-sor" not in sys.argv[1:]:
         return pad_cli.inputs()
-    from .inputs.sor_writeback import prepare
+    from .inputs.sor_topk import prepare
 
     p = argparse.ArgumentParser(
         description="查询 P3 矩阵或复用完整 PAD", allow_abbrev=False
@@ -63,11 +63,21 @@ def predict():
                 "BLCE",
                 "sweep",
                 "writeback",
+                "topk",
                 *sor_gates.METHODS,
             ),
         )
 
-        def produce(ticket, name, method):
+        p.add_argument("--block-size", type=int)
+        p.add_argument("--reverse-members", action="store_true")
+
+        def produce(ticket, name, method, block_size, reverse_members):
+            if method == "topk":
+                from .predict import sor_topk
+
+                return sor_topk.predict(ticket, name, block_size, reverse_members)
+            if block_size is not None or reverse_members:
+                raise ValueError("Block order is only available for topk")
             if method == "writeback":
                 from .predict import sor_writeback
 
@@ -101,9 +111,27 @@ def score():
 
         p.add_argument(
             "--stage",
-            choices=["offsets", "blce", "ranking", "gate", "sweep", "writeback"],
+            choices=[
+                "offsets",
+                "blce",
+                "ranking",
+                "gate",
+                "sweep",
+                "writeback",
+                "topk",
+            ],
             required=True,
         )
         p.add_argument("--pair", type=Path, nargs="+", default=[])
-        return pad_cli.dispatch(p, sor_stage.score)
+
+        def evaluate(run, private, stage, pair):
+            if stage == "topk":
+                from .scoring import sor_topk
+
+                if pair:
+                    raise ValueError("B is bound by the topk ticket")
+                return sor_topk.score(run, private)
+            return sor_stage.score(run, private, stage, pair)
+
+        return pad_cli.dispatch(p, evaluate)
     return pad_cli.dispatch(p, check)

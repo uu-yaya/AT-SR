@@ -255,3 +255,34 @@ uv run --locked atsr-score --score-sor "$run" --stage writeback --binding "$base
 选择 `conditions: [C0, C7]` 且指定 `draws: [1]` 时，准备入口先核对整个请求，C0 单次且不带轮次，C7 只取第一轮。只请求 C0 时不可指定轮次。C7 使用 `--sor-c7` 返回的运行目录。
 
 修正前在 8852040 已封存的合法 B 结果可只读核验。兼容检查限定于这次改动前后的两份输入准备源码摘要。完整预测版本的其他字段、原权限、逐件文件和按配置重建的组仍需全部一致。旧准备尚未预测的请求及原先失败的组合须在新目录从准备开始。上游 P0、PAD-G、候选计算及门控算法保持不变。
+
+## 实验 2.3 C　按组匹配完整 SCG 的写回数（V12）
+
+本项只用合成 Verify。先按上节取得 2.3 B 的完整决定封存。下例的 `run` 是 `--method writeback` 返回的目录，需覆盖请求的全部条件和轮次。准备入口会核验整个 B 封存和登记，再按完整组授权。C 不会重跑检测、生成候选或重新定阈。
+
+```sh
+cat > "$dir/c.yaml" <<YAML
+schema: atsr.sor.verify.v1
+mode: Verify
+scope: synthetic-Verify
+split: test
+purpose: "2.3C"
+conditions: [C0, C3, C4, C5, C6, C7]
+writeback_run: "$run"
+YAML
+ticket_c=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/c.yaml")
+base_c=$(dirname "$(dirname "$ticket_c")")
+forward=$(uv run --locked atsr-predict --sor "$ticket_c" --method topk --run-name forward)
+reverse=$(uv run --locked atsr-predict --sor "$ticket_c" --method topk --run-name reverse --reverse-members --block-size 31)
+for prediction in "$forward" "$reverse"; do
+  uv run --locked atsr-score --score-sor "$prediction" --stage topk --binding "$base_c/private.json"
+done
+```
+
+可单取组，例如 `conditions: [C0, C7]` 配 `draws: [1]`。C0 只出现一次，轮次与种子均为空。预测按匿名组内位置核对全部成员，分块大小和读取顺序只影响汇集过程。每次预测使用新运行名。独立复评分可只重复最后一条评分命令，保留原 B 目录、P0 登记、C 的准备与封存。
+
+每组对应一个条件和一次扰动轮次。N 覆盖有结构证据的全部有效候选，包括未扰动点。K 取 B 完整 SCG 接受其中的数量。将这 N 个候选按 PAD 原始分数降序排列，同分按视频号、标注帧号、原槽位、窗口帧、关节编号数值升序。前两项由准备端编码为组内位置，验封后重新核对。无证据的 M 个有效候选固定写回。两方案都接受 K+M 个位置，实际改动数分别按坐标距离严格大于 10⁻⁶ 像素计算，可少于接受数。
+
+- 各成员的 `rank` 与 B 报警行对齐。有证据的候选从 1 起排名，0 同时用于无证据候选和不可用行，区分时查 B 的 `available`。输出另存 `decision`、`accepted`、`changed`、`after_offsets` 和观测、槽位掩码。
+- 评分先用 B 掩码、证据与 PAD 原分数独立复算全部名次及逐点坐标，验封通过后再关联私有登记。`verification.json` 的 `report.rounds` 记录组内成员数、N、K、M、排序摘要、接受数及两种方案的实际改动数。`clips.json` 的 `full_id` 可与 B 的逐片段明细核对。`fallback` 列出无证据固定写回的报警行，`full_rows` 与 `topk_rows` 均为从 0 开始的行号。
+- 本入口只核验按 PAD 排序的方案和 B 的配对预算。随机方案期望及后续研究指标另行处理。

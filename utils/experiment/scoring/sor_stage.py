@@ -16,7 +16,7 @@ from ..predict import sor_extra, sor_gates as policy
 from . import sor_gates
 from ..pad_contract import arrays, attempt, checked_ref, checked_json, key
 from ..predict import sor as public, sor_stage as producer
-from ..predict.handoff import _serial
+from ..predict.handoff import _serial, only
 from ..predict.sor_candidates import DirectOffsets
 from ..predict import sor_sweep as sweep
 from . import sor_sweep, sor_writeback
@@ -181,10 +181,13 @@ def unseal(runs, base, stage, rec):
             ticket.parent, m, reg["detector"]["parameters"]["threshold"]
         )
         for method, (run, results) in receipts.items():
-            data = output(run, m, method, results[m["token"]])
             if stage == "writeback":
-                sor_writeback.check(z, alarm, data)
-            elif stage == "sweep":
+                with only(run / (m["token"] + ".npz")):
+                    data = output(run, m, method, results[m["token"]])
+                    sor_writeback.check(z, alarm, data)
+                continue
+            data = output(run, m, method, results[m["token"]])
+            if stage == "sweep":
                 sor_sweep.check(z, alarm, data)
             elif stage == "gate":
                 sor_gates.check(z, alarm, data, method)
