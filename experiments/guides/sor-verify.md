@@ -1,6 +1,6 @@
-# P3 匿名分组与完整 PAD 报警复核
+# P3 选择性偏移修复与工程验收
 
-本页对应 [#60](https://github.com/uu-yaya/AT-SR/issues/60) 的工程 Verify。在仓库根目录运行，先用 `uv sync --locked` 同步命令入口。工作目录按 YAML 所在目录创建，每次准备都会分配独立的 `workdir/sor/Verify/<ID>/`。可分别保存三个入口输出的绝对路径，在不同进程接续。
+本页对应 [P3 总规格 #59](https://github.com/uu-yaya/AT-SR/issues/59) 的工程 Verify。在仓库根目录运行，先用 `uv sync --locked` 同步命令入口。工作目录按 YAML 所在目录创建，每次准备都会分配独立的 `workdir/sor/Verify/<ID>/`。可分别保存三个入口输出的绝对路径，在不同进程接续。
 
 ## 独立查询实验计划
 
@@ -177,6 +177,8 @@ tb=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/2.2B.yaml")
 ta=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/2.3A1.yaml")
 limb=$(uv run --locked atsr-predict --sor "$tb" --method limb --run-name limb)
 full=$(uv run --locked atsr-predict --sor "$tb" --method full --run-name full)
+full_d8=$full
+full_d9=$(uv run --locked atsr-predict --sor "$ta" --method full --run-name full-a1)
 retain=$(uv run --locked atsr-predict --sor "$ta" --method retain --run-name retain)
 uv run --locked atsr-score --score-sor "$limb" --stage gate --pair "$full" --binding "$(dirname "$(dirname "$tb")")/private.json"
 uv run --locked atsr-score --score-sor "$retain" --stage gate --pair "$full" --binding "$(dirname "$(dirname "$ta")")/private.json"
@@ -361,3 +363,124 @@ for window in read_xoff(Path(writeback_run)):
 ```
 
 读取首个窗口前核验整批成员与来源。按 `group`、`position`、`token` 回查匿名成员，`full_id` 与 B 的完整写回明细一致。`anchor`、`source_frames` 和 `persons` 保留标注帧、20 帧映射与原槽位。`occupied` 记录槽位占用，`observed` 界定输入已有观测。`accepted` 记录接受写回，`changed` 仅记录实际移动超过 10⁻⁶ 像素的位置。两种掩码分别读取。此处只校验交接，不调用 OFMR。
+
+## V16　统一版本总验收
+
+在同一干净提交上执行 [#71](https://github.com/uu-yaya/AT-SR/issues/71)。先依仓库说明准备上游源码和锁定环境。离线复验要求本地依赖已齐。保留实际提交号、命令、版本、配置和输入摘要，按阶段另存输出路径、状态、首差和恢复结果。不要覆写旧登记。
+
+```sh
+git rev-parse HEAD
+git status --short
+uv sync --locked --offline
+uv run --locked --offline python -m unittest discover -v -s tests -t . -p 'test_sor*.py'
+uv run --locked --offline python -m unittest discover -v
+```
+
+### 核对分母和来源
+
+1. 运行页首独立计划。测试计划按 C0 一份、C3–C7 各三轮共 16 份，用已登记 JSON 名册核对每份 1,337 段，共 21,392 条身份。只查计划和清单，不读取真实测试数组或预测。
+2. 真实验证只接续 2.3 A2。将 `prior` 设为 P2 验证封存 `d2full`，按 A2 小节依次准备、封存和评分，核对每份 773 段，共 10 份、7,730 条。取评分来源中的 PAD 摘要与下方 `direct` 对照。六种写回决定共用一套输入。复评分和重复运行不累加成员数。
+3. 1.3 A 的独立基线是五档扫描对应的 `D3full`。其 C0、C3、C4 共七份，须与上述十份中的 5,411 条逐一匹配。C5 三轮另有 2,319 条。A2 的直接依赖是整份 `d2full`。共同轨迹与第三档报警相同，只能证明七份内容可复用，不能由此推断曾直接引用 `D3full` 或仅计算了 C5。
+4. 将 `D2_RUN`、`D3_RUN`、`D3_SWEEP3` 分别设为上述两份验证预测目录和 1.3 A 第三档决定目录的绝对路径。使用封存原有顺序索引报警，按条件、轮次、视频和锚帧配对。下面的脚本先验封，再校验匿名成员、逐件摘要、帧映射和严格超阈结果。使用默认 Python 断言模式。
+
+```sh
+uv run --locked --offline python - "$D2_RUN" "$D3_RUN" "$D3_SWEEP3" <<'PY'
+"""验证集 P2-check 与 1.3 A 共用轨迹核验。仅打开已登记的验证集封存。"""
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from utils.experiment.inputs.build import fingerprint
+from utils.experiment.pad_contract import arrays, checked_bytes, checked_json, checked_ref, detector
+from utils.experiment.predict.pad_decisions import source
+from utils.experiment.scoring.pad import unseal
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+
+def baseline(run, purpose, conditions):
+    base = run.parents[1]
+    origin, _, rows = source(run)
+    prepared, _, preds = unseal(run, base / "private.json", {})
+    cfg = prepared["config"]
+    assert cfg["split"] == "validation" and cfg["scope"] == "registered-Verify"
+    assert cfg["purpose"] == purpose and set(cfg["conditions"]) == set(conditions)
+    assert preds == rows
+    by_key, tokens = {}, set()
+    for pos, (m, r) in enumerate(zip(prepared["members"], rows, strict=True)):
+        label = m["condition"], m["draw"]
+        key = (*label, m["video"], m["anchor"])
+        assert m["split"] == "validation" and (m["seed"] is None) == (label[0] == "C0")
+        assert m["token"] == r["token"] and r["token"] not in tokens and key not in by_key
+        tokens.add(r["token"])
+        by_key[key] = (pos, m, r)
+    wanted = {(c, d): 773 for c in conditions for d in ([None] if c == "C0" else [1, 2, 3])}
+    assert Counter(k[:2] for k in by_key) == wanted
+    return origin, prepared["batch"], by_key
+
+d2, d3, decision = map(Path, sys.argv[1:])
+a, batch, all_rows = baseline(d2, "P2-check", ("C0", "C3", "C4", "C5"))
+b, other, common = baseline(d3, "1.3A", ("C0", "C3", "C4"))
+assert batch == other and set(common) == {k for k in all_rows if k[0] != "C5"}
+assert decision.parent == d3.parents[1] / "decisions"
+ref = checked_ref(decision.parents[1] / "decision_seals" / (decision.name + ".ref"))
+doc = checked_json(decision / "decision.json", ref)
+assert doc["mode"] == "Verify" and doc["ok"] and doc["origin"] == b
+assert doc["entry"] == "atsr-predict" and doc["name"] == decision.name
+assert doc["actual"] == doc["expected"] == len(common)
+p = doc["policy"]
+threshold = detector("B")["parameters"]["threshold"]
+assert p["threshold"] == p["full_threshold"] == threshold and p["peak"] is True
+assert doc["rule"] == p["rule"] == "sweep-3" and p["status"] == "verified"
+assert p["scope"] == "registered-Verify" and p["alpha"] == p["preset"] == 0.005
+sealed = arrays(decision / "alarm.npz", doc["sha256"])["alarm"]
+assert sealed.dtype == bool and len(sealed) == len(common)
+counts = Counter()
+index = []
+for k in sorted(common):
+    i, m, row = common[k]
+    _, other_m, other_row = all_rows[k]
+    assert (m, row) == (other_m, other_row), k
+    name = row["token"] + ".npz"
+    z = arrays(d3 / name, row["sha256"])
+    # 另一份须以相同摘要通过文件校验。两份完全相同才可共用。
+    checked_bytes(d2 / name, row["sha256"])
+    assert z["token"].item() == row["token"] and z["restricted_id"].item() == m["restricted_id"]
+    assert np.array_equal(z["frames"], np.arange(2, 18))
+    assert np.array_equal(z["source_frames"], k[-1] + np.arange(-10, 10))
+    expected = z["peak"] & (z["score"] > threshold)
+    assert np.array_equal(expected, z["alarm"]) and np.array_equal(sealed[i], expected), k
+    counts[k[:2]] += int(expected.sum())
+    index.append([k, m["input_id"], m["observable_id"], row["token"], row["sha256"]])
+assert sum(counts.values()) == doc["alarms"]
+print(json.dumps(dict(direct=a, compared=b, decision=ref, threshold=threshold,
+    members=len(all_rows), same=len(common), c5=len(all_rows)-len(common),
+    same_id=fingerprint(index), alarms=doc["alarms"],
+    by_group=[[c, d, n] for (c,d),n in counts.items()]), indent=2))
+PY
+```
+
+### 复核合成矩阵和故障恢复
+
+另开空目录，使用同一合成 P0 登记。将 `prior` 重新设为合成测试 C0、C3–C6 的完整 PAD-G 封存，按 2.2 A 的专用入口另备 C7。按本页各节准备票据并分别封存。2.3 C 读取 B 的完整决定。每次验封后再从成员明细和评价侧输入按组复算。合成验证 A2 另用验证划分的夹具。
+
+| 核验范围 | 独立复算与拦截依据 |
+| --- | --- |
+| V01–02 | 对齐 P0 身份、匿名组和组内数字顺序。更换同数成员、用途或来源应失败。 |
+| V03–05 | D5、D6 及图 D5 按实际参考帧、跨度、回退状态和各自误差分母复算。对 C5 端点、C6 回退各取首次非空轮，复算最靠近差值中位数的样本。并列按视频、片段、槽位、关节、帧排序，再核对两侧参考与轨迹。 |
+| V06–08 | 逐骨段核对前后偏差与冻结运算顺序。由有益、有害候选逐对核对 D7、密度数据和图 D6(a)，同分贡献一半，缺类时保留空值。 |
+| V09–11 | 从决定、实际位移和未扰动掩码还原 D8、D9、D10(a/b)、分组附表与图 D6(b)、D7、D7-1。核对跨用途完整决定、九态、轮内片段去重、距离分位数和逐轮统计。 |
+| V12–14 | 在完整组上重排前 K，核对正逆序、分块、同分与退化组。由逐点类别和采纳概率复算 D10(c–e) 与图 D7-2。随机方案只取精确期望。分别核对原表有效轮和两指标共同轮。 |
+| V15–16 | 用独立保存的摘要按 V15 在新目录复评。对隔离副本分别移走一侧封存或实际引用的绑定、等量替换成员、调换输出明细。要求报告首差并停止受影响比较。恢复同版原件后只重跑受影响阶段，再核原摘要及完整成员。 |
+
+逐轮保留分子、分母、未舍入值和状态。分母为正且无事件时记零，分母为零时记无定义并记录原因。未执行项另列，不能填零。工程输出与图源仅供复核，不据此判定研究假设。
+
+### P4 交接范围
+
+| 交接项 | 可核验内容 | 使用边界 |
+| --- | --- | --- |
+| 批次与协议 | 核对 P0 批次、实际清单绑定、完整 PAD-G、冻结版本及 2.3 B 登记。按条件和轮次取交集。 | C5、C6、C7 的合成窗口可验证接口。缺组或真实下游运行须另行准备。 |
+| 身份与时间 | 用上节 `read_xoff` 验封，按 `group / position / token` 逐件核对 `full_id`、原槽位与锚帧前 10 至后 9 帧。 | 私有映射留在准备端。下游只接匿名窗口。 |
+| 坐标与观测 | 取完整 SCG 的 `xoff`、`observed`、`occupied` 和 `accepted`，另保留 `changed`。 | 已接受的极小位移可没有实际改动。缺失仍由观测掩码表示。P3 只验交接，OFMR、RMFM 与识别均未执行。 |
