@@ -1,0 +1,46 @@
+"""P3 Verify 分派。P1/P2 的旧命令及其封存指纹保持不变。"""
+
+import argparse
+from pathlib import Path
+import sys
+
+from . import pad_cli
+
+
+def inputs():
+    if "--prepare-sor" not in sys.argv[1:]:
+        return pad_cli.inputs()
+    from .inputs.sor import prepare
+
+    p = argparse.ArgumentParser(
+        description="查询 P3 矩阵或复用完整 PAD", allow_abbrev=False
+    )
+    p.add_argument("--prepare-sor", action="store_true", required=True)
+    p.add_argument("--experiment", type=Path, required=True)
+    return pad_cli.dispatch(p, lambda experiment, prepare_sor: prepare(experiment))
+
+
+def predict():
+    if "--sor" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        return pad_cli.predict()
+    from .predict.sor import predict
+
+    p = argparse.ArgumentParser(
+        description="逐件核验匿名组并封存 P3 报警索引", allow_abbrev=False
+    )
+    p.add_argument("--sor", type=Path, required=True, dest="ticket")
+    p.add_argument("--run-name", required=True, dest="name")
+    return pad_cli.dispatch(p, predict)
+
+
+def score():
+    if "--score-sor" not in {arg.split("=")[0] for arg in sys.argv[1:]}:
+        return pad_cli.score()
+    from .scoring.sor import score as check
+
+    p = argparse.ArgumentParser(
+        description="验封后独立核对 P3 报警与批次", allow_abbrev=False
+    )
+    p.add_argument("--score-sor", type=Path, required=True, dest="run")
+    p.add_argument("--binding", type=Path, required=True, dest="private")
+    return pad_cli.dispatch(p, check)
