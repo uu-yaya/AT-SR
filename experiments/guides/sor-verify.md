@@ -73,3 +73,21 @@ cat "$report"
 | 文件缺失、摘要或检测器不符 | 核对原 P0 回执、权重登记、P2 目录及代码版本，恢复原文件或重新封存，勿改签旧回执 |
 | 运行目录已存在 | 同一票据再次预测时更换 `--run-name` |
 | `Wrong SOR run or private binding` | 确认 `runs/<运行名>` 和 `private.json` 属于同一准备目录 |
+
+## 2.1 三种方案独立封存与复评分
+
+本节只使用已验收的合成测试夹具。沿用上面的输入配置，将 `scope` 设为 `synthetic-Verify`、`split` 设为 `test`、`purpose` 设为字符串 `"2.1"`，条件为 `[C4, C5, C6]` 或其非空子集。上游选用同一 P2 实验 1.2 完整 PAD 封存。准备端按用途登记权限摘要，预测只读公开轨迹、索引及登记摘要。
+
+```sh
+ticket=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/offsets.yaml")
+base=$(dirname "$(dirname "$ticket")")
+for method in O0 O2 O-FB; do
+    uv run --locked atsr-predict --sor "$ticket" --method "$method" --run-name "$method"
+done
+uv run --locked atsr-score --score-sor "$base/runs/O2" --binding "$base/private.json" --stage offsets
+uv run --locked atsr-score --score-sor "$base/runs/O0" --binding "$base/private.json" --stage offsets --pair "$base/runs/O2" "$base/runs/O-FB"
+```
+
+单方案仅汇总该方案的 D6。三方比较要求同一次准备、三个不同方法，顺序任意。验封失败时可独立复评完好分支。重跑受损方案须另取运行名。三者都跳过 BLCE、SCG 和缺失恢复。每个成员文件的 `idx` 依次为窗口内固定编号 0、帧、槽位、关节，`after_offsets`、`accepted`、`changed` 保留全窗。
+
+复评分输出 `verification.json`。按 `details` 与 `details_sha256` 回查逐片段清单。D5(a) 为 O2 减 O0，D5(b) 和 D6 回退差为 O-FB 减 O2。`fallback_ratio` 是小数，`percent` 是百分数。无定义值使用 null，有效轮数为 1 时标准差为 null。图 D5 的柱高、样本标准差、各轮计数与按中位数选取的轨迹见 `report.figure_D5`。无可评价位置保留空组。全部数据只供工程复核。

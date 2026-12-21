@@ -30,8 +30,11 @@ class DirectOffsets:
 def _alarms(pad, threshold):
     raw, obs = pad["raw"], pad["observed"]
     need(
-        raw.ndim == 4 and raw.shape[0] == 20 and raw.shape[2:] == (17, 2)
-        and 1 <= raw.shape[1] <= 32768 and raw.dtype.kind in "fiu",
+        raw.ndim == 4
+        and raw.shape[0] == 20
+        and raw.shape[2:] == (17, 2)
+        and 1 <= raw.shape[1] <= 32768
+        and raw.dtype.kind in "fiu",
         "Expected a single 20-frame COCO17 window",
     )
     shape = raw.shape[:-1]
@@ -46,8 +49,13 @@ def _alarms(pad, threshold):
         "PAD frame or coordinate layout mismatch",
     )
     for name, size in (
-        ("occupied", (shape[1],)), ("observed", shape), ("explicit_missing", shape),
-        ("filled", shape), ("can", centres), ("peak", centres), ("alarm", centres),
+        ("occupied", (shape[1],)),
+        ("observed", shape),
+        ("explicit_missing", shape),
+        ("filled", shape),
+        ("can", centres),
+        ("peak", centres),
+        ("alarm", centres),
     ):
         need(pad[name].shape == size and pad[name].dtype == bool, f"Invalid PAD {name}")
     finite = np.isfinite(raw).all(axis=-1)
@@ -88,11 +96,18 @@ def _context(pad):
     refs = trace_neighbors(pad, t, p, j, full_states(pad, alarm), available)
     # 冻结 O0 的失败码 2 为相邻帧不可用，4 为计算结果非有限。
     refs.update(
-        idx=idxs(0, t, p, j), observed_xy=raw[t, p, j], candidate_xy=xy,
-        available=available, reason=np.where(~both, 2, np.where(available, 0, 4)),
-        L_obs=pad["scale"][p], score=score, ratio=score / threshold,
-        threshold=np.full(len(t), threshold), selection_threshold=np.full(len(t), threshold),
-        is_g=np.ones(len(t), bool), is_high_only=np.zeros(len(t), bool),
+        idx=idxs(0, t, p, j),
+        observed_xy=raw[t, p, j],
+        candidate_xy=xy,
+        available=available,
+        reason=np.where(~both, 2, np.where(available, 0, 4)),
+        L_obs=pad["scale"][p],
+        score=score,
+        ratio=score / threshold,
+        threshold=np.full(len(t), threshold),
+        selection_threshold=np.full(len(t), threshold),
+        is_g=np.ones(len(t), bool),
+        is_high_only=np.zeros(len(t), bool),
     )
     return OffsetContext(raw=raw, o0=refs)
 
@@ -120,18 +135,20 @@ def direct_offsets(pad):
     """在同一份原始观测上固定三组候选，再分别将全部有效候选写回副本。"""
     context = _context(pad)
     choices = {name: _rows(context, name) for name in ("O0", "O2", "O-FB")}
+    return {name: write_direct(pad, rows) for name, rows in choices.items()}
+
+
+def write_direct(pad, rows):
+    """一个完整候选集，只向当前方案的副本写回。"""
     observed, occupied = pad["observed"].copy(), pad["occupied"].copy()
     observed.setflags(write=False)
     occupied.setflags(write=False)
-    outputs = {}
-    for name, rows in choices.items():
-        valid = rows["available"]
-        accepted = np.zeros_like(observed)
-        accepted[tuple(rows["idx"][valid, 1:].T)] = True
-        xoff = apply_offsets(context.raw, rows)
-        changed = np.zeros_like(observed)
-        changed[accepted] = np.linalg.norm(
-            xoff[accepted] - context.raw[accepted], axis=-1
-        ) > 1e-6
-        outputs[name] = DirectOffsets(rows, xoff, observed, occupied, accepted, changed)
-    return outputs
+    valid = rows["available"]
+    accepted = np.zeros_like(observed)
+    accepted[tuple(rows["idx"][valid, 1:].T)] = True
+    xoff = apply_offsets(pad["raw"], rows)
+    changed = np.zeros_like(observed)
+    changed[accepted] = (
+        np.linalg.norm(xoff[accepted] - pad["raw"][accepted], axis=-1) > 1e-6
+    )
+    return DirectOffsets(rows, xoff, observed, occupied, accepted, changed)

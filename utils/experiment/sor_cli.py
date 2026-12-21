@@ -10,7 +10,7 @@ from . import pad_cli
 def inputs():
     if "--prepare-sor" not in sys.argv[1:]:
         return pad_cli.inputs()
-    from .inputs.sor import prepare
+    from .inputs.sor_stage import prepare
 
     p = argparse.ArgumentParser(
         description="查询 P3 矩阵或复用完整 PAD", allow_abbrev=False
@@ -30,6 +30,11 @@ def predict():
     )
     p.add_argument("--sor", type=Path, required=True, dest="ticket")
     p.add_argument("--run-name", required=True, dest="name")
+    if "--method" in {a.split("=")[0] for a in sys.argv[1:]}:
+        from .predict import sor_stage
+
+        p.add_argument("--method", required=True, choices=sor_stage.METHODS)
+        return pad_cli.dispatch(p, sor_stage.predict)
     return pad_cli.dispatch(p, predict)
 
 
@@ -43,4 +48,10 @@ def score():
     )
     p.add_argument("--score-sor", type=Path, required=True, dest="run")
     p.add_argument("--binding", type=Path, required=True, dest="private")
+    if "--stage" in {a.split("=")[0] for a in sys.argv[1:]}:
+        from .scoring import sor_stage
+
+        p.add_argument("--stage", choices=["offsets"], required=True)
+        p.add_argument("--pair", type=Path, nargs=2, default=[])
+        return pad_cli.dispatch(p, sor_stage.score)
     return pad_cli.dispatch(p, check)

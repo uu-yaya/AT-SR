@@ -55,6 +55,11 @@ def verify(run, private):
         "Wrong SOR run or private binding",
     )
     digest, index, groups, reg = unseal(run)
+    return digest, index, bind(private, groups, reg)
+
+
+def bind(private, groups, reg):
+    """核对完整公开封存之后，才打开本次评分绑定。"""
     prepared = checked_json(private, reg["private_sha256"])
     need(
         prepared["entry"] == "atsr-inputs"
@@ -68,7 +73,7 @@ def verify(run, private):
     expected, source_ref = preparation.source(prepared["config"])
     compare("P3 source binding", prepared["source"], source_ref)
     compare("P3 group order", groups, expected)
-    return digest, index, prepared
+    return prepared
 
 
 def score(run: Path, private: Path):
