@@ -23,9 +23,9 @@ dependencies = [
 [project.scripts]
 mpgcn = "mpgcn.cli:main"
 atsr-repair = "atsr.__main__:main"
-atsr-predict = "utils.experiment.sor_cli:predict"
-atsr-inputs = "utils.experiment.sor_cli:inputs"
-atsr-score = "utils.experiment.sor_cli:score"
+atsr-predict = "utils.experiment.ofmr_cli:predict"
+atsr-inputs = "utils.experiment.ofmr_cli:inputs"
+atsr-score = "utils.experiment.ofmr_cli:score"
 
 [build-system]
 requires = ["setuptools>=74", "wheel"]
