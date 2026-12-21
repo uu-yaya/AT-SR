@@ -47,6 +47,46 @@ def upstream(case):
 
 
 class Terminal(TestCase):
+    def test_c0_and_scoped_c7(self):
+        f, prior, c7 = upstream(self)
+        c0 = prepare(f, prior, "2.3B", ["C0"])
+        c7args = dict(c7_run=str(c7), draws=[1])
+        c71 = prepare(f, None, "2.3B", ["C7"], **c7args)
+        both = prepare(f, prior, "2.3B", ["C7", "C0"], **c7args)
+        self.assertEqual(
+            read(both)["groups"],
+            sorted(read(c0)["groups"] + read(c71)["groups"], key=lambda g: g["group"]),
+        )
+        out = predict(f, both, "writeback")
+        r = read(score(f, out, stage="writeback"))
+        self.assertEqual(
+            [(x["condition"], x["draw"]) for x in r["report"]["rounds"]],
+            [("C0", None), ("C7", 1)],
+        )
+        prepare(f, prior, "2.3B", ["C0"], draws=[1], blocked="draws")
+        for d in ([], [1, 1], [0], [True]):
+            prepare(
+                f, prior, "2.3B", ["C0", "C7"], draws=d, c7_run=str(c7), blocked="draws"
+            )
+
+    def test_read_only_version_pair(self):
+        from utils.experiment.scoring import sor_stage as audit
+        from utils.experiment.predict.sor_writeback import version
+
+        current = version()
+        self.assertEqual(
+            current["implementation"][audit.WRITEBACK_INPUT], audit.SCOPED_INPUT
+        )
+        current["implementation"][audit.WRITEBACK_INPUT] = audit.LEGACY_INPUT
+        audit.writeback_version(current, {})
+        current["comparison"] = "other"
+        with self.assertRaises(ValueError):
+            audit.writeback_version(current, {})
+        current["comparison"] = "G0"
+        current["implementation"][audit.WRITEBACK_INPUT] = "0" * 64
+        with self.assertRaises(ValueError):
+            audit.writeback_version(current, {})
+
     def test_order(self):
         for i in range(9):
             gain = (2e-6, 1e-6, -2e-6)[i - 6] if i >= 6 else None

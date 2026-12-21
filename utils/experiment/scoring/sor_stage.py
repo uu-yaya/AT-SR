@@ -9,6 +9,7 @@ import numpy as np
 from utils.io import need, save, sha
 from ..inputs.acceptance import compare
 from ..inputs.pad import token
+from ..inputs.build import fingerprint
 from ..inputs.sor_stage import PURPOSE, check_source
 from ..inputs import sor_joint
 from ..predict import sor_extra, sor_gates as policy
@@ -66,6 +67,34 @@ def validate(z, alarm, data, method):
     return DirectOffsets(data, x, seen, slots, accepted, changed)
 
 
+# 8852040 仅在单独拆出 C0 时多传轮次。只读兼容这一对准备版本，
+# 仍要求完整预测版本、原始写回权限和私有来源逐件通过。新预测只接受当前准备。
+WRITEBACK_INPUT = "utils/experiment/inputs/sor_writeback.py"
+LEGACY_INPUT = "b5346dafc667a40878c5d7ab3609a42938b2a21f5adb068563d3de2041a4b3e4"
+SCOPED_INPUT = "a67c6da256e5c6c9c803ab339c666ec889fa2d1631258da0bda883f09205c268"
+
+
+def writeback_version(version, rec):
+    expected = writes.version()
+    current = expected["implementation"][WRITEBACK_INPUT]
+    recorded = version["implementation"][WRITEBACK_INPUT]
+    if (current, recorded) == (SCOPED_INPUT, LEGACY_INPUT):
+        expected["implementation"][WRITEBACK_INPUT] = LEGACY_INPUT
+    compare("writeback version", version, expected)
+    rec["writeback_input_sha256"] = recorded
+    return expected
+
+
+def writeback_groups(ticket, digest):
+    groups, binding, reg = sor_extra.groups(ticket)
+    compare(
+        "writeback permission",
+        checked_ref(ticket.parents[1] / "writeback.ref"),
+        fingerprint([binding, digest]),
+    )
+    return groups, binding, reg
+
+
 def unseal(runs, base, stage, rec):
     receipts = {}
     groups = None
@@ -104,7 +133,7 @@ def unseal(runs, base, stage, rec):
         compare(
             "version",
             seal["version"],
-            writes.version()
+            writeback_version(seal["version"], rec)
             if stage == "writeback"
             else sweep.version()
             if stage == "sweep"
@@ -116,13 +145,14 @@ def unseal(runs, base, stage, rec):
         )
         if groups is None:
             ticket = base / "public" / (key(seal["public"]) + ".json")
-            groups, binding, reg = (
-                writes.groups
-                if stage == "writeback"
-                else sor_extra.groups
-                if stage == "blce"
-                else public.public_groups
-            )(ticket)
+            if stage == "writeback":
+                groups, binding, reg = writeback_groups(
+                    ticket, rec["writeback_input_sha256"]
+                )
+            else:
+                groups, binding, reg = (
+                    sor_extra.groups if stage == "blce" else public.public_groups
+                )(ticket)
             producer.permission(base, stage, binding)
             if stage == "gate":
                 policy.permission(base, method, binding)
@@ -301,7 +331,15 @@ def score(run: Path, private: Path, stage, pair):
             else sor
         )
         rec["binding_sha256"] = sha(binding.__file__)
-        prepared = binding.bind(private.absolute(), groups, reg)
+        if binding is write_inputs:
+            prepared = binding.bind(
+                private.absolute(),
+                groups,
+                reg,
+                producer_sha256=rec["writeback_input_sha256"],
+            )
+        else:
+            prepared = binding.bind(private.absolute(), groups, reg)
         check_source(prepared["source"])
         cfg = prepared["config"]
         if stage == "writeback":

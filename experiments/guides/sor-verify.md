@@ -235,7 +235,7 @@ split: test
 purpose: "2.3B"
 conditions: [C0, C3, C4, C5, C6, C7]
 pad_run: "$prior"
-c7_run: "$extra"
+c7_run: "$c7"
 YAML
 ticket=$(uv run --locked atsr-inputs --prepare-sor --experiment "$dir/b.yaml")
 base=$(dirname "$(dirname "$ticket")")
@@ -251,3 +251,7 @@ uv run --locked atsr-score --score-sor "$run" --stage writeback --binding "$base
 - `D10a` 和 `rounds` 分别给出条件汇总和逐轮明细。UMR 的分母覆盖全窗未扰动点。两方案分别在实际移动超过 10⁻⁶ 像素的未扰动点内按 (n−1)p 线性插值求 P50、P95，再对有定义的轮等权汇总。零修改时距离留空，分母非空时 UMR 为零。单轮无样本标准差。每轮按视频和标注帧去重。`modified_point_occurrences` 为跨轮修改点次，`modified_clip_occurrences` 为各轮去重后相加的片段次，`distinct_clips` 为跨轮并集的片段数。
 - `D10b` 的 `umr` 为完整方案减全部写回的百分点差，`nmeoff` 为同方向偏移误差差，`all_input` 和 `full_input` 分别为两方案减受扰输入。C0 只有 UMR 可比。`H7a.lower_umr_vs_all_and_lower_nmeoff_vs_input` 统计同轮内完整方案相对全部写回减少未扰动点修改、且相对受扰输入降低偏移误差的次数。`vs_all_` 各项的两个指标均相对全部写回。
 - `clips.json` 中 `methods` 逐例给出未扰动点修改距离和原位置，`points` 在全部人工偏移点上记录原槽位、关节、帧、报警行号、无证据直接写回标记、实际 G 和三个误差。`state_order` 给出九态优先级。每一终态的残余误差和除以本轮全部偏移数，九项相加还原完整方案 NMEoff。总残差为零时保留零贡献，距离占比留空。被拒绝点按未舍入 G 求和再除以全部偏移数，还原完整方案减全部写回的差。C3–C7 按轮留存，`figure_D7_1` 仅给 C5 和 C6 的作图数据。
+
+选择 `conditions: [C0, C7]` 且指定 `draws: [1]` 时，准备入口先核对整个请求，C0 单次且不带轮次，C7 只取第一轮。只请求 C0 时不可指定轮次。C7 使用 `--sor-c7` 返回的运行目录。
+
+修正前在 8852040 已封存的合法 B 结果可只读核验。兼容检查限定于这次改动前后的两份输入准备源码摘要。完整预测版本的其他字段、原权限、逐件文件和按配置重建的组仍需全部一致。旧准备尚未预测的请求及原先失败的组合须在新目录从准备开始。上游 P0、PAD-G、候选计算及门控算法保持不变。

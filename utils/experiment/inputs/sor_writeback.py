@@ -49,7 +49,11 @@ def source(cfg):
         )
     info = dict(c7_seal=digest, batch=ref, matrix=matrix["sha256"], weights=weights)
     if rest:
-        extra, other = sor.source(dict(spec, conditions=rest))
+        # 整体轮次已经过 selection 核验。拆出单独 C0 时不向它传递 C7 的轮次。
+        subset = dict(spec, conditions=rest)
+        if rest == ["C0"]:
+            subset.pop("draws", None)
+        extra, other = sor.source(subset)
         for k in ("batch", "matrix", "weights"):
             compare("paired " + k, info[k], other[k])
         info["pad_seal"] = other["pad_seal"]
@@ -140,7 +144,7 @@ def grant(base, digest):
             f.write(fingerprint(parts) + "\n")
 
 
-def bind(private, groups, reg):
+def bind(private, groups, reg, *, producer_sha256=None):
     p = checked_json(private, reg["private_sha256"])
     need(
         p["entry"] == "atsr-inputs"
@@ -149,7 +153,10 @@ def bind(private, groups, reg):
         and p["schema"] == sor.SCHEMA,
         "Wrong writeback preparation",
     )
-    compare("writeback version", p["writeback_sha256"], sha(__file__))
+    # 只读复评使用已经匹配过封存和权限的生产版本，再以原始参数重建每个组。
+    compare(
+        "writeback version", p["writeback_sha256"], producer_sha256 or sha(__file__)
+    )
     for k in ("implementation", "public"):
         compare(k, p[k], reg[k])
     expected, ref = source(p["config"])
