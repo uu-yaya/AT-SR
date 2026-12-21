@@ -98,6 +98,78 @@ class Scope(TestCase):
 
 
 class ScoreVerification(TestCase):
+    def test_relocated_prediction_and_equal_count_swap(self):
+        from shutil import copytree
+        from tests.test_sor_offsets import predict
+        from tests.test_sor_sweep import fixture, prepare
+        from utils.experiment import sor_cli
+        from utils.io import read
+
+        f, pad, conditions = fixture(self)
+        r = predict(f, prepare(f, pad, "2.3A2", conditions, "validation"), "sweep")
+        root = f.cfg.parent / "external"
+
+        def check(run, *args, blocked=None):
+            return f.cli(
+                sor_cli.score,
+                "--score-sor",
+                run,
+                "--stage",
+                "sweep",
+                "--binding",
+                run.parents[1] / "private.json",
+                "--output-root",
+                root,
+                *args,
+                blocked=blocked,
+            )
+
+        report = check(r)
+        base = copytree(r.parents[1], f.cfg.parent / "copy" / "Verify" / "moved")
+        moved = base.resolve() / "runs" / r.name
+        args = ("--compare-score", report)
+        self.assertEqual(read(check(moved, *args))["report"], read(report)["report"])
+        p, q, *_ = sorted(moved.glob("*.npz"))
+        first, second = p.read_bytes(), q.read_bytes()
+        p.write_bytes(second)
+        q.write_bytes(first)
+        check(moved, *args, blocked="digest")
+        p.write_bytes(first)
+        q.write_bytes(second)
+        self.assertEqual(
+            read(check(moved, *args))["details_sha256"], read(report)["details_sha256"]
+        )
+
+    def test_only_seal_locations_are_portable(self):
+        from utils.experiment.scoring.sor_receipt import identity
+
+        def evidence(root, name="six", digest="a"):
+            return dict(
+                seals={"O-FB": dict(run=root + "/runs/" + name, sha256=digest)},
+                config=dict(pad_run="/fixed/runs/pad"),
+            )
+
+        for field in ("seals", "comparisons", "writeback"):
+
+            def proof(v):
+                return identity(
+                    field,
+                    [v]
+                    if field == "comparisons"
+                    else v["seals"]
+                    if field == "seals"
+                    else v,
+                )
+
+            expected = proof(evidence("/old"))
+            self.assertEqual(expected, proof(evidence("/copy")))
+            self.assertNotEqual(expected, proof(evidence("/copy", digest="b")))
+            self.assertNotEqual(expected, proof(evidence("/copy", name="seven")))
+        self.assertNotEqual(
+            identity("config", dict(pad_run="/a/runs/pad")),
+            identity("config", dict(pad_run="/b/runs/pad")),
+        )
+
     def test_compare_report_details_and_error_files(self):
         from tests.test_sor_offsets import predict
         from tests.test_sor_sweep import fixture, prepare

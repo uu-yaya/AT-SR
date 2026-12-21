@@ -80,6 +80,22 @@ def files(report, record):
             checked_bytes(folder / (c["token"] + ".npz"), c["error_sha256"])
 
 
+def identity(field, value):
+    """只忽略已验封的 runs 上层物理位置，保留运行名、封存摘要和全部配置。"""
+    if field == "seals":
+        result = {}
+        for method, seal in value.items():
+            run = Path(seal["run"])
+            need(run.is_absolute() and run.parent.name == "runs", "Wrong sealed run")
+            result[method] = dict(seal, run=run.name)
+        return result
+    if field == "comparisons":
+        return [dict(peer, seals=identity("seals", peer["seals"])) for peer in value]
+    if field == "writeback":
+        return dict(value, seals=identity("seals", value["seals"]))
+    return value
+
+
 def audit(record, comparison):
     path, digest = comparison
     path = path.absolute()
@@ -127,8 +143,11 @@ def audit(record, comparison):
         fields += ("score_versions",)
     for k in fields:
         need((k in previous) == (k in record), f"Missing score field {k}")
-        if k in record and fingerprint(previous[k]) != fingerprint(record[k]):
-            compare("score " + k, previous[k], record[k])
+        if k not in record:
+            continue
+        old, new = identity(k, previous[k]), identity(k, record[k])
+        if fingerprint(old) != fingerprint(new):
+            compare("score " + k, old, new)
             raise ValueError("Score representation differs: " + k)
     return digest
 
