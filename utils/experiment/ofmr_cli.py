@@ -49,6 +49,12 @@ def inputs():
 
 
 def predict():
+    if "--mpgcn-schedule" in sys.argv[1:]:
+        from .predict.mpgcn_schedule import verify
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-schedule", verify, "optimizer-only", flag=True)
+
     if "--mpgcn-direct" in sys.argv[1:]:
         from .predict.mpgcn_direct import verify
         from .mpgcn_verify import dispatch
