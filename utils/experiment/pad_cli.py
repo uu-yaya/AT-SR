@@ -117,6 +117,11 @@ def predict():
 
 
 def score():
+    if "--score-pad-offsets" in sys.argv[1:]:
+        from .scoring.pad_offsets import parser, score as offsets
+
+        return dispatch(parser(), offsets)
+
     if "--score-pad-decisions" in sys.argv[1:]:
         from .scoring.pad_decisions import score as compare_decisions
 
