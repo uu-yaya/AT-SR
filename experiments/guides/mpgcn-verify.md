@@ -1,10 +1,10 @@
 # 含球 MP-GCN 的分项工程核验
 
-适用 P5 的 #86、#87、#89、#91。所有命令只生成 Verify 证据。以下操作不读真实人球样本、活动标签、测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
+适用 P5 的 #86–89、#91、#93。所有命令只生成 Verify 证据。仅 V04 在授权区读取已固定的训练、验证各 16 份人球输入。以下操作不读取真实活动标签、测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
 
 ## 准备
 
-在已按 [MP-GCN 集成说明](../../models/mpgcn/INTEGRATION.md) 准备作者源码并具备离线缓存的仓库根目录执行。将 `P0` 指向包含两份已登记表 21 的受控根目录，保持 `workdir/inputs/table21` 和 `store/Verify/table21` 的相对布局。其余三项可以独立执行。每条命令输出一个新回执的绝对路径，失败时先查对应的 `failure.json`，修复后另起目录复核。
+在已按 [MP-GCN 集成说明](../../models/mpgcn/INTEGRATION.md) 准备作者源码并具备离线缓存的仓库根目录执行。将 `P0` 指向包含两份已登记表 21 的受控根目录，保持 `workdir/inputs/table21` 和 `store/Verify/table21` 的相对布局。合成核验和调度干跑均可独立执行。每条命令输出一个新回执的绝对路径，失败时先查对应的 `failure.json`，修复后另起目录复核。
 
 ```bash
 uv sync --locked --offline
@@ -44,6 +44,28 @@ direct="$(atsr-predict --mpgcn-direct --output-root "$out")"
 
 `predict.mpgcn_direct.direct_only()` 包围同步特征构造及前向，按实际 Python 调用的定义模块拦截 PAD、SOR、OFMR、RMFM 和修复流水线，包括预绑定别名及结果被丢弃的调用。退出时恢复原有分析器。调用检查针对当前同步线程。无标签读取检查沿用进程内 Python 审计，覆盖常规文件打开和目录枚举，覆盖范围不含系统级隔离。后续真实单批应在同一核验范围内复用原始直识别路径。
 
+## V04　真实训练批与验证批的输入对照
+
+先完成 V01–02。授权区已有快照时直接设置 `FIXED` 为现有 `--mpgcn-fixed` 回执的路径，跳过首次读取。只有首次建立受控材料时才使用原始根目录 `RAW`，并将 `SECURE` 指向授权的私有输出区。包含人球文件的快照不能提交或随日志发布。
+
+```bash
+umask 077
+FIXED="$(atsr-inputs --mpgcn-fixed "$P0" --raw-root "$RAW" --output-root "$SECURE")"
+```
+
+每个分区只读固定 16 个成员的人体和球文件，各自先核摘要再解码。真实标签、历史模型和混合包不进入这一步。若实现版本改变需要另建票据，用 `--snapshots "$(dirname "$FIXED")"` **替换** `--raw-root "$RAW"`。程序从两份受信 P0 登记重新计算选中成员，再逐份验证已有快照，保留旧件。无标签票据逐项对照[成员指纹](../../config/volleyball/mpgcn-fixed.yaml)与整批摘要，错误位置按 1 起算，括号内 index 从 0 起算。
+
+```bash
+for split in train validation; do
+  pair="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["tickets"][sys.argv[2]])' "$FIXED" "$split")"
+  atsr-predict --mpgcn-batch "$pair" --split "$split" --output-root "$out"
+done
+```
+
+两次运行可独立执行。按原帧号、原槽和观测掩码解码，从同一份人球字节独立按帧号重建 Clean-Ref。每个片段比较原始窗口，再逐项比较作者网络前钩子捕获的输入与独立复算值。每批预期 16 × 4 × 4 × 20 × 216 × 1 = 1,105,920 个 float32 分量，`different` 必须为零。检查 `raw` 中的成员、帧和槽位以及 `members` 中的两份摘要。使用配置种子初始化作者网络，评估模式下只检查输入和前向可执行性。没有梯度更新，不将该前向计作训练或验证成绩。
+
+后续 V05、V07 复用同一票据与受控快照。调用 `utils.experiment.predict.mpgcn_batch.inputs` 时传入票据路径和划分，得到无标签的成员、模型输入张量、独立参考值和逐项依据。监督和评分在各自允许读取标签的阶段另行接续，禁止用验证标签检查输入。发现成员、来源、帧或数值差异时暂停该批，查看首次差异，不替换或删减成员。
+
 ## V06　优化器及学习率
 
 ```bash
@@ -73,12 +95,38 @@ A、B 是固定的合成线性探针。公开票据仅含格式、合成成员�
 
 `--mpgcn-tail` 单独以作者网络、配置种子和初始权重核验 5 个不同的合成窗口。CPU float32，评估模式，关闭梯度。所有参数及缓冲的摘要前后一致。逐件比较 `direct` 和 `cropped` 的键、原始八类得分和预测，键和类别完全一致。此合成干跑的数值容差按每窗最大绝对差不超过 1e−5 × max(1, 该窗直接得分最大绝对值) 登记。两次计算的原始值均保留。该容差仅适用于本合成核验。
 
+## V09–10　合成运行的完整账本与选模复核
+
+本项不依赖 V04。沿用 V08 的合成公开票据和独立标签绑定。每个场景单独生成一次运行，保存完整 65 轮、每轮 773 条预测及合成探针的参数和缓冲。合成探针按轮次改变类别轮换的起始位置，不训练，也不能作为正式识别模型。
+
+```bash
+input="$(atsr-inputs --mpgcn-synthetic --output-root "$out")"
+for scenario in tie zero; do
+  run="$(atsr-predict --mpgcn-series "$(pick "$input" public)" --scenario "$scenario" --output-root "$out")"
+  series="$(pick "$run" series)"
+  digest="$(pick "$run" series_sha256)"
+  scored="$(atsr-score --score-mpgcn-series "$series" --series-sha256 "$digest" \
+    --binding "$(pick "$input" binding)" --output-root "$out")"
+  reviewed="$(atsr-score --review-mpgcn "$(pick "$scored" ledger)" \
+    --ledger-sha256 "$(pick "$scored" ledger_sha256)" --series "$series" \
+    --series-sha256 "$digest" --binding "$(pick "$input" binding)" --output-root "$out")"
+  printf '%s\n' "$run" "$scored" "$reviewed"
+  atsr-predict --mpgcn-reload "$series" --series-sha256 "$digest" \
+    --epoch "$(pick "$reviewed" epoch)" --output-root "$out"
+done
+```
+
+初评和复核均核完全部轮次、对应状态和封存预测后才关联标签。复核从八类原始得分独立推求每条预测，复算逐批、逐轮判对数及混淆矩阵，并逐轮对照初评账本。检查 `correct_by_epoch`、`ties` 和 `epoch`。并列场景应在第 32、47 轮同为 735，取第 32 轮。全零场景应 65 轮并列，取第 1 轮。缺轮、重复轮、同数换件、跨运行、错摘要和不实计数均应阻止选模。
+
+单独复核只需保存两份原始索引及其各自回执摘要、相应明细文件和绑定，重放 `--review-mpgcn`。该入口严格装入所选参数及缓冲，不执行前向。显式运行 `--mpgcn-reload` 才对指定轮执行无标签重放，检查 `state_sha256` 和 `prediction_sha256` 与复核回执一致，并要求 773 条完整输出精确相等。重载指定轮本身不构成选模证明。任何合成凭据均无正式效力。
+
 ## 回归
 
 ```bash
 uv run --locked --offline python -B -m unittest -v \
   tests.test_mpgcn_roster tests.test_mpgcn_direct tests.test_mpgcn_schedule \
-  tests.test_mpgcn_validation tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias
+  tests.test_mpgcn_validation tests.test_mpgcn_batch tests.test_mpgcn_series \
+  tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias
 ```
 
-上述回归覆盖本批和相邻入口的合成样例。真实单批推理、训练更新、逐轮选模、重载、恢复和冻结均不在本批范围内。
+上述回归覆盖本批和相邻入口的合成样例。V04 的真实输入需在授权区另行核对。真实监督、选模、权重重载、整轮恢复和冻结均未执行。
