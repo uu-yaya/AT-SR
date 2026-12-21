@@ -1,6 +1,6 @@
 # P4 工程核验 · 缺口、端点与特征分量
 
-本页覆盖 [P4 规格](https://github.com/uu-yaya/AT-SR/issues/72) 中的上游交接、恢复封存、表 D12 与单窗检查。仓库根目录运行 `uv sync --locked` 后，三个命令可在不同进程调用。批次入口仅处理已登记的合成 Verify，可从完整 SOR 继续封存 M-A 或 M-B 的最终骨架。单窗检查使用冻结的缺失恢复与特征构建函数，不启动识别器。
+本页覆盖 [P4 规格](https://github.com/uu-yaya/AT-SR/issues/72) 中的上游交接、恢复封存、表 D11–D13、表 57 与单窗检查。仓库根目录运行 `uv sync --locked` 后，三个命令可在不同进程调用。定量检查入口仅处理已登记的合成 Verify，可从完整 SOR 继续封存 M-A 或 M-B 的最终骨架。单窗检查使用冻结的缺失恢复与特征构建函数，不启动识别器。
 
 ## 查询范围
 
@@ -64,6 +64,18 @@ a=$(.venv/bin/atsr-predict --recover-ofmr "$window" --method M-A --run-name orig
 
 复评分只重复评分命令。先验封所有请求的方案，逐件核实端点、权重、写回原因、坐标及终态掩码，再重查上游与评价登记。`verification.json` 的 `actual` 和 `paired` 是成员并集数及配对数。`rounds` 保留分子、分母和同轮核对结果。GFR 的分母是全部人工缺失点，UMR 的分母是全窗未扰动观测，NMEoff 使用全部人工偏移点。比例按 0–1 保存。空分母对应 `null`，没有成功填补的人工缺失点时填补误差无定义。配对遇到同数异位时查看失败回执中的 `current` 和 `differences`，禁止截成共同成功子集。仅 A 的封存故障时可按上方第一段单验 B。公共上游损坏时须先恢复可信原件。
 
+## 3.1 同轮复评 D11
+
+```sh
+.venv/bin/atsr-score --score-recovery "$a" "$b" --binding "$private" --d11 --output-root "$dir/d11"
+```
+
+M-A 和 M-B 必须同票据。合跑时先验封所有提交的成员，再只取本实验的组。回执的 `sealed` 记验封并集，`actual` 记参与本次统计的片段次。按 `members[].token` 查公开窗口和两套结果，`points[].index` 对应同一成员的恢复轨迹行。点表只列人工缺失，含未填补者。两方案成功填补掩码须逐点一致。
+
+- D11(a) 的 `nme_a`、`nme_b` 各按该方案填补且参考尺度严格为正有限的点计算。`delta` 取共同可评价点的 B 减 A。按原槽比对原始参考复算尺度与 P0 登记尺度，保留低于 5 像素的正值。双方均无效时只排除该点误差。两侧不一致时查看 `conflicts`，保留计数与占比，暂停相关误差、分类与判据。
+- D11(b) 的 `modified` 计至少使用一处实际修改端点的共同填补点，`share` 除以全部共同填补点，含无效尺度。两侧改动抵消也计入。`changed` 另计填补坐标实际改变。两项改动均以欧氏距离严格超过 10⁻⁶ 像素为准。`local_delta` 与 `classes` 只看前述使用已修改端点且可评价的点。归一化误差差值在闭区间 [−10⁻⁶, 10⁻⁶] 内记为近似不变。
+- `D11` 按条件累计点次，各指标按自身有效轮等权汇总。H8 只看 C7、C5、C6 各自的 D11(a) 未舍入差值均值。`lower`、`equal`、`higher`、`undefined` 分别表示降低、持平、增大、无法判断。C1、C2 不给 H8 判断。合成方向仅供核验计算。
+
 ## 从上游单独复核 D12
 
 使用包含 3.1 复合条件的完整 SOR 封存和它的上游绑定。该命令不读取 M-A、M-B 的预测或填补误差。
@@ -75,6 +87,35 @@ a=$(.venv/bin/atsr-predict --recover-ofmr "$window" --method M-A --run-name orig
 `D12` 依次列请求的 C7、C5、C6。每轮按片段、原槽位、帧和关节去重。`members[].missing` 包含全部人工缺失位置，含无端点和未成功填补者。`offset_indices` 指向该片段 P0 偏移清单中的零基序号，与 `endpoints[].index` 对应。`endpoints[].links` 反向指向本片段的 `missing` 行。`frame` 为原帧，`t`、`left` 和 `right` 为窗口帧。接受但坐标未实际改变的端点归入检出未修改。检出率、修改率和修复前后两项 NME 使用同一批端点。点数按轮累加，比例与 NME 按各自有效轮等权汇总。零端点轮仍保留计数及无定义原因。
 
 C5、C6 从同轮已封存 PAD 记录按 1.4 B 的实际临时填补定义重建 `pad_endpoints`。这一步不要求 C4 或已有 D4 表格。`comparison` 的 `shared`、`pad_only`、`d12_only` 在片段内保留偏移序号，逐轮汇总时记录点数，`pad_n` 和 `d12_n` 分别保留两个分母。C7 不做该比较。
+
+## 3.2 单独运行与复评分
+
+以下只需已验封 M-B 和对应恢复私有登记。单跑需准备 3.2 票据，合跑可直接用两实验并集的 M-B。两种情况均无需 M-A、D11、D12 或既有评分。
+
+```sh
+.venv/bin/atsr-score --score-recovery "$b" --binding "$private" --d13a --output-root "$dir/d13a"
+features=$(.venv/bin/atsr-inputs --prepare-rmfm "$b" --binding "$private" --output-root "$dir")
+feature_binding="$(dirname "$(dirname "$features")")/private.json"
+pair=$(.venv/bin/atsr-predict --rmfm "$features" --run-name paired)
+.venv/bin/atsr-score --score-rmfm "$pair" --binding "$feature_binding" --output-root "$dir/d13b"
+```
+
+D13(a) 与 D13(b) 可分别复评。前者只重复首行，后者只重复末行。`D13a` 中 `remaining` 含原生和人工剩余缺失，`artificial_remaining` 单列人工部分。轮内去重片段后，以实际片段数为分母。跨轮累计点次，涉及片段数与占比按轮等权汇总。C0 仅一次，轮次与种子均为空。
+
+`workdir/rmfm/Verify/<ID>/public` 保存匿名终态和原球轨迹。每个成员保留原样 Xrep，另按掩码转换模型坐标。球轨迹保留原文件类型，构建时使用双精度。每个 `runs/<名称>/<token>.npz` 含模型坐标 `human`、有限非零占位转零掩码 `converted` 和同源双精度 `pre`、`post`。用 `members[].features` 的 `sha256` 和 `result` 分别核对公开输入及封存文件。`utils.experiment.scoring.rmfm_stage.unseal` 在公开验封阶段核对身份和张量，`rebind` 再核私有来源。独立复评不调用预测、构建或屏蔽函数。
+
+- D13(b) 的 `rounds[].groups` 先以路、通道、帧、节点去重，记录八组的有定义、依赖、实际变化数和依赖占比。每路先合计两组分子分母。跨轮按分量次求和、占比按有效轮等权汇总。无剩余缺失仍核对全部有定义分量。C2、C6 通过 `pairs` 核对同一片段、轮次、缺失清单和观测。两者端点可用性与写回相同时再核对剩余掩码及依赖。
+- `members[].audit` 中 `dependent_bits` 和 `remaining_bits` 分别为 [4,4,20,216] 与 [20,12,17] 的布尔掩码，按 C 顺序展平，低位优先打包后编码为 Base64。逐分量追溯使用下方 `trace`。表 57 分别记录非依赖、依赖角度与依赖像素的检查结果。`nonfinite` 按前、后、并集列实际索引。前值非有限时仍可检查依赖项的后值。异常分量保留依赖计数，排除变化。失败回执保留 `faults`、逐项检查和独立通过的条件，先恢复对应可信封存再复评。若上游完整而构建有误，使用新运行名重新封存。
+
+## 单列验证集 C14 专项
+
+将 `validation_batch` 设为含专项的已登记 P0 验证批次回执 JSON 的绝对路径。该入口只读，不能用于合成定量批次。
+
+```sh
+.venv/bin/atsr-score --check-recovery-c14 "$validation_batch" --output-root "$dir/validation"
+```
+
+核对验证划分、专项独立协议、生成登记、唯一有效专项与按视频、标注帧、轮次排列的完整清单。每轮 773 个片段，三轮 2,319 条，计入定量的份数为 0。回查每次整组重抽，只统计最终抽中的组合。零新增组合保留，空槽不入池。逐件检查遮挡、PAD 跳过、无端点轨迹、OFMR 决定和屏蔽依赖。遇到错版、缺件或顺序异常，恢复同版可信登记后另建回执。专项不替代合成检查。
 
 ## 单窗算例与冻结实现对照
 
@@ -103,5 +144,5 @@ ball_motion = trace("M", 2, 0, 17)
 单独复核 3.2 可只调用 M-B。Fpre 和 Fpost 保持 float64，J、V、B、M 顺序固定。表 57 的异常索引依次为路、通道、起始帧、节点，均从零开始。V 和 M 的末两帧结构零单列，排除整窗空槽。球节点的两帧骨向量差分依赖对应两帧的球与本槽右腕，隔帧时不取中间帧。表 57 检查覆盖全部有定义分量。偏差能否评价还取决于原始观测及所需球帧的有效性。
 
 ```sh
-.venv/bin/python -m unittest -v tests.test_ofmr_verify tests.test_ofmr tests.test_ofmr_recovery tests.test_ofmr_endpoints tests.test_rmfm
+.venv/bin/python -m unittest -v tests.test_ofmr_verify tests.test_ofmr tests.test_ofmr_recovery tests.test_ofmr_endpoints tests.test_ofmr_fill tests.test_ofmr_remaining tests.test_rmfm tests.test_rmfm_stage
 ```
