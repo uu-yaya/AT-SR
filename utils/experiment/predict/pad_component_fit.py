@@ -146,6 +146,7 @@ def fit(ticket, name, components):
     with attempt(run, "atsr-predict") as rec, _serial:
         codecs.lookup("cp437")
         need(len(set(components)) == len(components), "Duplicate component request")
+        rec.update(impact=components, continuable=[], stage="training input")
         public, reg = train.public(ticket)
         ctx = context(public["adapter"])
         inputs = public["inputs"]
@@ -165,6 +166,7 @@ def fit(ticket, name, components):
         }
         excluded: dict[str, Counter] = {k: Counter() for k in components}
         differences: list[dict] = []
+        failed: dict[str, dict] = {}
         predictions = []
         for i, item in enumerate(inputs):
             rec["current"] = item["token"]
@@ -174,36 +176,68 @@ def fit(ticket, name, components):
             with only(path):
                 z = arrays(path, row["sha256"])
                 for k in components:
-                    collect(
-                        k,
-                        z,
-                        ctx["profile"]["joints"],
-                        i,
-                        data[k],
-                        excluded[k],
-                        differences,
-                    )
+                    if k in failed:
+                        continue
+                    try:
+                        collect(
+                            k,
+                            z,
+                            ctx["profile"]["joints"],
+                            i,
+                            data[k],
+                            excluded[k],
+                            differences,
+                        )
+                    except (ValueError, ArithmeticError) as err:
+                        failed[k] = dict(
+                            location=item["token"],
+                            expected="valid component samples",
+                            actual=str(err),
+                        )
         rec.pop("current")
         index = run / "predictions.json"
         save(index, predictions)
         rec.update(index=sha(index), actual=len(predictions))
         seals = base / "component_seals" / name
         seals.mkdir(parents=True)
+        for key in ("impact", "continuable", "stage"):
+            rec.pop(key)
         for k in components:
+            if k in failed:
+                continue
             rec["component"] = k
             folder = run / k
             folder.mkdir()
-            with only(ticket):
-                stacked = {field: np.stack(v) for field, v in data.pop(k).items()}
-                values = summarize(k, stacked, ctx, excluded[k], differences)
-            file = folder / "samples.npz"
-            np.savez_compressed(file, **stacked)
-            receipt = dict(rec, **values, ok=True, samples=sha(file))
-            save(folder / "parameter.json", parameter(receipt))
+            try:
+                with only(ticket):
+                    stacked = {field: np.stack(v) for field, v in data.pop(k).items()}
+                    values = summarize(k, stacked, ctx, excluded[k], differences)
+                file = folder / "samples.npz"
+                np.savez_compressed(file, **stacked)
+                receipt = dict(rec, **values, ok=True, samples=sha(file))
+                with only(ticket):
+                    param = parameter(receipt)
+            except (ValueError, ArithmeticError) as err:
+                failed[k] = dict(
+                    location="training summary",
+                    expected="nonempty finite calibration",
+                    actual=str(err),
+                )
+                continue
+            save(folder / "parameter.json", param)
             receipt["parameter"] = sha(folder / "parameter.json")
             save(folder / "receipt.json", receipt)
             with (seals / (k + ".ref")).open("x") as f:
                 f.write(sha(folder / "receipt.json") + "\n")
+        if failed:
+            first = next(iter(failed))
+            rec.update(
+                component=first,
+                failures=failed,
+                impact=list(failed),
+                continuable=[c for c in components if c not in failed],
+            )
+            raise ValueError(f"{first}: {failed[first]['actual']}")
         return run
 
 
@@ -253,7 +287,7 @@ def reuse(run, component):
         rec.pop("current")
         checked_bytes(folder / "samples.npz", doc["samples"])
         param = folder / "parameter.json"
-        compare(
-            "component parameter", checked_json(param, doc["parameter"]), parameter(doc)
-        )
+        with only(ticket):
+            expected = parameter(doc)
+        compare("component parameter", checked_json(param, doc["parameter"]), expected)
         return param

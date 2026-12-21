@@ -121,3 +121,78 @@ class Components(TestCase):
         reuse(run, "ScaleNorm", "digest")
         reuse(run, "MedSub")
         reuse(solo, "reference_norm", "No such file")
+
+    def test_parameter_reads_denied_on_fit_and_reuse(self):
+        from tests import test_pad_calibration
+        from utils.experiment import pad_cli
+        from utils.experiment.predict import pad_component_fit
+        from unittest.mock import patch
+
+        f = test_pad_calibration.Training()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        ticket = f.ticket()
+        base = ticket.parents[1]
+        args = ["--calibrate-pad", ticket, "--component", "ScaleNorm", "--run-name"]
+        valid = f.cli(pad_cli.predict, *args, "valid")
+        original = pad_component_fit.parameter
+
+        def attempt(doc):
+            (base / "private.json").read_bytes()
+            return original(doc)
+
+        with patch.object(pad_component_fit, "parameter", attempt):
+            f.cli(pad_cli.predict, *args, "bad", blocked="outside observable")
+            self.assertFalse((base / "component_seals/bad/ScaleNorm.ref").exists())
+            f.cli(
+                pad_cli.predict,
+                "--verify-calibration",
+                valid,
+                "--strategy",
+                "ScaleNorm",
+                blocked="outside observable",
+            )
+
+    def test_mixed_empty_component_does_not_suppress_boundary(self):
+        from tests import test_pad_calibration, test_pad_verify, test_weight_review
+        from utils.io import read
+        from utils.experiment import pad_cli
+
+        f = test_pad_calibration.Training()
+        f.p = test_weight_review.ReviewCLI()
+        f.p.setUp()
+        self.addCleanup(f.p.doCleanups)
+        f.p.training()
+        f.cli = test_pad_verify.VerifyPAD().cli
+        ticket = f.ticket()
+        labels = ["ScaleNorm", "reference_scale"]
+        for name, items in [("empty-first", labels), ("empty-last", labels[::-1])]:
+            failure = f.cli(
+                pad_cli.predict,
+                "--calibrate-pad",
+                ticket,
+                "--run-name",
+                name,
+                "--component",
+                items[0],
+                "--component",
+                items[1],
+                blocked="Empty",
+            )
+            self.assertEqual(read(failure)["continuable"], ["reference_scale"])
+            self.assertFalse(
+                (
+                    ticket.parents[1] / "component_seals" / name / "ScaleNorm.ref"
+                ).exists()
+            )
+            path = f.cli(
+                pad_cli.predict,
+                "--verify-calibration",
+                failure.parent,
+                "--strategy",
+                "reference_scale",
+            )
+            self.assertEqual(read(path)["value"], 5)
+            self.assertEqual(
+                read(path.parent / "receipt.json")["result"]["included"], 93
+            )
