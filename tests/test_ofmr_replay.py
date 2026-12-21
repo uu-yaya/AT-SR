@@ -1,12 +1,17 @@
 """V15。独立合成 Verify 登记，复评分不得用预测填补任何缺件。"""
 
 from contextlib import ExitStack, contextmanager
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 from tests import test_input_batches, test_ofmr_verify, test_pad_verify
-from utils.experiment import ofmr_cli
-from utils.experiment.inputs import ofmr_input
+from utils.experiment import ofmr_cli, ofmr_contract
+from utils.experiment.inputs import (
+    ofmr_input,
+    ofmr_recovery as prepare_bones,
+    rmfm_stage as prepare_features,
+)
 from utils.experiment.inputs.build import fingerprint
 from utils.experiment.predict import (
     ofmr,
@@ -29,6 +34,8 @@ def no_predictions():
         for module, names in (
             (ofmr_cli, ("predict", "inputs")),
             (ofmr_input, ("prepare",)),
+            (prepare_bones, ("prepare",)),
+            (prepare_features, ("prepare",)),
             (ofmr_upstream, ("compute", "predict")),
             (pad_trace, ("trace",)),
             (sor_candidates, ("candidate_rows",)),
@@ -201,3 +208,54 @@ class Replay(unittest.TestCase):
             ):
                 self.score(*args, blocked="draw")
             self.assertEqual(self.score(*args)["actual"], 1)
+
+    def test_scoring_only_recovery_after_withdrawal(self):
+        source, a, b, pair = self.seal()
+        jobs = {
+            "D11": (5, "--score-recovery", a, b, "--d11"),
+            "D12": (3, "--score-ofmr", source, "--d12"),
+            "D13a": (4, "--score-recovery", b, "--d13a"),
+            "D13b": (4, "--score-rmfm", pair),
+            "D14": (4, "--score-rmfm", pair, "--d14"),
+            "ablation": (2, "--score-recovery", a, b, "--p6"),
+            "p6": (4, "--score-rmfm", pair, "--p6"),
+        }
+
+        def replay(key):
+            count, *args = jobs[key]
+            doc = self.score(*args)
+            self.assertEqual(
+                (doc["actual"], doc["expected"], len(doc["members"])), (count,) * 3
+            )
+            self.assertIn(key, doc)
+            # 同一封存与同一核验代码，剔除此次执行环境与计时字段。
+            return {
+                k: v
+                for k, v in doc.items()
+                if k not in ("time", "environment", "command")
+            }
+
+        original = {key: replay(key) for key in jobs}
+        for ref, affected in (
+            (a.parents[1] / "seals" / "M-A.ref", {"D11", "ablation"}),
+            (Path(self.batch["batch"]["path"]).with_suffix(".ref"), set(jobs)),
+        ):
+            # 仅临时夹具内撤销，不能用上一次通过的分数替代当前登记。
+            removed = ref.rename(ref.with_suffix(".withdrawn"))
+            try:
+                for key, (_, *args) in jobs.items():
+                    with self.subTest(removed=ref, result=key):
+                        if key in affected:
+                            self.score(*args, blocked="No such file")
+                        else:
+                            self.assertEqual(replay(key), original[key])
+            finally:
+                removed.rename(ref)
+        for f in (
+            ofmr_contract.volleyball_graph,
+            ofmr_contract.get_parameters,
+            ofmr_contract._config,
+        ):
+            f.cache_clear()
+        for key in reversed(jobs):
+            self.assertEqual(replay(key), original[key])

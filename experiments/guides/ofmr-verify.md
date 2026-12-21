@@ -138,6 +138,41 @@ feature=$(.venv/bin/atsr-score --score-rmfm "$pair" --binding "$feature_binding"
 
 出现摘要、版本、登记或成员差异时先检查失败回执及对应的源文件。恢复同版可信原件后仅重放相应评分命令。若上游输出本身需要修正，应另建运行并重新封存。故障轮不可视作空分母删除。
 
+## V15 从封存独立复评分
+
+已有运行可在新进程直接复评。沿用上文的绝对路径，`run` 与 `binding` 指向完整偏移校正，`a`、`b` 与 `private` 指向恢复封存，`pair` 与 `feature_binding` 指向成对特征。只复评 3.1 时运行前三条评分命令。只复评 3.2 时运行后四条。每一条都从自己的封存与有效上游登记开始，不依赖旧评分文件。
+
+```sh
+fresh=$(mktemp -d)
+.venv/bin/atsr-score --score-recovery "$b" "$a" --d11 --binding "$private" --output-root "$fresh/d11"
+.venv/bin/atsr-score --score-ofmr "$run" --d12 --binding "$binding" --output-root "$fresh/d12"
+.venv/bin/atsr-score --score-recovery "$a" "$b" --p6 --binding "$private" --output-root "$fresh/skeleton"
+.venv/bin/atsr-score --score-recovery "$b" --d13a --binding "$private" --output-root "$fresh/d13a"
+.venv/bin/atsr-score --score-rmfm "$pair" --binding "$feature_binding" --output-root "$fresh/d13b"
+.venv/bin/atsr-score --score-rmfm "$pair" --d14 --binding "$feature_binding" --output-root "$fresh/d14"
+.venv/bin/atsr-score --score-rmfm "$pair" --p6 --binding "$feature_binding" --output-root "$fresh/features"
+```
+
+没有旧封存时，在已按 [仓库说明](../../README.md) 备妥本地依赖的干净工作树运行下列检查。测试用临时合成数据完成登记和封存。进入复评后，`no_predictions` 禁用准备和预测入口、检测、候选构造、写回、缺失恢复及成对特征生成。允许独立核对端点与已存坐标，以及按评分协议构建 Fclean。
+
+```sh
+uv run --locked python -m unittest -v tests.test_ofmr_replay tests.test_ofmr_verify tests.test_ofmr_recovery tests.test_rmfm_stage
+```
+
+`test_scoring_only_recovery_after_withdrawal` 用一个片段、首轮和无轮次的 C0，分别检查 D11、D12、D13(a)、D13(b)、D14、骨架和特征消融入口。依次撤销夹具内的 M-A 封存登记和 P0 批次登记，每次只撤销一项。恢复登记、清空配置和图缓存后逆序复评，对照逐件记录、汇总、图 19(b) 案例与交接索引。合跑与单跑比较时按同一条件、轮次和成员对照，不能将两次复核的成员相加。
+
+评分先验封，随后回到对应的 P0 登记，核对内外层用途、成员、遮挡清单、抽取轮次和实际人工缺失位置。C14 另核对整组重抽记录。预测端不读取评分绑定。失败时命令退出 2，查看输出路径中的 `error` 和可用的 `current`、`conflicts` 或 `faults`，保留原件与失败回执。恢复可信同版来源后换新输出目录重试，禁止重签损坏文件。
+
+| 首处异常 | 暂停范围 | 仍可核对 |
+| --- | --- | --- |
+| P0 登记撤销、用途或轮次不符 | 依赖该登记的评分和交接 | 独立登记且已验封的其他请求 |
+| 仅 M-A 缺件、换件或端点不符 | D11 及骨架消融 | 上游 D12、单独 M-B 和完好的 3.2 分支 |
+| D11 两侧参考尺度不一致 | 涉及条件的归一化误差、变化分类及 H8 | 端点修改计数、比例与其余无冲突条件 |
+| 特征摘要不符 | 该对特征的评分和交接，须先恢复可信文件 | M-B 的 D13(a) 及上游 |
+| 表 57 局部分量无法核验 | 该条件的对应结果与交接，整份复评不签发成功 | 失败回执中的依赖计数、非有限索引与通过检查的其他条件 |
+
+只有验封、来源及计算均通过后，空分母才可记为无定义。正分母下分子为零保留 0。故障轮不能作为合法空轮删去。交接仅定位局部处理结果，实际模型输入仍待 P6 核对。
+
 ## 单列验证集 C14 专项
 
 将 `validation_batch` 设为含专项的已登记 P0 验证批次回执 JSON 的绝对路径。该入口只读，不能用于合成定量批次。
