@@ -8,6 +8,12 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--mpgcn-synthetic" in sys.argv[1:]:
+        from .inputs.mpgcn_validation import prepare as make_synthetic
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-synthetic", make_synthetic, "synthetic", flag=True)
+
     if "--mpgcn-roster" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .inputs.mpgcn_roster import verify
         from .mpgcn_verify import dispatch
@@ -48,7 +54,24 @@ def inputs():
     )
 
 
+def _round(parser):
+    parser.add_argument("--model", choices=("A", "B"), required=True)
+    parser.add_argument("--epoch", type=int, required=True)
+
+
 def predict():
+    if "--mpgcn-validation" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_validation import predict as validate
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-validation", validate, "synthetic", extra=_round)
+
+    if "--mpgcn-tail" in sys.argv[1:]:
+        from .predict.mpgcn_validation import author_tail
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-tail", author_tail, "synthetic", flag=True)
+
     if "--mpgcn-schedule" in sys.argv[1:]:
         from .predict.mpgcn_schedule import verify
         from .mpgcn_verify import dispatch
@@ -93,6 +116,17 @@ def predict():
 
 
 def score():
+    if "--score-mpgcn" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .scoring.mpgcn_validation import score as validate
+        from .mpgcn_verify import dispatch
+
+        def sealed(parser):
+            _round(parser)
+            parser.add_argument("--seal-sha256", required=True)
+            parser.add_argument("--binding", type=Path, required=True)
+
+        return dispatch("--score-mpgcn", validate, "synthetic", extra=sealed)
+
     if "--score-rmfm" in {arg.split("=")[0] for arg in sys.argv[1:]}:
         from .scoring.rmfm_stage import score as features
 
