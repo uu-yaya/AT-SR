@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98、#99、#100、#101、#111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59(a) 逐片段配对、视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
+本页覆盖 P6 的 #98–104、#107、#109 和 #111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 部分消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -224,6 +224,88 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_59a
 ```
 
 仅请求 C13 时不提供权重。加权对照可在准备命令用 `--fixture-weights` 指向另一份具名合成权重，复用时核查 C4 相关份失效、C13 不变。用 `--variant labels` 更换合成标签验证盲化。若摘要、来源、成员或方法不符，先查看 `failure.json`。损坏的已匹配封存不能静默重跑。只用受控原件在独立目录恢复并按原摘要重验。无可信原件时，对受影响条件另行登记，独立条件可按需单取。此入口仅负责表 59(a) 三种路径，其余方法和全矩阵实际前向另验。
+
+## V05–09、V11　对照、逐片段状态与三项消融
+
+沿用上文的合成准入及表 59(a) 变量。在同一 Bash 会话执行。每个 `--request` 都可以单取，传多个编号取并集。下表的份数含该请求必需的对照。不同请求共用同一份预测时只计一次。
+
+| 请求 | 单取份数 | 所需对照及输出 |
+| --- | ---: | --- |
+| `101` | 50 | 原始、受扰与完整。联合时保留表 60 和图 17 需要的三路预测 |
+| `102` | 27 | Naive-Rep 七份、Miss-Only 九份，另含原始和完整。输出 `c0` 及表 59(b) 的相应行 |
+| `103` | 18 | C1、C2 中 Mask-Only、Unrepaired 和 AT-SR 各六份。输出 `gaps` 和表 59(b) 的相应行 |
+| `107` | 24 | w/o ITRC 六份、w/o SCG 九份及完整九份。输出表 62 的五行 |
+| `109` | 6 | C14 中 w/o RMFM 和完整各三份。输出表 62 的一行和图 19(b) 数据 |
+
+```bash
+comparison_prepare() {
+    atsr-inputs --prepare-comparison "$gate" --admission-sha256 "$gate_pin" \
+        --identity "$identity" --identity-sha256 "$identity_pin" \
+        "$@" --output-root "$out"
+}
+joint="$(comparison_prepare --request 101 --request 102 --request 103 --request 107 --request 109)"
+grant="$(recognition_field "$joint" grant)"
+gid="$(recognition_field "$joint" grant_sha256)"
+private="$(recognition_field "$joint" binding)"
+pred="$(atsr-predict --predict-comparison "$grant" --grant-sha256 "$gid" \
+    --previous "$seal59" --previous-sha256 "$pin59" --output-root "$out")"
+seal="$(recognition_field "$pred" seal)"
+pin="$(recognition_field "$pred" seal_sha256)"
+printf '%s\n' "$gid" "$pin" > "$out/comparison.pins"
+chmod 400 "$out/comparison.pins"
+compare_score() {
+    atsr-score "$1" "$seal" --seal-sha256 "$(sed -n '2p' "$out/comparison.pins")" \
+        --grant-sha256 "$(sed -n '1p' "$out/comparison.pins")" \
+        --binding "$private" --output-root "$out"
+}
+scored="$(compare_score --score-comparison)"
+states="$(compare_score --score-states)"
+recognition_field "$scored" report
+recognition_field "$states" report
+test "$(recognition_field "$scored" pieces)" = 93
+test "$(recognition_field "$states" rows)" = 24
+test "$(recognition_field "$scored" forward_calls)" = 0
+test "$(recognition_field "$states" forward_calls)" = 0
+```
+
+- 联合请求覆盖 §4.4 的 72 份和 §4.5 另需的 21 份，每份 1,337 条，共 124,341 条成员引用。此处尚缺 w/o OFMR 六份。调度矩阵、实际前向与成员展开各自计数。直接从空目录运行时，删除预测命令的两个 `--previous` 相关参数及对应值。再次请求子集时可用 `"$seal"` 和 `"$pin"` 引用联合版。两种入口都验生成器版本、模型、票据和逐件源。旧版表 59(a) 检查其原始生成器，联合版另核扩展生成器。任一失配均拒绝该次复用。
+- `--score-states` 也可直接使用上文的 `seal59`、`pin59`、`gid59` 和 `private59`。按 `table60` 每行的 `codes` 和 `counts` 复核 1,337 个三位状态，位序为原始、受扰、完整。PF 为 101 加 001，NF 为 110 加 010。恢复正确用 101 除以 101 加 100 的和，新增错误用 110 除以 110 加 111 的和。分母为零时保留原因。`figure17` 的原始矩阵只算一次，另两幅对 C5 三轮的逐类比例等权平均，绘制时共用 0%–100% 色标。
+- 由 `members[i]`、`roster[i]` 和 `assignment[i]` 确定匿名键、片段和模板。`records[份名][i].case` 指向封存目录中的同名 NPZ。每个条目的输入、模型、八类得分和实际批次都可追溯。标签与人工扰动只在验封后用于评价。`--variant labels` 可单独检验标签变化。复评只读已验封数组，不重跑预测、抽样或修复。
+- Naive-Rep 对 C0 也用完整 PAD 和临时检测骨架上的 O0，有效候选一次写回，失败点保留输入。填补缺口时端点取自 Xin。Miss-Only 直接从 Xin 填补，两者最后均执行 RMFM。`c0` 分别按全窗原始观测统计修改率、距离、涉及片段和接受后未改变的点，翻转以 Clean-Ref 为参照。表 59(b) 用完整减对照，`gaps` 另报 Mask-Only 减 Unrepaired。
+- 图 19(a) 的 `gaps[条件].rounds[].templates[].pairs` 只纳入原始两帧均有效的相邻对。按受扰状态固定为进入、内部、离开和其他四组，`remaining` 另标修复后仍缺失的位置。索引为零基窗口帧、槽位、关节。末对 18→19 只计位移。`motion` 中 V 和 M 的两种步长均从第 0–17 帧起算，`pair` 是共同可比分量，`hit` 是其中依赖人工缺失者。每组保留数量、平方和、偏差和比例。按 Base64 解码 `indices`，用 `np.unpackbits(..., bitorder="little")` 还原为 `2 × 18 × 216`。步长 1 的 `figure19a` 保留横向分量的窗口起点和节点，含其他可比项。
+- `table62[].rounds[].indices` 分列局部变化、实收入网变化、预测类别变化、PF 和 NF 的成员下标。w/o ITRC 改用相邻候选，重算 BLCE、SCG 和下游。结构证据有效时减少量恰为 0.18359375 的候选被拒绝，Naive-Rep 接受。局部变化看候选有效性或共同有效坐标的欧氏距离。w/o SCG 保留完整候选与 BLCE，执行全写后比较 Xoff。两种坐标距离均取严格大于 10⁻⁶ 像素。
+
+### C14 精度与改判复核
+
+完整及 w/o RMFM 仅共享当前 C14 输入的公开上游，核对 Xrep、剩余缺失、检测跳过、球及屏蔽前特征。按 P4 的三态依赖核查 `templates[].figure19b`，保留可评位置与原始参照。对照 `precision` 的构建态、入网态与双向差集。局部列从构建值转换到 float32，入网列从实际接收的四路张量取值。两列都将两个已存 float32 数分别转为 float64 再相减，取绝对差严格大于 10⁻⁶。逐分量和逐片段比较索引。非有限项单列并暂停。原始参照无效时仍可检查实际入网变化。
+
+若模型改判且没有分量超差，先暂停。以下演练对同一授权进行两次独立冷启动，首次取得重放回执时由受控端留存其摘要。复核只用原始摘要。相同输入改判、仅传布尔值、复用同一封存、模型或批次不一致、得分无法复现均阻断。仅当输入存在非零微差且独立复核通过，才在 `sub_tolerance` 留下位置、差值与凭据。两次调用均未改判时，该演练只说明预测可复现。
+
+```bash
+special="$(comparison_prepare --request 109)"
+g14="$(recognition_field "$special" grant)"
+id14="$(recognition_field "$special" grant_sha256)"
+cold14() {
+    atsr-predict --predict-comparison "$g14" --grant-sha256 "$id14" --output-root "$1"
+}
+first14="$(cold14 "$out/c14-first")"
+repeat14="$(cold14 "$out/c14-repeat")"
+printf '%s\n' "$id14" "$(recognition_field "$first14" seal_sha256)" \
+    "$(recognition_initial_digest "$repeat14")" > "$out/c14.pins"
+chmod 400 "$out/c14.pins"
+checked14="$(atsr-score --score-comparison "$(recognition_field "$first14" seal)" \
+    --grant-sha256 "$(sed -n '1p' "$out/c14.pins")" \
+    --seal-sha256 "$(sed -n '2p' "$out/c14.pins")" \
+    --binding "$(recognition_field "$special" binding)" \
+    --replay-receipt "$repeat14" --replay-sha256 "$(sed -n '3p' "$out/c14.pins")" \
+    --output-root "$out/c14-checked")"
+test "$(recognition_field "$checked14" forward_calls)" = 0
+uv run --locked --offline python -B -m unittest -v tests.test_recognition_comparison \
+    tests.test_recognition_states tests.test_recognition_gaps \
+    tests.test_recognition_ablation tests.test_recognition_c14
+```
+
+`tests.test_recognition_c14` 用 π/2 两侧的构建值演示加 1.01 × 10⁻⁶ 与减 0.995 × 10⁻⁶ 的反向判定。独立的固定线性层夹具实际计算 0 与 5 × 10⁻⁷ 对应的八类分数，核对微差改判的凭据和拒绝情形。该夹具只检验异常处置，不计入作者网络预测份数。
 
 ## V13　视频级聚类自助法
 
