@@ -7,7 +7,7 @@ from statistics import mean, stdev
 
 import numpy as np
 
-from utils.io import need
+from utils.io import need, sha
 from ..inputs.build import fingerprint as fp
 from ..pad_contract import key
 from .presentation_archive import document
@@ -650,4 +650,23 @@ def rebuild(query, receipt, digest):
         order=list(ORDER[kind]),
         tolerance=dict(pixel=EPS_PX, normalized=EPS_ERROR),
         **result,
+    )
+
+
+def export(out, query, receipt, receipt_sha256, seal, binding):
+    from .presentation_recovery_tables import publish
+
+    need(seal is None and binding is None, "P4 仅用评分回执或关联清单")
+    data = rebuild(query, receipt, receipt_sha256)
+    root = out / query
+    root.mkdir()
+    info = publish(root, data)
+    return dict(
+        files={p.relative_to(out).as_posix(): sha(p) for p in sorted(root.iterdir())},
+        source=data["source"],
+        members=len(data["members"]),
+        pieces=len(data["rounds"]),
+        conditions=len(data["order"]),
+        clips=len(data["roster"]),
+        **info,
     )
