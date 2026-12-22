@@ -98,6 +98,18 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--recognition-model" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.recognition_model import verify as model_check
+        from .mpgcn_verify import dispatch
+
+        def credentials(parser):
+            parser.add_argument("--identity-sha256", required=True)
+            parser.add_argument("--require-formal", action="store_true")
+
+        return dispatch(
+            "--recognition-model", model_check, "synthetic", extra=credentials
+        )
+
     if "--recognition-probe" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.recognition_probe import run as simulate
         from .mpgcn_verify import dispatch

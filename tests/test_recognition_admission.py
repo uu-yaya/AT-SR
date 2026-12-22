@@ -119,11 +119,54 @@ class Admission(TestCase):
                     with self.assertRaisesRegex(ValueError, "configuration"):
                         self.bad_series(modified)
                 model = Path(package["identity"]).with_name("model.json")
+                blind = [
+                    "--recognition-model",
+                    package["identity"],
+                    "--identity-sha256",
+                    package["identity_sha256"],
+                ]
+                runner.invoke("predict", *blind)
+                runner.invoke("predict", *blind, "--require-formal", refusal="Formal")
+                for file in (model, Path(package["identity"])):
+                    file.chmod(0o600)
+                    try:
+                        runner.invoke("score", *args, refusal="read-only")
+                        runner.invoke("predict", *blind, refusal="read-only")
+                    finally:
+                        file.chmod(0o444)
+                receipt = read(frozen)
+                old = frozen.read_bytes()
+                command = receipt["command"].copy()
+                command[command.index("--series") + 1] = str(self.root / "other.json")
+                for fld, val in (
+                    ("selection", "test"),
+                    ("origin", "historical"),
+                    ("training_executed", True),
+                    ("time", None),
+                    ("environment", None),
+                    ("command", None),
+                    ("command", command),
+                ):
+                    changed = receipt.copy()
+                    if val is None:
+                        del changed[fld]
+                    else:
+                        changed[fld] = val
+                    save(frozen, changed)
+                    try:
+                        runner.invoke(
+                            "score", *args[:3], sha(frozen), *args[4:], refusal="freeze"
+                        )
+                    finally:
+                        frozen.write_bytes(old)
                 original = model.read_bytes()
                 model.chmod(0o600)
                 model.write_bytes(b"historical epoch50 substitute")
+                model.chmod(0o444)
                 runner.invoke("score", *args, refusal="digest mismatch")
+                model.chmod(0o600)
                 model.write_bytes(original)
+                model.chmod(0o444)
                 runner.invoke("score", *args)
 
     def bad_series(self, doc):

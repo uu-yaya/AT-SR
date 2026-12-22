@@ -1,5 +1,6 @@
 """V03。受控端验证登记与独立摘要，推理侧只接收 P5 已冻结的两个文件。"""
 
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from utils.io import need
@@ -8,7 +9,7 @@ from ..inputs.build import fingerprint
 from ..inputs.recognition_lineage import lineage as expected_lineage
 from ..mpgcn_verify import version
 from ..pad_contract import checked_json, key
-from ..predict.mpgcn_frozen import receive
+from ..predict.recognition_model import open_probe
 from . import mpgcn_freeze, mpgcn_series as scoring
 
 
@@ -23,6 +24,55 @@ def verify_fields(actual, expected, location):
                         f"{location}.{field}[{i}] differs",
                     )
             raise ValueError(f"{location}.{field} missing or different")
+
+
+def registration(doc, source, series, review, ledger, binding):
+    fields = """approval command entry environment epoch evidence_id formal formal_eligible
+        identity identity_sha256 ledger_sha256 mode model_sha256 ok prediction_sha256
+        review_sha256 run schema scope series_sha256 time verified_entries verified_epochs version"""
+    need(set(doc) == set(fields.split()), "Unexpected freeze receipt fields")
+    env = doc["environment"]
+    need(
+        type(env) is dict
+        and set(env) == {"numpy", "platform", "python", "torch"}
+        and all(isinstance(v, str) and v.strip() for v in env.values()),
+        "Invalid freeze environment",
+    )
+    need(
+        isinstance(doc["time"], str)
+        and datetime.fromisoformat(doc["time"]).utcoffset() == timedelta(hours=8),
+        "Invalid freeze time",
+    )
+    args = doc["command"]
+    need(
+        type(args) is list and all(type(v) is str and v for v in args),
+        "Invalid freeze command",
+    )
+    flags: dict[str, str] = {}
+    it = iter(args)
+    for arg in it:
+        k, sep, val = arg.partition("=")
+        if not sep:
+            val = next(it, "")
+        need(k not in flags and val, "Duplicate or missing freeze option")
+        flags[k] = val
+    paths = {
+        "--freeze-mpgcn": review,
+        "--ledger": ledger,
+        "--series": series,
+        "--binding": binding,
+    }
+    pins = {
+        "--" + k + "-sha256": doc[k + "_sha256"] for k in ("review", "ledger", "series")
+    }
+    need(
+        set(flags) == set(paths) | set(pins) | {"--output-root"}
+        and all(Path(flags[k]).absolute() == v.absolute() for k, v in paths.items())
+        and all(flags[k] == v for k, v in pins.items())
+        and Path(flags["--output-root"]).resolve() / "mpgcn" / "Verify"
+        == source.absolute().parent.parent,
+        "Foreign freeze command or dependencies",
+    )
 
 
 def admit(
@@ -58,6 +108,7 @@ def admit(
         frozen["identity_sha256"] == key(identity_sha256),
         "Controlled identity pin differs",
     )
+    registration(frozen, source, series, review, ledger, binding)
     series_id = key(frozen["series_sha256"])
     ledger_id = key(frozen["ledger_sha256"])
     expected = expected_lineage(series, series_id)
@@ -120,7 +171,7 @@ def admit(
         path == source.absolute().parent / "inference" / "identity.json",
         "Foreign handoff location",
     )
-    net, info = receive(path, identity_sha256, purpose="Verify")
+    net, info = open_probe(path, identity_sha256)
     verify_fields(
         info,
         dict(
@@ -161,5 +212,8 @@ def admit(
         model_sha256=row["state"],
         approval=info["approval"],
         use="Verify P5 synthetic 10-component Probe identity only",
-        version=version("utils/experiment/scoring/recognition_admission.py"),
+        version=version(
+            "utils/experiment/scoring/recognition_admission.py",
+            "utils/experiment/predict/recognition_model.py",
+        ),
     )
