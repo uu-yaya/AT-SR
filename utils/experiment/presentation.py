@@ -36,7 +36,8 @@ P4_SCHEMA = {
     "dependent-components": "atsr.ofmr.rmfm.v1",
     "residual-error": "atsr.rmfm.D14.v1",
 }
-P4_READERS = {"scoring/presentation_archive", "pad_contract"}
+P4_READERS = {"scoring/presentation_archive", "pad_contract", "inputs/build"}
+JOIN = "atsr.presentation.ofmr.join.v1"
 # 以本文件所在目录为根。共享入口与各项的实际依赖分开，新增入口不会改变既有单件的依赖清单。
 ENTRY = {"ofmr_cli", "presentation", "presentation_catalog", "../io"}
 P6_READERS = {
@@ -92,7 +93,9 @@ def available(uid):
 def check_stage(uid, schema):
     """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
     target = P4_SCHEMA.get(uid, "atsr.mpgcn.verify.v1")
-    if schema != target and schema in (*P4_SCHEMA.values(), "atsr.mpgcn.verify.v1"):
+    if uid == "offset-endpoints" and schema == JOIN:
+        return
+    if schema != target and schema in (*P4_SCHEMA.values(), "atsr.mpgcn.verify.v1", JOIN):
         raise FileNotFoundError(f"{uid} 需要 {target} 回执及独立摘要")
 
 
