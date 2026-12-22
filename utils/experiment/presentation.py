@@ -9,6 +9,48 @@ from utils.io import need, now, read, save, sha
 from .presentation_catalog import catalog, select
 
 MAIN = "recognition-main"
+# 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
+MODULES = {
+    MAIN: "presentation_59a",
+    "confusion-c5": "presentation_states",
+    "prediction-states": "presentation_states",
+    "repair-predictions": "presentation_cases",
+    "recognition-controls": "presentation_controls",
+    "recognition-ablation": "presentation_controls",
+    "module-scope": "presentation_controls",
+}
+SCORING = Path(__file__).parent / "scoring"
+JOINT = {"presentation_cases", "presentation_controls"}
+
+
+class MissingFont(ValueError):
+    """已登记图表缺少所需字体，可独立复算其他图表。"""
+
+
+def available(uid):
+    return uid in MODULES and (SCORING / (MODULES[uid] + ".py")).is_file()
+
+
+def generate(out, uid, receipt, receipt_sha256, seal, binding):
+    if uid == MAIN:
+        return table(out, receipt, receipt_sha256, seal, binding)
+    module = MODULES[uid]
+    if module in JOINT:
+        from .scoring.presentation_archive import document, DEDICATED
+
+        if document(receipt, receipt_sha256)["entry"] == DEDICATED:
+            raise FileNotFoundError(f"{uid} 需要联合评分归档")
+    if module == "presentation_states":
+        from .scoring.presentation_states import export as build
+    elif module == "presentation_cases":
+        from .scoring.presentation_cases import export as build
+    elif module == "presentation_controls":
+        from .scoring.presentation_controls import export as build
+    else:
+        raise ValueError(f"未登记的生成入口 {uid}")
+    return build(out, uid, receipt, receipt_sha256, seal, binding)
+
+
 NAMES = {
     "C0": "Clean",
     "C1": "Rand",
@@ -167,7 +209,7 @@ def export(
     requested = any(v is not None for v in (receipt, receipt_sha256, seal, binding))
     if requested:
         need(receipt is not None and receipt_sha256 is not None, "须同时提供 P6 评分回执与独立摘要")
-        need(any(row["id"] == MAIN for row in rows), "该项不接受表 59(a) 的 P6 来源")
+        need(any(available(row["id"]) for row in rows), "该项尚无 P6 离线导出入口")
     index = dict(
         schema="atsr.presentation.index.v1",
         mode="synthetic-Verify",
@@ -176,19 +218,46 @@ def export(
         items=rows,
     )
     for row in rows:
-        if row["id"] != MAIN:
+        uid = row["id"]
+        if not available(uid):
             row.update(status="registered", missing=["该项离线导出入口", row["source"]])
         elif not requested:
             row.update(
                 status="needs_source", missing=["P6 评分回执及独立摘要", "对应封存和标签绑定"]
             )
         else:
-            row.update(status="checked", result=table(out, receipt, receipt_sha256, seal, binding))
+            try:
+                result = generate(out, uid, receipt, receipt_sha256, seal, binding)
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                IndexError,
+                TypeError,
+                AttributeError,
+                OverflowError,
+                RuntimeError,
+                ImportError,
+            ) as exc:
+                status = "failed"
+                if isinstance(exc, MissingFont) or (
+                    isinstance(exc, FileNotFoundError)
+                    and ("ATSR_FONT" in str(exc) or "ATSR_ARIAL" in str(exc))
+                ):
+                    status = "needs_font"
+                elif isinstance(exc, FileNotFoundError):
+                    status = "needs_source"
+                row.update(status=status, error=f"{type(exc).__name__}: {exc}")
+            else:
+                row.update(status="checked", result=result)
+    blocked = [r["id"] for r in rows if requested and r["status"] != "checked"]
+    index["complete"] = not blocked
     save(out / "index.json", index)
     return dict(
         index="index.json",
         index_sha256=sha(out / "index.json"),
         selected=len(rows),
+        blocked=blocked,
         exported=[r["id"] for r in rows if r["status"] == "checked"],
     )
 
@@ -222,7 +291,11 @@ def dispatch():
         "presentation",
         "presentation_catalog",
         "scoring/presentation_archive",
-        "scoring/presentation_59a",
+        *(
+            "scoring/" + name
+            for name in sorted(set(MODULES.values()) | {"presentation_matrix"})
+            if (SCORING / (name + ".py")).is_file()
+        ),
     )
     run = dict(
         schema="atsr.presentation.verify.v1",
@@ -251,6 +324,13 @@ def dispatch():
             )
             args.update(spec)
         result = export(out, **args)
+        if result["blocked"]:
+            items = read(out / "index.json")["items"]
+            reason = next((r["error"] for r in items if "error" in r), "部分图表尚未实现")
+            failure = out / "failure.json"
+            save(failure, dict(**run, **result, ok=False, affected=result["blocked"], error=reason))
+            print(failure)
+            parser.error(reason)
         target = out / "verification.json"
         save(target, dict(**run, ok=True, **result))
     except (
