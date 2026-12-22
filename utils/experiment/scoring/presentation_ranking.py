@@ -138,7 +138,7 @@ def ranking(report, data, scenes):
     selected = select(groups)
     records = []
     points = []
-    for c in ev.RANK:
+    for c in sorted({m["condition"] for m in data["clips"]}):
         rows = []
         for d in (1, 2, 3):
             clips = groups[c, d]
@@ -323,7 +323,7 @@ def rebuild(query, receipt, digest, seal, binding):
         need(seal is None, "联合清单应由各侧目录关联各自封存")
         rank, gate = ev.joint(receipt, digest)
     if query != ADDED:
-        doc, payload, scenes = ev.read(*rank, binding, True, seal=seal)
+        doc, payload, scenes = ev.read(*rank, binding, True, seal=seal, density=query == DENSITY)
         data["ranking"] = ranking(doc, payload, scenes)
         data["source"]["ranking"] = payload["source"]
     if query != DENSITY:

@@ -154,7 +154,7 @@ def unseal(base, r, clips):
     return runs
 
 
-def read(path, digest, binding, rank, *, seal=None):
+def read(path, digest, binding, rank, *, seal=None, density=False):
     path = Path(os.path.abspath(path))
     r = document(path, digest)
     stage = "ranking" if rank else "gate"
@@ -174,6 +174,10 @@ def read(path, digest, binding, rank, *, seal=None):
         **VERIFY,
     )
     conditions = RANK if rank else GATE
+    if rank and density:
+        conditions = [c for c in RANK if c in r["config"]["conditions"]]
+        if "C5" not in conditions:
+            raise FileNotFoundError("尚缺 C5 三轮，不能启用替补")
     need(
         sorted(r["config"]["conditions"]) == conditions
         and set(r["seals"]) == ({"BLCE"} if rank else {"full", "limb"}),
