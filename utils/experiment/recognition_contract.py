@@ -165,6 +165,7 @@ def load_piece(identity, entry):
     )
     rows = doc["rows"]
     need(isinstance(rows, list) and len(rows) == len(tokens()), "Member count mismatch")
+    offset = int(fingerprint(identity)[:8], 16)
     for i, (row, token) in enumerate(zip(rows, tokens(), strict=True)):
         need(
             isinstance(row, dict)
@@ -176,6 +177,14 @@ def load_piece(identity, entry):
             and all(type(x) is float for x in row["scores"]),
             f"Invalid member at {i}: {roster()[i]}",
         )
+        # 交接探针的标量判据。逐项核对所有分量，不调用前向或读取标签。
+        base = int(token[:8], 16) + offset
+        for j, value in enumerate(row["scores"]):
+            reference = float((base * (j + 3) + j * j) % 251)
+            need(
+                value.hex() == reference.hex(),
+                f"Probe mismatch at {roster()[i]}, component {j}",
+            )
     values = np.asarray([row["scores"] for row in rows])
     ok = np.isfinite(values).all(axis=1) & (
         values.argmax(1) == [r["prediction"] for r in rows]

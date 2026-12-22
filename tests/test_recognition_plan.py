@@ -130,3 +130,52 @@ class Plans(unittest.TestCase):
         first["sha256"] = sha(path)
         save(prior["previous"], index)
         self.assertEqual(self.next("restore", "59a/C0", prior)["forward_calls"], 0)
+
+    def test_empty_and_repeated_requests(self):
+        with self.assertRaises(ValueError):
+            prepare(out=self.root, request=[])
+        initial = self.next("first", "AT-SR:C5")
+        prior = dict(
+            previous=Path(initial["index"]), previous_sha256=initial["index_sha256"]
+        )
+        first = read(prior["previous"])["entries"]["AT-SR:C5:2"]
+        Path(first["path"]).unlink()
+        plan = prepare(out=self.root, request=["AT-SR:C5"] * 2, **prior)
+        self.assertEqual(plan["affected"], {"AT-SR:C5:2": ["AT-SR:C5"]})
+        result = probe.run(
+            Path(plan["plan"]),
+            out=self.root,
+            plan_sha256=plan["plan_sha256"],
+            rebuild=True,
+        )
+        self.assertEqual(result["counts"]["rebuilt"], 1)
+
+    def test_cross_draw_and_component_changes(self):
+        initial = self.next("first", "AT-SR:C5")
+        path = Path(initial["index"])
+        doc = read(path)
+        first = doc["entries"]["AT-SR:C5:1"]
+        target = Path(first["path"])
+        source = target.read_bytes()
+        for action in ("other draw", "not max", "swap"):
+            record = json.loads(source)
+            a, b = record["rows"][:2]
+            if action == "other draw":
+                record["rows"] = read(doc["entries"]["AT-SR:C5:2"]["path"])["rows"]
+            elif action == "not max":
+                a["scores"][(a["prediction"] + 1) % 8] -= 0.5
+            else:
+                for key in ("scores", "prediction"):
+                    a[key], b[key] = b[key], a[key]
+            save(target, record)
+            first["sha256"] = sha(target)
+            save(path, doc)
+            with patch.object(probe, "forward", side_effect=AssertionError):
+                plan = prepare(
+                    out=self.root,
+                    request=["AT-SR:C5"],
+                    previous=path,
+                    previous_sha256=sha(path),
+                )
+            self.assertEqual(list(plan["blocked"]), ["AT-SR:C5:1"], action)
+            self.assertEqual(len(plan["reusable"]), 2)

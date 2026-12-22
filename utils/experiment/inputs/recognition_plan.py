@@ -33,7 +33,7 @@ def inspect(request, previous=None, previous_sha256=None):
     affected = {
         k: sorted(
             q
-            for q in request
+            for q in set(request)
             if (rows[k]["method"], rows[k]["condition"]) in catalog[q]
         )
         for k in blocked
@@ -58,7 +58,7 @@ def inspect(request, previous=None, previous_sha256=None):
 
 
 def prepare(*, out, request=None, previous=None, previous_sha256=None):
-    plan = inspect(request or ["all"], previous, previous_sha256)
+    plan = inspect(["all"] if request is None else request, previous, previous_sha256)
     path = out / "plan.json"
     save(path, plan)
     return dict(
