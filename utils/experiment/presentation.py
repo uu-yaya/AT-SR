@@ -1,0 +1,270 @@
+"""atsr-score 的 P7 只读核验与演示导出。仅分派已实现的图表。"""
+
+import argparse
+from pathlib import Path
+from statistics import fmean, stdev
+from uuid import uuid4
+
+from utils.io import need, now, read, save, sha
+from .presentation_catalog import catalog, select
+
+MAIN = "recognition-main"
+NAMES = {
+    "C0": "Clean",
+    "C1": "Rand",
+    "C2": "Part-5f",
+    "C3": "Off-1L",
+    "C4": "Off-2L",
+    "C5": "Rand + Off-2L",
+    "C6": "Part-5f + Off-2L",
+    "C7": "Rand + Off-1L",
+    "C13": "Off-2L(U)",
+}
+HEADER = r"实验条件 & Clean-Ref (\%) & Unrepaired (\%) & AT-SR (\%) & 识别准确率变化（pp） \\"
+COLUMNS = ("clean", "raw", "full", "full_minus_raw_pp")
+
+
+def caption(n):
+    return dict(
+        zh="不同输入条件下修复前后的群体活动识别表现（合成演示）",
+        en="Group activity recognition before and after repair across input conditions (synthetic demonstration)",
+        note=f"合成测试集每轮共 {n:,} 个片段，无排除。多类准确率（MCA）按片段等权计算。Clean-Ref 与 Clean 条件各计一次，"
+        "其余结果为三轮均值及样本标准差。识别准确率变化逐轮按 AT-SR 减 Unrepaired 计算，以百分点（pp）表示。",
+        note_en=f"MCA weights all {n:,} synthetic test clips equally, with no exclusions. Clean-Ref and Clean are evaluated once. "
+        "Other values show the mean and sample standard deviation over three draws. "
+        "Differences are AT-SR minus Unrepaired within each draw, in percentage points.",
+        reference=r"表~\ref{tab:recognition-main} 比较了各输入条件下的多类准确率。"
+        "L 表示参考躯干尺度，加号表示叠加两种扰动。",
+    )
+
+
+def number(mean, sd, difference):
+    sign = ("+" if mean > 0 else "−") if difference and mean else ""
+    value = f"{sign}{abs(mean):.3f}"
+    return value if sd is None else rf"{value} ± {sd:.3f}"
+
+
+def render(data, titles):
+    rows = []
+    for c in data["order"]:
+        stats = data["table59a"][c]["summary"]
+        cells = [c + "~" + NAMES[c]]
+        for k in COLUMNS:
+            change = k == COLUMNS[-1]
+            summary, scale = (stats[k], 1) if change else (stats[k]["mca"], 100)
+            sd = summary["sd"]
+            cells.append(
+                number(summary["mean"] * scale, None if sd is None else sd * scale, change)
+            )
+        rows.append(" & ".join(cells) + r" \\")
+    return "\n".join(
+        [
+            titles["reference"],
+            r"\begin{table}[htbp]",
+            r"\centering",
+            r"\caption{" + titles["zh"] + "}",
+            r"\label{tab:recognition-main}",
+            r"\caption*{" + titles["en"] + "}",
+            r"\zihao{-5}\rmfamily\songti",
+            r"\setlength{\tabcolsep}{2pt}",
+            r"\renewcommand{\arraystretch}{1.32}",
+            r"\begin{tabular*}{147mm}{@{\extracolsep{\fill}}lrrrr@{}}",
+            r"\toprule",
+            HEADER,
+            r"\midrule",
+            *rows,
+            r"\bottomrule",
+            r"\end{tabular*}\par\vspace{3pt}",
+            r"\begin{minipage}{147mm}\zihao{-5}\rmfamily\songti",
+            "注　" + titles["note"],
+            r"\end{minipage}",
+            r"\end{table}",
+            "",
+        ]
+    )
+
+
+def check_table(data, tex, titles):
+    """读回实际 TeX 行。仅用判对数和翻转数重算展示值，避免从舍入后的列作差。"""
+    lines = tex.splitlines()
+    n = len(data["roster"])
+    need(titles == caption(n) and tex == render(data, titles), "题注、标题、单位或表格版本错误")
+    rows = lines[lines.index(r"\midrule") + 1 : lines.index(r"\bottomrule")]
+    need(data["order"] == list(NAMES) and len(rows) == len(NAMES), "条件行数或顺序错误")
+    cells = {}
+    for c, line in zip(data["order"], rows, strict=True):
+        rounds = data["table59a"][c]["rounds"]
+        name, *readings = line.removesuffix(r" \\").split(" & ")
+        need(name == c + "~" + NAMES[c] and len(readings) == 4, f"表格条件或列数错误 {c}")
+        cells[c] = {}
+        for k, displayed in zip(COLUMNS, readings, strict=True):
+            change = k == COLUMNS[-1]
+            ratios = []
+            for r in rounds[:1] if k == "clean" else rounds:
+                v = r["full_minus_raw"] if change else data["metrics"][r[k]]
+                need(v["n"] == n, f"分母错误 {c}/{k}")
+                ratios.append(100 * (v["pf"] - v["nf"] if change else v["correct"]) / n)
+            sd = stdev(ratios) if len(ratios) > 1 else None
+            mean = fmean(ratios)
+            need(displayed == number(mean, sd, change), f"读数错误 {c}/{k}")
+            cells[c][k] = dict(
+                unit="pp" if change else "%",
+                displayed=displayed,
+                per_draw=ratios,
+                mean=mean,
+                sd=sd,
+                n=len(ratios),
+                denominator=n,
+            )
+    return cells
+
+
+def table(out, receipt, receipt_sha256, seal, binding):
+    from .scoring.presentation_59a import rebuild
+    from .scoring.presentation_archive import open_archive
+
+    data = rebuild(*open_archive(receipt, receipt_sha256, seal, binding))
+    root = out / MAIN
+    root.mkdir()
+    data["condition_names"] = NAMES
+    save(root / "detail.json", data)
+    titles = caption(len(data["roster"]))
+    save(root / "caption.json", titles)
+    path = root / "table.tex"
+    path.write_text(render(data, titles), encoding="utf-8")
+    checked = check_table(
+        read(root / "detail.json"), path.read_text(encoding="utf-8"), read(root / "caption.json")
+    )
+    save(root / "cells.json", checked)
+    return dict(
+        files={p.relative_to(out).as_posix(): sha(p) for p in sorted(root.iterdir())},
+        pieces=len(data["pieces"]),
+        cases=len(data["cases"]),
+        conditions=len(data["order"]),
+        members=len(data["roster"]),
+        cell_count=sum(map(len, checked.values())),
+        source=data["source"],
+        automatic="tex-checked",
+        template="not_run",
+        printing="not_run",
+    )
+
+
+def export(
+    out,
+    query,
+    receipt=None,
+    receipt_sha256=None,
+    seal=None,
+    binding=None,
+    additions=(),
+    numbers=None,
+):
+    entries = catalog(additions, numbers)
+    rows = select(entries, query)
+    requested = any(v is not None for v in (receipt, receipt_sha256, seal, binding))
+    if requested:
+        need(receipt is not None and receipt_sha256 is not None, "须同时提供 P6 评分回执与独立摘要")
+        need(any(row["id"] == MAIN for row in rows), "该项不接受表 59(a) 的 P6 来源")
+    index = dict(
+        schema="atsr.presentation.index.v1",
+        mode="synthetic-Verify",
+        formal_eligible=False,
+        query=query,
+        items=rows,
+    )
+    for row in rows:
+        if row["id"] != MAIN:
+            row.update(status="registered", missing=["该项离线导出入口", row["source"]])
+        elif not requested:
+            row.update(
+                status="needs_source", missing=["P6 评分回执及独立摘要", "对应封存和标签绑定"]
+            )
+        else:
+            row.update(status="checked", result=table(out, receipt, receipt_sha256, seal, binding))
+    save(out / "index.json", index)
+    return dict(
+        index="index.json",
+        index_sha256=sha(out / "index.json"),
+        selected=len(rows),
+        exported=[r["id"] for r in rows if r["status"] == "checked"],
+    )
+
+
+def dispatch():
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False, description="P7 合成 Verify 图表登记与离线复算"
+    )
+    parser.add_argument(
+        "--verify-presentation",
+        dest="query",
+        required=True,
+        help="all、稳定标识或 位置/小节/类型/工作号",
+    )
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--extension", type=Path, help="可选 JSON 扩展登记和显示编号")
+    parser.add_argument("--receipt", type=Path, help="P6 评分 verification.json")
+    parser.add_argument("--receipt-sha256", help="独立保存的评分回执摘要")
+    parser.add_argument("--seal", type=Path, help="搬迁后的 seal.json")
+    parser.add_argument("--binding", type=Path, help="搬迁后的合成 binding.json")
+    args = vars(parser.parse_args())
+    root = args.pop("output_root").resolve()
+    for field in ("receipt", "seal", "binding"):
+        path = args[field]
+        if path:
+            if root.is_relative_to(path.resolve().parent):
+                parser.error("不得在来源运行目录内写入")
+    out = root / "demo" / "Verify" / uuid4().hex
+    out.mkdir(parents=True)
+    modules = (
+        "presentation",
+        "presentation_catalog",
+        "scoring/presentation_archive",
+        "scoring/presentation_59a",
+    )
+    run = dict(
+        schema="atsr.presentation.verify.v1",
+        entry="--verify-presentation",
+        mode="Verify",
+        scope="synthetic",
+        formal=False,
+        formal_eligible=False,
+        time=now(),
+        request={k: str(v) for k, v in args.items() if v is not None},
+        code={k: sha(Path(__file__).parent / (k + ".py")) for k in modules},
+    )
+    try:
+        extension = args.pop("extension")
+        if extension:
+            from .scoring.presentation_archive import document
+
+            run["extension_sha256"] = sha(extension)
+            spec = document(extension, run["extension_sha256"])
+            need(
+                isinstance(spec, dict)
+                and set(spec) <= {"additions", "numbers"}
+                and type(spec.get("additions", [])) is list
+                and type(spec.get("numbers", {})) is dict,
+                "扩展登记格式错误",
+            )
+            args.update(spec)
+        result = export(out, **args)
+        target = out / "verification.json"
+        save(target, dict(**run, ok=True, **result))
+    except (
+        OSError,
+        KeyError,
+        ValueError,
+        TypeError,
+        IndexError,
+        OverflowError,
+        AttributeError,
+    ) as exc:
+        failure = out / "failure.json"
+        save(
+            failure,
+            dict(**run, ok=False, affected=args["query"], error=f"{type(exc).__name__}: {exc}"),
+        )
+        print(failure)
+        parser.error(str(exc))
+    print(target)

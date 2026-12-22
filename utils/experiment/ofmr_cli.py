@@ -328,6 +328,11 @@ def predict():
 
 def score():
     methods = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--verify-presentation" in methods:
+        from .presentation import dispatch
+
+        return dispatch()
+
     if (
         "--verify-recognition-chain" in methods
         or "--score-recognition-matrix" in methods
