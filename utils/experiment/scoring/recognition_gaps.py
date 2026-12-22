@@ -136,7 +136,7 @@ def totals(rows, assignment):
         groups[group] = dict(n=n, proportion=fraction(n, total), unfilled=remaining)
     motion = {}
     for g in rows[0]["motion"]:
-        stages = {}
+        stages: dict[str, dict] = {}
         for state in rows[0]["motion"][g]["states"]:
             stages[state] = {}
             for which in ("hit", "pair"):

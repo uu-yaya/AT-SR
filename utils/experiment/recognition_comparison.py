@@ -15,14 +15,58 @@ from .predict.mpgcn_frozen import wire
 SCHEMA = "atsr.recognition.synthetic.comparison.v1"
 CONTROLS = ("Naive-Rep", "Miss-Only")
 DIRECT = (rc.CLEAN, rc.RAW, rc.FULL)
-ORDER = (*DIRECT, *CONTROLS, "Mask-Only", "w/o ITRC", "w/o SCG")
-REQUESTS = ("101", "102", "103", "107")
+ORDER = (*DIRECT, *CONTROLS, "Mask-Only", "w/o ITRC", "w/o SCG", "w/o RMFM")
+REQUESTS = ("101", "102", "103", "107", "109")
 FILES = (
     "utils/experiment/recognition_comparison.py",
     "utils/experiment/predict/sor_writeback.py",
     "utils/experiment/predict/recognition_comparison.py",
     "utils/experiment/predict/recognition_paths.py",
 )
+
+
+# 盲端只读实现源码。抽样配置的内容由准备端校验，盲端使用既定摘要。
+BASE_SOURCES = (
+    "utils/readers/anatomy.py",
+    *(
+        f"utils/experiment/inputs/{name}.py"
+        for name in (
+            "recognition_windows",
+            "recognition_cases",
+            "streams",
+            "manifests",
+            "missing",
+            "selection",
+            "population",
+            "offset",
+            "directions",
+            "direction_records",
+            "offset_inputs",
+        )
+    ),
+)
+EXTRA_SOURCES = tuple(
+    f"utils/experiment/inputs/{name}.py"
+    for name in ("recognition_comparison", "recognition_c14", "whole_window")
+)
+
+
+def generators():
+    v = version(*BASE_SOURCES)
+    v["files"][spec.PROFILE] = spec.PROFILE_SHA
+    original = fp(v)
+    return original, fp([original, version(*EXTRA_SOURCES)])
+
+
+def check_generators(grant):
+    original, extended = generators()
+    if grant["schema"] == spec.SCHEMA:
+        need(grant["generator"] == original, "Different 59(a) source generator")
+    else:
+        need(
+            grant["base_generator"] == original and grant["generator"] == extended,
+            "Different comparison generator",
+        )
 
 
 def pieces(request):
@@ -42,12 +86,14 @@ def pieces(request):
             groups.extend([f"{c}/Mask-Only", f"59b/{c}/Mask-Only"])
     if "107" in request:
         groups.extend(f"62/{c}/{m}" for m in ("ITRC", "SCG") for c in cfg["table61"][m])
+    if "109" in request:
+        groups.append("62/C14/RMFM")
     return rc.expand(groups)
 
 
 def conditions(plan):
     active = {p["condition"] for p in plan.values()}
-    return [c for c in spec.conditions(None) if c in active]
+    return [c for c in spec.conditions(None) if c in active] or ["C0"]
 
 
 def jobs(plan, windows):
@@ -72,12 +118,13 @@ def validate(grant, ticket):
             "binding_sha256",
             "admission_sha256",
             "generator",
+            "base_generator",
         }
         and grant["schema"] == SCHEMA
         and grant["ticket_sha256"] == sha256(wire(ticket)).hexdigest(),
         "Invalid comparison grant",
     )
-    for field in ("binding_sha256", "admission_sha256", "generator"):
+    for field in ("binding_sha256", "admission_sha256", "generator", "base_generator"):
         key(grant[field])
     need(
         set(ticket)
@@ -95,7 +142,7 @@ def validate(grant, ticket):
     requests = [q for q in REQUESTS if all(fp(n) in rows for n in pieces([q]))]
     need(rows.keys() == {fp(n) for n in pieces(requests)}, "Incomplete job scope")
     sources: dict = {}
-    used = set()
+    used: set[str] = set()
     for n, p in declared.items():
         if fp(n) not in rows:
             continue
@@ -129,4 +176,5 @@ def implementation():
 
 
 def header(doc, impl, grant_sha256=None):
+    check_generators(doc["grant"])
     return ev.header(doc, impl, grant_sha256, validate=validate, order=ORDER)

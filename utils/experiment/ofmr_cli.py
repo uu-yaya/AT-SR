@@ -336,6 +336,9 @@ def score():
             parser.add_argument("--grant-sha256", required=True)
             parser.add_argument("--binding", type=Path, required=True)
 
+            parser.add_argument("--replay-receipt", type=Path)
+            parser.add_argument("--replay-sha256")
+
         return dispatch(
             "--score-comparison", compare_methods, "synthetic", extra=method_args
         )

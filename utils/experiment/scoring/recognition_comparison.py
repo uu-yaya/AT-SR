@@ -11,7 +11,7 @@ from .. import (
     recognition_windows as windows,
 )
 from ..inputs.build import fingerprint as fp
-from ..inputs.recognition_comparison import generator
+from ..inputs.recognition_comparison import generator, cases, recognition_c14
 from ..mpgcn_verify import version
 from ..pad_contract import key
 from . import recognition_59a as base, recognition_pairing, recognition_paths
@@ -20,7 +20,11 @@ from .recognition_scores import assess
 
 def verify(source, seal_sha256, grant_sha256):
     doc = windows.document(source, seal_sha256)
-    need(doc["grant"]["generator"] == generator(), "Different input generator")
+    need(
+        doc["grant"]["base_generator"] == cases.generator()
+        and doc["grant"]["generator"] == generator(),
+        "Different input generator",
+    )
     required = cc.header(doc, cc.implementation(), grant_sha256)
     data = {}
     for ident in required:
@@ -50,10 +54,23 @@ def join(doc, data, binding):
         need(spec.observable(x) == sid and sid not in samples, "Incorrect original")
         samples[sid] = x
     need(b["conditions"] == cc.conditions(plan), "Wrong requested conditions")
-    proof = recognition_pairing.audit(samples, b)
+    extra = d["c14"]
+    need(bool(extra) == ("109" in d["request"]), "Unexpected C14 request")
+    if extra:
+        recognition_c14.audit(samples, b, extra)
+    groups = b["windows"] | extra.get("windows", {})
+    required = {r["sample"] for rows in groups.values() for r in rows}
+    need(required == samples.keys(), "Observation coverage")
+    proof = recognition_pairing.audit(
+        {
+            r["sample"]: samples[r["sample"]]
+            for rows in b["windows"].values()
+            for r in rows
+        },
+        b,
+    )
     need(
-        fp(proof) == d["proof"]
-        and fp(cc.jobs(plan, b["windows"])) == fp(ticket["jobs"]),
+        fp(proof) == d["proof"] and fp(cc.jobs(plan, groups)) == fp(ticket["jobs"]),
         "Different windows or jobs",
     )
     members = {m["token"]: m for m in d["members"]}
@@ -135,7 +152,7 @@ def residuals(binding, draw, originals, full):
     return details
 
 
-def evaluate(doc, data, plan, d, labels, samples):
+def evaluate(doc, data, plan, d, labels, samples, replayed=False):
     ticket = doc["ticket"]
     ids = ticket["members"]
     assignment = ticket["assignment"]
@@ -178,6 +195,7 @@ def evaluate(doc, data, plan, d, labels, samples):
     originals = [samples[r["sample"]] for r in d["base"]["windows"]["C0"]]
     result = dict(
         members=ids,
+        roster=rc.roster(),
         assignment=assignment,
         classes=list(rc.CLASSES),
         records=pieces,
@@ -216,19 +234,69 @@ def evaluate(doc, data, plan, d, labels, samples):
         result["gaps"] = recognition_gaps.evaluate(
             originals, assignment, values, paired, summarize, cfg
         )
-    if "107" in d["request"]:
+    if {"107", "109"}.intersection(d["request"]):
         from . import recognition_ablation
 
         result["table62"] = recognition_ablation.evaluate(
-            cfg, values, assignment, predictions, labels, paired, summarize
+            cfg,
+            values,
+            assignment,
+            predictions,
+            labels,
+            paired,
+            summarize,
+            originals,
+            replayed,
         )
     return result
 
 
-def score(source, *, seal_sha256, grant_sha256, binding, out):
+def replay(source, doc, receipt, digest, grant_sha256):
+    from pathlib import Path
+
+    if receipt is None:
+        need(digest is None, "Unbound replay digest")
+        return None
+    run = windows.document(receipt, digest)
+    target = Path(run["seal"])
+    need(
+        run["ok"] is True
+        and run["entry"] == "--predict-comparison"
+        and run["formal"] is False
+        and run["grant_sha256"] == grant_sha256
+        and run["reused"] == 0
+        and run["calls"] > 0
+        and target.resolve().parent == receipt.resolve().parent
+        and not target.samefile(source),
+        "Expected independent cold replay",
+    )
+    check, _ = verify(target, run["seal_sha256"], grant_sha256)
+    from .recognition_ablation import reconcile
+
+    need(
+        run["calls"] == len(check["batches"])
+        and run["computed"] == len(check["cases"])
+        and run["scope"] == "synthetic"
+        and run["formal_eligible"] is False,
+        "Invalid replay invocation",
+    )
+    return reconcile(doc, check, digest)
+
+
+def score(
+    source,
+    *,
+    seal_sha256,
+    grant_sha256,
+    binding,
+    out,
+    replay_receipt=None,
+    replay_sha256=None,
+):
     doc, data = verify(source, seal_sha256, grant_sha256)
+    replayed = replay(source, doc, replay_receipt, replay_sha256, grant_sha256)
     plan, d, labels, proof, samples = join(doc, data, binding)
-    results = evaluate(doc, data, plan, d, labels, samples)
+    results = evaluate(doc, data, plan, d, labels, samples, replayed)
     files = (
         "recognition_comparison",
         "recognition_paths",
@@ -242,6 +310,10 @@ def score(source, *, seal_sha256, grant_sha256, binding, out):
         "recognition_pairing",
         "ofmr_windows",
         "rmfm",
+        "rmfm_bias",
+        "rmfm_case",
+        "rmfm_handoff",
+        "rmfm_counts",
         "sor_stage",
         "sor_references",
         "pad_case_trace",
@@ -258,6 +330,7 @@ def score(source, *, seal_sha256, grant_sha256, binding, out):
             schema=cc.SCHEMA,
             formal_eligible=False,
             proof=proof,
+            replay_sha256=replay_sha256,
             version=v,
             seal_sha256=seal_sha256,
             grant_sha256=grant_sha256,

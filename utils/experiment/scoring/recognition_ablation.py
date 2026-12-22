@@ -1,5 +1,9 @@
 """表 62(a/b) 的同轮核对。五列各自保留在全体成员里的位置。"""
 
+from dataclasses import dataclass
+from ..inputs.manifests import content
+from ..inputs.build import fingerprint as fp
+from ..pad_contract import key
 import numpy as np
 from utils.io import need
 from .. import (
@@ -31,6 +35,117 @@ def changed(a, b):
     return np.abs(a.astype(np.float64) - b.astype(np.float64)) > TOL
 
 
+@dataclass(frozen=True)
+class Replayed:
+    receipt: str
+    model: str
+    ticket: str
+    outputs: frozenset[str]
+
+
+def reconcile(doc, check, digest):
+    """仅在两份封存和独立命令凭据已校验后调用。逐件核对模型、输入、批次与原始输出。"""
+    key(digest)
+    for field in ("before", "after", "version", "ticket"):
+        need(fp(doc[field]) == fp(check[field]), f"Different replay {field}")
+    need(
+        not check["reused"] and doc["cases"].keys() == check["cases"].keys(),
+        "Incomplete cold replay",
+    )
+    outputs = set()
+    for ident, x in doc["cases"].items():
+        other = check["cases"][ident]
+        for field in (
+            "method",
+            "input",
+            "tensor",
+            "scores",
+            "prediction",
+            "checks",
+            "call",
+        ):
+            need(fp(x[field]) == fp(other[field]), f"Replay differs at {ident}/{field}")
+        outputs.add(fp([x["tensor"], x["scores"]]))
+    return Replayed(digest, fp(doc["before"]), fp(doc["ticket"]), frozenset(outputs))
+
+
+def review(x, y, replayed):
+    a, b = x["features"], y["features"]
+    exceeds = changed(a, b)
+    if x["logits"].argmax() == y["logits"].argmax() or exceeds.any():
+        return False
+    need(not np.array_equal(a, b), "Different predictions for identical input")
+    need(
+        isinstance(replayed, Replayed)
+        and all(
+            fp([content(d["features"]), d["logits"].tolist()]) in replayed.outputs
+            for d in (x, y)
+        ),
+        "Independent controlled replay required for sub-tolerance flip",
+    )
+    return True
+
+
+def precision(pre, post, left, right):
+    from .rmfm_handoff import precision as handoff
+
+    report = handoff(pre, post)
+    need(report["ok"], "Nonfinite construction or conversion")
+    indices = np.argwhere(changed(left, right)[..., 0]).tolist()
+    need(
+        indices == report["float32"]["changed"], "C14 changed component index mismatch"
+    )
+    equal("C14 pre received", left, pre.astype(np.float32))
+    equal("C14 post received", right, post.astype(np.float32))
+    return report
+
+
+def c14(original, a, b):
+    from . import rmfm_bias
+
+    for field in b.keys() - {"features", "logits"}:
+        x, y = a[field], b[field]
+        need(
+            x.dtype == y.dtype and np.array_equal(x, y, equal_nan=x.dtype.kind == "f"),
+            f"Different C14 upstream {field}",
+        )
+    pre, post = a["pre"], b["post"]
+    left, right = a["features"], b["features"]
+    p = precision(pre, post, left, right)
+    missing = original["observed"] & ~b["observed"]
+    remain = b["fill_M_remain"]
+    need(
+        not (missing & ~remain).any()
+        and (
+            not missing.any()
+            or (b["trace_pad_reject"].item() == 1 and not b["trace_alarm"].any())
+        ),
+        "C14 skip or missing state differs",
+    )
+    truth = dict(
+        reference=original["xy"],
+        reference_observed=original["observed"],
+        missing=missing,
+    )
+    z = dict(persons=b["persons"], source_frames=b["frames"])
+    data = dict(
+        xrep=b["fill_coordinates"],
+        human=np.where(b["fill_post_valid"][..., None], b["fill_coordinates"], 0.0),
+        remaining=remain,
+        occupied=b["occupied"],
+        pre=pre,
+        post=post,
+        ball=b["ball"][10:30],
+    )
+    bias = rmfm_bias.clip(dict(condition="C14"), z, truth, data)["bias"]
+    return dict(
+        precision=p,
+        figure19b=bias,
+        skipped=bool(b["trace_pad_reject"]),
+        artificial=int(missing.sum()),
+    )
+
+
 def local(module, a, b):
     for k in p4.PADS:
         ev.same(k, a["pad_" + k], b["trace_pad_" + k])
@@ -55,20 +170,26 @@ def local(module, a, b):
 
 
 def locations(module, rows, assignment, left, right, labels):
-    pos = {k: [] for k in ("local", "input", "prediction", "pf", "nf")}
+    pos: dict[str, list[int]] = {
+        k: [] for k in ("local", "input", "prediction", "pf", "nf")
+    }
     for j, (i, a, b, y) in enumerate(zip(assignment, left, right, labels, strict=True)):
         r = rows[i]
-        if a != b and not r["input"]:
+        if a != b and not r["input"] and not r.get("replayed_flip"):
             raise ValueError(f"Prediction changed without an input exceedance at {j}")
         for k, flag in zip(
             pos, (r["local"], r["input"], a != b, a != y == b, a == y != b), strict=True
         ):
             if flag:
                 pos[k].append(j)
+    if module == "RMFM":
+        need(pos["local"] == pos["input"], "C14 changed members differ")
     return dict(indices=pos, counts={k: len(v) for k, v in pos.items()}, templates=rows)
 
 
-def evaluate(cfg, values, assignment, predictions, labels, paired, summarize):
+def evaluate(
+    cfg, values, assignment, predictions, labels, paired, summarize, originals, replayed
+):
     table = []
     for module, conditions in cfg["table61"].items():
         method = "w/o " + module
@@ -79,15 +200,32 @@ def evaluate(cfg, values, assignment, predictions, labels, paired, summarize):
             for draw in cfg["draws"]:
                 a, b = rc.name(method, c, draw), rc.name(rc.FULL, c, draw)
                 rows = []
-                for x, y in zip(values[a], values[b], strict=True):
+                for orig, x, y in zip(originals, values[a], values[b], strict=True):
                     diff = changed(x["features"], y["features"])
-                    indices = local(module, x, y)
+                    detail = {}
+                    if module == "RMFM":
+                        detail = c14(orig, x, y)
+                        indices = detail["precision"]["float32"]["changed"]
+                    else:
+                        indices = local(module, x, y)
+                    tiny = review(x, y, replayed)
+                    if tiny:
+                        delta = x["features"].astype(float) - y["features"]
+                        detail["sub_tolerance"] = dict(
+                            index=np.argwhere(delta != 0).tolist(),
+                            difference=delta[delta != 0].tolist(),
+                            receipt=replayed.receipt,
+                            model=replayed.model,
+                            ticket=replayed.ticket,
+                        )
                     rows.append(
                         dict(
                             local=bool(indices),
                             positions=indices,
                             input=bool(diff.any()),
                             components=int(diff.sum()),
+                            replayed_flip=tiny,
+                            **detail,
                         )
                     )
                 detail = locations(

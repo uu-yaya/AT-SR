@@ -12,7 +12,7 @@ from ..mpgcn_verify import version
 from ..inputs.build import fingerprint as fp
 from ..predict import recognition_blind as blind
 from ..scoring.recognition_pairing import audit
-from . import recognition_cases as cases
+from . import recognition_cases as cases, recognition_c14
 from .recognition_windows import admission
 
 
@@ -20,7 +20,11 @@ def generator():
     return fp(
         [
             cases.generator(),
-            version("utils/experiment/inputs/recognition_comparison.py"),
+            version(
+                "utils/experiment/inputs/recognition_comparison.py",
+                "utils/experiment/inputs/recognition_c14.py",
+                "utils/experiment/inputs/whole_window.py",
+            ),
         ]
     )
 
@@ -36,7 +40,10 @@ def prepare(
     out.chmod(0o700)
     public = out / "public"
     public.mkdir()
-    jobs = cc.jobs(plan, base["windows"])
+    extra = recognition_c14.generate(samples, base) if "109" in request else {}
+    if extra:
+        recognition_c14.audit(samples, base, extra)
+    jobs = cc.jobs(plan, base["windows"] | extra.get("windows", {}))
     window_ids = {sid for job in jobs.values() for sid in job["inputs"]}
     refs = {
         sid: spec.store(out / (sid + ".npz"), samples[sid])
@@ -69,6 +76,7 @@ def prepare(
         private,
         dict(
             base=base,
+            c14=extra,
             proof=fp(proof),
             members=members[::-1],
             refs=refs,
@@ -83,6 +91,7 @@ def prepare(
         ticket_sha256=sha(path),
         binding_sha256=sha(private),
         generator=generator(),
+        base_generator=cases.generator(),
     )
     cc.validate(grant, ticket)
     dest = out / "grant.json"

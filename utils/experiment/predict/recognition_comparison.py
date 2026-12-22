@@ -1,6 +1,8 @@
 """匿名逐方法调用。同版对照可从表 59(a) 和上次比较封存按内容复用。"""
 
+import numpy as np
 import torch
+from ..recognition_contract import FULL
 from utils.io import need, sha
 from .. import (
     recognition_comparison as cc,
@@ -20,8 +22,8 @@ from . import (
 from .mpgcn_frozen import wire
 
 
-def group(net, method, items, public, hashes, size, out):
-    if method in cc.DIRECT:
+def group(net, method, items, public, hashes, size, out, shared):
+    if method in cc.DIRECT and method != FULL:
         return base.run_group(net, method, items, public, hashes, size, out)
     records = {}
     calls = []
@@ -34,7 +36,19 @@ def group(net, method, items, public, hashes, size, out):
         for _, sid in chunk:
             x = base.load(public, sid, hashes[sid])
             with io.restricted():
-                batch.append(paths.build(method, x))
+                if method == FULL:
+                    d = base.build(method, x)
+                    if sid in shared:
+                        # 仅交接本件的 P4 公开上游。前向之前分离，绝不共享得分或标签。
+                        shared[sid] = {k: v for k, v in d.items() if k != "features"}
+                    batch.append(d)
+                elif method == "w/o RMFM":
+                    d = shared.pop(sid)
+                    if d is None:
+                        d = base.build(FULL, x)
+                    batch.append(dict(d, features=d["pre"].astype(np.float32)))
+                else:
+                    batch.append(paths.build(method, x))
         base.infer(net, method, batch, dict(plan, start=0))
         with io.restricted():
             rows = [
@@ -65,6 +79,11 @@ def reuse(doc, source, digest, public, out, files):
     with io.restricted(*files):
         if old["grant"]["schema"] == spec.SCHEMA:
             ev.header(old, spec.implementation())
+            cc.check_generators(old["grant"])
+            need(
+                old["grant"]["generator"] == doc["grant"]["base_generator"],
+                "Prior source generator differs",
+            )
         else:
             cc.header(old, doc["version"])
             need(
@@ -108,10 +127,14 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
         grant = windows.document(path, grant_sha256)
         ticket = windows.document(public / "ticket.json", grant["ticket_sha256"])
     with io.restricted(ROOT / base.direct.PROVENANCE):
-        files = blind.implementation() + [ROOT / p for p in (*base.UPSTREAM, *cc.FILES)]
+        files = blind.implementation() + [
+            ROOT / p
+            for p in (*base.UPSTREAM, *cc.FILES, *cc.BASE_SOURCES, *cc.EXTRA_SOURCES)
+        ]
     with io.restricted(*files):
         impl = cc.implementation()
         cc.validate(grant, ticket)
+        cc.check_generators(grant)
     doc = dict(
         grant=grant,
         ticket=ticket,
@@ -133,6 +156,7 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
             with io.restricted(*files):
                 net = blind.initialize()
             need(blind.state(net) == doc["before"], "Wrong model state")
+            shared: dict = {s: None for m, s in pending.values() if m == "w/o RMFM"}
             for method in cc.ORDER:
                 items = [(k, s) for k, (m, s) in pending.items() if m == method]
                 if items:
@@ -144,6 +168,7 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
                         {s: ticket["windows"][s] for _, s in items},
                         impl["network"]["batch_size"],
                         out,
+                        shared if method in (FULL, "w/o RMFM") else {},
                     )
                     doc["cases"].update(rows)
                     doc["computed"].extend(rows)

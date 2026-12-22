@@ -34,6 +34,9 @@ def features(data, xy, valid, missing):
 def inspect(method, data):
     if method in cc.DIRECT:
         return ev.inspect(method, data)
+    if method == "w/o RMFM":
+        equal("unmasked received", data["features"], data["pre"].astype(np.float32))
+        return ev.inspect("AT-SR", dict(data, features=data["post"].astype(np.float32)))
     x = ev.observable(data)
     if method == "Mask-Only":
         missing = x["occupied"][None, :, None] & ~x["observed"]
