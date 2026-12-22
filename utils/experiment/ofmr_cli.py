@@ -344,7 +344,7 @@ def score():
         )
 
     requested = {v.split("=")[0] for v in sys.argv[1:]}
-    if requested & {"--score-states", "--score-59a"}:
+    if requested & {"--score-states", "--score-59a", "--score-59b"}:
         from .scoring.recognition_59a import score as comparison
         from .mpgcn_verify import dispatch
 
@@ -352,6 +352,14 @@ def score():
             parser.add_argument("--grant-sha256", required=True)
             parser.add_argument("--seal-sha256", required=True)
             parser.add_argument("--binding", type=Path, required=True)
+
+            if "--score-59b" in requested:
+                parser.add_argument("--row", action="append")
+
+        if "--score-59b" in requested:
+            from .scoring.recognition_59b import score as table_b
+
+            return dispatch("--score-59b", table_b, "synthetic", extra=comparison_args)
 
         if "--score-states" in requested:
             from .scoring.recognition_states import score as states

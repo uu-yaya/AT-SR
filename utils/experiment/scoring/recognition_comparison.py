@@ -18,7 +18,7 @@ from . import recognition_59a as base, recognition_pairing, recognition_paths
 from .recognition_scores import assess
 
 
-def verify(source, seal_sha256, grant_sha256):
+def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
     doc = windows.document(source, seal_sha256)
     need(
         doc["grant"]["base_generator"] == cases.generator()
@@ -26,6 +26,16 @@ def verify(source, seal_sha256, grant_sha256):
         "Different input generator",
     )
     required = cc.header(doc, cc.implementation(), grant_sha256)
+    jobs = doc["ticket"]["jobs"]
+    if scopes is not None:
+        affected: dict = {}
+        for group, selected in scopes.items():
+            for name in selected:
+                need(fp(name) in jobs, f"Missing prediction for {group}: {name}")
+                for ident in ev.task_ids(jobs[fp(name)]):
+                    affected.setdefault(ident, set()).add(group)
+        required = {k: v for k, v in required.items() if k in affected}
+    errors = []
     data = {}
     for ident in required:
         try:
@@ -34,15 +44,84 @@ def verify(source, seal_sha256, grant_sha256):
             )
             recognition_paths.check_case(doc, ident, value)
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
-            jobs = [
-                k for k, v in doc["ticket"]["jobs"].items() if ident in ev.task_ids(v)
-            ]
-            raise ValueError(f"Failed {ident} in {jobs}: {exc}") from exc
+            if scopes is None:
+                failed = [k for k, v in jobs.items() if ident in ev.task_ids(v)]
+                raise ValueError(f"Failed {ident} in {failed}: {exc}") from exc
+            errors.append(
+                dict(case=ident, rows=sorted(affected[ident]), reason=str(exc))
+            )
+            continue
         data[ident] = value
+    if errors:
+        blocked = {r for e in errors for r in e["rows"]}
+        save(
+            out / "blocked.json",
+            dict(
+                seal_sha256=seal_sha256,
+                errors=errors,
+                blocked=sorted(blocked),
+                retry_separately=sorted(set(scopes) - blocked),
+            ),
+        )
+        raise ValueError(f"Failed {errors[0]['case']} in {sorted(blocked)}")
     return doc, data
 
 
-def join(doc, data, binding):
+def project(base, plan):
+    cs = cc.conditions(plan)
+    groups = {k: base["windows"][k] for k in spec.scope(cs)}
+    ids: dict[str, set[str]] = {k: set() for k in ("miss_id", "off_id", "direction_id")}
+    for rows in groups.values():
+        for row in rows:
+            ids["miss_id"].update(row.get("screening", []))
+            for k in ids:
+                if row.get(k) is not None:
+                    ids[k].add(row[k])
+    scoped = dict(
+        conditions=cs,
+        protocol=base["protocol"],
+        windows=groups,
+        records={
+            k: {rid: base["records"][k][rid] for rid in sorted(used)}
+            for k, used in ids.items()
+        },
+    )
+    if spec.WEIGHTED.intersection(cs):
+        scoped["weights"] = base["weights"]
+    return scoped
+
+
+def open_rows(source, seal_sha256, grant_sha256, binding, scopes, out):
+    doc, data = verify(source, seal_sha256, grant_sha256, scopes=scopes, out=out)
+    # 部分比较未请求原始预测。只读同输入的原始观测，不能依赖原始类别预测。
+    refs: dict[str, list[str]] = {}
+    for ident, row in doc["cases"].items():
+        refs.setdefault(row["input"], []).append(ident)
+    name = rc.name(rc.CLEAN, "C0", None)
+    job = doc["ticket"]["jobs"].get(fp(name))
+    if job:
+        covered = {doc["cases"][k]["input"] for k in data}
+        for sid in set(job["inputs"]) - covered:
+            for ident in refs[sid]:
+                try:
+                    arr = spec.arrays(
+                        source.parent / (ident + ".npz"), doc["cases"][ident]["file"]
+                    )
+                    need(
+                        spec.observable(ev.observable(arr)) == sid,
+                        "Different reference",
+                    )
+                except (ValueError, OSError, KeyError, TypeError, IndexError):
+                    continue
+                data[ident] = arr
+                break
+            else:
+                raise ValueError(f"Missing original observation {sid}")
+    plan = {k: v for subset in scopes.values() for k, v in subset.items()}
+    return doc, data, *join(doc, data, binding, plan)
+
+
+def join(doc, data, binding, selection=None):
     d = windows.document(binding, doc["grant"]["binding_sha256"])
     ticket = doc["ticket"]
     need(d["ticket_sha256"] == doc["grant"]["ticket_sha256"], "Wrong binding")
@@ -56,9 +135,15 @@ def join(doc, data, binding):
     need(b["conditions"] == cc.conditions(plan), "Wrong requested conditions")
     extra = d["c14"]
     need(bool(extra) == ("109" in d["request"]), "Unexpected C14 request")
-    if extra:
-        recognition_c14.audit(samples, b, extra)
     groups = b["windows"] | extra.get("windows", {})
+    need(fp(cc.jobs(plan, groups)) == fp(ticket["jobs"]), "Different windows or jobs")
+    if selection is not None:
+        need(selection.keys() <= plan.keys(), "Missing requested predictions")
+        plan = selection
+        b = project(b, plan)
+        groups = b["windows"]
+    elif extra:
+        recognition_c14.audit(samples, b, extra)
     required = {r["sample"] for rows in groups.values() for r in rows}
     need(required == samples.keys(), "Observation coverage")
     proof = recognition_pairing.audit(
@@ -69,10 +154,8 @@ def join(doc, data, binding):
         },
         b,
     )
-    need(
-        fp(proof) == d["proof"] and fp(cc.jobs(plan, groups)) == fp(ticket["jobs"]),
-        "Different windows or jobs",
-    )
+    if selection is None:
+        need(fp(proof) == d["proof"], "Different audited population")
     members = {m["token"]: m for m in d["members"]}
     need(
         len(members) == len(d["members"]) and members.keys() == set(ticket["members"]),
@@ -129,6 +212,21 @@ def cost(rows, assignment):
     )
 
 
+def decisions(d):
+    return {
+        tuple(index[1:]): bool(ok)
+        for index, ok in zip(d["trace_sor_idx"], d["trace_sor_available"], strict=True)
+    }
+
+
+def status(d, available, index):
+    if not d["trace_alarm"][index]:
+        return "missed"
+    if not available[index]:
+        return "unavailable"
+    return "accepted" if d["trace_sor_accepted"][index] else "rejected"
+
+
 def residuals(binding, draw, originals, full):
     details = []
     for item, x, d in zip(
@@ -136,6 +234,7 @@ def residuals(binding, draw, originals, full):
     ):
         points = binding["records"]["direction_id"][item["direction_id"]]["points"]
         rows = []
+        available = decisions(d)
         for p in points:
             m, j, t = p["point"]
             index = (t, m, j)
@@ -143,6 +242,7 @@ def residuals(binding, draw, originals, full):
             rows.append(
                 dict(
                     point=p["point"],
+                    status=status(d, available, index),
                     alarm=bool(d["trace_alarm"][index]),
                     accepted=bool(d["trace_sor_accepted"][index]),
                     residual=float(np.linalg.norm(delta) / p["scale"]),
@@ -152,7 +252,7 @@ def residuals(binding, draw, originals, full):
     return details
 
 
-def evaluate(doc, data, plan, d, labels, samples, replayed=False):
+def materialize(doc, data, plan, labels):
     ticket = doc["ticket"]
     ids = ticket["members"]
     assignment = ticket["assignment"]
@@ -175,6 +275,26 @@ def evaluate(doc, data, plan, d, labels, samples, replayed=False):
         predictions[name] = pred
         metrics[name] = base.measures(labels, pred)
 
+    return (
+        dict(
+            members=ids,
+            roster=rc.roster(),
+            assignment=assignment,
+            classes=list(rc.CLASSES),
+            records=pieces,
+            metrics=metrics,
+        ),
+        values,
+        predictions,
+    )
+
+
+def evaluate(doc, data, plan, d, labels, samples, replayed=False):
+    from . import recognition_59b
+
+    result, values, predictions = materialize(doc, data, plan, labels)
+    metrics, assignment = result["metrics"], result["assignment"]
+
     def paired(a, b):
         p = base.compare(predictions[a], predictions[b], labels)
         p.update(
@@ -193,41 +313,8 @@ def evaluate(doc, data, plan, d, labels, samples, replayed=False):
         )
 
     originals = [samples[r["sample"]] for r in d["base"]["windows"]["C0"]]
-    result = dict(
-        members=ids,
-        roster=rc.roster(),
-        assignment=assignment,
-        classes=list(rc.CLASSES),
-        records=pieces,
-        metrics=metrics,
-    )
     cfg = rc.config()
-    table = []
-    for c, m in cfg["table59b"]:
-        if rc.name(m, c, None if c == "C0" else 1) not in plan:
-            continue
-        rows = []
-        for draw in [None] if c == "C0" else cfg["draws"]:
-            a, b = rc.name(m, c, draw), rc.name(rc.FULL, c, draw)
-            if m in cc.CONTROLS:
-                for r, f in zip(values[a], values[b], strict=True):
-                    for field, v in r.items():
-                        if field.startswith("pad_"):
-                            ev.same(field, v, f["trace_" + field])
-            item = dict(draw=draw, **paired(a, b))
-            if c == "C7":
-                item["offsets"] = residuals(d["base"], draw, originals, values[b])
-            rows.append(item)
-        table.append(dict(condition=c, method=m, **summarize(rows)))
-    result["table59b"] = table
-    if {"102", "105"}.intersection(d["request"]):
-        clean = rc.name(rc.CLEAN, "C0", None)
-        result["c0"] = {}
-        for m in (cc.CONTROLS[0], rc.FULL):
-            name = rc.name(m, "C0", None)
-            result["c0"][m] = dict(
-                **cost(values[name], assignment), pair=paired(clean, name)
-            )
+    recognition_59b.evaluate(result, values, predictions, labels, d["base"], originals)
     if {"103", "105"}.intersection(d["request"]):
         from . import recognition_gaps
 
@@ -297,7 +384,25 @@ def score(
     replayed = replay(source, doc, replay_receipt, replay_sha256, grant_sha256)
     plan, d, labels, proof, samples = join(doc, data, binding)
     results = evaluate(doc, data, plan, d, labels, samples, replayed)
+    return publish(
+        out, seal_sha256, grant_sha256, proof, plan, labels, results, replay_sha256
+    )
+
+
+def publish(
+    out,
+    seal_sha256,
+    grant_sha256,
+    proof,
+    plan,
+    labels,
+    results,
+    replay_sha256=None,
+    extra=(),
+):
     files = (
+        *extra,
+        "recognition_59b",
         "recognition_comparison",
         "recognition_paths",
         "recognition_gaps",

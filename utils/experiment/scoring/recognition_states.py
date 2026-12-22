@@ -96,7 +96,7 @@ def score(source, *, seal_sha256, grant_sha256, binding, out):
         doc, arrays = extension.verify(source, seal_sha256, grant_sha256)
         plan, d, labels, _, _ = extension.join(doc, arrays, binding)
         need(
-            "101" in d["request"] and spec.pieces(None).keys() <= plan.keys(),
+            spec.pieces(None).keys() <= plan.keys(),
             "Missing full baseline",
         )
         cs = d["base"]["conditions"]
