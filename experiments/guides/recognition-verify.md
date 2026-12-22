@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98、#99、#111。仅运行 Verify。三项分别检验预测调度、P5 准入和视频级聚类自助法。调度探针的分数仅用于验证成员与统计运算。P5 交接用的是十维合成 Probe。本页没有加载真实片段、活动标注或检查点，没有执行训练、真实测试预测或正式区间估计。四路实际形状的合成前向在后续工单另验。
+本页覆盖 P6 的 #98、#99、#100、#111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -98,6 +98,76 @@ atsr-predict --recognition-model "$identity" --identity-sha256 "$identity_pin" -
 ```
 
 训练名册 31 个视频共 2,720 个合成键，验证名册 8 个视频共 773 个键。逐轮关联到同一验证名册。先验封全部 65 轮预测与状态，再关联合成标签，逐件复算 50,245 个判对指示。按整数判对数第一次达到最大值的轮次核对冻结、模型参数及缓冲、图、特征与类别顺序。该例选第 50 轮。同轮次历史替身、换序、缺轮、混合运行、错误用途、来源和命令不符、身份或模型仍有写权限均拒绝。冻结回执须保留在初次登记位置。只在受控核验成功后交接只读 `identity.json`、`model.json` 及受控端发给接收方的 `identity_pin`。不用私有名册、标签、账本和复核回执调用预测。两个准入命令加 `--require-formal` 都应在读取前拒绝，不能由合成结果放行正式推理。
+
+## V03–04、V12　直识别的合成前向与复评分
+
+沿用上节首次签发的 `gate`、`identity` 和受控端保留的 `identity_pin`。在受控端取得准入回执的首次摘要，下列命令只在初次登记时执行。复评始终用初次留存的摘要。禁止对待验副本重新求摘要作为批准依据。`--prepare-recognition` 核对合成准入及只读身份。#95 的十维 Probe 仅用于核对选模来源。实际前向用相同配置、固定初始化、未经训练的含球 MP-GCN，单线程 CPU 评估，关闭梯度。它不能用于估计识别性能或放行 Formal。
+
+```bash
+recognition_initial_digest "$gate" > "$out/admission.pin"
+chmod 400 "$out/admission.pin"
+read -r gate_pin < "$out/admission.pin"
+
+recognition_direct() {
+    local dir prep grant gid pred sealed seal_pin private report
+    dir="$out/$1"
+    mkdir "$dir"
+    prep="$(atsr-inputs --prepare-recognition "$gate" --admission-sha256 "$gate_pin" \
+        --identity "$identity" --identity-sha256 "$identity_pin" \
+        --method "$2" --variant "$3" --output-root "$dir")"
+    grant="$(recognition_field "$prep" grant)"
+    gid="$(recognition_field "$prep" grant_sha256)"
+    private="$(recognition_field "$prep" binding)"
+    pred="$(atsr-predict --blind-recognition "$grant" --grant-sha256 "$gid" \
+        --output-root "$dir")"
+    sealed="$(recognition_field "$pred" seal)"
+    seal_pin="$(recognition_field "$pred" seal_sha256)"
+    printf '%s\n' "$prep" "$pred" "$sealed" "$private" "$gid" "$seal_pin" > "$dir/control"
+    chmod 400 "$dir/control"
+    report="$(atsr-score --score-recognition "$sealed" --seal-sha256 "$seal_pin" \
+        --grant-sha256 "$gid" --binding "$private" --output-root "$dir")"
+    recognition_field "$report" report_sha256 > "$dir/scoring.pin"
+    chmod 400 "$dir/scoring.pin"
+    recognition_field "$report" report
+}
+
+recognition_direct clean Clean-Ref base
+recognition_direct raw Unrepaired base
+recognition_direct relabel Unrepaired labels
+recognition_direct replace Unrepaired truth
+```
+
+每次从独立空目录启动。四组共享 21 个合成片段键，按视频号、标注帧数值升序取首视频 16 个及次视频 5 个，两个视频存在同号帧。每组实际调用网络两次，末批复制末件补足 11 项，封存只保留 21 项。该夹具单独验证接口，不计入 99 份调度探针，也不代表完整扰动条件或轮次。
+
+- `clean` 直接处理合成原始骨架。`raw` 在一个原生缺口之外增加一处人工缺失。`relabel` 仅切换活动标签，`replace` 在两个缺失位置之间交换原生与人工来源。三份 Unrepaired 的公开票据、入网值、八类原始得分和预测应逐项相同，受控绑定各自独立。不同来源假设只用于检验隔离。
+- 预测命令只接收 `grant.json` 和独立摘要。登记引用 `public/ticket.json`、`public/windows.npz`，并以摘要绑定上游准入和含随机标识的私有评价材料。预测不传 `binding.json`、选模账本、标签、缺失来源或其他方案预测。公开票据按顺序绑定匿名身份、20 帧人体观测、12 个原槽位、原球轨迹、模型和协议。
+- 初始化只读经核对的源码与配置。批次编排和数值计算禁止文件读取。Python 审计覆盖本进程和普通工作线程，禁止访问其他缓存、启动子进程及调用受限调试接口。此检查的范围限于 Python 审计事件，不提供操作系统级隔离。
+- 每批调用前、实际入网前钩子和调用后检查评估状态、梯度、参数与缓冲的对象身份、版本计数和内容。按 J/V/B/M 顺序保存实际 `float32` 张量，单片段形状为 `4 × 4 × 20 × 216 × 1`。每槽 17 个关节及一个球节点。无效非零占位保留在原窗口，入网时按掩码置零。合成原球 41 帧全部核对，其中第 10–29 项按零基索引对齐人体窗口。
+- `seal.json` 登记模型状态、上游摘要、批次、类别顺序和逐件结果。与同目录 `windows.npz` 和 `forward.npz` 一起保留。评分先复核原始摘要、版本、全部匿名成员、实际输入和得分，按原窗口逐分量复算特征。全部通过才打开私有绑定，按身份关联逆序记录。`scored.json` 的 `correct` 根据实际预测判定。`competitor` 为得分最高的非真实类，并列取类别序在前者。`margin` 为真实类得分减去该竞争类得分。最高分并列时，分差为零也须按预测类别判对错。
+
+### 只读重放与异常恢复
+
+从已登记的三文件副本复评，可在新进程运行。另需保留原私有绑定及首次登记的 `control`、`scoring.pin`，不能混用三份 Unrepaired 的绑定。下面的 `out` 指向上述首次运行目录。
+
+```bash
+control="$out/raw/control"
+sealed="$(sed -n '3p' "$control")"
+private="$(sed -n '4p' "$control")"
+gid="$(sed -n '5p' "$control")"
+seal_pin="$(sed -n '6p' "$control")"
+copy="$(python -IB -c 'import tempfile,os; print(os.path.realpath(tempfile.mkdtemp()))')"
+cp "$sealed" "$(dirname "$sealed")/windows.npz" "$(dirname "$sealed")/forward.npz" "$copy/"
+replayed="$(atsr-score --score-recognition "$copy/seal.json" --seal-sha256 "$seal_pin" \
+    --grant-sha256 "$gid" --binding "$private" --output-root "$copy")"
+recognition_field "$replayed" forward_calls
+recognition_field "$replayed" report_sha256
+test "$(recognition_field "$replayed" forward_calls)" = 0
+test "$(recognition_field "$replayed" report_sha256)" = "$(cat "$out/raw/scoring.pin")"
+uv run --locked --offline python -B -m unittest -v tests.test_recognition_blind
+```
+
+同版复评新增前向次数应为零，评分报告摘要应与首次评分一致。测试还覆盖真实类得分 2.1、2.6 对竞争类 3.0 的两次误判，分差分别为 −0.9、−0.4。缺件、错球、错序、越权读取、模型中途漂移或配错绑定时停止该份及其依赖，其他独立份可继续。先保留失败回执，再从受控原件恢复同版文件并以首次摘要复验。缺少可信原件则重新登记受影响的输入或预测，旧件保留。只改评分代码时直接复评同版合格封存。当前直识别夹具不包含候选写回、恢复、消融和正式冻结模型。
+
 
 ## V13　视频级聚类自助法
 
