@@ -408,6 +408,7 @@ def publish(
         "recognition_gaps",
         "recognition_ablation",
         "recognition_ofmr",
+        "recognition_states",
         "sor_blce",
         "sor_gates",
         "sor_writeback",

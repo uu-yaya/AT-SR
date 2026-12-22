@@ -327,7 +327,8 @@ def predict():
 
 
 def score():
-    if "--score-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
+    methods = {v.split("=")[0] for v in sys.argv[1:]}
+    if methods & {"--score-comparison", "--score-association"}:
         from .scoring.recognition_comparison import score as compare_methods
         from .mpgcn_verify import dispatch
 
@@ -339,6 +340,12 @@ def score():
             parser.add_argument("--replay-receipt", type=Path)
             parser.add_argument("--replay-sha256")
 
+        if "--score-association" in methods:
+            from .scoring.recognition_association import score as association
+
+            return dispatch(
+                "--score-association", association, "synthetic", extra=method_args
+            )
         return dispatch(
             "--score-comparison", compare_methods, "synthetic", extra=method_args
         )
