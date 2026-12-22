@@ -22,12 +22,41 @@ from .scoring import (
 from .scoring.detection import detection_metrics, aggregate_detection_metrics
 
 
-def _members(seal, request, private):
+def snapshot_private(private):
+    """只复制 F03 的内建容器和数值数组，验封及评分共用同一份独立快照。"""
+
+    def copy_value(value):
+        # 不调用外部迭代器、容器子类或自定义复制钩子。
+        if type(value) is dict:
+            need(all(type(k) is str for k in value), "Wrong F03 field")
+            return {k: copy_value(v) for k, v in value.items()}
+        if type(value) is list:
+            return [copy_value(v) for v in value]
+        if type(value) is np.ndarray:
+            need(value.dtype.kind in "biuf", "Wrong F03 array")
+            copied = value.copy()
+            copied.setflags(write=False)
+            return copied
+        need(
+            value is None or type(value) in (str, int, float, bool),
+            "Noncanonical F03 value",
+        )
+        return value
+
     need(
         type(private) is dict
-        and set(private) == {"manifest", "observable", "evaluation"},
+        and all(type(k) is str for k in private)
+        and set(private) == {"manifest", "observable", "evaluation"}
+        and type(private["manifest"]) is dict
+        and type(private["manifest"].get("rows")) is list
+        and all(type(private[k]) is list for k in ("observable", "evaluation")),
         "Wrong F03 binding",
     )
+    return copy_value(private)
+
+
+def _members(seal, request, private):
+    private = snapshot_private(private)
     manifest = private["manifest"]
     need(
         digest(manifest) == seal["source"]["manifest_pin"]

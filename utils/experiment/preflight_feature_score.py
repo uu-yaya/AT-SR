@@ -11,16 +11,13 @@ from . import preflight_feature_numpy as fv, preflight_pairs as pairs
 from .inputs.manifests import content
 from .pad_contract import arrays_id
 from .preflight import digest
+from .preflight_pad_score import snapshot_private
 from .scoring import pad_endpoints
 from .scoring.sor_offsets import direction, stats
 
 
 def _bind(seal, private):
-    need(
-        type(private) is dict
-        and set(private) == {"manifest", "observable", "evaluation"},
-        "Expected F03 material",
-    )
+    private = snapshot_private(private)
     manifest = private["manifest"]
     n = seal["sample_size"]
     request = pairs.pair_request("test", sample_size=n)
@@ -68,7 +65,10 @@ def _bind(seal, private):
             and np.array_equal(obs["xy"], z["raw"]),
             "Wrong feature member or reference",
         )
-        yield meta, row, item, truth, clean
+        ordered = None
+        if meta["condition"] in ("C5", "C6", "C7"):
+            ordered = manifest["records"]["off_id"][row["off_id"]]["points"]
+        yield meta, row, item, truth, clean, ordered
 
 
 def _fill(r, truth, scales):
@@ -300,16 +300,14 @@ def _round(meta, items):
 def evaluate(seal, pin, audits, private):
     """D11–14 的逐窗成员和分轮报告。仅在完整验封后由 score_features 调用。"""
     members = []
-    for meta, row, item, truth, clean in _bind(seal, private):
+    for meta, row, item, truth, clean, ordered in _bind(seal, private):
         z, r = item["trace"], item["result"]
         token = row["token"]
-        c = row["condition"]
+        c = meta["condition"]
         m = {
             k: row[k]
             for k in (
                 "token",
-                "condition",
-                "draw",
                 "video",
                 "anchor",
                 "source_id",
@@ -317,6 +315,8 @@ def evaluate(seal, pin, audits, private):
             )
         }
         m.update(
+            condition=c,
+            draw=meta["draw"],
             source_frames=r["source_frames"].tolist(),
             persons=r["persons"].tolist(),
             inputs={k: content(v) for k, v in r["features"].items()},
@@ -329,10 +329,7 @@ def evaluate(seal, pin, audits, private):
             original, _ = torso_scales(clean["xy"], clean["observed"], COCO)
             need(np.array_equal(scales, original, equal_nan=True), "Wrong D11 scale")
             m["points"] = _fill(r, truth, scales)
-            if c in ("C5", "C6", "C7"):
-                ordered = private["manifest"]["records"]["off_id"][row["off_id"]][
-                    "points"
-                ]
+            if ordered is not None:
                 m["endpoints"] = _endpoints(z, r, truth, ordered, scales)
         if "3.2" in meta["experiments"]:
             b = r["B"]

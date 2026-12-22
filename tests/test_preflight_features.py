@@ -189,3 +189,75 @@ class Features(TestCase):
         self.assertEqual(set(one["features"]), {"AT-SR", "w/o OFMR", "w/o RMFM"})
         self.assertFalse(set(one) & {"evaluation", "reference", "condition", "draw"})
         self.assertTrue(all(v.dtype == np.float32 for v in one["features"].values()))
+
+    def test_moving_f03_rows_are_refused(self):
+        private = deepcopy(self.private)
+        touched = []
+
+        def changing_truth():
+            for row, truth in zip(
+                private["manifest"]["rows"], self.private["evaluation"], strict=True
+            ):
+                yield truth
+                if row["condition"] == "C14":
+                    row["condition"] = "C0"
+                    touched.append(row["token"])
+
+        private["evaluation"] = changing_truth()
+        try:
+            invalid = ft.score_features(self.f, self.l, lambda: private)
+        except ValueError as exc:
+            self.assertIn("F03", str(exc))
+        else:
+            self.fail(
+                f"C14 rows changed to C0: {len(touched)}, D14 count: "
+                f"{sum(g['count'] for g in invalid['D14']['C14'].values())}"
+            )
+        self.assertEqual(touched, [])
+        for scorer in (
+            lambda: pad.score_pad(
+                self.p,
+                self.k,
+                lambda: private,
+                load_calibration=lambda: self.p["calibration_receipt"],
+            ),
+            lambda: sr.score_sor(self.s, self.h, self.p, self.k, lambda: private),
+        ):
+            with self.assertRaisesRegex(ValueError, "F03"):
+                scorer()
+        self.assertEqual(touched, [])
+        valid = ft.score_features(self.f, self.l, lambda: self.private)
+        self.assertGreater(sum(g["count"] for g in valid["D14"]["C14"].values()), 0)
+
+    def test_private_material_has_no_live_alias(self):
+        from utils.experiment.preflight_pad_score import snapshot_private
+
+        class MutableRows(list):
+            def __iter__(self):
+                raise AssertionError("must not consume a custom collection")
+
+        for field in ("evaluation", "observable"):
+            with self.assertRaisesRegex(ValueError, "F03"):
+                snapshot_private(dict(self.private, **{field: MutableRows()}))
+        source = deepcopy(self.private)
+        snap = snapshot_private(source)
+        source["manifest"]["rows"][-1]["condition"] = "C0"
+        source["evaluation"][-1]["missing"].fill(False)
+        self.assertEqual(snap["manifest"]["rows"][-1]["condition"], "C14")
+        self.assertTrue(snap["evaluation"][-1]["missing"].any())
+        self.assertFalse(snap["evaluation"][-1]["missing"].flags.writeable)
+
+    def test_sor_private_callback_cannot_change_verified_prediction(self):
+        sor, ref = self.src
+        expected = sr.score_sor(sor, ref, self.p, self.k, lambda: self.private)
+        source, pose = deepcopy(sor), deepcopy(self.p)
+
+        def change_original():
+            source["groups"].clear()
+            pose["rows"].clear()
+            return self.private
+
+        actual = sr.score_sor(source, ref, pose, self.k, change_original)
+        self.assertEqual(ft.digest(actual), ft.digest(expected))
+        self.assertFalse(source["groups"])
+        self.assertFalse(pose["rows"])
