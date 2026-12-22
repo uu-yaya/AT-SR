@@ -328,6 +328,22 @@ def predict():
 
 def score():
     methods = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--verify-recognition-chain" in methods:
+        from .mpgcn_verify import dispatch
+        from .scoring import recognition_chain
+
+        def chain_args(parser):
+            parser.add_argument("--receipt-sha256", required=True)
+            parser.add_argument("--ancestor", type=Path, action="append")
+            parser.add_argument("--ancestor-sha256", action="append")
+
+        return dispatch(
+            "--verify-recognition-chain",
+            recognition_chain.verify,
+            "synthetic",
+            extra=chain_args,
+        )
+
     if methods & {
         "--score-comparison",
         "--score-association",
