@@ -40,7 +40,7 @@ JOINT = {
     "presentation_missing",
 }
 EARLY = {"presentation_sampling": "P0", "presentation_detection": "P1"}
-EARLY_SCHEMA = {"P0": set(), "P1": {"atsr.pad.d1e.v1"}}
+EARLY_SCHEMA = {"P0": {"atsr.presentation.sampling.v1"}, "P1": {"atsr.pad.verify.v1"}}
 P4_SCHEMA = {
     "fill-overall": "atsr.ofmr.D11.v1",
     "fill-modified": "atsr.ofmr.D11.v1",
@@ -69,7 +69,24 @@ RESIDUAL = {
     "scoring/presentation_residual_evidence",
     "inputs/manifests",
 }
+SAMPLING = {"scoring/presentation_sampling_plot", "scoring/presentation_sampling_summary"}
+DETECTION = {
+    "scoring/presentation_case_plot",
+    "scoring/presentation_cases",
+    "scoring/presentation_59a",
+    "scoring/recognition",
+    "recognition_contract",
+    "../readers/anatomy",
+    "scoring/presentation_detection_plot",
+    "scoring/presentation_detection_evidence",
+    "inputs/manifests",
+}
 EXTRA = {
+    "joint-sampling": SAMPLING | {"scoring/presentation_sampling_draws"},
+    "weight-stability": SAMPLING,
+    "motion-tail": SAMPLING,
+    "detection-examples": DETECTION | {"scoring/presentation_detection_examples"},
+    "detection-transitions": DETECTION,
     "missing-examples": {
         "scoring/presentation_missing_plot",
         "scoring/presentation_missing_values",
