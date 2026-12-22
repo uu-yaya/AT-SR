@@ -400,6 +400,9 @@ def synthetic(query, read):
 
 def rebuild(query, receipt, digest):
     need(query in (TAIL, WEIGHTS, SAMPLE), "未登记的 P0 抽样项目")
+    import os
+
+    receipt = Path(os.path.abspath(receipt))
     doc = document(receipt, digest)
     scope = doc["scope"]
     need(
@@ -430,7 +433,7 @@ def rebuild(query, receipt, digest):
         )
         expected = key(ref["sha256"])
         used[name] = expected
-        path = Path(receipt).absolute().parent / path
+        path = receipt.parent / path
         return document(path, expected) if json_file else checked_bytes(path, expected)
 
     if scope == "synthetic-Verify":
