@@ -62,7 +62,7 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
     doc = windows.document(source, seal_sha256)
     need(
         doc["grant"]["base_generator"] == cases.generator()
-        and doc["grant"]["generator"] == generator(),
+        and ("execution" not in doc or doc["grant"]["generator"] == generator()),
         "Different input generator",
     )
     required = cc.header(doc, cc.implementation(), grant_sha256, read_only=True)
@@ -157,15 +157,21 @@ def join(doc, data, binding, selection=None):
         samples[sid] = x
     need(b["conditions"] == cc.conditions(plan), "Wrong requested conditions")
     extra = d["c14"]
-    need(bool(extra) == ("109" in d["request"]), "Unexpected C14 request")
+    need(
+        bool(extra) == any(v["condition"] == "C14" for v in plan.values()),
+        "Unexpected C14 request",
+    )
     groups = b["windows"] | extra.get("windows", {})
     need(fp(cc.jobs(plan, groups)) == fp(ticket["jobs"]), "Different windows or jobs")
     if selection is not None:
         need(selection.keys() <= plan.keys(), "Missing requested predictions")
         plan = selection
         b = project(b, plan)
-        groups = b["windows"]
-    elif extra:
+        include_c14 = any(v["condition"] == "C14" for v in selection.values())
+        if not include_c14:
+            extra = {}
+        groups = b["windows"] | extra.get("windows", {})
+    if extra:
         recognition_c14.audit(samples, b, extra)
     required = {r["sample"] for rows in groups.values() for r in rows}
     need(required == samples.keys(), "Observation coverage")
@@ -344,19 +350,11 @@ def evaluate(doc, data, plan, d, labels, samples, replayed=False):
         result["gaps"] = recognition_gaps.evaluate(
             originals, assignment, values, paired, summarize, cfg
         )
-    if {"107", "108", "109"}.intersection(d["request"]):
-        from . import recognition_ablation
+    if {"107", "108", "109", "110"}.intersection(d["request"]):
+        from . import recognition_62
 
-        result["table62"] = recognition_ablation.evaluate(
-            cfg,
-            values,
-            assignment,
-            predictions,
-            labels,
-            paired,
-            summarize,
-            originals,
-            replayed,
+        recognition_62.tabulate(
+            doc, plan, result, values, predictions, labels, originals, replayed
         )
     return result
 
@@ -422,6 +420,7 @@ def publish(
         "recognition_paths",
         "recognition_gaps",
         "recognition_ablation",
+        "recognition_62",
         "recognition_ofmr",
         "recognition_states",
         "sor_blce",

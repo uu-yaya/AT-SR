@@ -17,7 +17,7 @@ SCHEMA = "atsr.recognition.synthetic.comparison.v1"
 CONTROLS = ("Naive-Rep", "Miss-Only")
 DIRECT = (rc.CLEAN, rc.RAW, rc.FULL)
 ORDER = (*DIRECT, *CONTROLS, "Mask-Only", "w/o ITRC", "w/o SCG", "w/o OFMR", "w/o RMFM")
-REQUESTS = ("101", "102", "103", "105", "106", "107", "108", "109")
+REQUESTS = ("101", "102", "103", "105", "106", "107", "108", "109", "110")
 FILES = (
     "utils/experiment/recognition_comparison.py",
     "utils/experiment/predict/sor_writeback.py",
@@ -53,15 +53,21 @@ EXTRA_SOURCES = tuple(
 )
 
 
-def generators():
+def generators(*, legacy=False):
     v = version(*BASE_SOURCES)
     v["files"][spec.PROFILE] = spec.PROFILE_SHA
     original = fp(v)
-    return original, fp([original, version(*EXTRA_SOURCES)])
+    extra = version(*EXTRA_SOURCES)
+    if legacy:
+        # a9e326c 按 109 单独判断 C14，现版还允许表 62 独立请求。
+        extra["files"]["utils/experiment/inputs/recognition_comparison.py"] = (
+            "8e70ec41b68f6f54c0fc399dde8ec6504aa55ddd1b95048f01da448ba81e7371"
+        )
+    return original, fp([original, extra])
 
 
-def check_generators(grant):
-    original, extended = generators()
+def check_generators(grant, *, legacy=False):
+    original, extended = generators(legacy=legacy)
     if grant["schema"] == spec.SCHEMA:
         need(grant["generator"] == original, "Different 59(a) source generator")
     else:
@@ -96,6 +102,8 @@ def pieces(request):
         groups.extend(f"62/{c}/{m}" for m in ("ITRC", "SCG") for c in cfg["table61"][m])
     if "109" in request:
         groups.append("62/C14/RMFM")
+    if "110" in request:
+        groups.append("62")
     return rc.expand(groups)
 
 
@@ -184,7 +192,7 @@ def implementation():
 
 
 def header(doc, impl, grant_sha256=None, *, read_only=False):
-    check_generators(doc["grant"])
+    check_generators(doc["grant"], legacy=read_only and "execution" not in doc)
     if "execution" in doc:
         doc = execution.check(doc)
     else:

@@ -40,7 +40,11 @@ def prepare(
     out.chmod(0o700)
     public = out / "public"
     public.mkdir()
-    extra = recognition_c14.generate(samples, base) if "109" in request else {}
+    extra = (
+        recognition_c14.generate(samples, base)
+        if {"109", "110"}.intersection(request)
+        else {}
+    )
     if extra:
         recognition_c14.audit(samples, base, extra)
     jobs = cc.jobs(plan, base["windows"] | extra.get("windows", {}))

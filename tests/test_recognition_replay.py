@@ -88,6 +88,29 @@ class Replay(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay()
 
+    def test_replay_failure_precedes_labels(self):
+        from utils.experiment.scoring import recognition_association, recognition_62
+
+        doc, run = prediction()
+        for module in cmp, recognition_association, recognition_62:
+            with (
+                self.subTest(module=module),
+                patch.object(cmp, "verify", return_value=(doc, {})),
+                patch.object(cmp.windows, "document", return_value=run),
+                patch.object(cmp, "join", side_effect=AssertionError("labels")) as read,
+            ):
+                with self.assertRaisesRegex(ValueError, "Same prediction"):
+                    module.score(
+                        Path("/copy/seal.json"),
+                        seal_sha256=fp(doc),
+                        grant_sha256=fp("grant"),
+                        binding=None,
+                        out=None,
+                        replay_receipt=Path(run["seal"]).with_name("verification.json"),
+                        replay_sha256=fp(run),
+                    )
+                read.assert_not_called()
+
     def test_bound_metadata(self):
         doc, run = prediction()
 

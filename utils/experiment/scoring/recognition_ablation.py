@@ -13,6 +13,7 @@ from .. import (
 )
 from ..inputs.paired_checks import equal
 from .recognition_59a import aggregate
+from .recognition_59b import round_pair, summary
 from .rmfm import TOL
 
 
@@ -203,9 +204,49 @@ def locations(module, rows, assignment, left, right, labels):
     return dict(indices=pos, counts={k: len(v) for k, v in pos.items()}, templates=rows)
 
 
-def evaluate(
-    cfg, values, assignment, predictions, labels, paired, summarize, originals, replayed
-):
+def check_indices(detail, assignment, left, right, labels):
+    """从实际位置、入网分量及判对状态分别还原五列，检查同数换件。"""
+    rows = detail["templates"]
+    ids = np.asarray(assignment)
+    need(
+        ids.dtype.kind in "iu"
+        and ids.ndim == 1
+        and len(ids) == len(labels)
+        and ((ids >= 0) & (ids < len(rows))).all(),
+        "Invalid template assignment",
+    )
+    a, b, y = map(np.asarray, (left, right, labels))
+    need(a.shape == b.shape == y.shape == ids.shape, "Different paired members")
+    masks = dict(
+        local=np.asarray([bool(r["positions"]) for r in rows])[ids],
+        input=np.asarray([r["components"] > 0 for r in rows])[ids],
+        prediction=a != b,
+        pf=(a != y) & (b == y),
+        nf=(a == y) & (b != y),
+    )
+    need(
+        detail["indices"].keys() == detail["counts"].keys() == masks.keys(),
+        "Incomplete table 62(b)",
+    )
+    for field, mask in masks.items():
+        expected = np.flatnonzero(mask).tolist()
+        need(
+            fp(detail["indices"][field]) == fp(expected)
+            and fp(detail["counts"][field]) == fp(len(expected)),
+            f"Wrong table 62(b) {field} membership",
+        )
+
+
+def pair(a, b, draw, labels, left, right):
+    record = round_pair(a, b, draw, labels, left, right, rc.tokens(), rc.roster())
+    need(
+        record["pp"] == 100 * (record["pf"] - record["nf"]) / len(labels),
+        "Wrong full minus ablated direction",
+    )
+    return record
+
+
+def evaluate(cfg, values, assignment, predictions, labels, originals, replayed):
     table = []
     for module, conditions in cfg["table61"].items():
         method = "w/o " + module
@@ -260,29 +301,45 @@ def evaluate(
                     clean = rc.name(rc.CLEAN, "C0", None)
                     raw = rc.name(rc.RAW, c, draw)
                     detail["figure18a"] = recognition_ofmr.totals(rows, assignment)
-                    detail["figure18b"] = dict(
-                        original=clean,
-                        raw=raw,
-                        **recognition_ofmr.subset(
-                            predictions[clean],
-                            predictions[raw],
-                            predictions[a],
-                            predictions[b],
-                            labels,
-                        ),
-                    )
-                pair = paired(a, b)
+                    if clean in predictions and raw in predictions:
+                        detail["figure18b"] = dict(
+                            original=clean,
+                            raw=raw,
+                            **recognition_ofmr.subset(
+                                predictions[clean],
+                                predictions[raw],
+                                predictions[a],
+                                predictions[b],
+                                labels,
+                            ),
+                        )
+                    else:
+                        detail["figure18b"] = dict(
+                            status="not_requested", requires=[clean, raw]
+                        )
+                check_indices(
+                    detail, assignment, predictions[a], predictions[b], labels
+                )
+                paired = pair(a, b, draw, labels, predictions[a], predictions[b])
                 for k, field in [("prediction", "changed"), ("pf", "pf"), ("nf", "nf")]:
                     need(
-                        detail["counts"][k] == pair[field],
+                        detail["counts"][k] == paired[field],
                         "Different classification counts",
                     )
-                rounds.append(dict(draw=draw, **pair, **detail))
+                rounds.append(dict(**paired, **detail))
             counts = {
                 k: aggregate([r["counts"][k] for r in rounds])
                 for k in rounds[0]["counts"]
             }
             table.append(
-                dict(module=module, condition=c, counts=counts, **summarize(rounds))
+                dict(
+                    module=module,
+                    condition=c,
+                    control=method,
+                    full=rc.FULL,
+                    counts=counts,
+                    interval=dict(status="pending", comparison=f"62/{c}/{module}"),
+                    **summary(rounds),
+                )
             )
     return table
