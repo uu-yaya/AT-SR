@@ -1,0 +1,9 @@
+# 只供合成样例逐次核对，不是正式区间登记。
+scope: synthetic-Verify
+seed: 680111
+generator: PCG64
+draws: 10000
+videos: 16
+quantile: linear
+tails: [0.025, 0.975]
+

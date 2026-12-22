@@ -247,6 +247,17 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--recognition-intervals" in flags:
+        from .scoring.recognition_intervals import score as intervals
+        from .mpgcn_verify import dispatch
+
+        def ledger_pin(parser):
+            parser.add_argument("--index-sha256", required=True)
+
+        return dispatch(
+            "--recognition-intervals", intervals, "synthetic", extra=ledger_pin
+        )
+
     if "--admit-recognition" in flags:
         from .scoring.recognition_admission import admit
         from .mpgcn_verify import dispatch
