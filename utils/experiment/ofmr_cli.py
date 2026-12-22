@@ -367,6 +367,10 @@ def score():
             "synthetic",
             extra=matrix_args,
         )
+    if "--verify-presentation-timing" in methods:
+        from .scoring.presentation_timing import main as timing
+
+        return timing()
     if methods & {
         "--score-comparison",
         "--score-association",
