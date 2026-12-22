@@ -1,6 +1,6 @@
 # 含球 MP-GCN 的分项工程核验
 
-适用 P5 的 #86–91、#93。所有命令只生成 Verify 证据。V04 在授权区读取已固定的训练、验证各 16 份人球输入。V05 仅复用训练批快照，并仅在监督环节读取该批的群体活动标签。禁止读取验证标签、测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
+适用 P5 的 #86–94。所有命令只生成 Verify 证据。V04 在授权区读取已固定的训练、验证各 16 份人球输入。V05 仅复用训练批快照，并仅在监督环节读取该批的群体活动标签。V07 仅评分端在验封后取固定验证批的群体活动标签。禁止访问测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
 
 ## 准备
 
@@ -94,8 +94,6 @@ atsr-score --check-mpgcn-updates "$report" --receipt-sha256 "$receipt_sha256" \
 
 `receipt_sha256` 取自上述独立登记。离线入口只需受控运行文件、P0 训练登记和同版本工程。先核验来源和分量摘要，重建初值，检查 `state-0.pt` 至 `state-2.pt` 的参数、缓冲、优化器、动量、调度器和 CPU 随机状态。两份 `step-*.pt` 保留更新前 16×8 原始得分、逐项及平均损失、未加权重衰减的梯度。从得分以双精度 logsumexp 复算损失，逐项绝对及相对容差均为 1e−6。按 SGD 原运算顺序先加权重衰减，再计算动量与 Nesterov 方向，核对全部参数和动量精确相等。此入口不读原始标注、不做前向、反向或参数更新，不独立求导。
 
-V07 可通过 `utils.experiment.mpgcn_updates.training_state(Path(report), receipt_sha256)` 仅取第二步状态和运行身份，在同环境用 `net.load_state_dict(state["model"], strict=True)` 装载。不要把优化器或训练监督交给验证预测。此状态未完成一个训练轮次，仅用于 Verify 重载，不能恢复为 Formal、参与正式选模或充当正式冻结模型。
-
 ## V06　优化器及学习率
 
 ```bash
@@ -103,6 +101,47 @@ schedule="$(atsr-predict --mpgcn-schedule --output-root "$out")"
 ```
 
 无梯度标量承载 SGD 和作者余弦倍率。每步先记录实际学习率，再按优化器、调度器的顺序各推进一次。独立核对 `trace` 的 11,050 个更新位置和末尾零值，绝对容差为 1e−15。位置 0、1、849、850、11,049、11,050 预期分别为 0、0.1/850、0.1×849/850、0.1、约 2.372×10⁻⁹、0。检查 `validation` 的 65 个轮末计划及边界前后的状态。此处只排验证批次，`model_steps` 为 0，`actual_validation` 为假。
+
+## V07　固定验证批的两次重载与独立复评
+
+仅核验 V05 同一运行第二步的已存状态。保持原受控目录和固定环境。控制端通过 `training_state` 核验 V05 回执和 `state-2.pt`，不读取训练监督、原训练输入或梯度。预测函数只接收模型、固定批的有序成员键和输入张量。其文件访问由 Python 审计钩子限制，覆盖普通文件操作，不提供系统级沙箱。
+
+在首次运行前登记 CPU 单线程、float32、绝对及相对容差均为 0。两次分别严格加载同一检查点，第二次还对模型状态做内存保存和读回。每次都在评估模式关闭梯度，前钩子记录实际入网张量。两份 `passes` 逐项比较成员顺序、张量摘要、16×8 未舍入得分和预测类别。同分取类别顺序的首项。`before` 和 `after` 分列参数、缓冲、优化器、动量和调度器摘要及步数，`restored_train` 记录训练模式恢复。没有观察 V05 进程退出前的验证输出。这一批不计为完整轮，不参与选模、续训或正式冻结。
+
+### 首次受控执行
+
+以下仅供首次授权执行，有回执时跳到只读复评。`FIXED` 和 `report` 是 V04 准备回执和 V05 两步回执。`receipt_sha256` 从 V05 初次登记取得。使用受控、仓库外的 `PRIVATE`。不要在公共日志中输出模型、标签或得分。
+
+```bash
+umask 077
+validation_ticket="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["tickets"]["validation"])' "$FIXED")"
+seal="$(atsr-predict --mpgcn-validate-fixed "$validation_ticket" \
+  --training "$report" --receipt-sha256 "$receipt_sha256" --output-root "$PRIVATE")"
+shasum -a 256 "$seal"
+```
+
+立即在独立登记中留存首次 `seal` 路径和摘要 `seal_sha256`。验封前不读标注。评分端核实两个有序批、模型绑定及训练状态后读取验证集表 21 登记。仅核验涉及视频标注文件的完整字节摘要并定位键，只解码 16 个对应的群体活动字段。原键、区间和活动字段保存在受控 `activity.json`。
+
+```bash
+scored="$(atsr-score --score-mpgcn-fixed "$seal" --seal-sha256 "$seal_sha256" \
+  --training "$report" --receipt-sha256 "$receipt_sha256" --p0 "$P0" \
+  --annotations "$ANNOTATIONS" --output-root "$PRIVATE")"
+shasum -a 256 "$scored"
+pick "$scored" binding
+pick "$scored" binding_sha256
+```
+
+首次评分完成后，独立留存评分回执及其摘要、`binding` 路径和 `binding_sha256`。后续核对的信任依据是这些首次留存的值。评分回执自身也须先与单独留存的原摘要相符，才可从中取回绑定信息。
+
+### 只读复评
+
+```bash
+atsr-score --score-mpgcn-fixed "$seal" --seal-sha256 "$seal_sha256" \
+  --training "$report" --receipt-sha256 "$receipt_sha256" --p0 "$P0" \
+  --binding "$binding" --binding-sha256 "$binding_sha256" --output-root "$PRIVATE"
+```
+
+复评复用受控绑定和固定登记，`decoded` 应为 0。不得从待验副本现场计算摘要替代原登记。复制品中即使保留同一片段键、仅将类别与字段同步换成另一个合法类，也必须因原摘要不匹配被拒绝。用其自报新摘要无法证明与原件一致。保留故障回执，恢复原件后再复评，全程不重读原标注、不重做前向或更新。
 
 ## V08　合成一轮的预测与只读复评
 
@@ -150,6 +189,26 @@ done
 
 单独复核只需保存两份原始索引及其各自回执摘要、相应明细文件和绑定，重放 `--review-mpgcn`。该入口严格装入所选参数及缓冲，不执行前向。显式运行 `--mpgcn-reload` 才对指定轮执行无标签重放，检查 `state_sha256` 和 `prediction_sha256` 与复核回执一致，并要求 773 条完整输出精确相等。重载指定轮本身不构成选模证明。任何合成凭据均无正式效力。
 
+## V11–12　连续运行、中断恢复和只读检查
+
+仅使用内置可训练标量探针、合成成员及群体活动。每轮 2,720 个整数成员、170 步，严格按 49 个批次验封 773 项，最后 5 项同时核对补齐裁回结果。优化器与时钟沿用 V06。运行只到第 20 轮，不进行 65 轮选模。合成判对数用于构造并列与新最佳故障，不表示含球网络的识别表现。
+
+```bash
+recovery="$(atsr-predict --mpgcn-recovery --output-root "$out")"
+shasum -a 256 "$recovery"
+```
+
+独立留存原始入口回执和摘要 `recovery_sha256`。在同环境从新进程执行下列只读核验。指定完整运行回执，保留其同级 `continuous` 和 `interrupted` 两个运行目录。该入口不做模型前向、反向或优化器更新。
+
+```bash
+atsr-score --check-mpgcn-recovery "$recovery" \
+  --receipt-sha256 "$recovery_sha256" --output-root "$out"
+```
+
+- 连续对照不重启。中断组每段由新进程执行，从受信的上一完整边界读回。第 6 轮首步后中断，恢复第 5 轮的第 850 步状态，下一步学习率应为 0.1。第 20 轮依次在首个验证批、账本落盘、最近检查点写至一半、新最佳写至一半时中断。每次均须回到第 19 轮。第 18、19 轮并列时保留第 18 轮最佳，但继续训练必须使用第 19 轮状态。
+- 每个独立尝试目录保存 `train.json` 的抽样序列和逐步加载成员、输入摘要、损失、学习率及各项更新摘要。`validation.json` 保存原始验证分量。`ledger.json` 记录已验轮次，`latest.pt` 保存最新模型、缓冲、优化器、动量、时钟及 Python、NumPy、PyTorch CPU、采样器和加载器的随机状态。`best.pt` 独立保存历史最佳模型。四阶段核验全部通过后才写 `commit.json` 并原子替换 `current.json`。中断的 `failure.json` 和残件不作为恢复来源。
+- `interrupted.stages` 记录每个进程的起止边界和失败位置。`comparison.next_batches` 对照第 6、20 轮首批，`comparison.epochs` 对照所有轮的逐步轨迹摘要、验证、随机状态与模型。每步与连续组精确比较，学习率另按公式以绝对容差 1e−15 复核。`blocked` 列出篡改和跨运行等拒绝原因。恢复后到下一次更新前还核对内存、受信指针与既有逐轮文件，漂移时保留前一指针和失败记录。只在副本开展故障演练。
+
 ## 回归
 
 ```bash
@@ -157,7 +216,8 @@ uv run --locked --offline python -B -m unittest -v \
   tests.test_mpgcn_roster tests.test_mpgcn_direct tests.test_mpgcn_schedule \
   tests.test_mpgcn_validation tests.test_mpgcn_batch tests.test_mpgcn_series \
   tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias \
-  tests.test_mpgcn_supervision tests.test_mpgcn_updates
+  tests.test_mpgcn_supervision tests.test_mpgcn_updates \
+  tests.test_mpgcn_fixed_validation tests.test_mpgcn_recovery
 ```
 
-上述回归覆盖本批和相邻入口的合成样例。V04 的真实输入与 V05 的真实单批双步核验需在授权区按上文单独执行。回归测试不触发真实更新、验证、选模、整轮恢复或冻结。
+上述回归覆盖本批和相邻入口的合成样例。V04、V05、V07 的真实单批证据在授权区独立核对。回归测试不触发真实更新、验证、选模、整轮恢复或冻结。
