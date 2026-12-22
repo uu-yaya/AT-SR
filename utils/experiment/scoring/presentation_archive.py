@@ -120,7 +120,16 @@ def matrix_chain(receipt, run, report, seal):
     return chain
 
 
-def open_archive(receipt, digest, seal=None, binding=None):
+def selection(plan, names):
+    """名称只筛选需要验封的文件。完整归档的注册范围仍按入口核对。"""
+    requested = list(rc.expand(["59a"])) if names is None else list(names)
+    need(requested and len(set(requested)) == len(requested), "预测份为空或重复")
+    missing = set(requested) - plan.keys()
+    need(not missing, f"归档未登记预测份 {sorted(missing)}")
+    return {k: plan[k] for k in sorted(requested)}
+
+
+def open_archive(receipt, digest, seal=None, binding=None, *, names=None):
     run = document(receipt, digest)
     entry = run["entry"]
     need(
@@ -136,6 +145,7 @@ def open_archive(receipt, digest, seal=None, binding=None):
     )
     joint = entry == MATRIX
     plan = rc.expand(["all" if joint else "59a"])
+    selected = selection(plan, names)
     need(
         run["pieces"] == len(plan)
         and run["members"] == len(plan) * len(rc.tokens())
@@ -206,7 +216,7 @@ def open_archive(receipt, digest, seal=None, binding=None):
     else:
         need(run["conditions"] == rc.config()["table59a"], "专用归档条件错误")
         chain = None
-    pieces, cases = sealed_scores(doc, sealed.parent, chain, report)
+    pieces, cases = sealed_scores(doc, sealed.parent, chain, report, selected)
     # 完成公开预测核对后才按已锁定的绑定关联标签。
     truth = document(private, grant["binding_sha256"])
     base = truth["base"] if joint else truth
@@ -217,7 +227,7 @@ def open_archive(receipt, digest, seal=None, binding=None):
         and base["conditions"] == rc.config()["table59a"],
         "评分依据与抽样、标签绑定不符",
     )
-    verify_jobs(ticket, base)
+    verify_jobs(ticket, base, plan, truth.get("c14"))
     keys = {r["token"]: r for r in truth["members"]}
     need(
         len(keys) == len(truth["members"]) and keys.keys() == set(rc.tokens()),
@@ -254,18 +264,31 @@ def open_archive(receipt, digest, seal=None, binding=None):
     )
 
 
-def verify_jobs(ticket, base):
-    for name, p in rc.expand(["59a"]).items():
+def verify_jobs(ticket, base, plan, c14):
+    # C14 单独登记整窗缺失。模板身份在缺失清单中，不在普通条件的窗口行中。
+    for name, p in plan.items():
         c, draw = p["condition"], p["draw"]
-        rows = base["windows"][c if draw is None else f"{c}/{draw}"]
+        windows = c14["windows"] if c == "C14" else base["windows"]
+        rows = windows[c if draw is None else f"{c}/{draw}"]
+        need(len(rows) == len(base["protocol"]["templates"]), f"模板数量错误 {name}")
         weight = fp(base["weights"]) if c in ("C3", "C4", "C5", "C6", "C7") else None
         for i, r in enumerate(rows):
+            identity = r
+            if c == "C14":
+                identity = c14["records"][r["miss_id"]]
+                need(
+                    identity["miss_id"]
+                    == r["miss_id"]
+                    == fp({k: v for k, v in identity.items() if k != "miss_id"})
+                    and identity["source_id"] == r["source_id"],
+                    f"整窗缺失登记错误 {name}/{i}",
+                )
             need(
                 r["condition"] == c
-                and r["draw"] == draw
-                and r["video"] == i
-                and r["split"] == rc.SPLIT
-                and r["synthetic"] is True
+                and r["draw"] == identity["draw"] == draw
+                and identity["video"] == i
+                and identity["split"] == rc.SPLIT
+                and identity["synthetic"] is True
                 and r["source_id"] == base["windows"]["C0"][i]["sample"]
                 and r.get("weight_sha256") == weight,
                 f"扰动身份或抽样权重错误 {name}/{i}",
@@ -298,9 +321,9 @@ def check_npz(path, row):
         need(fp(observed) == row["input"], "观测身份错误")
 
 
-def sealed_scores(doc, directory, chain, report):
+def sealed_scores(doc, directory, chain, report, selected):
     pieces, uses = {}, defaultdict(list)
-    for name, p in rc.expand(["59a"]).items():
+    for name, p in selected.items():
         job = doc["ticket"]["jobs"][fp(name)]
         ids = [fp([p["method"], sid, job["basis"]]) for sid in job["inputs"]]
         if chain:
