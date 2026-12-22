@@ -8,6 +8,17 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--recognition-lineage" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .inputs.recognition_lineage import register
+        from .mpgcn_verify import dispatch
+
+        def registered(parser):
+            parser.add_argument("--series-sha256", required=True)
+
+        return dispatch(
+            "--recognition-lineage", register, "synthetic", extra=registered
+        )
+
     if "--recognition-plan" in sys.argv[1:]:
         from .inputs.recognition_plan import prepare as plan
         from .mpgcn_verify import dispatch
@@ -224,6 +235,19 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--admit-recognition" in flags:
+        from .scoring.recognition_admission import admit
+        from .mpgcn_verify import dispatch
+
+        def evidence(parser):
+            for item in ("series", "ledger", "binding", "review", "lineage"):
+                parser.add_argument("--" + item, type=Path, required=True)
+            for pin in ("lineage", "freeze", "identity"):
+                parser.add_argument("--" + pin + "-sha256", required=True)
+            parser.add_argument("--require-formal", action="store_true")
+
+        return dispatch("--admit-recognition", admit, "synthetic", extra=evidence)
+
     if "--freeze-mpgcn" in flags:
         from .scoring.mpgcn_freeze import freeze
         from .mpgcn_verify import dispatch
