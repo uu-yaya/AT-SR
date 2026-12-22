@@ -239,6 +239,7 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_59a
 | `107` | 24 | w/o ITRC 六份、w/o SCG 九份及完整九份。输出表 62 的五行 |
 | `108` | 19 | C5、C6 的 w/o OFMR、完整、受扰和原始，含图 18(a)(b) |
 | `109` | 6 | C14 中 w/o RMFM 和完整各三份。输出表 62 的一行和图 19(b) 数据 |
+| `110` | 36 | 表 62(a)(b) 全八行，包含 24 份消融与 12 份完整预测 |
 
 ```bash
 comparison_prepare() {
@@ -318,9 +319,35 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_59b \
 - `bias.groups` 用构建态 float64 记录八组共同可比分量数及两侧绝对误差和与 MAE。原始依赖须有效且三态均有限，保留只受偏移影响及数值未变的分量。角度单位为弧度，其余为像素。`bias.eligible_bits` 和实收入网的 `changed_bits` 分别按 Base64 解码、小端位序展开为 4 × 4 × 20 × 216。
 - `figure20.corrected` 收 101 和 001，`still_wrong` 收 100 和 000。每组记录总数、可评价数与 `delta_nme_off` 未舍入且严格为负的数量。无可评价点的差值为空，空组为零。`selected_indices` 是筛后候选片段集合，`local_indices` 为其中已接受、坐标位移与归一化误差降低量分别超过 10⁻⁶ 的关节位置。局部候选为空时仍保留片段，最终由 P7 按 §3.6.4 选例。
 
+### 表 62　按行复评与跨节复用
+
+`--request 110` 从空目录只准备表 62 的 36 份。四项消融共 24 份，完整方案在 C4、C5、C6、C14 各三份。若还要图 18(b)，加 `--request 108`，合计 43 份。单取表时 OFMR 行的 `figure18b.status` 为 `not_requested`。从 §4.4 续做时，保留 72 份的封存和首次独立摘要，再把上文预测命令中的 `--previous` 和 `--previous-sha256` 指向它。联合请求 `105 108 110` 只新增 24 份消融及 C14 三份完整预测。
+
+下面沿用联合封存及首次留存的 `comparison.pins`。`--score-62` 投影表 62，按表 61 的顺序取八行。`--row` 可重复传入不同的行，每行均需三轮，每轮 1,337 个同序成员。只取部分行时，其他行的成功状态不随之更新。图 18(b) 要用含七份额外预测的 `--score-comparison` 重建。
+
+```bash
+table62="$(compare_score --score-62)"
+test "$(recognition_field "$table62" pieces)" = 36
+test "$(recognition_field "$table62" forward_calls)" = 0
+row62="$(atsr-score --score-62 "$seal" --row C14/RMFM \
+    --seal-sha256 "$(sed -n '2p' "$out/comparison.pins")" \
+    --grant-sha256 "$(sed -n '1p' "$out/comparison.pins")" \
+    --binding "$private" --output-root "$out")"
+test "$(recognition_field "$row62" pieces)" = 6
+recognition_field "$table62" report
+uv run --locked --offline python -B -m unittest -v \
+    tests.test_recognition_62 tests.test_recognition_replay
+```
+
+- 行键为 `C5/ITRC`、`C6/ITRC`、`C4/SCG`、`C5/SCG`、`C6/SCG`、`C5/OFMR`、`C6/OFMR`、`C14/RMFM`。`table62[].rounds` 中 A 为消融，B 为完整。`a`、`b` 是两侧份键，`left`、`right` 是整数判对数。`a_mca`、`b_mca` 为比例，展示百分数时乘 100。`pp` 按 100 × (PF − NF) / 1,337 计算，等于完整减消融的 MCA 变化。跨轮等权求均值和样本标准差。`videos` 按视频号保留两侧判对数、分母及净差。`interval.comparison` 为待关联的区间键。`mpca_pp` 只给点估计，缺类时注明原因。
+- 五列在全轮分别去重，`indices` 的各下标都指向 `members` 和 `roster`。`local` 对 ITRC 看有效性或共同有效候选的坐标，对 SCG 看 Xoff，对 OFMR 看含原生缺失在内的填补状态和共同填补坐标，状态不符时暂停回查。RMFM 取下节的转换结果。`input` 在实际入网值上判断，`prediction`、`pf`、`nf` 核对预测和标签。预测变化数等于 PF、NF 与 `wrong_to_wrong` 之和。除 C14 的前两列必须逐片段一致外，不能用前一列筛选后一列。
+- 用 `table62_sources.pieces[份键]` 查来源、模板与调用，按 `assignment[i]` 对应模板取 `records[份键][i].case`，在封存的同名 NPZ 中复核 `features` 和 `logits`。`reused` 记录复用的模板下标。空槽模板可跨条件共享相同计算，是否新增一份预测须按方法、条件和轮次判定。共享件缺失时，查失败目录 `blocked.json` 的首差和关联行，按 `retry_separately` 单独复核其余行，恢复原件后仍按原摘要整表复验。
+
 ### C14 精度与改判复核
 
 完整及 w/o RMFM 仅共享当前 C14 输入的公开上游，核对 Xrep、剩余缺失、检测跳过、球及屏蔽前特征。按 P4 的三态依赖核查 `templates[].figure19b`，保留可评位置与原始参照。对照 `precision` 的构建态、入网态与双向差集。局部列从构建值转换到 float32，入网列从实际接收的四路张量取值。两列都将两个已存 float32 数分别转为 float64 再相减，取绝对差严格大于 10⁻⁶。逐分量和逐片段比较索引。非有限项单列并暂停。原始参照无效时仍可检查实际入网变化。
+
+每次调用从新建的运行目录取得唯一执行编号。封存中的 `execution` 绑定编号、命令与环境摘要及本次完整预测。第二次的独立回执须与其原始受控摘要、执行编号、模型参数和缓冲、批次顺序、补齐数、实际得分逐项相符。两个执行编号必须不同。复制或迁移同一次运行不能证明重跑。旧版 `a9e326c` 的联合封存按原版本和登记摘要只读复评，缺少执行证明，不能用作新预测的缓存或微差重放凭据。若需核实微差，应从本版同一公开授权独立冷启动两次，保留旧件。评分前固定原始封存与授权摘要，重放回执摘要由受控端另行保存。禁止从待验副本重算审批依据。
 
 若模型改判且没有分量超差，先暂停。以下演练对同一授权进行两次独立冷启动，首次取得重放回执时由受控端留存其摘要。复核只用原始摘要。相同输入改判、仅传布尔值、复用同一封存、模型或批次不一致、得分无法复现均阻断。仅当输入存在非零微差且独立复核通过，才在 `sub_tolerance` 留下位置、差值与凭据。两次调用均未改判时，该演练只说明预测可复现。
 
