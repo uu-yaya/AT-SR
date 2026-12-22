@@ -1,6 +1,6 @@
 # 含球 MP-GCN 的分项工程核验
 
-适用 P5 的 #86–94。所有命令只生成 Verify 证据。V04 在授权区读取已固定的训练、验证各 16 份人球输入。V05 仅复用训练批快照，并仅在监督环节读取该批的群体活动标签。V07 仅评分端在验封后取固定验证批的群体活动标签。禁止访问测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
+适用 P5 的 #86–95。所有命令只生成 Verify 证据。V04 在授权区读取已固定的训练、验证各 16 份人球输入。V05 仅复用训练批快照，并仅在监督环节读取该批的群体活动标签。V07 仅评分端在验封后取固定验证批的群体活动标签。禁止访问测试目录、混合划分数据或历史检查点。不能由这些回执推断识别准确率、实际获选轮次或正式模型身份。
 
 ## 准备
 
@@ -209,6 +209,49 @@ atsr-score --check-mpgcn-recovery "$recovery" \
 - 每个独立尝试目录保存 `train.json` 的抽样序列和逐步加载成员、输入摘要、损失、学习率及各项更新摘要。`validation.json` 保存原始验证分量。`ledger.json` 记录已验轮次，`latest.pt` 保存最新模型、缓冲、优化器、动量、时钟及 Python、NumPy、PyTorch CPU、采样器和加载器的随机状态。`best.pt` 独立保存历史最佳模型。四阶段核验全部通过后才写 `commit.json` 并原子替换 `current.json`。中断的 `failure.json` 和残件不作为恢复来源。
 - `interrupted.stages` 记录每个进程的起止边界和失败位置。`comparison.next_batches` 对照第 6、20 轮首批，`comparison.epochs` 对照所有轮的逐步轨迹摘要、验证、随机状态与模型。每步与连续组精确比较，学习率另按公式以绝对容差 1e−15 复核。`blocked` 列出篡改和跨运行等拒绝原因。恢复后到下一次更新前还核对内存、受信指针与既有逐轮文件，漂移时保留前一指针和失败记录。只在副本开展故障演练。
 
+## V13–14　合成模型复核与下游交接
+
+沿用 V09–10 的三个入口。下例独立运行第 50 轮首次最高场景。把 `scenario` 分别改成 `tie`、`zero` 可重放另两种边界。V11–12 的训练恢复文件、V07 的验证快照和历史权重都不参与交付。这里用固定合成探针演练状态和身份核验，同时核对项目登记的作者源码、216 节点图、J/V/B/M 特征顺序、输入形状、类别顺序与训练配置。探针没有经过训练。
+
+```bash
+scenario=first50
+input="$(atsr-inputs --mpgcn-synthetic --output-root "$out")"
+run="$(atsr-predict --mpgcn-series "$(pick "$input" public)" --scenario "$scenario" --output-root "$out")"
+series="$(pick "$run" series)"
+digest="$(pick "$run" series_sha256)"
+binding="$(pick "$input" binding)"
+scored="$(atsr-score --score-mpgcn-series "$series" --series-sha256 "$digest" \
+  --binding "$binding" --output-root "$out")"
+ledger="$(pick "$scored" ledger)"
+ledger_sha="$(pick "$scored" ledger_sha256)"
+reviewed="$(atsr-score --review-mpgcn "$ledger" --ledger-sha256 "$ledger_sha" \
+  --series "$series" --series-sha256 "$digest" --binding "$binding" --output-root "$out")"
+review_sha="$(shasum -a 256 "$reviewed" | awk '{print $1}')"
+printf '%s\n' "$run" "$scored" "$reviewed" "$review_sha"
+```
+
+在首次签收时独立留存原始回执及摘要。复验沿用受控端最初保存的 `digest`、`ledger_sha` 和 `review_sha`。不得从待验副本重算后代替原摘要。下列命令重新核对同次运行的 65 轮、50,245 条原始得分和逐轮账本，选取最早达到最高判对数的轮次，逐项核对获选状态后按原始字节交付。该步骤不做前向。另用 V09–10 的 `--mpgcn-reload` 指定同轮，核对 773 项输出及两个摘要。
+
+```bash
+package="$(atsr-score --freeze-mpgcn "$reviewed" --review-sha256 "$review_sha" \
+  --series "$series" --series-sha256 "$digest" --ledger "$ledger" --ledger-sha256 "$ledger_sha" \
+  --binding "$binding" --output-root "$out")"
+identity="$(pick "$package" identity)"
+identity_sha="$(pick "$package" identity_sha256)"
+printf '%s\n' "$package" "$identity_sha"
+```
+
+- `first50` 应仅第 50 轮达到 735。并列和全零分别选第 32、1 轮。获选依据是同次登记、逐轮证据和独立复核。旧 `mpgcn_epoch50` 仍须核对其原始指纹及轮次。本项只用登记值和合成替身验证旧入口的拒绝行为，禁止读取历史模型。原版 #93 的 v1 运行只按既有版本约束复评分与重放，缺少 v2 图和特征登记时不得补签交付。
+- 受控端保留全部回执、标签、账本及原始状态。下游只接收 `inference/` 中只读的 `identity.json` 和 `model.json`，另由受控端传递原始 `identity_sha`。允许两件一起移到新目录。身份记录中的 `evidence_id` 指向核验依据的摘要，`approval` 绑定该依据和具体运行、获选轮、模型、推理约定及读取器版本。同次运行另一轮的合法状态也不能沿用旧批准记录。二者均不能替代独立保存的 `identity_sha`。
+
+```bash
+atsr-predict --check-mpgcn-frozen "$identity" --identity-sha256 "$identity_sha" --output-root "$out"
+```
+
+下游可调用 `utils.experiment.predict.mpgcn_frozen.load(path, identity_sha, purpose="Verify")`，其中 `path` 是身份文件的 Path。只返回评估模式且不求梯度的合成模型。核对回执的 `strict_reload=true`、`formal_eligible=false` 和获选模型摘要。另在命令末尾加 `--require-formal` 应在读模型前拒绝，返回 2 并给出 `failure.json`。正式推理仍须等待独立验收的正式模型，不自动回退或训练。
+
+遇到摘要、版本、轮次或内容异常，保留失败回执。只在副本演练故障。从同一登记恢复已核实的原件及原摘要，再在新输出目录重放失败步骤。缺复核依据时不得交付，缺模型或身份时阻断下游。合成演练不影响已核实的其他运行。
+
 ## 回归
 
 ```bash
@@ -217,7 +260,7 @@ uv run --locked --offline python -B -m unittest -v \
   tests.test_mpgcn_validation tests.test_mpgcn_batch tests.test_mpgcn_series \
   tests.test_ofmr tests.test_rmfm tests.test_ofmr_fill.Fill tests.test_rmfm_bias \
   tests.test_mpgcn_supervision tests.test_mpgcn_updates \
-  tests.test_mpgcn_fixed_validation tests.test_mpgcn_recovery
+  tests.test_mpgcn_fixed_validation tests.test_mpgcn_recovery tests.test_mpgcn_freeze
 ```
 
 上述回归覆盖本批和相邻入口的合成样例。V04、V05、V07 的真实单批证据在授权区独立核对。回归测试不触发真实更新、验证、选模、整轮恢复或冻结。
