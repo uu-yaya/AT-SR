@@ -40,7 +40,7 @@ def render(data):
         r"\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.4}",
         r"\begin{tabular}{>{\raggedright\arraybackslash}p{12mm}*{5}{>{\centering\arraybackslash}p{27mm}}}",
         r"\toprule",
-        r"实验条件 & \multicolumn{2}{c}{UMR（\%）} & \multicolumn{3}{c}{偏移点归一化平均误差} \\",
+        r"条件 & \multicolumn{2}{c}{UMR（\%）} & \multicolumn{3}{c}{偏移点归一化平均误差} \\",
         r" & 全部写回 & 完整 SCG & 受扰输入 & 全部写回 & 完整 SCG \\",
         r"\midrule",
     ]
