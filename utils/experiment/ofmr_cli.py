@@ -4,10 +4,12 @@ import argparse
 from pathlib import Path
 import sys
 
-from . import sor_cli, pad_cli
+from . import sor_cli, pad_cli, preflight
 
 
 def inputs():
+    if preflight.dispatch("inputs"):
+        return
     if "--prepare-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .inputs.recognition_comparison import prepare as compare_methods
         from .mpgcn_verify import dispatch
@@ -146,6 +148,8 @@ def _checkpoint(parser):
 
 
 def predict():
+    if preflight.dispatch("predict"):
+        return
     if "--predict-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.recognition_comparison import predict as compare_methods
         from .mpgcn_verify import dispatch
@@ -327,6 +331,8 @@ def predict():
 
 
 def score():
+    if preflight.dispatch("score"):
+        return
     methods = {v.split("=")[0] for v in sys.argv[1:]}
     if "--verify-presentation-package" in methods:
         from .presentation_package import main as package
