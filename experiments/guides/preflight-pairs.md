@@ -40,3 +40,20 @@ F02 的匀速骨架无法提供本例所需的非均匀偏离。为核验估权�
 - `bundle["manifest"]["rows"][i]` 记录来源、条件、轮次与匿名 token，`records` 存稀疏清单。同一位置的 `observable` 和 `evaluation` 分存可观测输入及评分参照。先核名册、指纹、用途和绑定，再调用 P0 的 `reconstruction.reconstruct` 无随机回放。三层全部通过后才返回独立副本。
 - 预测只接收 `public["rows"]`。每项含 token、xy、observed、occupied、persons、frames、anchor、ball。沿用原 41 帧球轨迹，源帧为 anchor−20 至 anchor+20。不得交付原始投影、分组清单或评分层。仅有 token 不表示已封存预测。
 - 后续评分应先验封预测，按 token 对齐清单后才能关联 `evaluation[i]` 中的 reference、reference_observed、missing、offset 和偏移条件的 direction。本模块不运行预测、评分或授权审批。
+
+## 从已封存的混合批次单独核对 C13
+
+适用于含 C13 及至少一种加权条件的测试批次。准备方保管两个外部摘要。原 `pin` 仍核对整份清单。另存的 `projection_pin` 绑定该原摘要、请求与版本、F02 来源绑定、C13 位置和逐行身份。两者都应与待验材料分开保存。
+
+```python
+from utils.experiment.preflight_pairs import prepare_projectable_pairs, replay_projection
+
+bundle, pin, projection_pin = prepare_projectable_pairs(view, request, evidence)
+public_c13 = replay_projection(view, request, bundle, pin, projection_pin)
+```
+
+若沿用 `prepare_pairs` 的历史混合批次，准备方先调用 `seal_projection(view, request, bundle, pin, evidence)`。只有当前版本的整批材料通过完整验封和回放，才返回可另存的 `projection_pin`。缺原摘要、B2 证据不全或加权件已损坏时均不能补签。
+
+局部回放传入原混合请求，按原顺序核对其中全部 C13。它先核两份外置摘要与所取行的绑定，再读取对应的共同筛选掩码、均匀选点、方向、可观测输入和评分层。它不访问 B2、加权行或其他条件的专用记录，不重抽或补建摘要。请求 C4 会在读批次之前被拒绝。局部检查成功仅说明 C13 当前可回放，不能据此判断加权件或整批仍然完整。
+
+定向测试使用 `python -B -m unittest -v tests.test_preflight_pair_projection tests.test_preflight_pairs`。

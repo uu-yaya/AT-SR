@@ -36,6 +36,9 @@ __all__ = [
     "prepare_pairs",
     "replay_pairs",
     "PairBlocked",
+    "prepare_projectable_pairs",
+    "seal_projection",
+    "replay_projection",
 ]
 
 
@@ -289,12 +292,27 @@ def replay_pairs(view, request, bundle, pin, b2=None):
         {k: v for k, v in manifest.items() if k not in ("rows", "records")},
         header,
     )
+    return _replay_rows(
+        view,
+        request,
+        bundle,
+        range(len(manifest["rows"])),
+        manifest["rows"],
+        header["b2"],
+        weights,
+    )
+
+
+def _replay_rows(view, request, bundle, positions, rows, proof, weights):
+    manifest = bundle["manifest"]
     public, links = [], {}
+    for field in ("observable", "evaluation"):
+        need(len(bundle[field]) == len(manifest["rows"]), f"{field}: length mismatch")
     iterator = zip(
         _rows(view, request),
-        manifest["rows"],
-        bundle["observable"],
-        bundle["evaluation"],
+        rows,
+        (bundle["observable"][i] for i in positions),
+        (bundle["evaluation"][i] for i in positions),
         strict=True,
     )
     for (clip, pop, expected), row, visible, truth in iterator:
@@ -305,7 +323,7 @@ def replay_pairs(view, request, bundle, pin, b2=None):
             row["token"],
             digest({k: v for k, v in row.items() if k != "token"}),
         )
-        _check_record(clip, pop, row, manifest["records"], links, header["b2"], weights)
+        _check_record(clip, pop, row, manifest["records"], links, proof, weights)
         obs, score = reconstruction.reconstruct(clip, pop, row, manifest["records"])
         for layer, original, stored in (
             ("observable", obs, visible),
@@ -318,3 +336,75 @@ def replay_pairs(view, request, bundle, pin, b2=None):
             )
         public.append(dict(token=row["token"], **deepcopy(obs)))
     return dict(mode=MODE, formal_eligible=False, rows=public)
+
+
+def _uniform_scope(request):
+    """原请求按成员、版本排序。直接算出固定位置，不扫描其他行。"""
+    weighted = validate_request(request)
+    versions = request["versions"]
+    wanted = [i for i, (c, _) in enumerate(versions) if c == "C13"]
+    need(weighted and wanted, "Expected mixed weighted/C13 batch")
+    positions = [
+        m * len(versions) + i for m in range(request["sample_size"]) for i in wanted
+    ]
+    subset = pair_request(
+        "test",
+        ["C13"],
+        draws=[versions[i][1] for i in wanted],
+        sample_size=request["sample_size"],
+    )
+    return subset, positions
+
+
+def _uniform_snapshot(request, bundle, pin, positions):
+    """C13 索引含稀疏件及两层实际值的摘要。先核行，再按行读取稀疏件。"""
+    need(
+        type(pin) is str and len(pin) == 64 and set(pin) <= set("0123456789abcdef"),
+        "Invalid external manifest pin",
+    )
+    need(
+        type(bundle) is dict
+        and set(bundle) == {"manifest", "observable", "evaluation"},
+        "Expected three layers",
+    )
+    manifest = bundle["manifest"]
+    compare("mixed request", manifest["request"], request)
+    rows = manifest["rows"]
+    need(
+        len(rows) == request["sample_size"] * len(request["versions"]),
+        "Mixed row count",
+    )
+    selected = []
+    for i in positions:
+        row = rows[i]
+        need(row["condition"] == "C13", f"Expected C13 at mixed row {i}")
+        selected.append(deepcopy(row))
+    return digest(
+        ["synthetic-C13.v1", pin, request, manifest["binding"], positions, selected]
+    ), selected
+
+
+def prepare_projectable_pairs(view, request, b2):
+    """首次准备时在受控侧同时交出原摘要和独立 C13 摘要。两者均须外置。"""
+    _, positions = _uniform_scope(request)
+    bundle, pin = prepare_pairs(view, request, b2)
+    return bundle, pin, _uniform_snapshot(request, bundle, pin, positions)[0]
+
+
+def seal_projection(view, request, bundle, pin, b2):
+    """既有混合批次仅在重新全量验封成功后才能另建 C13 外置摘要。"""
+    _, positions = _uniform_scope(request)
+    replay_pairs(view, request, bundle, pin, b2)
+    return _uniform_snapshot(request, bundle, pin, positions)[0]
+
+
+def replay_projection(view, request, bundle, pin, projection_pin, *, condition="C13"):
+    """仅复验原批 C13。不能签发摘要，也不对其他条件当前状态作判断。"""
+    need(type(condition) is str and condition == "C13", "Projection only permits C13")
+    need(type(projection_pin) is str, "Missing external C13 pin")
+    subset, positions = _uniform_scope(request)
+    expected, selected = _uniform_snapshot(request, bundle, pin, positions)
+    need(expected == projection_pin, "External C13 pin mismatch")
+    header = verify_view(view, "prepare", "test")
+    compare("projection binding", bundle["manifest"]["binding"], header["binding"])
+    return _replay_rows(view, subset, bundle, positions, selected, None, None)
