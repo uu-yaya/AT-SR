@@ -125,13 +125,18 @@ THRESHOLD = {
 }
 RANKING = {"scoring/presentation_ranking_evidence", "inputs/manifests", "../readers/anatomy"}
 RANK_PLOT = RANKING | CASE_HELPERS | {"scoring/presentation_ranking_plot"}
-GATE = {"scoring/presentation_gate_evidence", "../readers/anatomy"}
+GATE = {
+    "scoring/presentation_gate_evidence",
+    "scoring/presentation_gate_plot",
+    "../readers/anatomy",
+    "inputs/manifests",
+}
 WRITEBACK = {"scoring/presentation_writeback_evidence", "inputs/manifests"}
 EXTRA = {
     "candidate-evidence": RANK_PLOT,
     "candidate-density": RANK_PLOT,
     "added-evidence": RANKING,
-    "gate-sweep": GATE | {"scoring/presentation_gate_plot"},
+    "gate-sweep": GATE,
     "gate-thresholds": GATE,
     "no-evidence": GATE,
     "writeback-effect": WRITEBACK | {"scoring/presentation_writeback_table"},
