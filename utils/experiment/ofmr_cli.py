@@ -76,6 +76,12 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--mpgcn-recovery" in sys.argv[1:]:
+        from .mpgcn_recovery import verify as recovery_demo
+        from .mpgcn_verify import dispatch
+
+        return dispatch("--mpgcn-recovery", recovery_demo, "synthetic", flag=True)
+
     if "--mpgcn-validate-fixed" in {v.split("=")[0] for v in sys.argv[1:]}:
         from . import mpgcn_fixed_validation as fixed
         from .mpgcn_verify import dispatch
@@ -181,6 +187,17 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--check-mpgcn-recovery" in flags:
+        from .mpgcn_recovery import review as recovery_check
+        from .mpgcn_verify import dispatch
+
+        def recovery_args(parser):
+            parser.add_argument("--receipt-sha256", required=True)
+
+        return dispatch(
+            "--check-mpgcn-recovery", recovery_check, "synthetic", extra=recovery_args
+        )
+
     if "--score-mpgcn-fixed" in flags:
         from .scoring.mpgcn_fixed_validation import verify as fixed_score
         from .mpgcn_verify import dispatch
