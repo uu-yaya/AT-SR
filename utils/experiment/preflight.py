@@ -6,6 +6,10 @@ import json
 import re
 import sys
 
+_INVENTORY_FIELDS = frozenset(
+    {"mode", "identity", "complete", "expected_sha256", "observed_sha256"}
+)
+
 
 def digest(value):
     body = json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
@@ -15,16 +19,19 @@ def digest(value):
 def _inspect(row, expected):
     if not isinstance(row, dict):
         return "damaged"
-    if row.get("mode") != "synthetic-Verify":
+    # 旧来源、资格或授权不能借附加字段覆盖合成用途。缺项也不能冒充已声明缺件。
+    if row.keys() - _INVENTORY_FIELDS or row.get("mode") != "synthetic-Verify":
         return "ineligible"
-    if row.get("identity") != expected:
-        return "wrong_version"
-    if row.get("observed_sha256") is None:
-        return "declared_missing"
-    pin = row.get("expected_sha256")
+    if row.keys() != _INVENTORY_FIELDS or type(row["complete"]) is not bool:
+        return "damaged"
+    pin = row["expected_sha256"]
     if not isinstance(pin, str) or not re.fullmatch("[0-9a-f]{64}", pin):
         return "damaged"
-    if row.get("observed_sha256") != pin or row.get("complete") is not True:
+    if row["identity"] != expected:
+        return "wrong_version"
+    if row["observed_sha256"] is None:
+        return "declared_missing"
+    if row["observed_sha256"] != pin or not row["complete"]:
         return "damaged"
     return "reusable"
 
@@ -119,7 +126,9 @@ def dispatch(role):
         (
             arg.partition("=")[2]
             if "=" in arg
-            else args[i + 1] if i + 1 < len(args) else ""
+            else args[i + 1]
+            if i + 1 < len(args)
+            else ""
         ).lower()
         for i, arg in enumerate(args)
         if arg.partition("=")[0].lower() == "--mode"

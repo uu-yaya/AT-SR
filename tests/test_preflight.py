@@ -202,3 +202,159 @@ class Preflight(unittest.TestCase):
             self.assertIn("calibration", damaged["tasks"][key]["invalidates"])
             self.assertNotEqual(damaged["tasks"]["calibration"]["status"], "reusable")
         self.assertEqual(plan("predict", scope, inventory), clean)
+
+    def test_inventory_has_no_origin_or_approval_overrides(self):
+        request = ["calibration"]
+        key = "pose/train"
+        item = dict(
+            mode="synthetic-Verify",
+            identity=plan("predict", request)["tasks"][key]["identity"],
+            complete=True,
+            expected_sha256=digest(key),
+            observed_sha256=digest(key),
+        )
+        for extra in (
+            {"origin": "historical"},
+            {"scope": "real"},
+            {"formal_eligible": True},
+            {"source": {"mode": "Verify"}},
+            {"authorization": "approved"},
+        ):
+            with self.subTest(extra=extra):
+                result = plan("predict", request, {key: item | extra})
+                self.assertEqual(result["tasks"][key]["status"], "ineligible")
+                self.assertIsNone(result["tasks"][key]["output"])
+                self.assertIn(key, result["tasks"]["calibration"]["blocked_by"])
+        for omit in item:
+            reduced = {k: v for k, v in item.items() if k != omit}
+            status = plan("predict", request, {key: reduced})["tasks"][key]["status"]
+            self.assertNotIn(status, ("reusable", "declared_missing"))
+        for change in (
+            dict(complete=1),
+            dict(observed_sha256=None, expected_sha256=""),
+        ):
+            result = plan("predict", request, {key: item | change})
+            self.assertEqual(result["tasks"][key]["status"], "damaged")
+
+    def test_validation_labels_only_after_seal(self):
+        tasks = plan("train")["tasks"]
+        self.assertEqual(tasks["train"]["depends"], ["raw/train", "labels/train"])
+        self.assertEqual(
+            tasks["validation-seal"]["depends"], ["train", "raw/validation"]
+        )
+        self.assertEqual(
+            tasks["score/validation"]["depends"],
+            ["validation-seal", "labels/validation"],
+        )
+        self.assertEqual(
+            tasks["labels/validation"]["invalidates"],
+            ["score/validation", "selected-model"],
+        )
+        self.assertEqual(tasks["selected-model"]["criterion"], "first-maximum")
+        self.assertNotIn("B2", tasks)
+
+    def test_b2_rechecks_human_sources_without_ball(self):
+        tasks = plan("inputs", ["4.4", "1.4"])["tasks"]
+        self.assertCountEqual(
+            tasks["B2"]["depends"],
+            [
+                "roster/train",
+                "pose/train",
+                "B2/training-evidence",
+                "B2/freeze",
+                "roster/validation",
+                "pose/validation",
+                "B2/validation-review",
+            ],
+        )
+        for split in ("train", "validation"):
+            self.assertNotIn("B2", tasks["ball/" + split]["invalidates"])
+            for kind in ("pose", "roster"):
+                self.assertIn("B2", tasks[kind + "/" + split]["invalidates"])
+        affected = set(tasks["B2"]["invalidates"])
+        self.assertEqual(
+            {k for k in affected if k.startswith("inputs/test/")},
+            {f"inputs/test/C{c}/{d}" for c in range(3, 13) for d in (1, 2, 3)},
+        )
+        self.assertTrue(all("C13/" not in k for k in affected))
+        self.assertNotIn("ball/train", plan("inputs", ["1.4"])["tasks"])
+
+    def test_exact_interval_sources_and_standalone_request(self):
+        # 独立按条件枚举，避免共享完整预测重复计数。
+        methods = {
+            "C4": ["AT-SR", "w/o SCG"],
+            "C14": ["AT-SR", "w/o RMFM"],
+        }
+        for c in ("C5", "C6"):
+            methods[c] = [
+                "AT-SR",
+                "Naive-Rep",
+                "Miss-Only",
+                "w/o ITRC",
+                "w/o SCG",
+                "w/o OFMR",
+            ]
+        wanted = {
+            f"recognition/{m}/inputs/test/{c}/{d}"
+            for c, variants in methods.items()
+            for m in variants
+            for d in (1, 2, 3)
+        }
+        single = plan("score", ["intervals"])
+        self.assertEqual(single["workload"]["predictions"], 48)
+        self.assertEqual(single["workload"]["prediction_records"], 64176)
+        self.assertEqual(single["workload"]["input_groups"]["test"], 12)
+        self.assertNotIn("score/4.4", single["tasks"])
+        self.assertNotIn("score/4.5", single["tasks"])
+        for report in (single, plan("score", ["4.5", "4.4"]), plan("score")):
+            tasks = report["tasks"]
+            interval = tasks["intervals"]
+            self.assertEqual((interval["comparisons"], interval["draws"]), (12, 10000))
+            self.assertCountEqual(
+                interval["depends"], wanted | {"labels/test", "resampling-index"}
+            )
+            self.assertCountEqual(report["workload"]["references"]["intervals"], wanted)
+            self.assertEqual(
+                interval["identity"], single["tasks"]["intervals"]["identity"]
+            )
+            for key, row in tasks.items():
+                if key.startswith("recognition/"):
+                    self.assertEqual(
+                        "intervals" in row["invalidates"], key in wanted, key
+                    )
+
+    def test_reuse_after_independent_damage(self):
+        # 分层补齐合成摘要，再各自损坏一件。检测传播结果，不只核对任务数。
+        inventory = {}
+        for _ in range(30):
+            report = plan("score", ["4.4", "4.5"], inventory)
+            if not report["restart_at"]:
+                break
+            for key in report["restart_at"]:
+                inventory[key] = dict(
+                    mode="synthetic-Verify",
+                    identity=report["tasks"][key]["identity"],
+                    complete=True,
+                    expected_sha256=digest(key),
+                    observed_sha256=digest(key),
+                )
+        self.assertTrue(
+            all(t["status"] == "reusable" for t in report["tasks"].values())
+        )
+        for key, kept, blocked in [
+            ("ball/train", "B2", "selected-model"),
+            ("pose/validation", "inputs/test/C13/1", "B2"),
+            ("B2/freeze", "inputs/test/C13/1", "inputs/test/C4/1"),
+            ("B2/validation-review", "inputs/test/C13/1", "inputs/test/C4/1"),
+            ("labels/validation", "validation-seal", "selected-model"),
+            ("recognition/AT-SR/inputs/test/C13/1", "intervals", "score/4.4"),
+            ("recognition/Clean-Ref/inputs/test/C0", "intervals", "score/4.5"),
+            ("recognition/AT-SR/inputs/test/C5/1", "inputs/test/C5/1", "intervals"),
+            ("labels/test", "recognition/AT-SR/inputs/test/C5/1", "intervals"),
+            ("resampling-index", "score/4.4", "intervals"),
+        ]:
+            with self.subTest(key=key):
+                changed = inventory | {key: inventory[key] | {"observed_sha256": None}}
+                tasks = plan("score", ["4.4", "4.5"], changed)["tasks"]
+                self.assertEqual(tasks[kept]["status"], "reusable")
+                self.assertNotEqual(tasks[blocked]["status"], "reusable")

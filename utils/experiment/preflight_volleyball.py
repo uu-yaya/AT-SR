@@ -11,7 +11,9 @@ P0 = "config/volleyball/p0-batches.yaml"
 PAD = "config/volleyball/pad-calibration.yaml"
 P5 = "atsr/resources/volleyball/effective_train_mps.yaml"
 P6 = "config/volleyball/recognition-verify.yaml"
+BOOTSTRAP = "config/volleyball/recognition-bootstrap.yaml"
 PINS = {
+    BOOTSTRAP: "9b58b2dc6b32f8302fbe9f5747f0213bd55568cfdf4b8d6a00b905de02063df7",
     PAD: "d976be8474e369bb9fa83f2e9c1b13298f2aad30334ce32b42ebc74163e4aab0",
     P0: "d3e30b6ca93040f7aa83c37fc4df7b4698a7b5226e9d45fc447b2318996d9039",
     P5: "4633277dfc5ffb25160268acb05ee3ec1fd00ee7f9efea52deba6d2c157fd1e3",
@@ -26,15 +28,16 @@ def _methods(cfg):
         if c != "C0":
             main.add(("Unrepaired", c))
     main.update((m, c) for c, m in cfg["table59b"])
-    ablation = {
+    table62 = {
         (m, c)
         for module, cs in cfg["table61"].items()
         for c in cs
         for m in ("AT-SR", "w/o " + module)
     }
-    ablation.add(("Clean-Ref", "C0"))
+    ablation = table62 | {("Clean-Ref", "C0")}
     ablation.update(("Unrepaired", c) for c in cfg["table61"]["OFMR"])
-    return {"4.4": main, "4.5": ablation}
+    intervals = table62 | {(m, c) for c, m in cfg["table59b"] if c in {"C5", "C6"}}
+    return {"4.4": main, "4.5": ablation, "intervals": intervals}
 
 
 def expand(requests):
@@ -62,15 +65,25 @@ def expand(requests):
         for split in ("validation", "test")
         for q, cs in p0[split].items()
     }
-    allowed = {*local, "4.4", "4.5", "train", "calibration", "C14-validation"}
+    allowed = {
+        *local,
+        "4.4",
+        "4.5",
+        "intervals",
+        "train",
+        "calibration",
+        "C14-validation",
+    }
     if set(requests) - allowed - {"all"}:
         raise ValueError("Outside protocol: " + str(sorted(set(requests) - allowed)))
     scope = allowed - {"C14-validation"} if "all" in requests else set()
     scope.update(set(requests) - {"all"})
+    if {"4.4", "4.5"} <= scope:
+        scope.add("intervals")
     sizes = dict(train=2720, **p0["target"])
     recognition = {}
     draws = (1, 2, 3)
-    if scope.intersection({"4.4", "4.5"}):
+    if scope.intersection({"4.4", "4.5", "intervals"}):
         rec = yaml.safe_load(read(P6))
         recognition = _methods(rec)
         draws = rec["draws"]
@@ -153,13 +166,13 @@ def expand(requests):
             return filled
         return add("RMFM/" + piece, "predict", filled)
 
-    def training():
-        return add(
+    def selected_model():
+        # 逐轮汇总各阶段的工作量，训练更新与验证预测均不依赖验证标签。
+        trained = add(
             "train",
             "train",
             raw("train"),
             source("labels/train"),
-            raw("validation"),
             config=P5,
             epochs=epochs,
             seed_reference=train["seed"],
@@ -167,6 +180,47 @@ def expand(requests):
             * ceil(sizes["train"] / train["dataset_args"]["train_batch_size"]),
             validation_batches=epochs * ceil(sizes["validation"] / batch),
             validation_scores=epochs * sizes["validation"],
+        )
+        sealed = add(
+            "validation-seal",
+            "train",
+            trained,
+            raw("validation"),
+            config=P5,
+            epochs=epochs,
+            members_per_epoch=sizes["validation"],
+            classes=8,
+        )
+        scores = add(
+            "score/validation",
+            "score",
+            sealed,
+            source("labels/validation"),
+            config=P5,
+            epochs=epochs,
+            statistic="integer-correct",
+        )
+        return add(
+            "selected-model",
+            "train",
+            trained,
+            scores,
+            config=P5,
+            criterion="first-maximum",
+        )
+
+    def b2():
+        # 对应 inputs/b2.py 的训练估计、冻结与验证复核。两路均只读取人体。
+        return add(
+            "B2",
+            "inputs",
+            source("roster/train"),
+            source("pose/train"),
+            source("B2/training-evidence"),
+            source("B2/freeze"),
+            source("roster/validation"),
+            source("pose/validation"),
+            source("B2/validation-review"),
         )
 
     def shards(split, c, *, special=False):
@@ -176,7 +230,7 @@ def expand(requests):
                 source("C14-validation-streams" if special else "perturbation-streams")
             )
         if 3 <= int(c[1:]) <= 12:
-            deps.append(add("B2", "inputs", raw("train")))
+            deps.append(b2())
         for draw in [None] if c == "C0" else draws:
             key = f"{split}/{c}" + (f"/{draw}" if draw else "")
             if not special:
@@ -212,13 +266,7 @@ def expand(requests):
     if "calibration" in scope:
         calibration()
     if "train" in scope:
-        add(
-            "selected-model",
-            "train",
-            training(),
-            source("labels/validation"),
-            config=P5,
-        )
+        selected_model()
     for q in sorted(scope.intersection(local)):
         split, cs = local[q]
         pieces = [k for n in cs for k in shards(split, f"C{n}")]
@@ -248,13 +296,7 @@ def expand(requests):
 
     for q in sorted(scope.intersection(recognition)):
         seals = []
-        model = add(
-            "selected-model",
-            "train",
-            training(),
-            source("labels/validation"),
-            config=P5,
-        )
+        model = selected_model()
         for method, c in sorted(recognition[q]):
             for piece in shards("test", c):
                 deps = [features(piece, method), model]
@@ -269,18 +311,22 @@ def expand(requests):
                 predictions.add(key)
                 seals.append(key)
         references[q] = seals
-        add("score/" + q, "score", *seals, source("labels/test"), config=P6)
-    if recognition and set(recognition).issubset(scope):
-        add(
-            "intervals",
-            "score",
-            "score/4.4",
-            "score/4.5",
-            source("resampling-index"),
-            config=P6,
-            comparisons=12,
-            draws=10000,
-        )
+        if q == "intervals":
+            # 表 59(b) 四项与表 62 八项只取本组两侧的预测，独立验封后关联标签。
+            bootstrap = yaml.safe_load(read(BOOTSTRAP))
+            add(
+                "intervals",
+                "score",
+                *seals,
+                source("labels/test"),
+                source("resampling-index"),
+                config=BOOTSTRAP,
+                comparisons=sum(m != "AT-SR" for m, c in recognition[q]),
+                draws=bootstrap["draws"],
+                videos=bootstrap["videos"],
+            )
+        else:
+            add("score/" + q, "score", *seals, source("labels/test"), config=P6)
     records = len(predictions) * sizes["test"]
     counts = {
         split: sum(x.startswith(split + "/") for x in inputs)
