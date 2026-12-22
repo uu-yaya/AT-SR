@@ -12,6 +12,12 @@ MAIN = "recognition-main"
 # 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
 MODULES = {
     MAIN: "presentation_59a",
+    "missing-examples": "presentation_missing",
+    "motion-tail": "presentation_sampling",
+    "joint-sampling": "presentation_sampling",
+    "weight-stability": "presentation_sampling",
+    "detection-transitions": "presentation_detection",
+    "detection-examples": "presentation_detection",
     "confusion-c5": "presentation_states",
     "prediction-states": "presentation_states",
     "repair-predictions": "presentation_cases",
@@ -27,7 +33,14 @@ MODULES = {
     "residual-error": "presentation_residual",
 }
 SCORING = Path(__file__).parent / "scoring"
-JOINT = {"presentation_cases", "presentation_controls", "presentation_endpoints"}
+JOINT = {
+    "presentation_cases",
+    "presentation_controls",
+    "presentation_endpoints",
+    "presentation_missing",
+}
+EARLY = {"presentation_sampling": "P0", "presentation_detection": "P1"}
+EARLY_SCHEMA = {"P0": set(), "P1": {"atsr.pad.d1e.v1"}}
 P4_SCHEMA = {
     "fill-overall": "atsr.ofmr.D11.v1",
     "fill-modified": "atsr.ofmr.D11.v1",
@@ -57,6 +70,15 @@ RESIDUAL = {
     "inputs/manifests",
 }
 EXTRA = {
+    "missing-examples": {
+        "scoring/presentation_missing_plot",
+        "scoring/presentation_missing_values",
+        "scoring/presentation_case_plot",
+        "scoring/presentation_cases",
+        "../readers/anatomy",
+        "scoring/presentation_residual_evidence",
+        "scoring/presentation_control_values",
+    },
     "remaining-points": RESIDUAL,
     "dependent-components": RESIDUAL,
     "residual-error": RESIDUAL,
@@ -78,7 +100,7 @@ EXTRA = {
 
 
 def dependencies(uid):
-    readers = P4_READERS if uid in P4_SCHEMA else P6_READERS
+    readers = P4_READERS if uid in P4_SCHEMA or MODULES[uid] in EARLY else P6_READERS
     return readers | {"scoring/" + MODULES[uid]} | EXTRA.get(uid, set())
 
 
@@ -100,14 +122,20 @@ def available(uid):
 
 def check_stage(uid, schema):
     """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
-    target = P4_SCHEMA.get(uid, "atsr.mpgcn.verify.v1")
+    stage = EARLY.get(MODULES[uid])
+    for group, versions in EARLY_SCHEMA.items():
+        if schema in versions:
+            if stage != group:
+                raise FileNotFoundError(f"{uid} 缺对应来源，不能使用 {group} 回执")
+            return
+    target = stage or P4_SCHEMA.get(uid, "atsr.mpgcn.verify.v1")
     if uid == "offset-endpoints" and schema == JOIN:
         return
     if schema != target and schema in (*P4_SCHEMA.values(), "atsr.mpgcn.verify.v1", JOIN):
         raise FileNotFoundError(f"{uid} 需要 {target} 回执及独立摘要")
 
 
-def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False):
+def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, panel=None):
     if batch:
         from .scoring.presentation_archive import document
 
@@ -132,6 +160,14 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False):
         from .scoring.presentation_recovery import export as build
     elif module == "presentation_residual":
         from .scoring.presentation_residual import export as build
+    elif module == "presentation_missing":
+        from .scoring.presentation_missing import export as build
+
+        return build(out, uid, receipt, receipt_sha256, seal, binding, panel=panel)
+    elif module == "presentation_sampling":
+        from .scoring.presentation_sampling import export as build
+    elif module == "presentation_detection":
+        from .scoring.presentation_detection import export as build
     else:
         raise ValueError(f"未登记的生成入口 {uid}")
     return build(out, uid, receipt, receipt_sha256, seal, binding)
@@ -289,9 +325,15 @@ def export(
     binding=None,
     additions=(),
     numbers=None,
+    panel=None,
 ):
     entries = catalog(additions, numbers)
     rows = select(entries, query)
+    if panel is not None:
+        need(
+            len(rows) == 1 and rows[0]["id"] == "missing-examples" and panel in ("19a", "19b"),
+            "--panel 仅支持图 19 的 19a 或 19b",
+        )
     requested = any(v is not None for v in (receipt, receipt_sha256, seal, binding))
     if requested:
         need(receipt is not None and receipt_sha256 is not None, "须同时提供评分回执与独立摘要")
@@ -313,13 +355,17 @@ def export(
                 if uid in P4_SCHEMA
                 else ["P6 评分回执及独立摘要", "对应封存和标签绑定"]
             )
+            if MODULES[uid] in EARLY:
+                missing = [f"{EARLY[MODULES[uid]]} 图表来源及独立摘要"]
             row.update(status="needs_source", missing=missing)
         else:
             row["code"] = hashes(dependencies(uid))
             try:
                 missing = dependencies(uid) - row["code"].keys()
                 need(not missing, f"缺少生成代码 {sorted(missing)}")
-                result = generate(out, uid, receipt, receipt_sha256, seal, binding, query == "all")
+                result = generate(
+                    out, uid, receipt, receipt_sha256, seal, binding, query == "all", panel
+                )
             except (
                 OSError,
                 ValueError,
@@ -367,6 +413,7 @@ def dispatch():
         help="all、稳定标识或 位置/小节/类型/工作号",
     )
     parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--panel", choices=("19a", "19b"), help="仅复核图 19 的指定子图")
     parser.add_argument("--extension", type=Path, help="可选 JSON 扩展登记和显示编号")
     parser.add_argument("--receipt", type=Path, help="该项对应的评分 verification.json")
     parser.add_argument("--receipt-sha256", help="独立保存的评分回执摘要")
