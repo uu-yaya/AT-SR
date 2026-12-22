@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98、#99、#100、#111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
+本页覆盖 P6 的 #98、#99、#100、#101、#111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59(a) 逐片段配对、视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -168,6 +168,62 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_blind
 
 同版复评新增前向次数应为零，评分报告摘要应与首次评分一致。测试还覆盖真实类得分 2.1、2.6 对竞争类 3.0 的两次误判，分差分别为 −0.9、−0.4。缺件、错球、错序、越权读取、模型中途漂移或配错绑定时停止该份及其依赖，其他独立份可继续。先保留失败回执，再从受控原件恢复同版文件并以首次摘要复验。缺少可信原件则重新登记受影响的输入或预测，旧件保留。只改评分代码时直接复评同版合格封存。当前直识别夹具不包含候选写回、恢复、消融和正式冻结模型。
 
+
+## V05、V11　表 59(a) 的三种实际处理路径
+
+沿用前两节受控端首次留存的 `gate`、`gate_pin`、`identity`、`identity_pin` 和 `out`。只验合成数据。P5 十维 Probe 用于验明选模来源，V01 的调度分数不进入表格。实际前向沿用 V03–04 的含球作者网络、固定初始化、CPU 单线程、只读参数与缓冲和评估模式。该模型未训练。即使全部预测落入同一类，也要保留零差和八个原始分量。差值的正负方向另用有非零翻转的手算样例核对。
+
+```bash
+prep59="$(atsr-inputs --prepare-59a "$gate" --admission-sha256 "$gate_pin" \
+    --identity "$identity" --identity-sha256 "$identity_pin" --output-root "$out")"
+grant59="$(recognition_field "$prep59" grant)"
+gid59="$(recognition_field "$prep59" grant_sha256)"
+private59="$(recognition_field "$prep59" binding)"
+pred59="$(atsr-predict --predict-59a "$grant59" --grant-sha256 "$gid59" \
+    --output-root "$out")"
+seal59="$(recognition_field "$pred59" seal)"
+pin59="$(recognition_field "$pred59" seal_sha256)"
+printf '%s\n' "$gid59" "$pin59" > "$out/table59a.pins"
+chmod 400 "$out/table59a.pins"
+score59="$(atsr-score --score-59a "$seal59" --seal-sha256 "$pin59" \
+    --grant-sha256 "$gid59" --binding "$private59" --output-root "$out")"
+recognition_field "$score59" report
+recognition_field "$score59" report_sha256 > "$out/table59a.report-pin"
+chmod 400 "$out/table59a.report-pin"
+```
+
+### 核对输入及调用
+
+- 受控端按[合成配置](../../config/volleyball/recognition-59a.json)和[合成权重](../../config/volleyball/recognition-59a-weights.json)调用 P0 缺失、选点与方向规则。四个原始模板覆盖异常、平稳、无端点和空槽。16 个合成视频内按视频号和标注帧数值排序，序号从零起，除以四取余得到模板号。用成员标注帧减 100 平移模板的人体、球帧号。模板只抽一次供同轮同模板成员共享。三轮共 12 组 C4/C13 模板配对，展开为 4,011 个片段轮次引用。不能据此声称完成了 4,011 次独立随机抽样。
+- 完整表有 1 份 Clean-Ref、24 份 Unrepaired 和 25 份 AT-SR，每份绑定 1,337 个匿名成员，共 66,850 条。C0 的轮次与种子为空，受扰列按成员引用原始判定。`ticket.jobs` 用份名摘要索引，`ticket.members` 与 `assignment` 同序，`jobs` 各自绑定四个输入标识及来源摘要。按方法、当前观测内容和抽样依据复用相同计算。`computed`、`reused` 和 `batches` 分别列出新增、命中和实际调用，末批补齐不计成员。逻辑份数、实际输入量和调用次数分列。
+- 预测仅接收受控授权及公开输入。Python 审计覆盖编排、读取、计算及写件，写件只开放当前目标，不能读标签、参照或其他方法缓存。这是进程内工程检查。Clean-Ref 与 Unrepaired 直接由当前观测和球构图。AT-SR 将 PAD-G、O-FB、完整选择性写回、M-B 和 RMFM 与冻结入口逐窗比对，保留无报警、跳过检测、零新增和未填补记录。`seal.json` 的 `cases` 连接同目录的 `<标识>.npz`，其中 `trace_*`、`fill_*`、`dependencies`、`pre`、`post`、`features` 和 `logits` 可分别追查完整路径的逐点状态、双精度特征、实收 float32 张量和八类分数。直接路径只存当前窗口、实收张量和分数。
+- 先验封全部预测才读 `binding.json`。按匿名键核实来源、成员和类别。`report.json` 中 `records[份名][匿名键].case` 指向封存条目。`proof.displacements` 可逐点复查 C3–C7 共享选点与方向、1L/2L 和缺失互斥。C4 与 C13 逐片段同轮核对共同池、数量、2L 及两边实际位移，允许位置不同。`proof.template_pairs` 与 `proof.pairs` 分别记录模板数和展开引用数。
+
+### 重建统计、复用与恢复
+
+`metrics` 记录各份的整数判对数、八类分母和混淆矩阵，行为真实类别，列为预测类别。MCA 和 MPCA 按 0–1 保存，缺类时 MPCA 无定义并列出缺类编号。按准备回执的 `conditions` 取 `table59a` 的九行。`rounds` 给出受扰减原始、完整减受扰、完整减原始的配对计数和百分点。识别损失为原始减受扰。每轮按 PF 减 NF 还原净判对数，三轮等权汇总且对逐轮差求样本标准差。单轮标准差为 `null`。`sampling_compare` 的方向是 C4 减 C13。由判对数验证修复后差减受扰差等于两条件的修复收益之差。`abs_*` 的逐轮均值与 `abs_mean_*` 的有符号均值取绝对值分开报告。
+
+```bash
+# 同版本重新评分。保留原始摘要与完整封存目录，可换输出目录。
+gid59="$(sed -n '1p' "$out/table59a.pins")"
+pin59="$(sed -n '2p' "$out/table59a.pins")"
+again59="$(atsr-score --score-59a "$seal59" --seal-sha256 "$pin59" \
+    --grant-sha256 "$gid59" --binding "$private59" --output-root "$out/replay")"
+test "$(recognition_field "$again59" report_sha256)" = "$(cat "$out/table59a.report-pin")"
+test "$(recognition_field "$again59" forward_calls)" = 0
+
+# 反序请求已覆盖的两个条件。重新核对同版内容，不能再次前向。
+part59="$(atsr-inputs --prepare-59a "$gate" --admission-sha256 "$gate_pin" \
+    --identity "$identity" --identity-sha256 "$identity_pin" \
+    --condition C13 --condition C4 --output-root "$out")"
+hit59="$(atsr-predict --predict-59a "$(recognition_field "$part59" grant)" \
+    --grant-sha256 "$(recognition_field "$part59" grant_sha256)" \
+    --previous "$seal59" --previous-sha256 "$pin59" --output-root "$out")"
+test "$(recognition_field "$hit59" calls)" = 0
+uv run --locked --offline python -B -m unittest -v tests.test_recognition_59a
+```
+
+仅请求 C13 时不提供权重。加权对照可在准备命令用 `--fixture-weights` 指向另一份具名合成权重，复用时核查 C4 相关份失效、C13 不变。用 `--variant labels` 更换合成标签验证盲化。若摘要、来源、成员或方法不符，先查看 `failure.json`。损坏的已匹配封存不能静默重跑。只用受控原件在独立目录恢复并按原摘要重验。无可信原件时，对受影响条件另行登记，独立条件可按需单取。此入口仅负责表 59(a) 三种路径，其余方法和全矩阵实际前向另验。
 
 ## V13　视频级聚类自助法
 
