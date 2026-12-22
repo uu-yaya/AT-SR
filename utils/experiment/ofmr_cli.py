@@ -333,6 +333,13 @@ def score():
 
         return package(sys.argv[1:])
     if "--verify-presentation" in methods:
+        for i, arg in enumerate(sys.argv[1:], 1):
+            if arg == "--verify-presentation=replay" or (
+                arg == "--verify-presentation" and sys.argv[i + 1:i + 2] == ["replay"]
+            ):
+                from .presentation_replay import main as replay
+
+                return replay(sys.argv[1:])
         from .presentation import dispatch
 
         return dispatch()
