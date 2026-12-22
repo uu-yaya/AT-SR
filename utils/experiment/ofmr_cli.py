@@ -328,6 +328,10 @@ def predict():
 
 def score():
     methods = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--verify-presentation-package" in methods:
+        from .presentation_package import main as package
+
+        return package(sys.argv[1:])
     if "--verify-presentation" in methods:
         from .presentation import dispatch
 

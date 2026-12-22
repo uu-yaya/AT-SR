@@ -12,6 +12,8 @@ MAIN = "recognition-main"
 # 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
 MODULES = {
     MAIN: "presentation_59a",
+    "equal-budget": "presentation_selection",
+    "selection-quality": "presentation_selection",
     "candidate-evidence": "presentation_ranking",
     "candidate-density": "presentation_ranking",
     "added-evidence": "presentation_ranking",
@@ -60,6 +62,7 @@ EARLY = {
     "presentation_thresholds": "P2",
     "presentation_amplitude": "P2",
     "presentation_candidates": "P3",
+    "presentation_selection": "P3",
     "presentation_ranking": "P3",
     "presentation_gate": "P3",
     "presentation_writeback": "P3",
@@ -68,7 +71,7 @@ EARLY_SCHEMA = {
     "P0": {"atsr.presentation.sampling.v1"},
     "P1": {"atsr.pad.verify.v1"},
     "P2": {"atsr.presentation.d3.v1", "atsr.presentation.d4.v1"},
-    "P3": {"atsr.sor.stage.v1", "atsr.presentation.d6.v1"},
+    "P3": {"atsr.sor.stage.v1", "atsr.presentation.d6.v1", "atsr.sor.matched.v1"},
 }
 P4_SCHEMA = {
     "fill-overall": "atsr.ofmr.D11.v1",
@@ -132,7 +135,10 @@ GATE = {
     "inputs/manifests",
 }
 WRITEBACK = {"scoring/presentation_writeback_evidence", "inputs/manifests"}
+SELECTION = {"scoring/presentation_selection_evidence", "inputs/manifests"}
 EXTRA = {
+    "equal-budget": SELECTION | {"scoring/presentation_selection_table"},
+    "selection-quality": SELECTION | CASE_HELPERS | {"scoring/presentation_selection_plot"},
     "candidate-evidence": RANK_PLOT,
     "candidate-density": RANK_PLOT,
     "added-evidence": RANKING,
@@ -223,6 +229,9 @@ def check_stage(uid, schema, source=None):
         schema == "atsr.presentation.d4.v1" and MODULES[uid] != "presentation_amplitude"
     ):
         raise FileNotFoundError(f"{uid} 缺独立评分回执")
+    if (schema == "atsr.sor.matched.v1") != (MODULES[uid] == "presentation_selection"):
+        if schema in EARLY_SCHEMA["P3"]:
+            raise FileNotFoundError(f"{uid} 需要另一个 P3 评分分支")
     if schema == "atsr.presentation.d6.v1" and uid != "candidate-evidence":
         raise FileNotFoundError(f"{uid} 需要单独的评分回执")
     if schema == "atsr.sor.stage.v1" and source is not None:
@@ -291,6 +300,8 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, pane
         from .scoring.presentation_thresholds import export as build
     elif module == "presentation_amplitude":
         from .scoring.presentation_amplitude import export as build
+    elif module == "presentation_selection":
+        from .scoring.presentation_selection import export as build
     elif module == "presentation_ranking":
         from .scoring.presentation_ranking import export as build
     elif module == "presentation_gate":
