@@ -60,3 +60,31 @@ class Controls(unittest.TestCase):
             (c["changed"], c["n"], c["accepted_unchanged"], c["clips"]),
             (2, 4, 2, [0, 1]),
         )
+
+    def test_domain_and_scale_are_not_authoritative(self):
+        from utils.experiment import recognition_evidence as ev
+        from utils.experiment.predict import recognition_table as table
+
+        for method in ("Naive-Rep", "AT-SR"):
+            x = template("spike")
+            d = (paths.build if method == "Naive-Rep" else table.build)(method, x)
+            prefix = "pad_" if method == "Naive-Rep" else "trace_pad_"
+            z = {
+                k.removeprefix(prefix): v for k, v in d.items() if k.startswith(prefix)
+            }
+            bad = {k: v.copy() for k, v in z.items()}
+            bad["scale"] *= 2
+            bad["pre_score"] /= 2
+            bad["score"] /= 2
+            bad["alarm"][:] = bad["peak"] & (
+                bad["score"] > ev._config()["detector"]["threshold"]
+            )
+            with self.assertRaisesRegex(ValueError, "scale"):
+                ev.check_pad(bad)
+            bad = {k: v.copy() for k, v in z.items()}
+            bad["detection_domain"][10, 7, 10] = False
+            for k in ("can", "peak", "alarm"):
+                bad[k][8, 7, 10] = False
+            bad["score"][8, 7, 10] = np.nan
+            with self.assertRaisesRegex(ValueError, "domain"):
+                ev.check_pad(bad)

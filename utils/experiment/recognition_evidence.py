@@ -46,6 +46,29 @@ def same(field, a, b):
 
 def check_pad(z):
     # 从已封存临时坐标独立复算前后邻域。无资格中心的前置分数也需核对。
+    scope = (np.arange(20) >= 2) & (np.arange(20) < 18)
+    same("frames", z["frames"], np.flatnonzero(scope))
+    same("frame_in_scope", z["frame_in_scope"], scope)
+    same(
+        "detection_domain", z["detection_domain"], z["observed"] & scope[:, None, None]
+    )
+    tmp = z["temporary"]
+    current = tmp[:, z["occupied"]]
+    invalid = not np.isfinite(current).all() or not (current != 0).any(-1).all()
+    need(int(z["reject"]) == int(invalid), "Wrong complete-window status")
+    anchors = tmp[:, :, [5, 6, 11, 12]]
+    spans = np.linalg.norm(
+        anchors[:, :, :2].mean(2) - anchors[:, :, 2:].mean(2), axis=-1
+    )
+    valid = (anchors != 0).any(-1).all(-1) & np.isfinite(spans) & (spans > 0)
+    same("scale_valid_frames", z["scale_valid_frames"], valid)
+    scale = np.array(
+        [
+            np.median(v[ok]) if ok.any() else np.nan
+            for v, ok in zip(spans.T, valid.T, strict=True)
+        ]
+    )
+    same("scale", z["scale"], scale)
     check_scores(z, _config()["detector"]["threshold"])
     same("score_frames", z["score_frames"], np.arange(1, 19))
     shape = (18, 12, 17)
