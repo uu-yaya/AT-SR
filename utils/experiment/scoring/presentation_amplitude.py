@@ -485,3 +485,30 @@ def rebuild(query, receipt, digest, seal=None):
             for k, v in x["members"]["C4"].items():
                 same(v, y["members"]["C4"][k], "A/B 共用 C4 " + k)
     return data
+
+
+def export(out, query, receipt, receipt_sha256, seal, binding):
+    from utils.io import save, sha
+    from .presentation_amplitude_plot import publish
+
+    need(binding is None, "D4 不接受额外绑定")
+    data = rebuild(query, receipt, receipt_sha256, seal)
+    root = out / query
+    root.mkdir()
+    save(root / "detail.json", data)
+    publish(root, data)
+    source = data["source"]
+    members = {
+        token
+        for section in source["branches"].values()
+        for token in section["predictions"]
+    }
+    return dict(
+        source=source,
+        members=len(members),
+        pieces=len(source["branches"]),
+        files={p.relative_to(out).as_posix(): sha(p) for p in sorted(root.iterdir())},
+        automatic="passed",
+        template="not_run",
+        printing="not_run",
+    )
