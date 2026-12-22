@@ -1,5 +1,6 @@
 """P7 表 59(b)、62(a/b)。基础读数和共同区间独立重建，目录按请求隔离。"""
 
+from hashlib import sha256
 import os
 from pathlib import Path
 from statistics import fmean, stdev
@@ -94,8 +95,8 @@ def caption(data, with_bounds):
             note += "变化量的置信区间按来源视频聚类抽样，包含零时方向不确定。"
             english += " Confidence intervals use a video cluster bootstrap. Direction is uncertain if zero is included."
         else:
-            zh += "（仅点估计与轮间波动）"
-            en += " (point estimates and variation across draws)"
+            zh = "消融方案与完整 AT-SR 的识别表现（仅点估计与轮间波动）"
+            en = "AT-SR ablations, point estimates and variation across draws"
     return dict(
         zh=zh + "（合成演示）",
         en=en + " (synthetic demonstration)",
@@ -339,3 +340,67 @@ def export(out, query, receipt, receipt_sha256, seal, binding):
         printing="not_run",
         **extra,
     )
+
+
+def redraw(receipt, digest, query, filename):
+    """单独重建同版 TeX 字符串。只读已验 P7 回执、索引和必要明细，不接触 P6。"""
+    allowed = {
+        CONTROL: {"table.tex", "intervals.tex"},
+        ABLATION: {"estimates-table.tex", "table.tex", "intervals.tex"},
+        SCOPE: {"table.tex"},
+    }
+    need(filename in allowed.get(query, ()), "不支持的重绘项")
+    run = archive.document(receipt, digest)
+    need(
+        run["schema"] == "atsr.presentation.verify.v1"
+        and run["entry"] == "--verify-presentation"
+        and run["ok"] is True
+        and run["scope"] == "synthetic"
+        and run["mode"] == "Verify"
+        and run["formal"] is False
+        and run["formal_eligible"] is False
+        and query in run["exported"],
+        "需要已通过的合成 P7 回执",
+    )
+    index = archive.document(receipt.with_name("index.json"), run["index_sha256"])
+    items = [r for r in index["items"] if r["id"] == query]
+    need(
+        index["mode"] == "synthetic-Verify"
+        and index["formal_eligible"] is False
+        and len(items) == 1
+        and items[0]["status"] == "checked",
+        "P7 项目未通过",
+    )
+    result = items[0]["result"]
+
+    def source(name):
+        doc = archive.document(receipt.parent / query / name, result["files"][query + "/" + name])
+        need(
+            doc["mode"] == "synthetic-Verify"
+            and doc["formal_eligible"] is False
+            and doc["source"] == result["source"],
+            f"明细来源错误 {name}",
+        )
+        return doc
+
+    limits = None
+    if filename == "intervals.tex" or (query == ABLATION and filename == "table.tex"):
+        limits = {
+            r["key"]: r
+            for r in source("intervals.json")["comparisons"]
+            if r["key"] in result["interval_rows"]
+        }
+        need(list(limits) == result["interval_rows"], "区间顺序错误")
+    if filename == "intervals.tex":
+        text = interval_note(limits)
+    else:
+        data = source("detail.json")
+        need(data["query"] == query, "表源身份不符")
+        title = caption(data, limits is not None)
+        text = render(data, title, limits)
+        check(data, title, text, limits)
+    need(
+        sha256(text.encode()).hexdigest() == result["files"][query + "/" + filename],
+        "同版 TeX 重建未通过",
+    )
+    return text
