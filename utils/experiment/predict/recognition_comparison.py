@@ -3,6 +3,7 @@
 import numpy as np
 import torch
 from ..recognition_contract import FULL
+from ..ofmr_contract import unpack
 from utils.io import need, sha
 from .. import (
     recognition_comparison as cc,
@@ -22,6 +23,16 @@ from . import (
 from .mpgcn_frozen import wire
 
 
+def share(data, sid, shared):
+    # 缺口对照只需公开 PAD/SOR 轨迹。屏蔽对照只交接同一 C14 窗口的屏蔽前上游。
+    if sid in shared["w/o OFMR"]:
+        shared["w/o OFMR"][sid] = unpack(data, "trace_")
+    if sid in shared["w/o RMFM"]:
+        shared["w/o RMFM"][sid] = {
+            k: v for k, v in data.items() if k not in ("features", "logits")
+        }
+
+
 def group(net, method, items, public, hashes, size, out, shared):
     if method in cc.DIRECT and method != FULL:
         return base.run_group(net, method, items, public, hashes, size, out)
@@ -38,14 +49,15 @@ def group(net, method, items, public, hashes, size, out, shared):
             with io.restricted():
                 if method == FULL:
                     d = base.build(method, x)
-                    if sid in shared:
-                        # 仅交接本件的 P4 公开上游。前向之前分离，绝不共享得分或标签。
-                        shared[sid] = {k: v for k, v in d.items() if k != "features"}
+                    share(d, sid, shared)
                     batch.append(d)
+                elif method == "w/o OFMR":
+                    trace = shared[sid]
+                    need(trace is not None, "Missing verified Xoff")
+                    batch.append(paths.with_input_endpoints(x, trace))
                 elif method == "w/o RMFM":
-                    d = shared.pop(sid)
-                    if d is None:
-                        d = base.build(FULL, x)
+                    d = shared[sid]
+                    need(d is not None, "Missing verified C14 upstream")
                     batch.append(dict(d, features=d["pre"].astype(np.float32)))
                 else:
                     batch.append(paths.build(method, x))
@@ -68,7 +80,7 @@ def group(net, method, items, public, hashes, size, out, shared):
     return records, calls
 
 
-def reuse(doc, source, digest, public, out, files):
+def reuse(doc, source, digest, public, out, files, shared):
     if source is None:
         need(digest is None, "Unexpected old digest")
         return
@@ -112,6 +124,8 @@ def reuse(doc, source, digest, public, out, files):
             data = spec.arrays(item, r["file"])
         with io.restricted():
             checks.check_case(old, ident, data)
+            if r["method"] == FULL:
+                share(data, sid, shared)
         doc["cases"][ident] = dict(r, file=base.store(out, ident, data))
         doc["reused"].append(ident)
     if selected:
@@ -150,13 +164,17 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
     threads = torch.get_num_threads()
     try:
         torch.set_num_threads(1)
-        reuse(doc, previous, previous_sha256, public, out, files)
-        pending = {k: v for k, v in ev.tasks(ticket).items() if k not in doc["cases"]}
+        jobs = ev.tasks(ticket)
+        shared: dict = {
+            m: {sid: None for method, sid in jobs.values() if method == m}
+            for m in ("w/o OFMR", "w/o RMFM")
+        }
+        reuse(doc, previous, previous_sha256, public, out, files, shared)
+        pending = {k: v for k, v in jobs.items() if k not in doc["cases"]}
         if pending:
             with io.restricted(*files):
                 net = blind.initialize()
             need(blind.state(net) == doc["before"], "Wrong model state")
-            shared: dict = {s: None for m, s in pending.values() if m == "w/o RMFM"}
             for method in cc.ORDER:
                 items = [(k, s) for k, (m, s) in pending.items() if m == method]
                 if items:
@@ -168,7 +186,13 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
                         {s: ticket["windows"][s] for _, s in items},
                         impl["network"]["batch_size"],
                         out,
-                        shared if method in (FULL, "w/o RMFM") else {},
+                        shared
+                        if method == FULL
+                        else {
+                            sid: shared[method][sid]
+                            for _, sid in items
+                            if method in shared
+                        },
                     )
                     doc["cases"].update(rows)
                     doc["computed"].extend(rows)

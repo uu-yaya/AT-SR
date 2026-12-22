@@ -203,7 +203,16 @@ def evaluate(
                 for orig, x, y in zip(originals, values[a], values[b], strict=True):
                     diff = changed(x["features"], y["features"])
                     detail = {}
-                    if module == "RMFM":
+                    if module == "OFMR":
+                        from . import recognition_ofmr
+
+                        detail["figure18a"] = recognition_ofmr.clip(orig, x, y)
+                        indices = [
+                            p["point"]
+                            for p in detail["figure18a"]["missing"]
+                            if p["changed"]
+                        ]
+                    elif module == "RMFM":
                         detail = c14(orig, x, y)
                         indices = detail["precision"]["float32"]["changed"]
                     else:
@@ -231,6 +240,21 @@ def evaluate(
                 detail = locations(
                     module, rows, assignment, predictions[a], predictions[b], labels
                 )
+                if module == "OFMR":
+                    clean = rc.name(rc.CLEAN, "C0", None)
+                    raw = rc.name(rc.RAW, c, draw)
+                    detail["figure18a"] = recognition_ofmr.totals(rows, assignment)
+                    detail["figure18b"] = dict(
+                        original=clean,
+                        raw=raw,
+                        **recognition_ofmr.subset(
+                            predictions[clean],
+                            predictions[raw],
+                            predictions[a],
+                            predictions[b],
+                            labels,
+                        ),
+                    )
                 pair = paired(a, b)
                 for k, field in [("prediction", "changed"), ("pf", "pf"), ("nf", "nf")]:
                     need(

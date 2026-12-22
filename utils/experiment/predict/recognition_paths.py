@@ -46,6 +46,18 @@ def offsets(z, alarm, method):
     return sor_stage.compute(z, alarm, "O0")
 
 
+def with_input_endpoints(x, trace):
+    """从同一公开 Xoff 分支。只替换缺口端点坐标来源。"""
+    z, y, take = p4.recovery_args(ev.p4_window(x), trace)
+    fill = ofmr.recover(z, y, take, "M-A")
+    return dict(
+        x,
+        **{"trace_" + k: v.copy() for k, v in trace.items()},
+        **{"fill_" + k: v for k, v in fill.items()},
+        **features(x, fill["coordinates"], fill["post_valid"], fill["M_remain"]),
+    )
+
+
 def build(method, x):
     if method == "Mask-Only":
         missing = x["occupied"][None, :, None] & ~x["observed"]

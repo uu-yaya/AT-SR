@@ -38,6 +38,29 @@ def inspect(method, data):
         equal("unmasked received", data["features"], data["pre"].astype(np.float32))
         return ev.inspect("AT-SR", dict(data, features=data["post"].astype(np.float32)))
     x = ev.observable(data)
+    if method == "w/o OFMR":
+        from .ofmr_upstream import inspect as inspect_trace
+
+        trace = p4.unpack(data, "trace_")
+        root = ev.p4_window(x)
+        counts = inspect_trace(root, trace)
+        z, y, take = p4.recovery_args(root, trace)
+        ev.check_pad(z)
+        fill = p4.unpack(data, "fill_")
+        ofmr_windows.validate(z, y, take, "M-A", fill)
+        features(data, fill["coordinates"], fill["post_valid"], fill["M_remain"])
+        need(
+            data.keys()
+            == spec.FIELDS
+            | FEATURES
+            | {"trace_" + k for k in trace}
+            | {"fill_" + k for k in fill},
+            "Unexpected recovery fields",
+        )
+        counts.update(
+            filled=int(fill["write"].sum()), remaining=int(fill["M_remain"].sum())
+        )
+        return counts
     if method == "Mask-Only":
         missing = x["occupied"][None, :, None] & ~x["observed"]
         need(data.keys() == spec.FIELDS | FEATURES, "Unexpected Mask-Only fields")

@@ -220,7 +220,7 @@ def evaluate(doc, data, plan, d, labels, samples, replayed=False):
             rows.append(item)
         table.append(dict(condition=c, method=m, **summarize(rows)))
     result["table59b"] = table
-    if "102" in d["request"]:
+    if {"102", "105"}.intersection(d["request"]):
         clean = rc.name(rc.CLEAN, "C0", None)
         result["c0"] = {}
         for m in (cc.CONTROLS[0], rc.FULL):
@@ -228,13 +228,13 @@ def evaluate(doc, data, plan, d, labels, samples, replayed=False):
             result["c0"][m] = dict(
                 **cost(values[name], assignment), pair=paired(clean, name)
             )
-    if "103" in d["request"]:
+    if {"103", "105"}.intersection(d["request"]):
         from . import recognition_gaps
 
         result["gaps"] = recognition_gaps.evaluate(
             originals, assignment, values, paired, summarize, cfg
         )
-    if {"107", "109"}.intersection(d["request"]):
+    if {"107", "108", "109"}.intersection(d["request"]):
         from . import recognition_ablation
 
         result["table62"] = recognition_ablation.evaluate(
@@ -302,6 +302,7 @@ def score(
         "recognition_paths",
         "recognition_gaps",
         "recognition_ablation",
+        "recognition_ofmr",
         "sor_blce",
         "sor_gates",
         "sor_writeback",
