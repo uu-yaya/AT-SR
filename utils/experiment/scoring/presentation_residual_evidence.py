@@ -143,7 +143,7 @@ def ordered(report, query):
         expected == [(m["video"], m["anchor"], m["condition"], m["draw"]) for m in members],
         "成员或轮次顺序错误",
     )
-    rounds = []
+    rounds, seeds = [], {}
     for r in report["rounds"]:
         c, d = r["condition"], r["draw"]
         group = key(r["group"])
@@ -173,6 +173,13 @@ def ordered(report, query):
                 and set(m["methods"]) == {"M-B"},
                 loc + " 扰动或方法错误",
             )
+            if d is not None:
+                seed = m["seed"]
+                need(
+                    type(seed) is int and seed >= 0 and seeds.setdefault(d, seed) == seed,
+                    loc + " 同一轮种子不符",
+                )
+                key(m["miss_id"])
             for field in ("source_id", "truth_id", "sha256", "window_id"):
                 key(m[field])
             for field in ("result", "result_id"):
@@ -182,6 +189,7 @@ def ordered(report, query):
                 for field in ("sha256", "state_id", "result", "result_id"):
                     key(m["features"][field])
         rounds.append((r, clips))
+    need(len(set(seeds.values())) == 3, "三轮种子应各异")
     for (_, x), (_, y) in zip(rounds[1:4], rounds[4:7], strict=True):
         for a, b in zip(x, y, strict=True):
             verify(b, {k: a[k] for k in ("miss_id", "source_id", "seed")}, "C2 与 C6")

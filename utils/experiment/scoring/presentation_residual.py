@@ -3,7 +3,6 @@
 from math import fsum, isfinite
 from statistics import mean, stdev
 
-
 from utils.io import need, read, save, sha
 from ..pad_contract import key
 from .presentation_archive import document
@@ -53,6 +52,7 @@ def stats(rows, field):
 
 
 def point_round(clips, condition):
+    need(clips and len({m["token"] for m in clips}) == len(clips), "轮内片段缺失或重复")
     affected = []
     for m in clips:
         need(
