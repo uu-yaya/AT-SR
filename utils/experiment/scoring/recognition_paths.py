@@ -35,6 +35,11 @@ def inspect(method, data):
     if method in cc.DIRECT:
         return ev.inspect(method, data)
     x = ev.observable(data)
+    if method == "Mask-Only":
+        missing = x["occupied"][None, :, None] & ~x["observed"]
+        need(data.keys() == spec.FIELDS | FEATURES, "Unexpected Mask-Only fields")
+        features(data, x["xy"], x["observed"], missing)
+        return dict(explicit_missing=int(missing.sum()))
     root = ev.p4_window(x)
     z, rows, fill = (p4.unpack(data, k) for k in ("pad_", "sor_", "fill_"))
     need(z.keys() == p4.PADS, "Incomplete PAD")

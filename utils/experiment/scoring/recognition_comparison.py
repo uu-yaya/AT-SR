@@ -210,6 +210,12 @@ def evaluate(doc, data, plan, d, labels, samples):
             result["c0"][m] = dict(
                 **cost(values[name], assignment), pair=paired(clean, name)
             )
+    if "103" in d["request"]:
+        from . import recognition_gaps
+
+        result["gaps"] = recognition_gaps.evaluate(
+            originals, assignment, values, paired, summarize, cfg
+        )
     return result
 
 
@@ -220,6 +226,7 @@ def score(source, *, seal_sha256, grant_sha256, binding, out):
     files = (
         "recognition_comparison",
         "recognition_paths",
+        "recognition_gaps",
         "recognition_59a",
         "recognition_scores",
         "recognition_pairing",

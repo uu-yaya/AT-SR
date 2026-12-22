@@ -15,8 +15,8 @@ from .predict.mpgcn_frozen import wire
 SCHEMA = "atsr.recognition.synthetic.comparison.v1"
 CONTROLS = ("Naive-Rep", "Miss-Only")
 DIRECT = (rc.CLEAN, rc.RAW, rc.FULL)
-ORDER = (*DIRECT, *CONTROLS)
-REQUESTS = ("101", "102")
+ORDER = (*DIRECT, *CONTROLS, "Mask-Only")
+REQUESTS = ("101", "102", "103")
 FILES = (
     "utils/experiment/recognition_comparison.py",
     "utils/experiment/predict/recognition_comparison.py",
@@ -36,6 +36,9 @@ def pieces(request):
     if "102" in request:
         groups.extend(["C0/Naive-Rep", "C0/AT-SR"])
         groups.extend(f"59b/{c}/{m}" for c, m in cfg["table59b"] if m in CONTROLS)
+    if "103" in request:
+        for c in ("C1", "C2"):
+            groups.extend([f"{c}/Mask-Only", f"59b/{c}/Mask-Only"])
     return rc.expand(groups)
 
 

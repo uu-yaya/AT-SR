@@ -26,6 +26,9 @@ def offsets(z, alarm, method):
 
 
 def build(method, x):
+    if method == "Mask-Only":
+        missing = x["occupied"][None, :, None] & ~x["observed"]
+        return dict(x, **features(x, x["xy"], x["observed"], missing))
     root = ev.p4_window(x)
     z = pad_trace.trace(
         p4.measured(root), observed=x["observed"], occupied=x["occupied"]
