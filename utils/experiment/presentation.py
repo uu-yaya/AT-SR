@@ -56,7 +56,7 @@ EARLY = {
 EARLY_SCHEMA = {
     "P0": {"atsr.presentation.sampling.v1"},
     "P1": {"atsr.pad.verify.v1"},
-    "P2": {"atsr.presentation.d3.v1"},
+    "P2": {"atsr.presentation.d3.v1", "atsr.presentation.d4.v1"},
     "P3": {"atsr.sor.stage.v1"},
 }
 P4_SCHEMA = {
@@ -178,19 +178,22 @@ def available(uid):
 def check_stage(uid, schema, source=None):
     """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
     stage = EARLY.get(MODULES[uid])
-    if schema == "atsr.pad.verify.v1" and source is not None and "runs" not in source:
-        if source.get("purpose") in ("1.2", "1.3A", "1.3B", "P2-check"):
-            rows = {
-                "1.2": {"pad-ablation"},
-                "1.3A": {"threshold-transfer"},
-                "1.3B": {"threshold-policies", "threshold-transfer"},
-            }
-            if uid not in rows.get(source["purpose"], set()):
+    if schema == "atsr.pad.verify.v1" and source is not None:
+        purpose = source.get("experiment", source.get("purpose"))
+        rows = {
+            "1.2": {"pad-ablation"},
+            "1.3A": {"threshold-transfer"},
+            "1.3B": {"threshold-policies", "threshold-transfer"},
+            "1.4A": {"amplitude-endpoints"},
+            "1.4B": {"amplitude-endpoints", "endpoint-detection"},
+        }
+        if purpose in rows:
+            if uid not in rows[purpose]:
                 raise FileNotFoundError(f"{uid} 需要单独的评分回执")
-        elif MODULES[uid] != "presentation_amplitude":
-            raise FileNotFoundError(f"{uid} 缺对应来源")
-        return
-    if schema == "atsr.presentation.d3.v1" and uid != "threshold-transfer":
+            return
+    if (schema == "atsr.presentation.d3.v1" and uid != "threshold-transfer") or (
+        schema == "atsr.presentation.d4.v1" and MODULES[uid] != "presentation_amplitude"
+    ):
         raise FileNotFoundError(f"{uid} 缺独立评分回执")
     for group, versions in EARLY_SCHEMA.items():
         if schema in versions:
