@@ -50,14 +50,19 @@ class Projection(unittest.TestCase):
             patch.object(view, "generate", side_effect=produce),
         ):
             out = Path(tmp)
-            result = view.export(out, "all", receipt=Path("input"), receipt_sha256="a" * 64)
+            extra = dict(
+                view.catalog()["fill-overall"], id="unimplemented-extra", work_number="test"
+            )
+            result = view.export(
+                out, "all", receipt=Path("input"), receipt_sha256="a" * 64, additions=[extra]
+            )
             index = read(out / "index.json")
             entries = {r["id"]: r for r in index["items"]}
             self.assertFalse(index["complete"])
             self.assertIn(view.MAIN, result["exported"])
             self.assertEqual(entries["confusion-c5"]["status"], "needs_font")
             self.assertEqual(entries["prediction-states"]["status"], "failed")
-            self.assertEqual(entries["fill-overall"]["status"], "registered")
+            self.assertEqual(entries["unimplemented-extra"]["status"], "registered")
 
     def test_item_specific_sources(self):
         self.assertIn("scoring/presentation_matrix", view.dependencies(states.FIGURE))
