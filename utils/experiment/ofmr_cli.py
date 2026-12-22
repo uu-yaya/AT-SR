@@ -103,7 +103,7 @@ def predict():
         from .mpgcn_verify import dispatch
 
         def scenario(parser):
-            parser.add_argument("--scenario", choices=("tie", "zero"), required=True)
+            parser.add_argument("--scenario", choices=("tie", "zero", "first50"), required=True)
 
         return dispatch("--mpgcn-series", series_issue, "synthetic", extra=scenario)
 

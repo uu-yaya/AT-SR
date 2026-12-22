@@ -6,6 +6,7 @@ from utils.io import need
 from utils.readers.volleyball_roster import CLASSES
 from .inputs.build import fingerprint
 from .inputs.manifests import content
+from .mpgcn_contract import contract
 from .mpgcn_validation import ticket
 from .mpgcn_verify import config, version
 from .pad_contract import checked_json, key
@@ -16,16 +17,17 @@ class Probe(torch.nn.Module):
 
     def __init__(self, scenario, epoch):
         super().__init__()
-        boundary = 737 if epoch in (32, 47) else 738 + epoch % 32
+        peaks = (50,) if scenario == "first50" else (32, 47)
+        boundary = 737 if epoch in peaks else 738 + epoch % 32
         self.boundary = torch.nn.Parameter(
             torch.tensor(
-                [float(boundary if scenario == "tie" else 0)], dtype=torch.float32
+                [float(boundary if scenario != "zero" else 0)], dtype=torch.float32
             ),
             requires_grad=False,
         )
         self.register_buffer(
             "shift",
-            torch.tensor([1.0 if scenario == "tie" else 2.0], dtype=torch.float32),
+            torch.tensor([1.0 if scenario != "zero" else 2.0], dtype=torch.float32),
         )
 
     def forward(self, values):
@@ -40,14 +42,15 @@ def header(run, scenario):
     need(
         isinstance(run, str)
         and re.fullmatch("[a-f0-9]{32}", run)
-        and scenario in ("tie", "zero"),
+        and scenario in ("tie", "zero", "first50"),
         "Unexpected synthetic run or scenario",
     )
     size = cfg["dataset_args"]["eval_batch_size"]
     data = ticket()
     n = len(data["members"])
     return dict(
-        schema="atsr.verify.synthetic.series.v1",
+        schema="atsr.verify.synthetic.series.v2",
+        contract=contract(),
         mode="Verify",
         run=run,
         scenario=scenario,
@@ -126,6 +129,19 @@ def manifest(source, digest):
     need(set(data) == {"header", "rounds"}, "Unexpected series fields")
     h = data["header"]
     expected = header(h["run"], h["scenario"])
+    if h.get("schema") == "atsr.verify.synthetic.series.v1":
+        # #93 的原始登记只用于旧版复评分和重放。所有其他依赖仍与当前版本逐项相符。
+        need(h["scenario"] in ("tie", "zero"), "Unsupported legacy scenario")
+        expected.pop("contract")
+        expected["schema"] = h["schema"]
+        expected["version"]["files"]["utils/experiment/mpgcn_series.py"] = (
+            "13b4f3f1f133f552ca82be5dcca6c69d956bf798828eaea00f2aa122515a889f"
+        )
+        need(
+            fingerprint(expected["version"])
+            == "0986792d2e437cadf2e5f8b69519c9fda4e729a906fed8f1c53b6288394fe293",
+            "Unrecognized original #93 version",
+        )
     need(
         fingerprint(h) == fingerprint(expected),
         "Series configuration or source differs",

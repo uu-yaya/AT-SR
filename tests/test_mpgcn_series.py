@@ -292,3 +292,39 @@ class Ledger(TestCase):
         self.assertTrue(report["ok"])
         self.assertFalse(report["formal_eligible"])
         self.assertEqual(report["epoch"], 32)
+
+
+class Registration(TestCase):
+    def test_v1_scope(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / "series.json"
+            header = spec.header("0" * 32, "tie")
+            header.pop("contract")
+            header["schema"] = "atsr.verify.synthetic.series.v1"
+            header["version"]["files"]["utils/experiment/mpgcn_series.py"] = (
+                "13b4f3f1f133f552ca82be5dcca6c69d956bf798828eaea00f2aa122515a889f"
+            )
+            rounds = [
+                dict(epoch=e, state="a" * 64, prediction="b" * 64) for e in range(1, 66)
+            ]
+            save(path, dict(header=header, rounds=rounds))
+            self.assertEqual(spec.manifest(path, sha(path))[0], header)
+            for change in ("scenario", "reader"):
+                bad = deepcopy(header)
+                if change == "scenario":
+                    bad[change] = "first50"
+                else:
+                    bad["version"]["files"]["utils/readers/volleyball_roster.py"] = (
+                        "f" * 64
+                    )
+                save(path, dict(header=bad, rounds=rounds))
+                with self.assertRaises(ValueError):
+                    spec.manifest(path, sha(path))
+
+    def test_epoch50_probe(self):
+        old = spec.checkpoint(spec.Probe("tie", 50), spec.header("0" * 32, "tie"), 50)
+        head = spec.header("0" * 32, "first50")
+        self.assertEqual(spec.Probe("first50", 50).boundary.item(), 737)
+        self.assertGreater(spec.Probe("first50", 32).boundary.item(), 737)
+        with self.assertRaises(ValueError):
+            spec.restore(old, head, 50)
