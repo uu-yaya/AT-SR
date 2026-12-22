@@ -8,6 +8,17 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--recognition-plan" in sys.argv[1:]:
+        from .inputs.recognition_plan import prepare as plan
+        from .mpgcn_verify import dispatch
+
+        def query(parser):
+            parser.add_argument("--request", action="append")
+            parser.add_argument("--previous", type=Path)
+            parser.add_argument("--previous-sha256")
+
+        return dispatch("--recognition-plan", plan, "synthetic", flag=True, extra=query)
+
     if "--mpgcn-fixed" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .inputs.mpgcn_fixed import prepare as fixed_inputs
         from .mpgcn_verify import dispatch
@@ -76,6 +87,18 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--recognition-probe" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.recognition_probe import run as simulate
+        from .mpgcn_verify import dispatch
+
+        def actions(parser):
+            parser.add_argument("--plan-sha256", required=True)
+            action = parser.add_mutually_exclusive_group()
+            action.add_argument("--recheck", action="store_true")
+            action.add_argument("--rebuild", action="store_true")
+
+        return dispatch("--recognition-probe", simulate, "synthetic", extra=actions)
+
     if "--check-mpgcn-frozen" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.mpgcn_frozen import verify as frozen_verify
         from .mpgcn_verify import dispatch
@@ -115,7 +138,9 @@ def predict():
         from .mpgcn_verify import dispatch
 
         def scenario(parser):
-            parser.add_argument("--scenario", choices=("tie", "zero", "first50"), required=True)
+            parser.add_argument(
+                "--scenario", choices=("tie", "zero", "first50"), required=True
+            )
 
         return dispatch("--mpgcn-series", series_issue, "synthetic", extra=scenario)
 
@@ -238,7 +263,10 @@ def score():
             parser.add_argument("--binding-sha256")
 
         return dispatch(
-            "--score-mpgcn-fixed", fixed_score, "registered-validation", extra=fixed_args
+            "--score-mpgcn-fixed",
+            fixed_score,
+            "registered-validation",
+            extra=fixed_args,
         )
 
     if "--check-mpgcn-updates" in flags:
