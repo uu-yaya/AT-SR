@@ -160,3 +160,40 @@ class Validation(TestCase):
         self.x[2, 3] = float("nan")
         with self.assertRaisesRegex(ValueError, "logits"):
             self.run_pass()
+
+    def test_original_binding_commitment_rejects_same_key_changed_class(self):
+        rows = [dict(split="validation", video=2, anchor=i) for i in range(16)]
+        proof: dict = dict(
+            registration={},
+            targets=[
+                dict(video=2, anchor=i, field="r-set", target=0) for i in range(16)
+            ],
+        )
+        original = self.root / "activity.json"
+        save(original, proof)
+        expected = sha(original)
+        other = self.root / "copy.json"
+        changed = deepcopy(proof)
+        changed["targets"][4].update(field="l_set", target=1)
+        save(other, changed)
+        actual = self.run_pass()["rows"]
+        with (
+            patch.object(score, "unseal", return_value=(rows, actual)),
+            patch.object(score, "registration", return_value={}),
+        ):
+
+            def check(path):
+                return score.verify(
+                    self.root,
+                    out=self.root,
+                    seal_sha256="0" * 64,
+                    training=self.root,
+                    receipt_sha256="1" * 64,
+                    p0=self.root,
+                    binding=path,
+                    binding_sha256=expected,
+                )
+
+            with self.assertRaisesRegex(ValueError, "File digest mismatch"):
+                check(other)
+            self.assertEqual(check(original)["correct"], 16)
