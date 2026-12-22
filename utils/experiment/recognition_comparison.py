@@ -1,0 +1,126 @@
+"""按既有表键规划。公开票据只绑定观测、方法及匿名索引。"""
+
+from hashlib import sha256
+from utils.io import need
+from . import (
+    recognition_contract as rc,
+    recognition_table as spec,
+    recognition_evidence as ev,
+)
+from .pad_contract import key
+from .inputs.build import fingerprint as fp
+from .mpgcn_verify import version
+from .predict.mpgcn_frozen import wire
+
+SCHEMA = "atsr.recognition.synthetic.comparison.v1"
+CONTROLS = ("Naive-Rep", "Miss-Only")
+DIRECT = (rc.CLEAN, rc.RAW, rc.FULL)
+ORDER = (*DIRECT, *CONTROLS)
+REQUESTS = ("101", "102")
+FILES = (
+    "utils/experiment/recognition_comparison.py",
+    "utils/experiment/predict/recognition_comparison.py",
+    "utils/experiment/predict/recognition_paths.py",
+)
+
+
+def pieces(request):
+    need(
+        type(request) is list and request and set(request) <= set(REQUESTS),
+        "Unknown or empty comparison request",
+    )
+    groups = []
+    cfg = rc.config()
+    if "101" in request:
+        groups.append("59a")
+    if "102" in request:
+        groups.extend(["C0/Naive-Rep", "C0/AT-SR"])
+        groups.extend(f"59b/{c}/{m}" for c, m in cfg["table59b"] if m in CONTROLS)
+    return rc.expand(groups)
+
+
+def conditions(plan):
+    active = {p["condition"] for p in plan.values()}
+    return [c for c in spec.conditions(None) if c in active]
+
+
+def jobs(plan, windows):
+    out = {}
+    for name, p in plan.items():
+        rows = windows[spec.window_name(p["condition"], p["draw"])]
+        out[fp(name)] = dict(
+            method=p["method"],
+            inputs=[r["sample"] for r in rows],
+            source=fp(rows),
+            basis=fp([spec.SCHEMA, rows[0].get("weight_sha256")]),
+        )
+    return out
+
+
+def validate(grant, ticket):
+    need(
+        set(grant)
+        == {
+            "schema",
+            "ticket_sha256",
+            "binding_sha256",
+            "admission_sha256",
+            "generator",
+        }
+        and grant["schema"] == SCHEMA
+        and grant["ticket_sha256"] == sha256(wire(ticket)).hexdigest(),
+        "Invalid comparison grant",
+    )
+    for field in ("binding_sha256", "admission_sha256", "generator"):
+        key(grant[field])
+    need(
+        set(ticket)
+        == {"schema", "mode", "members", "assignment", "model", "jobs", "windows"}
+        and ticket["schema"] == SCHEMA
+        and ticket["mode"] == "synthetic-Verify"
+        and fp(spec.schedule()) == fp({k: ticket[k] for k in ("members", "assignment")})
+        and set(ticket["model"]) == {"parameters", "buffers"}
+        and all(key(v) for v in ticket["model"].values()),
+        "Invalid ordered Verify ticket",
+    )
+    rows = ticket["jobs"]
+    declared = pieces(list(REQUESTS))
+    # 从可见方法反推完整请求，拒绝缺项、附带任务和额外观测。
+    requests = [q for q in REQUESTS if all(fp(n) in rows for n in pieces([q]))]
+    need(rows.keys() == {fp(n) for n in pieces(requests)}, "Incomplete job scope")
+    sources: dict = {}
+    used = set()
+    for n, p in declared.items():
+        if fp(n) not in rows:
+            continue
+        r = rows[fp(n)]
+        need(
+            set(r) == {"method", "inputs", "source", "basis"}
+            and r["method"] == p["method"]
+            and type(r["inputs"]) is list
+            and len(r["inputs"]) == spec.TEMPLATES
+            and key(r["source"])
+            and key(r["basis"])
+            and (r["basis"] == fp([spec.SCHEMA, None]))
+            == (p["condition"] not in spec.WEIGHTED),
+            "Invalid job",
+        )
+        used.update(key(s) for s in r["inputs"])
+        ref = r["inputs"], r["source"], r["basis"]
+        need(
+            sources.setdefault((p["condition"], p["draw"]), ref) == ref,
+            "Different observations",
+        )
+    need(
+        ticket["windows"].keys() == used
+        and all(key(s) for s in ticket["windows"].values()),
+        "Unexpected observations",
+    )
+
+
+def implementation():
+    return dict(spec.implementation(), comparison=version(*FILES))
+
+
+def header(doc, impl, grant_sha256=None):
+    return ev.header(doc, impl, grant_sha256, validate=validate, order=ORDER)

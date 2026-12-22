@@ -8,6 +8,21 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--prepare-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .inputs.recognition_comparison import prepare as compare_methods
+        from .mpgcn_verify import dispatch
+
+        def method_args(parser):
+            parser.add_argument("--admission-sha256", required=True)
+            parser.add_argument("--identity", type=Path, required=True)
+            parser.add_argument("--identity-sha256", required=True)
+            parser.add_argument("--request", action="append", required=True)
+            parser.add_argument("--variant", choices=("base", "labels"), default="base")
+
+        return dispatch(
+            "--prepare-comparison", compare_methods, "synthetic", extra=method_args
+        )
+
     if "--prepare-59a" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .inputs.recognition_cases import prepare as comparison
         from .mpgcn_verify import dispatch
@@ -131,6 +146,19 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--predict-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.recognition_comparison import predict as compare_methods
+        from .mpgcn_verify import dispatch
+
+        def method_args(parser):
+            parser.add_argument("--grant-sha256", required=True)
+            parser.add_argument("--previous", type=Path)
+            parser.add_argument("--previous-sha256")
+
+        return dispatch(
+            "--predict-comparison", compare_methods, "synthetic", extra=method_args
+        )
+
     if "--predict-59a" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.recognition_table import predict as comparison
         from .mpgcn_verify import dispatch
@@ -299,6 +327,19 @@ def predict():
 
 
 def score():
+    if "--score-comparison" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .scoring.recognition_comparison import score as compare_methods
+        from .mpgcn_verify import dispatch
+
+        def method_args(parser):
+            parser.add_argument("--seal-sha256", required=True)
+            parser.add_argument("--grant-sha256", required=True)
+            parser.add_argument("--binding", type=Path, required=True)
+
+        return dispatch(
+            "--score-comparison", compare_methods, "synthetic", extra=method_args
+        )
+
     requested = {v.split("=")[0] for v in sys.argv[1:]}
     if requested & {"--score-states", "--score-59a"}:
         from .scoring.recognition_59a import score as comparison
@@ -312,7 +353,9 @@ def score():
         if "--score-states" in requested:
             from .scoring.recognition_states import score as states
 
-            return dispatch("--score-states", states, "synthetic", extra=comparison_args)
+            return dispatch(
+                "--score-states", states, "synthetic", extra=comparison_args
+            )
         return dispatch("--score-59a", comparison, "synthetic", extra=comparison_args)
 
     flags = {v.split("=")[0] for v in sys.argv[1:]}

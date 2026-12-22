@@ -125,7 +125,7 @@ def inspect(method, data):
     return counts
 
 
-def record(method, sid, data):
+def record(method, sid, data, *, audit=inspect):
     score = data["logits"]
     need(
         score.dtype == np.float32
@@ -143,11 +143,18 @@ def record(method, sid, data):
         tensor=content(data["features"]),
         scores=score.tolist(),
         prediction=int(score.argmax()),
-        checks=inspect(method, data),
+        checks=audit(method, data),
     )
 
 
-def header(doc, impl, grant_sha256=None):
+def header(
+    doc,
+    impl,
+    grant_sha256=None,
+    *,
+    validate=spec.validate,
+    order=(rc.CLEAN, rc.RAW, rc.FULL),
+):
     need(
         set(doc)
         == {
@@ -171,7 +178,7 @@ def header(doc, impl, grant_sha256=None):
             "Wrong controlled registration",
         )
     ticket = doc["ticket"]
-    spec.validate(doc["grant"], ticket)
+    validate(doc["grant"], ticket)
     need(doc["before"] == doc["after"] == ticket["model"], "Model state drift")
     expected = tasks(ticket)
     need(set(doc["cases"]) == set(expected), "Inexact case coverage")
@@ -186,7 +193,7 @@ def header(doc, impl, grant_sha256=None):
     prior = set(doc["reused"])
     expected_order = [
         k
-        for method in (rc.CLEAN, rc.RAW, rc.FULL)
+        for method in order
         for k, (m, _) in expected.items()
         if m == method and k not in prior
     ]
