@@ -8,7 +8,7 @@ from utils.io import need
 from ..pad_contract import ROOT, checked_bytes
 
 CONFIG = "config/volleyball/recognition-bootstrap.yaml"
-SHA = "3e6e0e80adc66496ae550443609404d6f3f4f9e95afa37abda9d3e307c145316"
+SHA = "9b58b2dc6b32f8302fbe9f5747f0213bd55568cfdf4b8d6a00b905de02063df7"
 
 
 def check(indices, counts, columns, expected):
@@ -46,7 +46,12 @@ def check(indices, counts, columns, expected):
 def sample(columns):
     cfg = yaml.safe_load(checked_bytes(ROOT / CONFIG, SHA))
     n = cfg["videos"]
-    need(len(columns) == n, "Invalid synthetic video mapping")
+    need(
+        len(columns) == n
+        and list(columns) == sorted(set(columns))
+        and all(type(v) is int for v in columns),
+        "Invalid synthetic video mapping",
+    )
     generator = np.random.Generator(np.random.PCG64(cfg["seed"]))
     indices = generator.integers(n, size=(cfg["draws"], n), dtype=np.int64)
     counts = np.zeros_like(indices)

@@ -48,6 +48,10 @@ class Bootstrap(unittest.TestCase):
         self.assertEqual(x["difference_pp"].ravel().tolist(), [100.0, 10.0, 0.0])
         self.assertEqual(x["sample_size"].tolist(), [2, 10, 18])
 
+    def test_wrong_columns_before_sampling(self):
+        with self.assertRaises(ValueError):
+            boot.sample(list(reversed(range(16))))
+
     def test_exact_zero(self):
         for row in ([4, 32, -36], [6, 29, -35]):
             a = np.zeros((100, 1, 3), bool)

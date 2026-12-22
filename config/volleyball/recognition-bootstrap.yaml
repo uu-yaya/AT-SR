@@ -6,4 +6,3 @@ draws: 10000
 videos: 16
 quantile: linear
 tails: [0.025, 0.975]
-
