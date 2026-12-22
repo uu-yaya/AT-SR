@@ -406,6 +406,11 @@ def export(
                     status = "needs_source"
                 row.update(status=status, error=f"{type(exc).__name__}: {exc}")
             else:
+                if (
+                    MODULES[uid] == "presentation_sampling"
+                    and result.get("scope") == "training-summary-Verify"
+                ):
+                    index["mode"] = "training-summary-Verify"
                 row.update(status="checked", result=result)
     blocked = [r["id"] for r in rows if requested and r["status"] != "checked"]
     index["complete"] = not blocked
@@ -420,9 +425,7 @@ def export(
 
 
 def dispatch():
-    parser = argparse.ArgumentParser(
-        allow_abbrev=False, description="P7 合成 Verify 图表登记与离线复算"
-    )
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="P7 Verify 图表登记与离线复算")
     parser.add_argument(
         "--verify-presentation",
         dest="query",
@@ -476,8 +479,10 @@ def dispatch():
             )
             args.update(spec)
         result = export(out, **args)
+        index = read(out / "index.json")
+        run["scope"] = index["mode"].removesuffix("-Verify")
         if result["blocked"]:
-            items = read(out / "index.json")["items"]
+            items = index["items"]
             reason = next((r["error"] for r in items if "error" in r), "部分图表尚未实现")
             failure = out / "failure.json"
             save(failure, dict(**run, **result, ok=False, affected=result["blocked"], error=reason))
