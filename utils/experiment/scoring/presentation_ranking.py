@@ -357,7 +357,7 @@ def reading(cell, digits):
 def table(root, data):
     title = dict(
         zh="补充头肩虚拟骨段后的结构证据与写回变化（合成演示）",
-        en="Changes in structural evidence and write-back after adding virtual head–shoulder segments (synthetic demonstration)",
+        en="Effects of virtual head–shoulder segments on evidence and write-back (synthetic demonstration)",
         note="变化量均为加入头肩虚拟骨段后减加入前。新增证据按点次累计。Clean 只测一次，无人工偏移，偏移误差变化记“—”。其余条件按轮汇集点级计数，再报告三轮均值和样本标准差。",
     )
     save(root / "caption.json", title)
