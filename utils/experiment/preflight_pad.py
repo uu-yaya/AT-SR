@@ -10,6 +10,7 @@ from utils.io import need
 from . import preflight_calibration as fit, preflight_pairs as pairs
 from .preflight import digest
 from .preflight_sources import synthetic_view
+from .inputs.acceptance import compare
 from .inputs.manifests import content
 from .pad_contract import ROOT, VISIBLE, arrays_id, detector
 from .predict import pad_trace, pad_baseline, pad_components
@@ -108,6 +109,24 @@ def _parameters(split, receipt, pin):
     return {q: fit.parameters(receipt, pin, q)["items"] for q in requests}
 
 
+def _verify_parameters(split, receipt, pin, params):
+    # 依 F04 独立固定的 25+2 索引验整份回执，不能只相信生产端的用途子集。
+    fit.verify_calibration(receipt, pin)
+    sizes = (
+        {"1.3A": 5}
+        if split == "validation"
+        else {"1.1": 1, "1.2": 4, "1.2-fixed": 1, "1.3B": 18, "1.4": 1}
+    )
+    need(
+        type(params) is dict and params.keys() == sizes.keys(),
+        "Missing or unexpected PAD parameter purpose",
+    )
+    for purpose, size in sizes.items():
+        expected = fit.parameters(receipt, pin, purpose)["items"]
+        need(len(expected) == size, "Incomplete PAD calibration levels")
+        compare("PAD parameters " + purpose, params[purpose], expected)
+
+
 def _trace(row, scheme):
     function = pad_baseline.baseline if scheme == "A" else pad_trace.trace
     z = function(row["xy"], observed=row["observed"], occupied=row["occupied"])
@@ -141,7 +160,10 @@ def _decisions(z, c, params):
         scores = variant["scores"][1:-1].copy()
         select = variant["selected"].copy()
         out[name] = dict(
-            scores=scores, selected=select, alarm=select & (scores > item["threshold"])
+            scores=scores,
+            edge_scores=variant["scores"][[0, -1]].copy(),
+            selected=select,
+            alarm=select & (scores > item["threshold"]),
         )
     cuts = np.array([r["threshold"] for r in params["1.3B"][1:]])
     out["J"] = z["peak"] & (z["score"] > cuts)
@@ -171,7 +193,9 @@ def seal_pad(public, anchor, calibration_receipt, calibration_pin):
             "Unexpected public fields or duplicate token",
         )
         tokens.add(item["token"])
-    params = _parameters(request["split"], calibration_receipt, calibration_pin)
+    receipt = deepcopy(calibration_receipt)
+    params = _parameters(request["split"], receipt, calibration_pin)
+    _verify_parameters(request["split"], receipt, calibration_pin, params)
     records = []
     for row, (c, _) in zip(public["rows"], versions, strict=True):
         full = _trace(row, "B")
@@ -190,10 +214,29 @@ def seal_pad(public, anchor, calibration_receipt, calibration_pin):
         formal_eligible=False,
         source=deepcopy(anchor),
         calibration_pin=calibration_pin,
+        calibration_receipt=receipt,
         parameters=params,
         rows=records,
     )
     return seal, _pin(seal)
+
+
+def _source(z):
+    visible = dict(
+        xy=z["raw"],
+        observed=z["observed"],
+        occupied=z["occupied"],
+        persons=z["persons"],
+        frames=z["source_frames"],
+        anchor=z["anchor"],
+    )
+    identity = arrays_id(visible)
+    need(
+        z["restricted_id"].item() == identity
+        and np.array_equal(z["joints"], np.arange(17)),
+        "PAD restricted input identity differs",
+    )
+    return identity
 
 
 def _check_trace(z, scheme, gate):
@@ -208,12 +251,19 @@ def _check_trace(z, scheme, gate):
     peak = can & (middle > left) & (middle >= right)
     need(
         np.array_equal(z["frames"], centre)
+        and np.array_equal(z["score_frames"], np.arange(1, 19))
+        and np.array_equal(z["frame_in_scope"], np.isin(np.arange(20), centre))
+        and np.array_equal(z["score_valid"], valid)
         and np.array_equal(z["five_frame_observed"], five)
-        and np.array_equal(z["detection_domain"][centre], obs[centre])
+        and np.array_equal(
+            z["detection_domain"], obs & z["frame_in_scope"][:, None, None]
+        )
         and np.array_equal(can, z["can"])
         and np.array_equal(z["peak"], peak)
         and np.array_equal(z["alarm"], peak & (middle > gate))
-        and np.array_equal(z["score"][can], middle[can]),
+        and np.array_equal(
+            z["score"], np.where(obs[centre], middle, np.nan), equal_nan=True
+        ),
         "Wrong PAD eligibility, score or alarm",
     )
     if scheme == "B":
@@ -259,18 +309,40 @@ def _verify_decisions(rec, c, params):
     )
     for item in params["1.2"][1:]:
         branch = outputs[item["key"]]
-        mask = branch["selected"]
         need(
-            mask.dtype == bool
-            and mask.shape == z["can"].shape
-            and not (mask & ~z["can"]).any()
-            and np.array_equal(
-                branch["alarm"], mask & (branch["scores"] > item["threshold"])
-            ),
-            "Inconsistent ablation or common mask",
+            type(branch) is dict
+            and set(branch) == {"scores", "edge_scores", "selected", "alarm"},
+            "Missing component score context",
+        )
+        scores, edges = branch["scores"], branch["edge_scores"]
+        mask, alarm = branch["selected"], branch["alarm"]
+        can = z["can"]
+        need(
+            scores.dtype == edges.dtype == np.float64
+            and scores.shape == can.shape
+            and edges.shape == (2, *can.shape[1:])
+            and mask.dtype == alarm.dtype == bool,
+            "Wrong component score layout",
+        )
+        # 中心只覆盖 2–17 帧。额外验 1、18 帧，避免把窗口首尾当成单侧峰。
+        before = np.concatenate((edges[:1], scores, edges[1:]), axis=0)
+        need(
+            np.array_equal(np.isfinite(before), z["score_valid"]),
+            "Wrong component score availability",
         )
         if item["key"] == "PeakFilter":
-            need(np.array_equal(mask, z["can"]), "Wrong unfiltered eligibility")
+            need(
+                np.array_equal(before, z["pre_score"], equal_nan=True),
+                "Wrong unfiltered scores",
+            )
+            selected = can
+        else:
+            selected = can & (scores > before[:-2]) & (scores >= before[2:])
+        need(
+            np.array_equal(mask, selected)
+            and np.array_equal(alarm, selected & (scores > item["threshold"])),
+            "Inconsistent ablation peak or alarm",
+        )
 
 
 def verify_pad(seal, pin):
@@ -284,6 +356,7 @@ def verify_pad(seal, pin):
             "formal_eligible",
             "source",
             "calibration_pin",
+            "calibration_receipt",
             "parameters",
             "rows",
         }
@@ -293,6 +366,12 @@ def verify_pad(seal, pin):
         "Unsealed or damaged PAD",
     )
     request = _scope(seal["source"])
+    _verify_parameters(
+        request["split"],
+        seal["calibration_receipt"],
+        seal["calibration_pin"],
+        seal["parameters"],
+    )
     gate = detector("B")["parameters"]["threshold"]
     seen = set()
     restored = []
@@ -305,13 +384,16 @@ def verify_pad(seal, pin):
             "Wrong PAD method or member",
         )
         seen.add(rec["token"])
+        identities = set()
         for scheme in ("A", "B") if both else ("B",):
             z = rec[scheme]
             need(
                 z["token"].item() == rec["token"] and z["scheme"].item() == scheme,
                 "Misbound trace",
             )
+            identities.add(_source(z))
             _check_trace(z, scheme, gate)
+        need(len(identities) == 1, "Different A/B source observations")
         _verify_decisions(rec, c, seal["parameters"])
         z = rec["B"]
         restored.append(
