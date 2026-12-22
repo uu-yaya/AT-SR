@@ -46,7 +46,23 @@ class Replayed:
 def reconcile(doc, check, digest):
     """仅在两份封存和独立命令凭据已校验后调用。逐件核对模型、输入、批次与原始输出。"""
     key(digest)
-    for field in ("before", "after", "version", "ticket"):
+    need(
+        "execution" in doc
+        and "execution" in check
+        and doc["execution"]["id"] != check["execution"]["id"]
+        and doc["execution"]["environment"] == check["execution"]["environment"]
+        and not doc["reused"],
+        "Expected two independent cold executions in the same environment",
+    )
+    for field in (
+        "grant",
+        "batches",
+        "computed",
+        "before",
+        "after",
+        "version",
+        "ticket",
+    ):
         need(fp(doc[field]) == fp(check[field]), f"Different replay {field}")
     need(
         not check["reused"] and doc["cases"].keys() == check["cases"].keys(),

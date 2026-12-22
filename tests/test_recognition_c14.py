@@ -1,5 +1,6 @@
 import unittest
 from copy import deepcopy
+from uuid import uuid4
 from utils.experiment.inputs.build import fingerprint as fp
 from utils.experiment.inputs.manifests import content
 from utils.experiment import recognition_comparison as cc, recognition_table as spec
@@ -41,6 +42,8 @@ class C14(unittest.TestCase):
         for invalid in (False, True, None):
             with self.assertRaises(ValueError):
                 ab.review(x, y, invalid)
+        with self.assertRaises(ValueError):
+            ab.reconcile(doc, deepcopy(doc), fp(doc))
         result = ab.reconcile(doc, other, fp(other))
         self.assertTrue(ab.review(x, y, result))
         with self.assertRaises(ValueError):
@@ -106,6 +109,10 @@ def probe():
         before=model,
         after=model,
         version="synthetic-micro-only",
+        grant=fp("micro"),
+        batches=[batch],
+        computed=list(rows),
+        execution=dict(id=uuid4().hex, environment=fp("micro")),
         ticket=["a", "b"],
         reused=[],
     )

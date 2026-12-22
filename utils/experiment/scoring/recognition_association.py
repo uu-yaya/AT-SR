@@ -291,10 +291,10 @@ def score(
     replay_sha256=None,
 ):
     scopes = {c: rc.expand(["59a/" + c]) for c in ("C5", "C6")}
-    doc, data, plan, d, labels, proof, samples = cmp.open_rows(
-        source, seal_sha256, grant_sha256, binding, scopes, out
-    )
+    doc, data = cmp.verify(source, seal_sha256, grant_sha256, scopes=scopes, out=out)
     replayed = cmp.replay(source, doc, replay_receipt, replay_sha256, grant_sha256)
+    selection = {k: v for subset in scopes.values() for k, v in subset.items()}
+    plan, d, labels, proof, samples = cmp.join(doc, data, binding, selection)
     result = evaluate(doc, data, plan, d, labels, samples, replayed)
     return cmp.publish(
         out,

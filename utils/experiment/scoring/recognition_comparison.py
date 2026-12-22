@@ -5,6 +5,7 @@ import numpy as np
 from utils.io import need, save, sha
 from .. import (
     recognition_comparison as cc,
+    recognition_execution as execution,
     recognition_contract as rc,
     recognition_evidence as ev,
     recognition_table as spec,
@@ -64,7 +65,7 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
         and doc["grant"]["generator"] == generator(),
         "Different input generator",
     )
-    required = cc.header(doc, cc.implementation(), grant_sha256)
+    required = cc.header(doc, cc.implementation(), grant_sha256, read_only=True)
     jobs = doc["ticket"]["jobs"]
     if scopes is not None:
         affected: dict = {}
@@ -366,29 +367,21 @@ def replay(source, doc, receipt, digest, grant_sha256):
     if receipt is None:
         need(digest is None, "Unbound replay digest")
         return None
+    execution.check(doc)
     run = windows.document(receipt, digest)
+    need(run.get("execution_id") != doc["execution"]["id"], "Same prediction execution")
+    need(isinstance(run.get("seal"), str), "Missing replay seal")
     target = Path(run["seal"])
     need(
-        run["ok"] is True
-        and run["entry"] == "--predict-comparison"
-        and run["formal"] is False
-        and run["grant_sha256"] == grant_sha256
-        and run["reused"] == 0
-        and run["calls"] > 0
-        and target.resolve().parent == receipt.resolve().parent
-        and not target.samefile(source),
-        "Expected independent cold replay",
+        target.name == "seal.json"
+        and target.resolve() == receipt.resolve().with_name("seal.json")
+        and not target.is_symlink(),
+        "Expected sibling replay seal",
     )
     check, _ = verify(target, run["seal_sha256"], grant_sha256)
     from .recognition_ablation import reconcile
 
-    need(
-        run["calls"] == len(check["batches"])
-        and run["computed"] == len(check["cases"])
-        and run["scope"] == "synthetic"
-        and run["formal_eligible"] is False,
-        "Invalid replay invocation",
-    )
+    execution.check_receipt(check, run, grant_sha256)
     return reconcile(doc, check, digest)
 
 

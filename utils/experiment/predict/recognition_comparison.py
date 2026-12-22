@@ -7,6 +7,7 @@ from ..ofmr_contract import unpack
 from utils.io import need, sha
 from .. import (
     recognition_comparison as cc,
+    recognition_execution as execution,
     recognition_table as spec,
     recognition_evidence as ev,
     recognition_windows as windows,
@@ -200,6 +201,7 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
             doc["after"] = blind.state(net)
             need(all(not m.training for m in net.modules()), "Network left eval mode")
         with io.restricted(*files):
+            doc["execution"] = execution.stamp(doc, out)
             cc.header(doc, impl, grant_sha256)
     finally:
         torch.set_num_threads(threads)
@@ -210,15 +212,4 @@ def predict(source, *, grant_sha256, previous, previous_sha256, out):
             f.write(raw)
     with io.restricted(target):
         digest = sha(target)
-    return dict(
-        seal=str(target),
-        seal_sha256=digest,
-        grant_sha256=grant_sha256,
-        pieces=len(ticket["jobs"]),
-        members=len(ticket["jobs"]) * len(ticket["members"]),
-        computed=len(doc["computed"]),
-        reused=len(doc["reused"]),
-        calls=len(doc["batches"]),
-        padding=sum(b["padding"] for b in doc["batches"]),
-        formal_eligible=False,
-    )
+    return execution.receipt(doc, target, digest, grant_sha256)

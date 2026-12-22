@@ -4,6 +4,7 @@ from hashlib import sha256
 from utils.io import need
 from . import (
     recognition_contract as rc,
+    recognition_execution as execution,
     recognition_table as spec,
     recognition_evidence as ev,
 )
@@ -22,6 +23,7 @@ FILES = (
     "utils/experiment/predict/sor_writeback.py",
     "utils/experiment/predict/recognition_comparison.py",
     "utils/experiment/predict/recognition_paths.py",
+    "utils/experiment/recognition_execution.py",
 )
 
 
@@ -181,6 +183,29 @@ def implementation():
     return dict(spec.implementation(), comparison=version(*FILES))
 
 
-def header(doc, impl, grant_sha256=None):
+def header(doc, impl, grant_sha256=None, *, read_only=False):
     check_generators(doc["grant"])
-    return ev.header(doc, impl, grant_sha256, validate=validate, order=ORDER)
+    if "execution" in doc:
+        doc = execution.check(doc)
+    else:
+        # 仅对 a9e326c 的已签封版本开放普通复评。其余依赖仍逐项与当前实现核对。
+        need(read_only, "Legacy seal lacks an execution identity")
+        files = dict(impl["comparison"]["files"])
+        del files["utils/experiment/recognition_execution.py"]
+        files["utils/experiment/recognition_comparison.py"] = (
+            "d78a03ff67413cd71b578ef8e58df12c96ab74787615a6709aba0cd651f04e5a"
+        )
+        files["utils/experiment/predict/recognition_comparison.py"] = (
+            "dd6e30e77e2e32b17039b7d25d762cb2858a142b50a93ad9bcf7e9cdf57d51ef"
+        )
+        impl = dict(impl, comparison=dict(impl["comparison"], files=files))
+    tasks = ev.header(doc, impl, grant_sha256, validate=validate, order=ORDER)
+    size = impl["network"]["batch_size"]
+    expected: list[list[str]] = []
+    for method in ORDER:
+        keys = [k for k in doc["computed"] if tasks[k][0] == method]
+        expected.extend(keys[i : i + size] for i in range(0, len(keys), size))
+    need(
+        [b["keys"] for b in doc["batches"]] == expected, "Different invocation batches"
+    )
+    return tasks
