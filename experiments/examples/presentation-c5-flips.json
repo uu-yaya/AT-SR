@@ -1,0 +1,36 @@
+{
+  "schema": "atsr.presentation.extension.v1",
+  "base_sha256": "d3808b1984e9f61c7190958c5f331bcfc8ca77cfb78612095680745f1cf6e9eb",
+  "additions": [
+    {
+      "id": "c5-flips",
+      "location": "附录",
+      "section": "4.4.3",
+      "group": "F",
+      "kind": "图",
+      "work_number": "C5 翻转",
+      "topic": "C5 三轮预测翻转",
+      "stage": "P6",
+      "population": "合成测试 C5 三轮有序片段",
+      "source": "prediction-states",
+      "dependencies": ["prediction-states"],
+      "rule": "PF=101+001，NF=110+010",
+      "protocol": "AT-SR/1c2af01",
+      "design": "派生展示",
+      "analysis": {
+        "proposed_at": "2026-12-22T00:00:00+08:00",
+        "original_plan": "表 60 逐轮按片段比较原始、受扰、完整三种预测状态",
+        "rationale": "合成示例，提出时间与事前选择只供演练。按 V19 指定条件展示三轮翻转，不增加验证假设",
+        "population": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C13"],
+        "seen": [],
+        "selection": "fixed-c5",
+        "grouping": "original",
+        "freeze_claim": false
+      },
+      "style": {"pf": "#2364A3", "nf": "#B64E17", "precision": 3}
+    }
+  ],
+  "order": ["prediction-states", "c5-flips"],
+  "disabled": [],
+  "numbers": {}
+}

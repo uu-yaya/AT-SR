@@ -12,6 +12,7 @@ MAIN = "recognition-main"
 # 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
 MODULES = {
     MAIN: "presentation_59a",
+    "c5-flips": "presentation_flips",
     "equal-budget": "presentation_selection",
     "selection-quality": "presentation_selection",
     "candidate-evidence": "presentation_ranking",
@@ -172,6 +173,8 @@ EXTRA = {
     "dependent-components": RESIDUAL,
     "residual-error": RESIDUAL,
     "confusion-c5": {"scoring/presentation_matrix"},
+    "c5-flips": CASE_HELPERS
+    | {"presentation_extensions", "scoring/presentation_states", "scoring/presentation_flips_plot"},
     "endpoint-predictions": CONTROL
     | {
         "scoring/presentation_matrix",
@@ -212,6 +215,8 @@ def available(uid):
 def check_stage(uid, schema, source=None):
     """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
     stage = EARLY.get(MODULES[uid])
+    if (schema == "atsr.presentation.verify.v1") != (uid == "c5-flips"):
+        raise FileNotFoundError(f"{uid} 需要对应阶段的独立签收")
     if schema == "atsr.pad.verify.v1" and source is not None:
         purpose = source.get("experiment", source.get("purpose"))
         rows = {
@@ -262,12 +267,17 @@ def check_stage(uid, schema, source=None):
         raise FileNotFoundError(f"{uid} 需要 {target} 回执及独立摘要")
 
 
-def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, panel=None):
+def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, panel=None, row=None):
     if batch:
         from .scoring.presentation_archive import document
 
         source = document(receipt, receipt_sha256)
         check_stage(uid, source["schema"], source)
+    if uid == "c5-flips":
+        from .scoring.presentation_flips import export as flip_chart
+
+        need(seal is None and binding is None, "翻转图只接收表 60 签收")
+        return flip_chart(out, row, receipt, receipt_sha256)
     if uid == MAIN:
         return table(out, receipt, receipt_sha256, seal, binding)
     module = MODULES[uid]
@@ -468,8 +478,16 @@ def export(
     additions=(),
     numbers=None,
     panel=None,
+    extension_spec=None,
 ):
-    entries = catalog(additions, numbers)
+    registration = None
+    if extension_spec is not None:
+        from .presentation_extensions import release
+
+        entries, registration = release(extension_spec)
+        save(out / "registration.json", registration)
+    else:
+        entries = catalog(additions, numbers)
     rows = select(entries, query)
     if panel is not None:
         need(
@@ -487,6 +505,8 @@ def export(
         query=query,
         items=rows,
     )
+    if registration is not None:
+        index["registration_sha256"] = sha(out / "registration.json")
     for row in rows:
         uid = row["id"]
         if not available(uid):
@@ -497,6 +517,8 @@ def export(
                 if uid in P4_SCHEMA
                 else ["P6 评分回执及独立摘要", "对应封存和标签绑定"]
             )
+            if uid == "c5-flips":
+                missing = ["已验表 60 的 P7 签收及独立摘要"]
             if MODULES[uid] in EARLY:
                 missing = [f"{EARLY[MODULES[uid]]} 图表来源及独立摘要"]
             row.update(status="needs_source", missing=missing)
@@ -506,7 +528,15 @@ def export(
                 missing = dependencies(uid) - row["code"].keys()
                 need(not missing, f"缺少生成代码 {sorted(missing)}")
                 result = generate(
-                    out, uid, receipt, receipt_sha256, seal, binding, query == "all", panel
+                    out,
+                    uid,
+                    receipt,
+                    receipt_sha256,
+                    seal,
+                    binding,
+                    query == "all",
+                    panel,
+                    **({"row": row} if uid == "c5-flips" else {}),
                 )
             except (
                 OSError,
@@ -558,6 +588,9 @@ def dispatch():
         help="all、稳定标识或 位置/小节/类型/工作号",
     )
     parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--change", action="append", help="impact 变更类型，可重复或传 all")
+    parser.add_argument("--compare", type=Path, help="impact 另一个表 60 的 P7 合成签收")
+    parser.add_argument("--compare-sha256", help="另一个表 60 签收的独立摘要")
     parser.add_argument("--panel", choices=("19a", "19b"), help="仅复核图 19 的指定子图")
     parser.add_argument("--extension", type=Path, help="可选 JSON 扩展登记和显示编号")
     parser.add_argument("--receipt", type=Path, help="该项对应的评分 verification.json")
@@ -568,7 +601,7 @@ def dispatch():
     )
     args = vars(parser.parse_args())
     root = args.pop("output_root").resolve()
-    for field in ("receipt", "seal", "binding"):
+    for field in ("receipt", "seal", "binding", "compare"):
         path = args[field]
         if path:
             if root.is_relative_to(path.resolve().parent):
@@ -595,15 +628,16 @@ def dispatch():
 
             run["extension_sha256"] = sha(extension)
             spec = document(extension, run["extension_sha256"])
-            need(
-                isinstance(spec, dict)
-                and set(spec) <= {"additions", "numbers"}
-                and type(spec.get("additions", [])) is list
-                and type(spec.get("numbers", {})) is dict,
-                "扩展登记格式错误",
-            )
-            args.update(spec)
-        result = export(out, **args)
+            args["extension_spec"] = spec
+        impact_args = {k: args.pop(k) for k in ("change", "compare", "compare_sha256")}
+        if args["query"] == "impact":
+            from .presentation_impact import preview
+
+            run["code"].update(hashes({"presentation_impact", "presentation_extensions"}))
+            result = preview(out, **args, **impact_args)
+        else:
+            need(not any(v is not None for v in impact_args.values()), "变更参数只适用 impact")
+            result = export(out, **args)
         index = read(out / "index.json")
         run["scope"] = index["mode"].removesuffix("-Verify")
         if result["blocked"]:
