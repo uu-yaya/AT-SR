@@ -18,9 +18,25 @@ MODULES = {
     "recognition-controls": "presentation_controls",
     "recognition-ablation": "presentation_controls",
     "module-scope": "presentation_controls",
+    "endpoint-predictions": "presentation_endpoints",
+    "fill-overall": "presentation_recovery",
+    "fill-modified": "presentation_recovery",
+    "offset-endpoints": "presentation_recovery",
+    "remaining-points": "presentation_residual",
+    "dependent-components": "presentation_residual",
+    "residual-error": "presentation_residual",
 }
 SCORING = Path(__file__).parent / "scoring"
-JOINT = {"presentation_cases", "presentation_controls"}
+JOINT = {"presentation_cases", "presentation_controls", "presentation_endpoints"}
+P4_SCHEMA = {
+    "fill-overall": "atsr.ofmr.D11.v1",
+    "fill-modified": "atsr.ofmr.D11.v1",
+    "offset-endpoints": "atsr.ofmr.D12.v1",
+    "remaining-points": "atsr.ofmr.D13a.v1",
+    "dependent-components": "atsr.ofmr.rmfm.v1",
+    "residual-error": "atsr.rmfm.D14.v1",
+}
+P4_READERS = {"scoring/presentation_archive", "pad_contract"}
 # 以本文件所在目录为根。共享入口与各项的实际依赖分开，新增入口不会改变既有单件的依赖清单。
 ENTRY = {"ofmr_cli", "presentation", "presentation_catalog", "../io"}
 P6_READERS = {
@@ -36,6 +52,15 @@ P6_READERS = {
 CONTROL = {"scoring/presentation_control_values"}
 EXTRA = {
     "confusion-c5": {"scoring/presentation_matrix"},
+    "endpoint-predictions": CONTROL
+    | {
+        "scoring/presentation_matrix",
+        "scoring/presentation_states",
+        "scoring/presentation_endpoint_plot",
+    },
+    "fill-overall": {"scoring/presentation_recovery_tables"},
+    "fill-modified": {"scoring/presentation_recovery_tables"},
+    "offset-endpoints": {"scoring/presentation_recovery_tables"},
     "repair-predictions": {"scoring/presentation_case_plot", "../readers/anatomy"},
     "module-scope": CONTROL,
     "recognition-controls": CONTROL | {"scoring/presentation_intervals"},
@@ -44,7 +69,8 @@ EXTRA = {
 
 
 def dependencies(uid):
-    return P6_READERS | {"scoring/" + MODULES[uid]} | EXTRA.get(uid, set())
+    readers = P4_READERS if uid in P4_SCHEMA else P6_READERS
+    return readers | {"scoring/" + MODULES[uid]} | EXTRA.get(uid, set())
 
 
 def hashes(names):
@@ -63,7 +89,18 @@ def available(uid):
     return uid in MODULES and (SCORING / (MODULES[uid] + ".py")).is_file()
 
 
-def generate(out, uid, receipt, receipt_sha256, seal, binding):
+def check_stage(uid, schema):
+    """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
+    target = P4_SCHEMA.get(uid, "atsr.mpgcn.verify.v1")
+    if schema != target and schema in (*P4_SCHEMA.values(), "atsr.mpgcn.verify.v1"):
+        raise FileNotFoundError(f"{uid} 需要 {target} 回执及独立摘要")
+
+
+def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False):
+    if batch:
+        from .scoring.presentation_archive import document
+
+        check_stage(uid, document(receipt, receipt_sha256)["schema"])
     if uid == MAIN:
         return table(out, receipt, receipt_sha256, seal, binding)
     module = MODULES[uid]
@@ -78,6 +115,12 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding):
         from .scoring.presentation_cases import export as build
     elif module == "presentation_controls":
         from .scoring.presentation_controls import export as build
+    elif module == "presentation_endpoints":
+        from .scoring.presentation_endpoints import export as build
+    elif module == "presentation_recovery":
+        from .scoring.presentation_recovery import export as build
+    elif module == "presentation_residual":
+        from .scoring.presentation_residual import export as build
     else:
         raise ValueError(f"未登记的生成入口 {uid}")
     return build(out, uid, receipt, receipt_sha256, seal, binding)
@@ -240,8 +283,8 @@ def export(
     rows = select(entries, query)
     requested = any(v is not None for v in (receipt, receipt_sha256, seal, binding))
     if requested:
-        need(receipt is not None and receipt_sha256 is not None, "须同时提供 P6 评分回执与独立摘要")
-        need(any(available(row["id"]) for row in rows), "该项尚无 P6 离线导出入口")
+        need(receipt is not None and receipt_sha256 is not None, "须同时提供评分回执与独立摘要")
+        need(any(available(row["id"]) for row in rows), "该项尚无离线导出入口")
     index = dict(
         schema="atsr.presentation.index.v1",
         mode="synthetic-Verify",
@@ -254,15 +297,18 @@ def export(
         if not available(uid):
             row.update(status="registered", missing=["该项离线导出入口", row["source"]])
         elif not requested:
-            row.update(
-                status="needs_source", missing=["P6 评分回执及独立摘要", "对应封存和标签绑定"]
+            missing = (
+                [f"P4 {P4_SCHEMA[uid]} 回执及独立摘要"]
+                if uid in P4_SCHEMA
+                else ["P6 评分回执及独立摘要", "对应封存和标签绑定"]
             )
+            row.update(status="needs_source", missing=missing)
         else:
             row["code"] = hashes(dependencies(uid))
             try:
                 missing = dependencies(uid) - row["code"].keys()
                 need(not missing, f"缺少生成代码 {sorted(missing)}")
-                result = generate(out, uid, receipt, receipt_sha256, seal, binding)
+                result = generate(out, uid, receipt, receipt_sha256, seal, binding, query == "all")
             except (
                 OSError,
                 ValueError,
@@ -311,7 +357,7 @@ def dispatch():
     )
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--extension", type=Path, help="可选 JSON 扩展登记和显示编号")
-    parser.add_argument("--receipt", type=Path, help="P6 评分 verification.json")
+    parser.add_argument("--receipt", type=Path, help="该项对应的评分 verification.json")
     parser.add_argument("--receipt-sha256", help="独立保存的评分回执摘要")
     parser.add_argument("--seal", type=Path, help="搬迁后的 seal.json")
     parser.add_argument("--binding", type=Path, help="搬迁后的合成 binding.json")
