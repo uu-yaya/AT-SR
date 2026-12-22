@@ -61,7 +61,10 @@ def _check_owners(owners, batch, integrated, step):
     where = f"{batch.piece} batch {batch.index} {step}"
     need(len(owners) == len(expected), f"{where}: missing or extra outputs")
     for slot, (owner, token) in enumerate(zip(owners, expected)):
-        need(owner == token, f"{where} slot {slot}: reused or wrong output owner")
+        need(
+            type(owner) is str and owner == token,
+            f"{where} slot {slot}: reused or wrong output owner",
+        )
 
 
 def capture(plan, *, clock_ns, synchronize, prepare, perform):
@@ -79,7 +82,12 @@ def capture(plan, *, clock_ns, synchronize, prepare, perform):
             start = clock_ns()
             for step in steps:
                 value, origins = perform(batch, integrated, step, value)
-                trace.append((step, origins))
+                # 回调可在下一步复用同一个列表。立即固定本次返回值，逐项比对放在窗外。
+                need(
+                    type(origins) in (list, tuple),
+                    f"{batch.piece} {step}: expected owners sequence",
+                )
+                trace.append((step, tuple(origins)))
             after = synchronize(batch, metric, "after")
             end = clock_ns()
             need(after is True, f"{batch.piece} {metric}: missing end sync")
@@ -105,7 +113,8 @@ def capture(plan, *, clock_ns, synchronize, prepare, perform):
 def _window(timer, metric, steps, batch, previous):
     where = f"{batch.piece} batch {batch.index} {metric}"
     need(
-        set(timer)
+        type(timer) is dict
+        and set(timer)
         == {
             "metric",
             "method",
@@ -127,18 +136,21 @@ def _window(timer, metric, steps, batch, previous):
         f"{where}: invalid or overlapping clock readings",
     )
     operations = timer["operations"]
+    need(type(operations) is list, f"{where}: expected operations array")
     need(len(operations) == len(steps), f"{where}: wrong operation count")
     for op, step in zip(operations, steps):
         need(
-            set(op) == {"step", "owners"} and op["step"] == step,
+            type(op) is dict and set(op) == {"step", "owners"} and op["step"] == step,
             f"{where}: expected {step}",
         )
+        need(type(op["owners"]) is list, f"{where} {step}: expected owners array")
         _check_owners(op["owners"], batch, metric == "end_to_end_ms", step)
     return end
 
 
 def summarize(plan, rows):
     """只以逐批读数为分子，逐轮有效成员数为分母，轮间等权。"""
+    need(type(rows) is list, "Expected batches array")
     previous = 0
     rounds = []
     for i, batch in enumerate(batches(plan)):
@@ -146,7 +158,8 @@ def summarize(plan, rows):
         need(i < len(rows), f"{where}: missing batch")
         record = rows[i]
         need(
-            set(record) == {"batch", "timers"}
+            type(record) is dict
+            and set(record) == {"batch", "timers"}
             and fp(record["batch"]) == fp(asdict(batch)),
             f"{where}: wrong members, draw, input or padding",
         )
@@ -167,6 +180,7 @@ def summarize(plan, rows):
         row["padding"] += batch.padding
         row["last_batch"] = dict(real=len(batch.members), padding=batch.padding)
         timers = record["timers"]
+        need(type(timers) is list, f"{where}: expected timers array")
         need(len(timers) == len(WINDOWS), f"{where}: need four windows")
         for timer, (metric, steps) in zip(timers, WINDOWS.items()):
             previous = _window(timer, metric, steps, batch, previous)

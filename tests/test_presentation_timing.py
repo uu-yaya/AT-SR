@@ -93,6 +93,68 @@ class Windows(unittest.TestCase):
         )
         self.assertIsNone(result["per_clip_ms"]["end_to_end_ms"]["sd"])
 
+    def test_capture_snapshots_per_step(self):
+        shared = []
+
+        def perform(batch, full, step, value):
+            shared[:] = batch.origins(full)
+            if full and step == "repair":
+                shared[1] = shared[0]
+            return value, shared
+
+        clock = timing.SyntheticClock()
+        with self.assertRaisesRegex(ValueError, "repair slot 1"):
+            timing.capture(
+                small(),
+                clock_ns=clock.read,
+                synchronize=clock.synchronize,
+                prepare=lambda b, full: None,
+                perform=perform,
+            )
+
+    def test_capture_does_not_treat_mapping_keys_as_output_owners(self):
+        def perform(batch, full, step, value):
+            a, b = batch.origins(full)
+            return value, {a: a, b: a}
+
+        clock = timing.SyntheticClock()
+        with self.assertRaisesRegex(ValueError, "owners"):
+            timing.capture(
+                small(),
+                clock_ns=clock.read,
+                synchronize=clock.synchronize,
+                prepare=lambda b, full: None,
+                perform=perform,
+            )
+
+    def test_replay_requires_arrays(self):
+        plan = small()
+        for field in ("batches", "timers", "operations", "owners"):
+            for kind in ("tuple", "dict"):
+                events = timing.simulate(plan)
+                row = events["batches"][0]
+                timer = row["timers"][0]
+                op = timer["operations"][0]
+                parent = {
+                    "batches": events,
+                    "timers": row,
+                    "operations": timer,
+                    "owners": op,
+                }[field]
+                values = parent[field]
+                if kind == "tuple":
+                    parent[field] = tuple(values)
+                elif field == "owners":
+                    a, b = values
+                    parent[field] = {a: a, b: a}
+                else:
+                    parent[field] = dict(enumerate(values))
+                with (
+                    self.subTest(field=field, kind=kind),
+                    self.assertRaisesRegex(ValueError, field),
+                ):
+                    timing.verify(plan, events)
+
     def test_probe_must_acknowledge_each_boundary(self):
         for missing in ("before", "after"):
             with (
@@ -302,6 +364,12 @@ class Matrix(unittest.TestCase):
         with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as out:
             ofmr_cli.score()
         return read(out.getvalue().strip())
+
+    def test_seal_wire_identity_matches_saved_utf8(self):
+        path = self.root / "wire.json"
+        data = {"混合": ["a", 1.25, None], "a": False}
+        save(path, data)
+        self.assertEqual(presentation._wire_sha(data), sha(path))
 
     def test_preserve_unmeasured_and_replay(self):
         initial = self.run_cli()

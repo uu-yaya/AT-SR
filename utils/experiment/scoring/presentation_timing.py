@@ -1,6 +1,7 @@
 """表 64 的只读 P6 交接核验。未测字段与合成时钟演练分别输出。"""
 
 from hashlib import sha256
+import json
 from os.path import abspath
 from pathlib import Path
 
@@ -166,10 +167,17 @@ def _rounds(report, chain, sources):
     return result
 
 
+def _wire_sha(value):
+    """P6 使用 utils.io.save 的 UTF-8 缩进编码和末尾换行。"""
+    text = json.dumps(
+        value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
+    )
+    return sha256((text + "\n").encode("utf-8")).hexdigest()
+
+
 def _check_seal(path, report, prediction):
     """现场复核合成预测封存登记，不解包样本或加载权重。"""
     from .. import recognition_execution
-    from ..predict.mpgcn_frozen import wire
 
     seal = checked_json(Path(abspath(path)), prediction["seal_sha256"])
     recognition_execution.check(seal)
@@ -178,10 +186,8 @@ def _check_seal(path, report, prediction):
     table = report["table64"]
     refs = report["table62_sources"]
     need(
-        sha256(wire(grant)).hexdigest() == report["grant_sha256"]
-        and sha256(wire(ticket)).hexdigest()
-        == grant["ticket_sha256"]
-        == refs["ticket_sha256"]
+        _wire_sha(grant) == report["grant_sha256"]
+        and _wire_sha(ticket) == grant["ticket_sha256"] == refs["ticket_sha256"]
         and grant["admission_sha256"] == table["stages"][0]["admission_sha256"]
         and grant["binding_sha256"] == report["binding_sha256"]
         and grant["schema"] == ticket["schema"] == report["schema"]
