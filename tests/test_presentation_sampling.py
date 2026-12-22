@@ -92,7 +92,7 @@ def generate_draws(frozen, *, empty=False):
 
 def fixture(root, seed=71, *, empty=False):
     """自足的训练和测试均为合成数据，独立封存后仅按回执读取。"""
-    root = Path(root)
+    root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=False)
     obs = np.ones((31, 20, 4, 17), bool)
     obs[:, :, 3] = False
@@ -158,7 +158,7 @@ class Sampling(TestCase):
     def setUpClass(cls):
         tmp = TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
-        cls.base = Path(tmp.name)
+        cls.base = Path(tmp.name).resolve()
         cls.doc, cls.pin = fixture(cls.base / "synthetic")
         cls.records = read(cls.doc.parent / "selections.json")
         cls.frozen = cls.records["frozen"]
