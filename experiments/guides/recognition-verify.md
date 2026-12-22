@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98–112，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 四项消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
+本页覆盖 P6 的 #98–113，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 四项消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -430,3 +430,72 @@ uv run --locked --offline python -B -m unittest -v \
 4. `--compare-intervals` 先从原封存重新计算，再用首次回执留存的摘要复核旧归档的每个数组、引用和表项。请保留首次凭据，避免从待验副本取摘要。发生缺件时查看 `failure.json`。逐件核验的 `blocked.json` 列出首差、直接受阻行和 `not_directly_affected`。各行共用抽样索引，恢复后须整体复核 12 项。`--row` 仍可用于 `--score-59b` 和 `--score-62` 单行复评。
 
 合成网络的差值可以全为零。[分类计数测试](../../tests/test_recognition_comparison_intervals.py) 单独覆盖正负差、轮间波动与同数换件。这些算例只用于检查统计和错配拦截，不参与正式区间估计。
+
+## V15–16　从联合封存复评及交接
+
+### 首次登记和逆序复用
+
+先完成本页的合成准入，在同一个 Bash 会话使用 `gate`、`gate_pin`、`identity`、`identity_pin` 和 `comparison_prepare`。以下第一段只在新建合成运行时执行。已有封存从下一段开始。每次预测成功后，受控端立即独立留存 `verification.json` 的摘要、对应准备回执和私有绑定。实际保管应把凭据放在与待检副本隔离的位置。示例的只读文件用于本地演练。
+
+```bash
+initial113="$(comparison_prepare --request 105 --request 108 --request 110)"
+cold113="$(atsr-predict --predict-comparison "$(recognition_field "$initial113" grant)" \
+    --grant-sha256 "$(recognition_field "$initial113" grant_sha256)" --output-root "$out")"
+test "$(recognition_field "$cold113" pieces)" = 99
+recognition_initial_digest "$cold113" > "$out/initial113.pin"
+chmod 400 "$out/initial113.pin"
+reverse113="$(comparison_prepare --request 110 --request 108 --request 105)"
+hit113="$(atsr-predict --predict-comparison "$(recognition_field "$reverse113" grant)" \
+    --grant-sha256 "$(recognition_field "$reverse113" grant_sha256)" \
+    --previous "$(recognition_field "$cold113" seal)" \
+    --previous-sha256 "$(recognition_field "$cold113" seal_sha256)" --output-root "$out")"
+recognition_initial_digest "$hit113" > "$out/hit113.pin"
+chmod 400 "$out/hit113.pin"
+test "$(recognition_field "$hit113" reused)" = 310
+for field in computed calls padding; do
+    test "$(recognition_field "$hit113" "$field")" = 0
+done
+```
+
+六种方案与四种消融共 99 份，每份 1,337 个有序片段。先做 §4.4 的 72 份后新增 27 份。§4.5 单独计算表 62 需 36 份，包含图 18(b) 时需 43 份。本合成夹具按内容共用四个模板，冷启动 310 个唯一任务、25 批、90 个补齐位置。补齐项不计入 132,363 条记录。`calls` 指实际网络批次数。不同独立路径的批次编排可以不同，复用件必须保留自己来源的原始 `call`。
+
+### 只读复核与恢复
+
+`--verify-recognition-chain` 接收本次**预测回执**，按由近到远的次序追加每一代来源的预测回执和原始保管摘要。封存及数组与各自回执同目录。路径可以迁移，不改回执内容。核对结构、用途、实现、命令、模型、登记、位置与实收值，经 `previous`、份键、模板身份、调用摘要回到首次计算的批次和批内位置。只传受控端首次留存的摘要。若受信凭据丢失，不能通过重签待验件证明历史身份。
+
+```bash
+origin113="$(cat "$out/initial113.pin")"
+hitpin113="$(cat "$out/hit113.pin")"
+chain113=(--receipt-sha256 "$hitpin113" --ancestor "$cold113" --ancestor-sha256 "$origin113")
+check113="$(atsr-score --verify-recognition-chain "$hit113" "${chain113[@]}" --output-root "$out")"
+recognition_field "$check113" chain
+matrix113="$(atsr-score --score-recognition-matrix "$hit113" "${chain113[@]}" \
+    --binding "$(recognition_field "$reverse113" binding)" --output-root "$out")"
+test "$(recognition_field "$matrix113" members)" = 132363
+test "$(recognition_field "$matrix113" forward_calls)" = 0
+recognition_field "$matrix113" report
+recheck113="$(atsr-score --score-recognition-matrix "$hit113" "${chain113[@]}" \
+    --binding "$(recognition_field "$reverse113" binding)" --output-root "$out/review")"
+test "$(recognition_field "$matrix113" report_sha256)" = "$(recognition_field "$recheck113" report_sha256)"
+uv run --locked --offline python -B -m unittest -v \
+    tests.test_recognition_chain tests.test_recognition_matrix
+```
+
+- 本次为冷启动时，直接用 `"$cold113" --receipt-sha256 "$origin113"`，绑定 `initial113` 对应的 `binding`，省去所有 `--ancestor`。若按 72 → 99 → 36 复用，检查 36 份时依次追加 99、72 两份回执。第一个回执必须是 99 份才可执行联合评分。
+- 上一次合法请求与本次零交集时，两个 previous 参数成对留档，`chain.json` 的 `provenance` 记 `no_match` 和尝试摘要，实际来源为空。微差改判另按上节规则提供独立冷启动的 `--replay-receipt` 和 `--replay-sha256`。零命中尝试、缓存命中和复制目录都不能替代该凭据。旧版缺执行标识的比较封存仍按原入口普通复评。
+- 只读复评需要预测封存、引用的 NPZ、独立凭据和同批私有绑定，可在没有准备缓存、过程缓存或旧评分目录的环境运行。先核全部实际依赖，再关联标签。`chain.json` 的 `pieces[份名][assignment[i]]` 对应 `members[i]` 的模板。`owners` 给出该任务首次实际计算的层号、批号、批内位置和调用摘要。层号 0 为本次。仅有 `chain.json` 不能证明评分通过，须核对最终成功回执和各输出摘要。
+- 先在副本移动或损坏一个共享 NPZ，查看 `failure.json`、`blocked.json`。`impact` 列出受影响的份、引用数、去重片段下标、图表、具备独立复核条件的项目及直接受损的区间。表 59(b) 和表 62 可按上节入口独立复评未受影响行，区间始终整体复验。用受信原件恢复到新目录，保留故障记录，再核对三份摘要。替换模型须重做相应预测及下游。评分实现或抽样规则改变时由已验封结果重建相应统计。显示位数改变时只在展示层重新格式化。
+
+### P7 回查路径
+
+| 交付物 | 核对方法 |
+| --- | --- |
+| `report.json` | 用 `records[份名][i].case` 对应 `scores_by_case`、`chain.json` 及 `seal.json` 同目录的 `<case>.npz`。表 59(a) 直接取联合封存中的 50 份，另有 `sampling_compare`。无需重跑专用的 `--score-59a`。表 59(b) 八行含逐轮翻转，C5/C6 的十二轮逐件核对有序引用、原表摘要与区间引用摘要。 |
+| 表 60–62、图 17–18 | `table60` 有 24 行，`figure17` 有 C5 三组混淆矩阵。`table61` 按模块列出比较条件。`table62` 八行保留逐轮五列独立集合。OFMR 的 `rounds[].figure18a` 和 `figure18b` 分别回查端点关联和四格，后者的列和与同轮 101、100 计数一致。 |
+| 图 19(a) | 以 `members[i]`、`assignment[i]` 找 `figure_sources.19a.references` 的轮和模板。`paths` 是从报告根开始的索引，`pairs` 记录 19 对相邻位移，`motion.V_1.figure19a` 和 `motion.M_1.figure19a` 分别提供 18 个有效起点内的可比分量 `index`、横向 `hit` 和三套 `errors`，`last_pair` 为空。`jobs` 给出每份的文件标识与数组名，用 `frames`、`persons`、`xy`、`observed`、`fill_coordinates`、`fill_post_valid` 回查原槽位和坐标。 |
+| 图 19(b) | `figure_sources.19b.references` 指向 C14 同轮模板的 `figure19b`、`candidate`、`groups`、`source_frames`、`persons`、可评价及残留掩码和 `precision`。候选可以为空。非空候选从 `components[].index` 查 float64 的 `pre` 和 `post`，再按 `human`、`ball` 回查原始依赖。两侧 float32 的 `features` 用于交叉核对。 |
+| 图 20 | `association` 按 C5、C6 和轮次保留三态、真类及竞争类分差来源、逐点误差和候选母集。`figure20_rule` 记录严格负差与点级筛选规则，最终案例由 P7 选择。 |
+| 区间 | `intervals.json`、`replicates.npz` 和 `table59b-pairs.json` 遵循 V14，仅投影 48 份。按比较键和逐轮两侧计数连接到主报告，避免相同数值掩盖错行。 |
+| 表 64 | `table64.stages` 分列配置与输入、验证集检查、前置统计与处理、结果汇总与案例核验。只验合成链路，真实验证集检查记为未运行。`timing` 记录预测环境、后端和批量。未测的预热、同步、文件读写范围与各阶段耗时保留空值，不能用脚本运行时间代替。 |
+
+本入口只证明合成工程链路。P0–P4 的规则与数据结构在合成窗口核对，P5 的合成选模凭据仅作身份演练。真实冻结模型、真实扰动和测试预测、正式区间、开销测量和论文交付仍需分别验收。
