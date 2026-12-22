@@ -51,7 +51,15 @@ P6_READERS = {
     "inputs/manifests",
 }
 CONTROL = {"scoring/presentation_control_values"}
+RESIDUAL = {
+    "scoring/presentation_residual_tables",
+    "scoring/presentation_residual_evidence",
+    "inputs/manifests",
+}
 EXTRA = {
+    "remaining-points": RESIDUAL,
+    "dependent-components": RESIDUAL,
+    "residual-error": RESIDUAL,
     "confusion-c5": {"scoring/presentation_matrix"},
     "endpoint-predictions": CONTROL
     | {
@@ -362,8 +370,10 @@ def dispatch():
     parser.add_argument("--extension", type=Path, help="可选 JSON 扩展登记和显示编号")
     parser.add_argument("--receipt", type=Path, help="该项对应的评分 verification.json")
     parser.add_argument("--receipt-sha256", help="独立保存的评分回执摘要")
-    parser.add_argument("--seal", type=Path, help="搬迁后的 seal.json")
-    parser.add_argument("--binding", type=Path, help="搬迁后的合成 binding.json")
+    parser.add_argument("--seal", type=Path, help="搬迁后的 seal.json 或本项指定的预测封存")
+    parser.add_argument(
+        "--binding", type=Path, help="搬迁后的合成 binding.json 或本项指定的关联封存"
+    )
     args = vars(parser.parse_args())
     root = args.pop("output_root").resolve()
     for field in ("receipt", "seal", "binding"):
