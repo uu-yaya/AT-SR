@@ -8,6 +8,25 @@ from . import sor_cli, pad_cli
 
 
 def inputs():
+    if "--prepare-recognition" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .inputs.recognition_windows import prepare as windows
+        from .mpgcn_verify import dispatch
+
+        def window_args(parser):
+            parser.add_argument("--admission-sha256", required=True)
+            parser.add_argument("--identity", type=Path, required=True)
+            parser.add_argument("--identity-sha256", required=True)
+            parser.add_argument(
+                "--method", choices=("Clean-Ref", "Unrepaired"), required=True
+            )
+            parser.add_argument(
+                "--variant", choices=("base", "labels", "truth"), default="base"
+            )
+
+        return dispatch(
+            "--prepare-recognition", windows, "synthetic", extra=window_args
+        )
+
     if "--recognition-lineage" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .inputs.recognition_lineage import register
         from .mpgcn_verify import dispatch
@@ -98,6 +117,15 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--blind-recognition" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.recognition_blind import predict as run_blind
+        from .mpgcn_verify import dispatch
+
+        def blind_args(parser):
+            parser.add_argument("--grant-sha256", required=True)
+
+        return dispatch("--blind-recognition", run_blind, "synthetic", extra=blind_args)
+
     if "--recognition-model" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.recognition_model import verify as model_check
         from .mpgcn_verify import dispatch
@@ -247,6 +275,19 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--score-recognition" in flags:
+        from .scoring.recognition_scores import score as replay
+        from .mpgcn_verify import dispatch
+
+        def evaluation_args(parser):
+            parser.add_argument("--seal-sha256", required=True)
+            parser.add_argument("--grant-sha256", required=True)
+            parser.add_argument("--binding", type=Path, required=True)
+
+        return dispatch(
+            "--score-recognition", replay, "synthetic", extra=evaluation_args
+        )
+
     if "--recognition-intervals" in flags:
         from .scoring.recognition_intervals import score as intervals
         from .mpgcn_verify import dispatch
