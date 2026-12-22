@@ -34,6 +34,11 @@ def sealed(source, digest):
     return predictions
 
 
+def mpca(y, pred):
+    value = measures(y, pred)[0]["mpca_pct"]
+    return None if value is None else value / 100
+
+
 def rounds(cfg, predictions, truth):
     pairs = rc.comparisons(cfg)
     tokens = rc.tokens()
@@ -61,8 +66,8 @@ def rounds(cfg, predictions, truth):
                     b_correct=m["right_correct"],
                     a_mca=m["left_correct"] / len(y),
                     b_mca=m["right_correct"] / len(y),
-                    a_mpca=measures(y, p)[0]["mpca_pct"] / 100,
-                    b_mpca=measures(y, q)[0]["mpca_pct"] / 100,
+                    a_mpca=mpca(y, p),
+                    b_mpca=mpca(y, q),
                     delta_pp=m["delta_accuracy_pp"],
                     pf=m["wrong_to_correct"],
                     nf=m["correct_to_wrong"],
@@ -116,15 +121,14 @@ def summarize(data, order, details):
     return results
 
 
-def score(source, *, index_sha256, out):
-    predictions = sealed(source, index_sha256)
+def calculate(predictions, truth, *, sample=bootstrap.sample):
+    """两类 Verify 仅共用计数和抽样，标签由各自验封入口传入。"""
     cfg = rc.config()
     videos = [v for _, v, _ in rc.roster()]
     columns = sorted(set(videos))
-    truth = labels(columns)
     a, b, details, refs = rounds(cfg, predictions, truth)
     order = rc.comparisons(cfg)
-    settings, indices, counts = bootstrap.sample(columns)
+    settings, indices, counts = sample(columns)
     data = bootstrap.both(a, b, videos, indices, counts, columns)
     summaries = summarize(data, order, details)
     support = np.array(
@@ -140,71 +144,81 @@ def score(source, *, index_sha256, out):
         ]
     )
     missing = ((counts @ support) == 0).any(axis=1)
-    arrays = out / "replicates.npz"
-    np.savez_compressed(
-        arrays,
+    matrices = dict(
         indices=indices,
         counts=counts,
-        columns=columns,
+        columns=np.asarray(columns),
         missing_class=missing,
         **data,
     )
-    references = out / "table59b-pairs.json"
-    save(references, refs)
-    report = out / "intervals.json"
-    save(
-        report,
-        dict(
-            mode="synthetic-Verify",
-            formal_eligible=False,
-            index_sha256=index_sha256,
-            needed=list(predictions),
-            truth_sha256=fingerprint(truth),
-            sampling=dict(
-                **settings,
-                numpy=np.__version__,
-                columns=columns,
-                indices_sha256=bits(indices),
-                counts_sha256=bits(counts),
-                dtype=indices.dtype.str,
-                shape=list(indices.shape),
-                config_sha256=bootstrap.SHA,
-                multiplicities="counts",
-                raw_positions="indices",
-                positions="zero-based",
-                interpolation=[[[249, 1], [250, 39]], [[9749, 39], [9750, 1]]],
-                weight_sum=40,
-            ),
-            comparison_order=order,
-            draw_order=cfg["draws"],
-            rounds=details,
-            comparisons=summaries,
-            table59b=dict(
-                summary=summaries[:4],
-                rounds=details[:12],
-                pairs=references.name,
-                pairs_sha256=sha(references),
-            ),
-            arrays=arrays.name,
-            arrays_sha256=sha(arrays),
-            array_sha256={k: bits(v) for k, v in data.items()},
-            version=version(
-                bootstrap.CONFIG,
-                "utils/experiment/scoring/recognition.py",
-                "utils/experiment/scoring/recognition_bootstrap.py",
-                "utils/experiment/scoring/recognition_intervals.py",
-            ),
+    report = dict(
+        mode="synthetic-Verify",
+        formal_eligible=False,
+        needed=list(predictions),
+        truth_sha256=fingerprint(truth),
+        sampling=dict(
+            **settings,
+            numpy=np.__version__,
+            columns=columns,
+            indices_sha256=bits(indices),
+            counts_sha256=bits(counts),
+            dtype=indices.dtype.str,
+            shape=list(indices.shape),
+            config_sha256=bootstrap.SHA,
+            multiplicities="counts",
+            raw_positions="indices",
+            positions="zero-based",
+            interpolation=[[[249, 1], [250, 39]], [[9749, 39], [9750, 1]]],
+            weight_sum=40,
+        ),
+        comparison_order=order,
+        draw_order=cfg["draws"],
+        rounds=details,
+        comparisons=summaries,
+        table59b=dict(
+            summary=summaries[:4],
+            rounds=details[:12],
+        ),
+        version=version(
+            bootstrap.CONFIG,
+            "utils/experiment/scoring/recognition.py",
+            "utils/experiment/scoring/recognition_bootstrap.py",
+            "utils/experiment/scoring/recognition_intervals.py",
         ),
     )
+    return report, matrices, refs
+
+
+def publish(out, report, matrices, refs, **pins):
+    arrays = out / "replicates.npz"
+    np.savez_compressed(arrays, **matrices)
+    references = out / "table59b-pairs.json"
+    save(references, refs)
+    report["table59b"].update(pairs=references.name, pairs_sha256=sha(references))
+    report.update(
+        arrays=arrays.name,
+        arrays_sha256=sha(arrays),
+        array_sha256={k: bits(v) for k, v in matrices.items()},
+    )
+    target = out / "intervals.json"
+    save(target, report)
     return dict(
-        report=str(report),
-        report_sha256=sha(report),
-        index_sha256=index_sha256,
-        predictions=len(predictions),
+        report=str(target),
+        report_sha256=sha(target),
+        **pins,
+        predictions=len(report["needed"]),
         forward_calls=0,
         formal_eligible=False,
-        replicates_checked=data["difference_pp"].size,
-        endpoints_checked=2 * len(summaries),
+        replicates_checked=matrices["difference_pp"].size,
+        endpoints_checked=2 * len(report["comparisons"]),
         paired_refs=len(refs),
-        without_all_classes=int(missing.sum()),
+        without_all_classes=int(matrices["missing_class"].sum()),
     )
+
+
+def score(source, *, index_sha256, out):
+    predictions = sealed(source, index_sha256)
+    truth = labels(sorted({v for _, v, _ in rc.roster()}))
+    report, matrices, refs = calculate(predictions, truth)
+    report["index_sha256"] = index_sha256
+    return publish(out, report, matrices, refs, index_sha256=index_sha256)

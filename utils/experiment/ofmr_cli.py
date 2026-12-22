@@ -328,7 +328,12 @@ def predict():
 
 def score():
     methods = {v.split("=")[0] for v in sys.argv[1:]}
-    if methods & {"--score-comparison", "--score-association", "--score-62"}:
+    if methods & {
+        "--score-comparison",
+        "--score-association",
+        "--score-62",
+        "--score-comparison-intervals",
+    }:
         from .scoring.recognition_comparison import score as compare_methods
         from .mpgcn_verify import dispatch
 
@@ -343,6 +348,21 @@ def score():
             if "--score-62" in methods:
                 parser.add_argument("--row", action="append")
 
+            if "--score-comparison-intervals" in methods:
+                parser.add_argument("--compare-intervals", type=Path)
+                parser.add_argument("--intervals-sha256")
+
+        if "--score-comparison-intervals" in methods:
+            from .scoring.recognition_comparison_intervals import (
+                score as comparison_intervals,
+            )
+
+            return dispatch(
+                "--score-comparison-intervals",
+                comparison_intervals,
+                "synthetic",
+                extra=method_args,
+            )
         if "--score-62" in methods:
             from .scoring.recognition_62 import score as table62
 

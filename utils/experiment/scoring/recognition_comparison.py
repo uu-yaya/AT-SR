@@ -58,7 +58,9 @@ def original_observations(source, doc, data, scopes):
     return shared
 
 
-def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
+def verify(
+    source, seal_sha256, grant_sha256, *, scopes=None, out=None, joint_intervals=False
+):
     doc = windows.document(source, seal_sha256)
     need(
         doc["grant"]["base_generator"] == cases.generator()
@@ -67,15 +69,20 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
     )
     required = cc.header(doc, cc.implementation(), grant_sha256, read_only=True)
     jobs = doc["ticket"]["jobs"]
+    errors = []
     if scopes is not None:
         affected: dict = {}
         for group, selected in scopes.items():
             for name in selected:
+                if joint_intervals and fp(name) not in jobs:
+                    errors.append(
+                        dict(case=name, rows=[group], reason="Missing prediction")
+                    )
+                    continue
                 need(fp(name) in jobs, f"Missing prediction for {group}: {name}")
                 for ident in ev.task_ids(jobs[fp(name)]):
                     affected.setdefault(ident, set()).add(group)
         required = {k: v for k, v in required.items() if k in affected}
-    errors = []
     data = {}
     for ident in required:
         try:
@@ -93,11 +100,20 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
             continue
         data[ident] = value
     shared = (
-        original_observations(source, doc, data, scopes) if scopes is not None else []
+        original_observations(source, doc, data, scopes)
+        if scopes is not None and not joint_intervals
+        else []
     )
     errors.extend(shared)
     if errors:
         blocked = {r for e in errors for r in e["rows"]}
+        remaining = sorted(set(scopes) - blocked)
+        # 区间共用抽样矩阵，只能整体重验。表 59(b) 和表 62 保留逐行复评。
+        recovery = (
+            dict(not_directly_affected=remaining, requires_full_interval_recheck=True)
+            if joint_intervals
+            else dict(retry_separately=remaining)
+        )
         save(
             out / "blocked.json",
             dict(
@@ -106,7 +122,7 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
                 first=errors[0],
                 shared=shared,
                 blocked=sorted(blocked),
-                retry_separately=sorted(set(scopes) - blocked),
+                **recovery,
             ),
         )
         reason = "; shared original observation unavailable" if shared else ""
@@ -144,17 +160,13 @@ def open_rows(source, seal_sha256, grant_sha256, binding, scopes, out):
     return doc, data, *join(doc, data, binding, plan)
 
 
-def join(doc, data, binding, selection=None):
+def registered_binding(doc, binding):
+    """仅在公开预测验封后，核对受控登记和全部任务对应的输入来源。"""
     d = windows.document(binding, doc["grant"]["binding_sha256"])
     ticket = doc["ticket"]
     need(d["ticket_sha256"] == doc["grant"]["ticket_sha256"], "Wrong binding")
     plan = cc.pieces(d["request"])
     b = d["base"]
-    samples = {doc["cases"][k]["input"]: ev.observable(v) for k, v in data.items()}
-    for sid, pin in d["refs"].items():
-        x = spec.arrays(binding.parent / (key(sid) + ".npz"), pin)
-        need(spec.observable(x) == sid and sid not in samples, "Incorrect original")
-        samples[sid] = x
     need(b["conditions"] == cc.conditions(plan), "Wrong requested conditions")
     extra = d["c14"]
     need(
@@ -163,6 +175,38 @@ def join(doc, data, binding, selection=None):
     )
     groups = b["windows"] | extra.get("windows", {})
     need(fp(cc.jobs(plan, groups)) == fp(ticket["jobs"]), "Different windows or jobs")
+    return plan, d
+
+
+def keyed_labels(d, ticket):
+    members = {m["token"]: m for m in d["members"]}
+    need(
+        len(members) == len(d["members"]) and members.keys() == set(ticket["members"]),
+        "Incomplete membership",
+    )
+    labels = []
+    for token in ticket["members"]:
+        r = members[token]
+        need(
+            set(r) == {"token", "key", "label"}
+            and token == fp(r["key"])
+            and type(r["label"]) is int
+            and 0 <= r["label"] < 8,
+            "Wrong keyed class",
+        )
+        labels.append(r["label"])
+    return labels
+
+
+def join(doc, data, binding, selection=None):
+    plan, d = registered_binding(doc, binding)
+    b, extra = d["base"], d["c14"]
+    groups = b["windows"] | extra.get("windows", {})
+    samples = {doc["cases"][k]["input"]: ev.observable(v) for k, v in data.items()}
+    for sid, pin in d["refs"].items():
+        x = spec.arrays(binding.parent / (key(sid) + ".npz"), pin)
+        need(spec.observable(x) == sid and sid not in samples, "Incorrect original")
+        samples[sid] = x
     if selection is not None:
         need(selection.keys() <= plan.keys(), "Missing requested predictions")
         plan = selection
@@ -185,22 +229,7 @@ def join(doc, data, binding, selection=None):
     )
     if selection is None:
         need(fp(proof) == d["proof"], "Different audited population")
-    members = {m["token"]: m for m in d["members"]}
-    need(
-        len(members) == len(d["members"]) and members.keys() == set(ticket["members"]),
-        "Incomplete membership",
-    )
-    labels = []
-    for token in ticket["members"]:
-        r = members[token]
-        need(
-            set(r) == {"token", "key", "label"}
-            and token == fp(r["key"])
-            and type(r["label"]) is int
-            and 0 <= r["label"] < 8,
-            "Wrong keyed class",
-        )
-        labels.append(r["label"])
+    labels = keyed_labels(d, doc["ticket"])
     return plan, d, labels, proof, samples
 
 
