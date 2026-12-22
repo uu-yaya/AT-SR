@@ -12,6 +12,14 @@ MAIN = "recognition-main"
 # 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
 MODULES = {
     MAIN: "presentation_59a",
+    "candidate-evidence": "presentation_ranking",
+    "candidate-density": "presentation_ranking",
+    "added-evidence": "presentation_ranking",
+    "gate-sweep": "presentation_gate",
+    "gate-thresholds": "presentation_gate",
+    "no-evidence": "presentation_gate",
+    "writeback-effect": "presentation_writeback",
+    "offset-states": "presentation_writeback",
     "pad-ablation": "presentation_thresholds",
     "threshold-transfer": "presentation_thresholds",
     "threshold-policies": "presentation_thresholds",
@@ -52,12 +60,15 @@ EARLY = {
     "presentation_thresholds": "P2",
     "presentation_amplitude": "P2",
     "presentation_candidates": "P3",
+    "presentation_ranking": "P3",
+    "presentation_gate": "P3",
+    "presentation_writeback": "P3",
 }
 EARLY_SCHEMA = {
     "P0": {"atsr.presentation.sampling.v1"},
     "P1": {"atsr.pad.verify.v1"},
     "P2": {"atsr.presentation.d3.v1", "atsr.presentation.d4.v1"},
-    "P3": {"atsr.sor.stage.v1"},
+    "P3": {"atsr.sor.stage.v1", "atsr.presentation.d6.v1"},
 }
 P4_SCHEMA = {
     "fill-overall": "atsr.ofmr.D11.v1",
@@ -112,7 +123,19 @@ THRESHOLD = {
     "scoring/presentation_threshold_evidence",
     "scoring/presentation_threshold_tables",
 }
+RANKING = {"scoring/presentation_ranking_evidence", "inputs/manifests", "../readers/anatomy"}
+RANK_PLOT = RANKING | CASE_HELPERS | {"scoring/presentation_ranking_plot"}
+GATE = {"scoring/presentation_gate_evidence", "../readers/anatomy"}
+WRITEBACK = {"scoring/presentation_writeback_evidence", "inputs/manifests"}
 EXTRA = {
+    "candidate-evidence": RANK_PLOT,
+    "candidate-density": RANK_PLOT,
+    "added-evidence": RANKING,
+    "gate-sweep": GATE | {"scoring/presentation_gate_plot"},
+    "gate-thresholds": GATE,
+    "no-evidence": GATE,
+    "writeback-effect": WRITEBACK | {"scoring/presentation_writeback_table"},
+    "offset-states": WRITEBACK | CASE_HELPERS | {"scoring/presentation_writeback_plot"},
     "pad-ablation": THRESHOLD,
     "threshold-policies": THRESHOLD,
     "threshold-transfer": THRESHOLD | CASE_HELPERS | {"scoring/presentation_threshold_plot"},
@@ -195,6 +218,24 @@ def check_stage(uid, schema, source=None):
         schema == "atsr.presentation.d4.v1" and MODULES[uid] != "presentation_amplitude"
     ):
         raise FileNotFoundError(f"{uid} 缺独立评分回执")
+    if schema == "atsr.presentation.d6.v1" and uid != "candidate-evidence":
+        raise FileNotFoundError(f"{uid} 需要单独的评分回执")
+    if schema == "atsr.sor.stage.v1" and source is not None:
+        stages = {
+            "offsets": {"interpolation-errors", "interpolation-examples"},
+            "ranking": {"candidate-evidence", "candidate-density"},
+            "gate": {"candidate-evidence", "added-evidence", "no-evidence"},
+            "sweep": {"gate-sweep", "gate-thresholds"},
+            "writeback": {"writeback-effect", "offset-states"},
+        }
+        branch = source.get("stage")
+        if branch in stages and uid not in stages[branch]:
+            raise FileNotFoundError(f"{uid} 缺对应 P3 评分来源")
+        if branch == "gate" and isinstance(source.get("report"), dict):
+            required = "D9" if uid == "no-evidence" else "D8"
+            other = "D8" if required == "D9" else "D9"
+            if other in source["report"] and required not in source["report"]:
+                raise FileNotFoundError(f"{uid} 需要 {required} 配对")
     for group, versions in EARLY_SCHEMA.items():
         if schema in versions:
             if stage != group:
@@ -245,6 +286,12 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, pane
         from .scoring.presentation_thresholds import export as build
     elif module == "presentation_amplitude":
         from .scoring.presentation_amplitude import export as build
+    elif module == "presentation_ranking":
+        from .scoring.presentation_ranking import export as build
+    elif module == "presentation_gate":
+        from .scoring.presentation_gate import export as build
+    elif module == "presentation_writeback":
+        from .scoring.presentation_writeback import export as build
     elif module == "presentation_candidates":
         from .scoring.presentation_candidates import export as build
     else:
