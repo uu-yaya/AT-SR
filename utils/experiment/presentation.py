@@ -21,6 +21,38 @@ MODULES = {
 }
 SCORING = Path(__file__).parent / "scoring"
 JOINT = {"presentation_cases", "presentation_controls"}
+# 以本文件所在目录为根。共享入口与各项的实际依赖分开，新增入口不会改变既有单件的依赖清单。
+ENTRY = {"ofmr_cli", "presentation", "presentation_catalog", "../io"}
+P6_READERS = {
+    "scoring/presentation_archive",
+    "scoring/presentation_59a",
+    "scoring/recognition",
+    "recognition_contract",
+    "recognition_execution",
+    "pad_contract",
+    "inputs/build",
+    "inputs/manifests",
+}
+CONTROL = {"scoring/presentation_control_values"}
+EXTRA = {
+    "confusion-c5": {"scoring/presentation_matrix"},
+    "repair-predictions": {"scoring/presentation_case_plot", "../readers/anatomy"},
+    "module-scope": CONTROL,
+    "recognition-controls": CONTROL | {"scoring/presentation_intervals"},
+    "recognition-ablation": CONTROL | {"scoring/presentation_intervals"},
+}
+
+
+def dependencies(uid):
+    return P6_READERS | {"scoring/" + MODULES[uid]} | EXTRA.get(uid, set())
+
+
+def hashes(names):
+    return {
+        name: sha(path)
+        for name in sorted(names)
+        if (path := Path(__file__).parent / (name + ".py")).is_file()
+    }
 
 
 class MissingFont(ValueError):
@@ -226,7 +258,10 @@ def export(
                 status="needs_source", missing=["P6 评分回执及独立摘要", "对应封存和标签绑定"]
             )
         else:
+            row["code"] = hashes(dependencies(uid))
             try:
+                missing = dependencies(uid) - row["code"].keys()
+                need(not missing, f"缺少生成代码 {sorted(missing)}")
                 result = generate(out, uid, receipt, receipt_sha256, seal, binding)
             except (
                 OSError,
@@ -245,7 +280,9 @@ def export(
                     and ("ATSR_FONT" in str(exc) or "ATSR_ARIAL" in str(exc))
                 ):
                     status = "needs_font"
-                elif isinstance(exc, FileNotFoundError):
+                elif isinstance(exc, FileNotFoundError) or isinstance(
+                    exc.__cause__, FileNotFoundError
+                ):
                     status = "needs_source"
                 row.update(status=status, error=f"{type(exc).__name__}: {exc}")
             else:
@@ -287,16 +324,7 @@ def dispatch():
                 parser.error("不得在来源运行目录内写入")
     out = root / "demo" / "Verify" / uuid4().hex
     out.mkdir(parents=True)
-    modules = (
-        "presentation",
-        "presentation_catalog",
-        "scoring/presentation_archive",
-        *(
-            "scoring/" + name
-            for name in sorted(set(MODULES.values()) | {"presentation_matrix"})
-            if (SCORING / (name + ".py")).is_file()
-        ),
-    )
+    modules = ENTRY.union(*(dependencies(uid) for uid in MODULES if available(uid)))
     run = dict(
         schema="atsr.presentation.verify.v1",
         entry="--verify-presentation",
@@ -306,7 +334,8 @@ def dispatch():
         formal_eligible=False,
         time=now(),
         request={k: str(v) for k, v in args.items() if v is not None},
-        code={k: sha(Path(__file__).parent / (k + ".py")) for k in modules},
+        shared_code=hashes(ENTRY),
+        code=hashes(modules),
     )
     try:
         extension = args.pop("extension")
