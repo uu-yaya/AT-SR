@@ -12,6 +12,13 @@ MAIN = "recognition-main"
 # 仅由工程代码登记入口。外部扩展表没有选择 Python 模块的权限。
 MODULES = {
     MAIN: "presentation_59a",
+    "pad-ablation": "presentation_thresholds",
+    "threshold-transfer": "presentation_thresholds",
+    "threshold-policies": "presentation_thresholds",
+    "amplitude-endpoints": "presentation_amplitude",
+    "endpoint-detection": "presentation_amplitude",
+    "interpolation-errors": "presentation_candidates",
+    "interpolation-examples": "presentation_candidates",
     "missing-examples": "presentation_missing",
     "motion-tail": "presentation_sampling",
     "joint-sampling": "presentation_sampling",
@@ -39,8 +46,19 @@ JOINT = {
     "presentation_endpoints",
     "presentation_missing",
 }
-EARLY = {"presentation_sampling": "P0", "presentation_detection": "P1"}
-EARLY_SCHEMA = {"P0": {"atsr.presentation.sampling.v1"}, "P1": {"atsr.pad.verify.v1"}}
+EARLY = {
+    "presentation_sampling": "P0",
+    "presentation_detection": "P1",
+    "presentation_thresholds": "P2",
+    "presentation_amplitude": "P2",
+    "presentation_candidates": "P3",
+}
+EARLY_SCHEMA = {
+    "P0": {"atsr.presentation.sampling.v1"},
+    "P1": {"atsr.pad.verify.v1"},
+    "P2": {"atsr.presentation.d3.v1"},
+    "P3": {"atsr.sor.stage.v1"},
+}
 P4_SCHEMA = {
     "fill-overall": "atsr.ofmr.D11.v1",
     "fill-modified": "atsr.ofmr.D11.v1",
@@ -70,18 +88,38 @@ RESIDUAL = {
     "inputs/manifests",
 }
 SAMPLING = {"scoring/presentation_sampling_plot", "scoring/presentation_sampling_summary"}
-DETECTION = {
+CASE_HELPERS = {
     "scoring/presentation_case_plot",
     "scoring/presentation_cases",
     "scoring/presentation_59a",
     "scoring/recognition",
     "recognition_contract",
     "../readers/anatomy",
+}
+DETECTION = CASE_HELPERS | {
     "scoring/presentation_detection_plot",
     "scoring/presentation_detection_evidence",
     "inputs/manifests",
 }
+AMPLITUDE = {"scoring/presentation_amplitude_plot", "scoring/presentation_amplitude_pairs"}
+CANDIDATES = CASE_HELPERS | {
+    "inputs/manifests",
+    "scoring/presentation_candidates_plot",
+    "scoring/presentation_candidates_evidence",
+}
+THRESHOLD = {
+    "inputs/manifests",
+    "scoring/presentation_threshold_evidence",
+    "scoring/presentation_threshold_tables",
+}
 EXTRA = {
+    "pad-ablation": THRESHOLD,
+    "threshold-policies": THRESHOLD,
+    "threshold-transfer": THRESHOLD | CASE_HELPERS | {"scoring/presentation_threshold_plot"},
+    "amplitude-endpoints": AMPLITUDE,
+    "endpoint-detection": AMPLITUDE,
+    "interpolation-errors": CANDIDATES,
+    "interpolation-examples": CANDIDATES,
     "joint-sampling": SAMPLING | {"scoring/presentation_sampling_draws"},
     "weight-stability": SAMPLING,
     "motion-tail": SAMPLING,
@@ -137,9 +175,23 @@ def available(uid):
     return uid in MODULES and (SCORING / (MODULES[uid] + ".py")).is_file()
 
 
-def check_stage(uid, schema):
+def check_stage(uid, schema, source=None):
     """批量核验时，其他项目的合格归档只意味着本项尚缺独立来源。"""
     stage = EARLY.get(MODULES[uid])
+    if schema == "atsr.pad.verify.v1" and source is not None and "runs" not in source:
+        if source.get("purpose") in ("1.2", "1.3A", "1.3B", "P2-check"):
+            rows = {
+                "1.2": {"pad-ablation"},
+                "1.3A": {"threshold-transfer"},
+                "1.3B": {"threshold-policies", "threshold-transfer"},
+            }
+            if uid not in rows.get(source["purpose"], set()):
+                raise FileNotFoundError(f"{uid} 需要单独的评分回执")
+        elif MODULES[uid] != "presentation_amplitude":
+            raise FileNotFoundError(f"{uid} 缺对应来源")
+        return
+    if schema == "atsr.presentation.d3.v1" and uid != "threshold-transfer":
+        raise FileNotFoundError(f"{uid} 缺独立评分回执")
     for group, versions in EARLY_SCHEMA.items():
         if schema in versions:
             if stage != group:
@@ -156,7 +208,8 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, pane
     if batch:
         from .scoring.presentation_archive import document
 
-        check_stage(uid, document(receipt, receipt_sha256)["schema"])
+        source = document(receipt, receipt_sha256)
+        check_stage(uid, source["schema"], source)
     if uid == MAIN:
         return table(out, receipt, receipt_sha256, seal, binding)
     module = MODULES[uid]
@@ -185,6 +238,12 @@ def generate(out, uid, receipt, receipt_sha256, seal, binding, batch=False, pane
         from .scoring.presentation_sampling import export as build
     elif module == "presentation_detection":
         from .scoring.presentation_detection import export as build
+    elif module == "presentation_thresholds":
+        from .scoring.presentation_thresholds import export as build
+    elif module == "presentation_amplitude":
+        from .scoring.presentation_amplitude import export as build
+    elif module == "presentation_candidates":
+        from .scoring.presentation_candidates import export as build
     else:
         raise ValueError(f"未登记的生成入口 {uid}")
     return build(out, uid, receipt, receipt_sha256, seal, binding)
