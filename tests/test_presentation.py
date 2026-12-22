@@ -213,6 +213,18 @@ def example():
 
 
 class NativeTable(unittest.TestCase):
+    def test_signed_rounds_cancel_only_at_display(self):
+        for sign in (1, -1):
+            with self.subTest(sign=sign):
+                stats = main.aggregate([sign * 100 * i / 1337 for i in (1, 4, -5)])
+                self.assertGreater(sign * stats["mean"], 0)
+                self.assertEqual(view.number(stats["mean"], stats["sd"], True), "0.000 ± 0.343")
+                self.assertEqual(view.number(sign * 0.00049, None, True), "0.000")
+                self.assertEqual(
+                    view.number(sign * 0.00051, None, True),
+                    "+0.001" if sign > 0 else "−0.001",
+                )
+
     def test_independent_cell_readback(self):
         data = example()
         cap = view.caption(6)
@@ -226,6 +238,8 @@ class NativeTable(unittest.TestCase):
         self.assertEqual(tex.count(r"\toprule"), 1)
         self.assertLess(tex.index(r"\ref"), tex.index(r"\caption"))
         self.assertLess(tex.index(r"\caption"), tex.index(r"\toprule"))
+        self.assertIn(r"\caption*{Table~\thetable\quad " + cap["en"] + "}", tex)
+        self.assertEqual(tex.count(r"\caption{"), 1)
         self.assertIn("合成演示", tex)
         self.assertNotIn("复用", tex)
         self.assertNotIn("59(a)", tex)

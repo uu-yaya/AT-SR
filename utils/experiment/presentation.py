@@ -39,9 +39,11 @@ def caption(n):
 
 
 def number(mean, sd, difference):
-    sign = ("+" if mean > 0 else "−") if difference and mean else ""
-    value = f"{sign}{abs(mean):.3f}"
-    return value if sd is None else rf"{value} ± {sd:.3f}"
+    # 三轮净翻转恰好相消时，浮点均值仍可能非零。仅按最终读数决定是否显示符号。
+    value = f"{abs(mean):.3f}"
+    if difference and value != "0.000":
+        value = ("+" if mean > 0 else "−") + value
+    return value if sd is None else f"{value} ± {sd:.3f}"
 
 
 def render(data, titles):
@@ -64,7 +66,7 @@ def render(data, titles):
             r"\centering",
             r"\caption{" + titles["zh"] + "}",
             r"\label{tab:recognition-main}",
-            r"\caption*{" + titles["en"] + "}",
+            r"\caption*{Table~\thetable\quad " + titles["en"] + "}",
             r"\zihao{-5}\rmfamily\songti",
             r"\setlength{\tabcolsep}{2pt}",
             r"\renewcommand{\arraystretch}{1.32}",
