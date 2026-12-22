@@ -305,3 +305,56 @@ class Sampling(TestCase):
         save(bad, source)
         with self.assertRaisesRegex(ValueError, "P99.9"):
             p.rebuild(p.TAIL, bad, sha(bad))
+
+    def test_display_cap(self):
+        from utils.experiment.scoring.presentation_sampling_plot import steps
+
+        c = p.tail(np.array([0.0, 1.0, 1.0, 1.00004, 1.00007, 1.0001, 1.00011]))
+        xs, ys, info = steps(c["x"], c["exceed"], 7, 0.0, 1.00011, 0.01, [1.0, 1.00005])
+        self.assertEqual(xs[-1], 1.00011)
+        self.assertEqual(ys[-1], 1 / 7 * 100)
+        self.assertEqual(info["last_positive_index"], len(c["x"]) - 2)
+        self.assertTrue(info["zero_endpoint_omitted"])
+        self.assertTrue((np.diff(xs) >= 0).all())
+        self.assertTrue((np.diff(ys) <= 0).all())
+        self.assertEqual(ys[xs.searchsorted(1.0, side="right") - 1], 4 / 7 * 100)
+        self.assertTrue((ys > 0).all())
+
+    def test_export_table(self):
+        from utils.experiment.scoring.presentation_sampling_plot import (
+            check_table,
+            NATIVE,
+        )
+
+        out = self.base / "tables"
+        out.mkdir()
+        result = p.export(out, p.WEIGHTS, self.doc, self.pin, None, None)
+        root = out / p.WEIGHTS
+        audit = read(root / "visible.json")
+        self.assertEqual(len(audit["table6.tex"][0]), 6)
+        self.assertEqual(len(audit["table.tex"][0]), 7)
+        self.assertEqual(result["scope"], "synthetic-Verify")
+        bad = (root / "table.tex").read_text().replace("P99 &", "P99.9 &")
+        with self.assertRaisesRegex(ValueError, "读数"):
+            check_table(bad, read(root / "detail.json"), NATIVE)
+        with self.assertRaises(FileExistsError):
+            p.export(out, p.WEIGHTS, self.doc, self.pin, None, None)
+
+    def test_exterior(self):
+        import os
+        from utils.experiment.scoring.presentation_sampling_plot import fonts
+
+        with patch.dict(os.environ, ATSR_FONT_DIR=""):
+            with self.assertRaisesRegex(FileNotFoundError, "ATSR_FONT_DIR"):
+                fonts()
+        if not os.getenv("ATSR_FONT_DIR"):
+            self.skipTest("提供 ATSR_FONT_DIR 后检查完整 SVG")
+        out = self.base / "plots"
+        out.mkdir()
+        for query, n in ((p.SAMPLE, 68), (p.TAIL, 12)):
+            result = p.export(out, query, self.doc, self.pin, None, None)
+            root = out / query
+            audit = read(root / "visible.json")
+            self.assertEqual(len(audit["marks"]), n)
+            self.assertIn("合成演示", (root / "figure.svg").read_text())
+            self.assertTrue(all(sha(out / f) == v for f, v in result["files"].items()))

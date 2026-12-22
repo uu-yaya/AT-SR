@@ -454,3 +454,26 @@ def rebuild(query, receipt, digest):
         selected_level=FIXED,
         **result,
     ), curve
+
+
+def export(out, query, receipt, receipt_sha256, seal, binding):
+    from utils.io import save, sha
+    from .presentation_sampling_plot import publish
+
+    need(seal is None and binding is None, "P0 使用独立来源清单")
+    data, curve = rebuild(query, receipt, receipt_sha256)
+    root = out / query
+    root.mkdir()
+    save(root / "detail.json", data)
+    publish(root, data, curve)
+    return dict(
+        scope=data["scope"],
+        source=data["source"],
+        pieces=len(data["source"]["files"]),
+        files={p.relative_to(out).as_posix(): sha(p) for p in sorted(root.iterdir())},
+        centers=data["population"]["centers"],
+        level=FIXED,
+        automatic="passed",
+        template="not_run",
+        printing="not_run",
+    )
