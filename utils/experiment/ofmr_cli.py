@@ -76,6 +76,18 @@ def _checkpoint(parser):
 
 
 def predict():
+    if "--check-mpgcn-frozen" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from .predict.mpgcn_frozen import verify as frozen_verify
+        from .mpgcn_verify import dispatch
+
+        def frozen_args(parser):
+            parser.add_argument("--identity-sha256", required=True)
+            parser.add_argument("--require-formal", action="store_true")
+
+        return dispatch(
+            "--check-mpgcn-frozen", frozen_verify, "synthetic", extra=frozen_args
+        )
+
     if "--mpgcn-recovery" in sys.argv[1:]:
         from .mpgcn_recovery import verify as recovery_demo
         from .mpgcn_verify import dispatch
@@ -187,6 +199,20 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--freeze-mpgcn" in flags:
+        from .scoring.mpgcn_freeze import freeze
+        from .mpgcn_verify import dispatch
+
+        def freeze_args(parser):
+            parser.add_argument("--review-sha256", required=True)
+            parser.add_argument("--series", type=Path, required=True)
+            parser.add_argument("--series-sha256", required=True)
+            parser.add_argument("--ledger", type=Path, required=True)
+            parser.add_argument("--ledger-sha256", required=True)
+            parser.add_argument("--binding", type=Path, required=True)
+
+        return dispatch("--freeze-mpgcn", freeze, "synthetic", extra=freeze_args)
+
     if "--check-mpgcn-recovery" in flags:
         from .mpgcn_recovery import review as recovery_check
         from .mpgcn_verify import dispatch
