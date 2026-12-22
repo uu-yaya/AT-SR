@@ -9,12 +9,13 @@ from .. import sor_evidence as blce
 from . import sor_references
 
 
-def check(z, alarm, d):
+def check(z, alarm, d, *, reference="O-FB"):
     need(
         not ({"after_offsets", "accepted", "changed", "write"} & set(d)),
         "Unexpected write-back",
     )
-    sor_references.verify(z, alarm, d, "O-FB")
+    need(reference in ("O-FB", "O0"), "Bad BLCE reference")
+    sor_references.verify(z, alarm, d, reference)
     valid = d["available"]
     with np.errstate(invalid="ignore", over="ignore"):
         proof = blce.segments(z, alarm, d)

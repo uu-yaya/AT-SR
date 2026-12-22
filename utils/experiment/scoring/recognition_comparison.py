@@ -216,6 +216,12 @@ def evaluate(doc, data, plan, d, labels, samples):
         result["gaps"] = recognition_gaps.evaluate(
             originals, assignment, values, paired, summarize, cfg
         )
+    if "107" in d["request"]:
+        from . import recognition_ablation
+
+        result["table62"] = recognition_ablation.evaluate(
+            cfg, values, assignment, predictions, labels, paired, summarize
+        )
     return result
 
 
@@ -227,6 +233,10 @@ def score(source, *, seal_sha256, grant_sha256, binding, out):
         "recognition_comparison",
         "recognition_paths",
         "recognition_gaps",
+        "recognition_ablation",
+        "sor_blce",
+        "sor_gates",
+        "sor_writeback",
         "recognition_59a",
         "recognition_scores",
         "recognition_pairing",

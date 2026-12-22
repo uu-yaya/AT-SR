@@ -33,12 +33,12 @@ def _evidence(d):
     return {k: v for k, v in d.items() if k not in WRITTEN}
 
 
-def check(z, alarm, d, method):
+def check(z, alarm, d, method, *, reference="O-FB"):
     need(
         WRITTEN <= d.keys() and d["scheme"].item() == method,
         "Missing or wrong write-back evidence",
     )
-    sor_blce.check(z, alarm, _evidence(d))
+    sor_blce.check(z, alarm, _evidence(d), reference=reference)
     valid = d["available"]
     limb = valid & d["used"][:, :2].any(1)
     head = valid & ~limb & d["used"][:, 2] & (method != "limb")

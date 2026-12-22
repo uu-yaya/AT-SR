@@ -11,7 +11,7 @@ from .. import (
 )
 from ..inputs.paired_checks import equal
 from ..predict.sor import full_alarm
-from . import rmfm, ofmr_windows, sor_stage
+from . import rmfm, ofmr_windows, sor_stage, sor_gates, sor_writeback
 
 FEATURES = {"features", "logits", "pre", "post", "dependencies"}
 
@@ -49,7 +49,16 @@ def inspect(method, data):
     ev.check_pad(z)
     alarm = full_alarm(z)
     equal("alarm", data["alarm"], alarm)
-    if method == "Miss-Only":
+    if method == "w/o ITRC":
+        need(rows.keys() == p4.SOR_FIELDS, "Unexpected O0 SCG fields")
+        sor_gates.check(z, alarm, rows, "full", reference="O0")
+    elif method == "w/o SCG":
+        need(
+            rows.keys() == p4.SOR_FIELDS | sor_writeback.ALL_KEYS,
+            "Unexpected G0 fields",
+        )
+        sor_writeback.check(z, alarm, rows)
+    elif method == "Miss-Only":
         need(
             rows.keys() == {"accepted"} and not rows["accepted"].any(),
             "Unexpected offset write",
@@ -58,12 +67,19 @@ def inspect(method, data):
         need(method == "Naive-Rep", "Unexpected method")
         sor_stage.validate(z, alarm, rows.copy(), "O0")
     take = data["accepted"]
-    equal("accepted", take, rows["accepted"])
+    prefix = "all_" if method == "w/o SCG" else ""
+    equal("accepted", take, rows[prefix + "accepted"])
     expected = x["xy"].copy()
     if take.any():
-        expected[take] = rows["after_offsets"][take]
+        expected[take] = rows[prefix + "after_offsets"][take]
     equal("Xoff", data["xoff"], expected)
-    ofmr_windows.validate(dict(z, raw=x["xy"]), expected, take, "M-A", fill)
+    ofmr_windows.validate(
+        dict(z, raw=x["xy"]),
+        expected,
+        take,
+        "M-A" if method in cc.CONTROLS else "M-B",
+        fill,
+    )
     features(data, fill["coordinates"], fill["post_valid"], fill["M_remain"])
     need(
         data.keys()

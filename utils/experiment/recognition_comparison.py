@@ -15,10 +15,11 @@ from .predict.mpgcn_frozen import wire
 SCHEMA = "atsr.recognition.synthetic.comparison.v1"
 CONTROLS = ("Naive-Rep", "Miss-Only")
 DIRECT = (rc.CLEAN, rc.RAW, rc.FULL)
-ORDER = (*DIRECT, *CONTROLS, "Mask-Only")
-REQUESTS = ("101", "102", "103")
+ORDER = (*DIRECT, *CONTROLS, "Mask-Only", "w/o ITRC", "w/o SCG")
+REQUESTS = ("101", "102", "103", "107")
 FILES = (
     "utils/experiment/recognition_comparison.py",
+    "utils/experiment/predict/sor_writeback.py",
     "utils/experiment/predict/recognition_comparison.py",
     "utils/experiment/predict/recognition_paths.py",
 )
@@ -39,6 +40,8 @@ def pieces(request):
     if "103" in request:
         for c in ("C1", "C2"):
             groups.extend([f"{c}/Mask-Only", f"59b/{c}/Mask-Only"])
+    if "107" in request:
+        groups.extend(f"62/{c}/{m}" for m in ("ITRC", "SCG") for c in cfg["table61"][m])
     return rc.expand(groups)
 
 
