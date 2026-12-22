@@ -9,9 +9,11 @@ atsr-score --preflight-plan --request 3.2
 python -B -m utils.experiment.train_preflight --preflight-plan
 ```
 
-前三个入口默认 all。可重复选取 1.1、1.2、1.3、1.4、2.1、2.2、2.3、3.1、3.2、1.3A、2.3A2、calibration、train、4.4、4.5。验证专项 C14-validation 单列，默认不计。独立训练入口只接受 train。工作量按各份完整划分计，计时与图表另核。150 GiB 为全流程规划预留，字节估计仅覆盖所列张量，不预测峰值。
+前三个入口默认 all。可重复选取 1.1、1.2、1.3、1.4、2.1、2.2、2.3、3.1、3.2、1.3A、2.3A2、calibration、train、4.4、4.5。验证专项 C14-validation 需显式请求。与 all 同选时，input_groups 和 input_records 中的验证定量仍为 10 份、7,730 条。special 单列 3 份、2,319 条，check/C14-validation 只核验专项，不进入定量评分。独立训练入口只接受 train。工作量按各份完整划分计，计时与图表另核。150 GiB 为全流程规划预留，字节估计仅覆盖所列张量，不预测峰值。
 
 selected 给出当前角色的任务。tasks 中 depends 列直接依赖，invalidates 列受影响的下游，blocked_by 列缺件或损坏的直接来源。restart_at 给出最早需检查的任务。来源未提供为 missing，未声明产物为 unbuilt。历史来源不得复用。
+
+识别的失效范围只跟踪实际入网值依赖。Miss-Only 从 Xin 填补后执行 RMFM，Mask-Only 直接执行 RMFM。两者均不依赖 PAD 标定。w/o OFMR 与完整方法共用偏移校正结果，改从 Xin 取填补端点。w/o RMFM 与完整方法共用最终骨架，跳过屏蔽。
 
 ## 合成核验接口
 

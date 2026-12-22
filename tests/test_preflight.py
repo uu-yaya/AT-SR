@@ -63,6 +63,8 @@ class Preflight(unittest.TestCase):
                 ["--formal"],
                 ["--train"],
                 ["--mode=Formal"],
+                ["--mode", "Formal"],
+                ["--mode=train"],
                 ["--preflight-plan", "--formal"],
             ):
                 with (
@@ -93,15 +95,82 @@ class Preflight(unittest.TestCase):
         )
         self.assertEqual(local["workload"]["input_groups"]["test"], 40)
         self.assertIsNone(local["workload"]["training"])
-        self.assertEqual(
-            plan("inputs", ["C14-validation"])["workload"]["input_records"][
-                "validation"
-            ],
-            2319,
-        )
         for scope in ([], ["C15"], ["4.5", "unknown"]):
             with self.assertRaises(ValueError):
                 plan("inputs", scope)
+
+    def test_check_is_never_a_quantitative_score(self):
+        for requests, quantitative in [
+            (["C14-validation"], 0),
+            (["all", "C14-validation"], 10),
+        ]:
+            result = plan("score", requests)
+            tasks = result["tasks"]
+            summary = result["workload"]
+            self.assertEqual(summary["input_groups"]["validation"], quantitative)
+            self.assertEqual(summary["input_records"]["validation"], quantitative * 773)
+            check = summary["special"]["C14-validation"]
+            self.assertEqual(
+                (check["groups"], check["records"], check["quantitative_versions"]),
+                (3, 2319, 0),
+            )
+            self.assertEqual(len(check["pieces"]), 3)
+            self.assertNotIn("score/C14-validation", tasks)
+            self.assertNotIn("C14-validation", summary["references"])
+            self.assertIn("check/C14-validation", result["selected"])
+            self.assertTrue(tasks["check/C14-validation"]["special"])
+            for piece in check["pieces"]:
+                self.assertEqual(tasks[piece]["invalidates"], ["check/C14-validation"])
+                self.assertTrue(tasks[piece]["special"])
+            if quantitative:
+                self.assertIn("inputs/test/C14/1", summary["references"]["3.2"])
+                self.assertEqual(summary["input_groups"]["test"], 43)
+            else:
+                self.assertNotIn("calibration", tasks)
+                self.assertNotIn("pose/train", tasks)
+
+    def test_impact_follows_the_method(self):
+        tasks = plan("predict", ["4.4", "4.5"])["tasks"]
+        predictions = {k: v for k, v in tasks.items() if k.startswith("recognition/")}
+        impacted = tasks["calibration"]["invalidates"]
+        self.assertEqual(len(predictions), 99)
+        for name, prediction in predictions.items():
+            method = prediction["method"]
+            self.assertEqual(
+                name in impacted,
+                method not in {"Clean-Ref", "Unrepaired", "Mask-Only", "Miss-Only"},
+                name,
+            )
+            self.assertIn("selected-model", prediction["depends"])
+
+        def chain(method, condition):
+            key = "recognition/" + method + "/inputs/test/" + condition + "/1"
+            return {
+                k.split("/")[0]
+                for k, v in tasks.items()
+                if key in v["invalidates"] and v["role"] == "predict"
+            }
+
+        self.assertEqual(chain("Miss-Only", "C5"), {"fill-Xin", "RMFM"})
+        self.assertEqual(chain("Mask-Only", "C1"), {"RMFM"})
+        self.assertEqual(
+            chain("AT-SR", "C5"), {"calibration", "PAD", "SOR", "OFMR", "RMFM"}
+        )
+        self.assertEqual(
+            chain("w/o OFMR", "C5"),
+            {"calibration", "PAD", "SOR", "input-endpoints", "RMFM"},
+        )
+        self.assertEqual(
+            chain("w/o RMFM", "C14"), {"calibration", "PAD", "SOR", "OFMR"}
+        )
+        for method in ("w/o SCG", "w/o ITRC", "Naive-Rep"):
+            self.assertEqual(
+                chain(method, "C5"), {"calibration", "PAD", "variant", "OFMR", "RMFM"}
+            )
+        self.assertNotIn(
+            "recognition/Miss-Only/inputs/test/C5/1",
+            tasks["SOR/inputs/test/C5/1"]["invalidates"],
+        )
 
     def test_partial_damage_and_restoration(self):
         scope = ["calibration"]

@@ -67,7 +67,6 @@ def expand(requests):
         raise ValueError("Outside protocol: " + str(sorted(set(requests) - allowed)))
     scope = allowed - {"C14-validation"} if "all" in requests else set()
     scope.update(set(requests) - {"all"})
-    local["C14-validation"] = ("validation", [14])
     sizes = dict(train=2720, **p0["target"])
     recognition = {}
     draws = (1, 2, 3)
@@ -109,7 +108,7 @@ def expand(requests):
             members=sizes[split],
         )
 
-    if scope - {"train"}:
+    if scope - {"train", "C14-validation"}:
         read(PAD)
 
     def calibration():
@@ -124,14 +123,31 @@ def expand(requests):
         )
 
     def features(piece, method):
-        if method in {"Clean-Ref", "Unrepaired", "Mask-Only"}:
+        # 记录进入识别器的数值依赖。历史核验附带的轨迹不影响 Miss-Only 的填补。
+        if method in {"Clean-Ref", "Unrepaired"}:
             return piece
+        if method == "Mask-Only":
+            return add("RMFM/Mask-Only/" + piece, "predict", piece)
+        if method == "Miss-Only":
+            filled = add("fill-Xin/" + piece, "predict", piece)
+            return add("RMFM/Miss-Only/" + piece, "predict", filled)
+
         pad = add("PAD/" + piece, "predict", piece, calibration())
-        if method in {"w/o SCG", "w/o ITRC", "Naive-Rep", "Miss-Only"}:
-            return add("variant/" + method + "/" + piece, "predict", pad, piece)
+        branch = method + "/" + piece
+        if method in {"w/o SCG", "w/o ITRC", "Naive-Rep"}:
+            offset = add("variant/" + branch, "predict", pad, piece)
+            filled = add(
+                "OFMR/" + branch,
+                "predict",
+                offset,
+                piece,
+                endpoints="Xin" if method == "Naive-Rep" else "Xoff",
+            )
+            return add("RMFM/" + branch, "predict", filled)
         offset = add("SOR/" + piece, "predict", pad, piece)
         if method == "w/o OFMR":
-            return add("input-endpoints/" + piece, "predict", offset, piece)
+            filled = add("input-endpoints/" + piece, "predict", offset, piece)
+            return add("RMFM/" + branch, "predict", filled)
         filled = add("OFMR/" + piece, "predict", offset, piece)
         if method == "w/o RMFM":
             return filled
@@ -153,15 +169,18 @@ def expand(requests):
             validation_scores=epochs * sizes["validation"],
         )
 
-    def shards(split, c):
+    def shards(split, c, *, special=False):
         deps = [raw(split)]
         if c != "C0":
-            deps.append(source("perturbation-streams"))
+            deps.append(
+                source("C14-validation-streams" if special else "perturbation-streams")
+            )
         if 3 <= int(c[1:]) <= 12:
             deps.append(add("B2", "inputs", raw("train")))
         for draw in [None] if c == "C0" else draws:
             key = f"{split}/{c}" + (f"/{draw}" if draw else "")
-            inputs.add(key)
+            if not special:
+                inputs.add(key)
             yield add(
                 "inputs/" + key,
                 "inputs",
@@ -169,7 +188,26 @@ def expand(requests):
                 members=sizes[split],
                 condition=c,
                 draw=draw,
+                special=special,
             )
+
+    special = {}
+    if "C14-validation" in scope:
+        # 专项只读回查已登记的验证清单，不请求定量预测或评分。
+        pieces = list(shards("validation", "C14", special=True))
+        records = len(pieces) * sizes["validation"]
+        special["C14-validation"] = dict(
+            pieces=pieces, groups=len(pieces), records=records, quantitative_versions=0
+        )
+        add(
+            "check/C14-validation",
+            "score",
+            *pieces,
+            source("reference/special-C14"),
+            members=records,
+            special=True,
+            quantitative_versions=0,
+        )
 
     if "calibration" in scope:
         calibration()
@@ -195,7 +233,7 @@ def expand(requests):
                 )
             else:
                 seal = add("SOR/" + piece, "predict", pad, piece)
-                if q.startswith("3.") or q == "C14-validation":
+                if q.startswith("3."):
                     seal = add("OFMR/" + piece, "predict", seal, piece)
             if q == "3.2":
                 seal = add("RMFM/" + piece, "predict", seal)
@@ -251,6 +289,7 @@ def expand(requests):
     summary = dict(
         scope=sorted(scope),
         references=references,
+        special=special,
         sizes=sizes,
         input_groups=counts,
         input_records={s: n * sizes[s] for s, n in counts.items()},
@@ -265,8 +304,9 @@ def expand(requests):
             validation_score_bytes=tasks.get("train", {}).get("validation_scores", 0)
             * 8
             * 4,
-            central_window_xy_bytes_if_float32=sum(
-                n * sizes[s] for s, n in counts.items()
+            central_window_xy_bytes_if_float32=(
+                sum(n * sizes[s] for s, n in counts.items())
+                + sum(item["records"] for item in special.values())
             )
             * 20
             * 12

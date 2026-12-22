@@ -115,13 +115,21 @@ def dispatch(role):
     """进入任何旧分派前拦截新执行请求。历史 Verify 的凭据核验仍出具拒绝回执。"""
     args = sys.argv[1:]
     flags = {arg.partition("=")[0].lower() for arg in args}
-    if flags.intersection(
+    mode_values = {
+        (
+            arg.partition("=")[2]
+            if "=" in arg
+            else args[i + 1] if i + 1 < len(args) else ""
+        ).lower()
+        for i, arg in enumerate(args)
+        if arg.partition("=")[0].lower() == "--mode"
+    }
+    if mode_values.intersection({"formal", "train", "training"}) or flags.intersection(
         {
             "--formal",
             "--run-formal",
             "--train",
             "--start-training",
-            "--mode",
             "--execute",
             "--start-formal",
         }
