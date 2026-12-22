@@ -68,20 +68,88 @@ def verify(receipt, pin):
         and stamp["entry"] == "--verify-presentation-package",
         "非本版合成校样回执",
     )
-    root = receipt.parent / "bundle"
+    validate_bundle(receipt.parent / "bundle", stamp)
+    return stamp
+
+
+def validate_bundle(root, stamp):
+    """在封包前及恢复后核版面、所有登记件、同一来源和实际校样，拒收半套文件。"""
     compare(root, stamp["files"])
     plan = read(root / "layout.json")
+    records = [
+        bundle.record(r["id"], r["kind"], omit=r["omitted"], parts=r["parts"])
+        for r in plan["items"]
+    ]
+    expected = bundle.layout(records)
     need(
         plan == stamp["layout"]
-        and (root / "body.tex").read_text() == bundle.body(plan),
+        and all(plan[k] == v for k, v in expected.items())
+        and (root / "body.tex").read_text() == bundle.body(plan)
+        and (root / "proof.tex").read_text() == bundle.proof_tex(plan),
         "编排版本不符",
     )
+    planned = {r["id"]: r for r in plan["items"]}
+    need(planned.keys() == stamp["details"].keys(), "缺明细或未登记明细")
+    files = {
+        "body.tex",
+        "proof.tex",
+        "layout.json",
+        "proof/proof.pdf",
+        "proof/proof.log",
+        "proof/proof.aux",
+        "proof/readings.json",
+    }
+    for page in range(1, plan["pages"] + 1):
+        files.update(f"proof/page-{page}-{color}.png" for color in ("color", "gray"))
+    items = {}
+    for key, row in planned.items():
+        files.update(
+            f"{key}/{f}" for f in ["detail.json", "caption.json", *row["parts"]]
+        )
+        if not row["omitted"]:
+            files.add(f"{key}/{row['kind']}.tex")
+            if row["kind"] == "figure":
+                files.update([f"{key}/figure.pdf", f"{key}/figure.svg"])
+        info = document(root / key / "detail.json", stamp["details"][key])
+        need(info["source"]["receipt_sha256"] == stamp["source"], "混入其他来源 " + key)
+        items[key] = info
     need(
-        (root / "proof" / "proof.pdf").is_file()
-        and len(read(root / "proof" / "readings.json")["pages"]) == plan["pages"],
+        files <= stamp["files"].keys(),
+        f"缺少校样件 {sorted(files - stamp['files'].keys())}",
+    )
+    # 新类型可单独接入。只有同批识别的三项执行以下专项核对。
+    if bundle.KINDS.keys() <= items.keys():
+        matched = {k: items[k] for k in bundle.KINDS}
+        bundle.cross_check(matched, stamp["source"])
+        for k, data in matched.items():
+            bundle.verify_source(root, k, data)
+        case = matched[bundle.CASE]
+        need(
+            plan["examples"] == len(case["examples"])
+            and plan["omitted_groups"] == case["selection"]["omitted"]
+            and bool(planned[bundle.CASE]["omitted"]) == (not case["examples"])
+            and plan["fixture"] == case.get("fixture", {}).get("kind"),
+            "省略案例或反例标记错误",
+        )
+        if plan["split_after"] is not None:
+            folder = root / bundle.TABLE
+            pages = bundle.split_table(
+                (folder / "table.tex").read_text(), plan["split_after"]
+            )
+            need(
+                pages
+                == [
+                    (folder / name).read_text()
+                    for name in planned[bundle.TABLE]["parts"]
+                ],
+                "续表与原表不符",
+            )
+    proof = read(root / "proof" / "readings.json")["pages"]
+    need(
+        [(x["id"], x["number"], x["page"]) for x in proof]
+        == [(r["id"], r["number"], n) for r in plan["items"] for n in r["pages"]],
         "缺少整页核查结果",
     )
-    return stamp
 
 
 def code_pins():
@@ -290,7 +358,7 @@ def publish(out, args, state):
     else:
         result = build(out, args, state)
     state.update(step="seal")
-    compare(out / "staging", result["files"])
+    validate_bundle(out / "staging", result)
     (out / "staging").rename(out / "bundle")
     compare(out / "bundle", result["files"])
     return "verification.json", result
