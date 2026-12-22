@@ -4,7 +4,7 @@ from utils.io import need, save, sha
 from .presentation_archive import document
 from .presentation_case_plot import _fonts, _skeleton, check_svg, project, transform
 from .presentation_detection import summarize
-from .presentation_detection_evidence import TRANSITIONS, EXAMPLES, verify
+from .presentation_detection_evidence import TRANSITIONS, EXAMPLES, RULE, fp, verify
 
 INK = "#142C43"
 BLUE = "#12577C"
@@ -35,7 +35,7 @@ def caption(data):
     if q == TRANSITIONS:
         figs = data["figures"]
         den = ["、".join(str(n) for n in figs[f]["denominators"]) for f in ("figure_c", "figure_d")]
-        zh = "临时填补前后的检测覆盖率、召回率与判定转移"
+        zh = "临时填补前后的覆盖率、召回率与判定转移"
         en = "Coverage, recall and state transitions with temporary filling"
         note = (
             "A 不作临时填补，B 使用临时填补。差值按轮配对，误差线表示至少两轮的样本标准差。"
@@ -284,6 +284,26 @@ def publish(root, data):
         and data["schema"] == f"atsr.presentation.{q}.v1",
         "仅接受本版合成检测明细",
     )
+    if q == EXAMPLES:
+        from .presentation_detection_examples import choose, GROUPS, rank
+
+        need(
+            fp(data["rule"]) == RULE and data["threshold"] == data["rule"]["threshold"],
+            "选例规则不符",
+        )
+        winners = {
+            kind: choose(kind, data["candidates"][kind], data["threshold"]) for kind in GROUPS
+        }
+        verify(data, "案例明细", selection=winners)
+        kinds = [k for k, v in winners.items() if v["chosen"] is not None]
+        for k, item in zip(kinds, data["examples"], strict=True):
+            choice = winners[k]["chosen"]
+            need(item["kind"] == k and item["member"]["token"] == choice["token"], "入选片段错误")
+            s, j, t = choice["key"][2:5]
+            verify(item["case"], k, person=s, joint=j, frame=t)
+            aux = item["auxiliary"]
+            ordered = rank(aux["fills"], t)
+            verify(aux, k, eligible=ordered, selected=ordered[0] if ordered else None)
     title = caption(data)
     save(root / "caption.json", title)
     if not title["reference"]:
