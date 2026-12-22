@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98–104、#107、#109 和 #111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 部分消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
+本页覆盖 P6 的 #98–109 和 #111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 四项消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -225,7 +225,7 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_59a
 
 仅请求 C13 时不提供权重。加权对照可在准备命令用 `--fixture-weights` 指向另一份具名合成权重，复用时核查 C4 相关份失效、C13 不变。用 `--variant labels` 更换合成标签验证盲化。若摘要、来源、成员或方法不符，先查看 `failure.json`。损坏的已匹配封存不能静默重跑。只用受控原件在独立目录恢复并按原摘要重验。无可信原件时，对受影响条件另行登记，独立条件可按需单取。此入口仅负责表 59(a) 三种路径，其余方法和全矩阵实际前向另验。
 
-## V05–09、V11　对照、逐片段状态与三项消融
+## V05–12　对照、逐片段关联与四项消融
 
 沿用上文的合成准入及表 59(a) 变量。在同一 Bash 会话执行。每个 `--request` 都可以单取，传多个编号取并集。下表的份数含该请求必需的对照。不同请求共用同一份预测时只计一次。
 
@@ -234,7 +234,10 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_59a
 | `101` | 50 | 原始、受扰与完整。联合时保留表 60 和图 17 需要的三路预测 |
 | `102` | 27 | Naive-Rep 七份、Miss-Only 九份，另含原始和完整。输出 `c0` 及表 59(b) 的相应行 |
 | `103` | 18 | C1、C2 中 Mask-Only、Unrepaired 和 AT-SR 各六份。输出 `gaps` 和表 59(b) 的相应行 |
+| `105` | 72 | §4.4 全部方法。可独立复评表 59(b)、表 60 及图 17 |
+| `106` | 13 | C5、C6 的六对受扰和完整预测，另含原始一份，供图 20 复评 |
 | `107` | 24 | w/o ITRC 六份、w/o SCG 九份及完整九份。输出表 62 的五行 |
+| `108` | 19 | C5、C6 的 w/o OFMR、完整、受扰和原始，含图 18(a)(b) |
 | `109` | 6 | C14 中 w/o RMFM 和完整各三份。输出表 62 的一行和图 19(b) 数据 |
 
 ```bash
@@ -243,7 +246,7 @@ comparison_prepare() {
         --identity "$identity" --identity-sha256 "$identity_pin" \
         "$@" --output-root "$out"
 }
-joint="$(comparison_prepare --request 101 --request 102 --request 103 --request 107 --request 109)"
+joint="$(comparison_prepare --request 105 --request 107 --request 108 --request 109)"
 grant="$(recognition_field "$joint" grant)"
 gid="$(recognition_field "$joint" grant_sha256)"
 private="$(recognition_field "$joint" binding)"
@@ -262,18 +265,58 @@ scored="$(compare_score --score-comparison)"
 states="$(compare_score --score-states)"
 recognition_field "$scored" report
 recognition_field "$states" report
-test "$(recognition_field "$scored" pieces)" = 93
+test "$(recognition_field "$scored" pieces)" = 99
 test "$(recognition_field "$states" rows)" = 24
 test "$(recognition_field "$scored" forward_calls)" = 0
 test "$(recognition_field "$states" forward_calls)" = 0
 ```
 
-- 联合请求覆盖 §4.4 的 72 份和 §4.5 另需的 21 份，每份 1,337 条，共 124,341 条成员引用。此处尚缺 w/o OFMR 六份。调度矩阵、实际前向与成员展开各自计数。直接从空目录运行时，删除预测命令的两个 `--previous` 相关参数及对应值。再次请求子集时可用 `"$seal"` 和 `"$pin"` 引用联合版。两种入口都验生成器版本、模型、票据和逐件源。旧版表 59(a) 检查其原始生成器，联合版另核扩展生成器。任一失配均拒绝该次复用。
+- 联合请求覆盖 §4.4 的 72 份和 §4.5 另需的 27 份，每份 1,337 条，共 132,363 条成员引用。调度矩阵、实际前向与成员展开各自计数。直接从空目录运行时，删除预测命令的两个 `--previous` 相关参数及对应值。再次请求子集时可用 `"$seal"` 和 `"$pin"` 引用联合版。两种入口都验生成器版本、模型、票据和逐件源。旧版表 59(a) 检查其原始生成器，联合版另核扩展生成器。任一失配均拒绝该次复用。
 - `--score-states` 也可直接使用上文的 `seal59`、`pin59`、`gid59` 和 `private59`。按 `table60` 每行的 `codes` 和 `counts` 复核 1,337 个三位状态，位序为原始、受扰、完整。PF 为 101 加 001，NF 为 110 加 010。恢复正确用 101 除以 101 加 100 的和，新增错误用 110 除以 110 加 111 的和。分母为零时保留原因。`figure17` 的原始矩阵只算一次，另两幅对 C5 三轮的逐类比例等权平均，绘制时共用 0%–100% 色标。
 - 由 `members[i]`、`roster[i]` 和 `assignment[i]` 确定匿名键、片段和模板。`records[份名][i].case` 指向封存目录中的同名 NPZ。每个条目的输入、模型、八类得分和实际批次都可追溯。标签与人工扰动只在验封后用于评价。`--variant labels` 可单独检验标签变化。复评只读已验封数组，不重跑预测、抽样或修复。
 - Naive-Rep 对 C0 也用完整 PAD 和临时检测骨架上的 O0，有效候选一次写回，失败点保留输入。填补缺口时端点取自 Xin。Miss-Only 直接从 Xin 填补，两者最后均执行 RMFM。`c0` 分别按全窗原始观测统计修改率、距离、涉及片段和接受后未改变的点，翻转以 Clean-Ref 为参照。表 59(b) 用完整减对照，`gaps` 另报 Mask-Only 减 Unrepaired。
 - 图 19(a) 的 `gaps[条件].rounds[].templates[].pairs` 只纳入原始两帧均有效的相邻对。按受扰状态固定为进入、内部、离开和其他四组，`remaining` 另标修复后仍缺失的位置。索引为零基窗口帧、槽位、关节。末对 18→19 只计位移。`motion` 中 V 和 M 的两种步长均从第 0–17 帧起算，`pair` 是共同可比分量，`hit` 是其中依赖人工缺失者。每组保留数量、平方和、偏差和比例。按 Base64 解码 `indices`，用 `np.unpackbits(..., bitorder="little")` 还原为 `2 × 18 × 216`。步长 1 的 `figure19a` 保留横向分量的窗口起点和节点，含其他可比项。
 - `table62[].rounds[].indices` 分列局部变化、实收入网变化、预测类别变化、PF 和 NF 的成员下标。w/o ITRC 改用相邻候选，重算 BLCE、SCG 和下游。结构证据有效时减少量恰为 0.18359375 的候选被拒绝，Naive-Rep 接受。局部变化看候选有效性或共同有效坐标的欧氏距离。w/o SCG 保留完整候选与 BLCE，执行全写后比较 Xoff。两种坐标距离均取严格大于 10⁻⁶ 像素。
+
+### 表 59(b) 与图 18、图 20 的独立重放
+
+下列三个评分入口都只读已有预测。沿用上面的 `seal`、`private` 和首次留存的 `comparison.pins`。完整矩阵的预测可以一次封存，也可以先用 `--request 105` 生成 §4.4，再用 `--previous` 和 `--previous-sha256` 引用这次封存，申请四个编号的并集。第二次只新增 27 份。`computed` 与 `reused` 按不同方法和输入内容计数，同一份的 1,337 个合成片段依 `assignment` 引用四套模板。模型实际前向不含调度探针的分数。冷启动和复用验证的成员不能相加。
+
+```bash
+paired="$(compare_score --score-59b)"
+local_report="$(compare_score --score-association)"
+test "$(recognition_field "$paired" pieces)" = 45
+test "$(recognition_field "$local_report" pieces)" = 13
+test "$(recognition_field "$paired" forward_calls)" = 0
+test "$(recognition_field "$local_report" forward_calls)" = 0
+recognition_field "$paired" report
+recognition_field "$local_report" report
+
+one="$(atsr-score --score-59b "$seal" --row C5/Miss-Only \
+    --seal-sha256 "$(sed -n '2p' "$out/comparison.pins")" \
+    --grant-sha256 "$(sed -n '1p' "$out/comparison.pins")" \
+    --binding "$private" --output-root "$out/one-row")"
+test "$(recognition_field "$one" pieces)" = 6
+uv run --locked --offline python -B -m unittest -v tests.test_recognition_59b \
+    tests.test_recognition_ofmr tests.test_recognition_association
+```
+
+**表 59(b)**　`--score-comparison` 验整份联合封存。`--score-59b` 默认只查主表八行和四个补充比较实际依赖的 45 份。可重复指定 `--row`，每行保留全部轮次和成员。主表键为 `C0/Naive-Rep`、`C1/Mask-Only`、`C2/Mask-Only`、`C5/Miss-Only`、`C5/Naive-Rep`、`C6/Miss-Only`、`C6/Naive-Rep` 和 `C7/Miss-Only`。`auxiliary` 的四个键为 `C0/Naive-Rep-vs-clean`、`C0/AT-SR-vs-clean`、`C1/mask-vs-raw`、`C2/mask-vs-raw`。
+
+- `table59b[].rounds` 中 A 为对照，B 为完整。`left`、`right` 是整数判对数，`a_mca`、`b_mca` 是片段等权比例。`net` 等于 PF 减 NF，`changed` 等于 PF、NF 与 `wrong_to_wrong` 之和。逐轮用 `100 × net / n` 得到 `pp`，取轮均值和样本标准差。C0 单次的标准差为空。`videos` 保留每视频的分母与判对数。C5、C6 四行的 `references` 共有 12 × 1,337 条，绑定视频、标注帧、匿名成员及两侧实际件。C7 的 `offsets` 依模板列出人工偏移点、漏检、无候选、拒绝或接受及相对原始参照的残差。
+- 选中件故障时先读本次失败回执同目录的 `blocked.json`。`first`、`errors`、`blocked` 和 `retry_separately` 分列首差、逐件影响、受阻和可单独重试的行。共同原始观测可以来自已核验的同输入件，其他方法的类别不能代替缺失预测。若所有同源观测均不可用，`shared` 列出模板和各来源，依赖它的行一起受阻。整份登记、版本或绑定不符时停止该次核验。恢复须取回同版可信原件，按原摘要在新目录复评。不得重签待验件或删除失败轮。
+
+**图 18**　单跑用 `--request 108` 准备，按上文预测后调用 `--score-comparison`。完整、w/o OFMR、受扰各六份，另验一份 Clean-Ref。只取表 62 两侧无法复原图 18(b)。`table62` 中 `module` 为 `OFMR` 的两行各有三轮。
+
+- `rounds[].templates[].figure18a` 的 `endpoints` 与 `missing` 双向引用，点按窗口帧、原槽位、关节定位。`native` 区分原生缺失。固定 Xoff、端点帧号和权重，消融读 Xin，完整读 Xoff。`rounds[].figure18a.counts` 分别统计去重的修改端点、使用这些端点的缺失点及最终填补坐标变化的点，`members` 给出各自去重后的片段下标。两端位移相抵时保留端点关联，填补状态不一致时暂停核对。
+- `figure18b.members` 只取原始判对且受扰判错的片段。`matrix` 的行按消融判对、判错排列，列按完整判对、判错排列，列和分别等于表 60 的 101、100。子集 PF、NF 与 `all` 全组、`from_raw` 受扰到完整分开核对。即使四格全为零也保留。
+
+**图 20**　单跑用 `--request 106` 准备并预测，再用 `--score-association`。也可从联合封存读取同一组 13 份。`association` 每个条件三轮，`states` 按原始、受扰、完整给出份键。用成员下标 `i` 查 `records[份键][i]` 的八类得分、实际预测、竞争类和真实类别分差。`roster[i]` 给出片段键，`assignment[i]` 指向本轮 `templates`。模板的 `source_frames` 与 `persons` 保留实际合成输入的帧号与槽位。
+
+- `indices` 的五列分别对全轮去重。`local` 含已观测点位移严格超过 10⁻⁶ 像素或发生填补的片段，包括原生填补。`input` 从实收 float32 值逐项提升为 float64 再求差，任一绝对差严格大于 10⁻⁶ 即计入，不要求原始参照可用。`prediction`、`pf`、`nf` 从受扰和完整的实际预测核对。未超差却改判时须提供下节的独立重放依据。
+- `nme_off.points` 依原槽位、关节、窗口帧记录原始、Xin 和 Xrep 坐标。对有效正躯干尺度的同一组人工偏移点逐点归一化，求修复减受扰的平均差。保留未检出、无候选和拒绝写回点。`gfr` 分母为全部人工缺失点，`nme_miss` 仅含填补成功且尺度有效者。`umr` 使用全窗未扰动观测，`modified_indices` 按窗口帧、槽位、关节对应 `modified_distances_px`。
+- `bias.groups` 用构建态 float64 记录八组共同可比分量数及两侧绝对误差和与 MAE。原始依赖须有效且三态均有限，保留只受偏移影响及数值未变的分量。角度单位为弧度，其余为像素。`bias.eligible_bits` 和实收入网的 `changed_bits` 分别按 Base64 解码、小端位序展开为 4 × 4 × 20 × 216。
+- `figure20.corrected` 收 101 和 001，`still_wrong` 收 100 和 000。每组记录总数、可评价数与 `delta_nme_off` 未舍入且严格为负的数量。无可评价点的差值为空，空组为零。`selected_indices` 是筛后候选片段集合，`local_indices` 为其中已接受、坐标位移与归一化误差降低量分别超过 10⁻⁶ 的关节位置。局部候选为空时仍保留片段，最终由 P7 按 §3.6.4 选例。
 
 ### C14 精度与改判复核
 
@@ -308,6 +351,8 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_compar
 `tests.test_recognition_c14` 用 π/2 两侧的构建值演示加 1.01 × 10⁻⁶ 与减 0.995 × 10⁻⁶ 的反向判定。独立的固定线性层夹具实际计算 0 与 5 × 10⁻⁷ 对应的八类分数，核对微差改判的凭据和拒绝情形。该夹具只检验异常处置，不计入作者网络预测份数。
 
 ## V13　视频级聚类自助法
+
+这里单独核验抽样算法，使用合成调度探针的账本。上文真实执行合成前向的配对引用单独交接，未用调度分数代替网络输出。
 
 复用 V01–02 的 `index` 和 `index_pin`。也可从空目录只请求 `intervals`。所需 48 份中任何一份核验失败，都不得关联标签。评分不加载模型。
 
