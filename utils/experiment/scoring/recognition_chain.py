@@ -58,11 +58,14 @@ def _options(command, entry, grant, previous):
         need(value and flag not in opts, "Invalid prediction argument")
         opts[flag] = value
     names = {entry, "--output-root", "--grant-sha256"}
-    if previous is not None:
+    # 传入完整的上一批参数也可能没有交集。只在封存声明复用时沿 previous 取件。
+    attempt = None
+    if previous is not None or {"--previous", "--previous-sha256"} & opts.keys():
         names.update(("--previous", "--previous-sha256"))
+        attempt = key(opts.get("--previous-sha256"))
         need(
-            opts.get("--previous-sha256") == previous
-            and Path(opts["--previous"]).name == "seal.json",
+            (previous is None or attempt == previous)
+            and Path(opts.get("--previous", "")).name == "seal.json",
             "Previous command differs",
         )
     need(
@@ -71,6 +74,7 @@ def _options(command, entry, grant, previous):
         and Path(opts[entry]).name == "grant.json",
         "Different prediction command",
     )
+    return attempt
 
 
 def _read(path, pin):
@@ -109,7 +113,7 @@ def _read(path, pin):
             "Different execution metadata",
         )
         meta = execution.receipt(doc, target, digest, grant)
-    _options(run["command"], entry, grant, doc["previous"])
+    attempt = _options(run["command"], entry, grant, doc["previous"])
     when = datetime.fromisoformat(run["time"])
     need(
         when.utcoffset() == timedelta(hours=8)
@@ -129,7 +133,7 @@ def _read(path, pin):
         **meta,
     )
     need(fp(run) == fp(expected), "Different prediction metadata or counts")
-    return run, doc
+    return run, doc, attempt
 
 
 def pieces(ticket):
@@ -247,8 +251,16 @@ def recover(source, receipt_sha256, ancestor, ancestor_sha256, out):
     runs: list[dict] = []
     docs: list[dict] = []
     identities = set()
+    provenance = []
     for path, pin in zip(paths, pins, strict=True):
-        run, doc = _read(path, pin)
+        run, doc, attempt = _read(path, pin)
+        provenance.append(
+            dict(
+                attempt=attempt,
+                donor=doc["previous"],
+                status="reused" if doc["reused"] else "no_match" if attempt else "cold",
+            )
+        )
         identity = run.get("execution_id", run["seal_sha256"])
         need(identity not in identities, "Repeated execution")
         identities.add(identity)
@@ -274,6 +286,7 @@ def recover(source, receipt_sha256, ancestor, ancestor_sha256, out):
             schema="atsr.verify.chain.v1",
             receipt_sha256=pins,
             levels=runs,
+            provenance=provenance,
             owners=owners,
             pieces=pieces(ticket),
             members=ticket["members"],

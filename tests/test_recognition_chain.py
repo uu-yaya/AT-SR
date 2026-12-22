@@ -8,6 +8,26 @@ from utils.experiment.scoring import recognition_chain as chain
 
 
 class Chain(unittest.TestCase):
+    def test_previous_without_a_hit_only_records_the_attempt(self):
+        entry = "--predict-comparison"
+        grant = "1" * 64
+        cmd = [entry, "grant.json", "--output-root", "o", "--grant-sha256", grant]
+        extra = ["--previous", "p/seal.json", "--previous-sha256", "4" * 64]
+        self.assertIsNone(chain._options(cmd, entry, grant, None))
+        self.assertEqual(chain._options(cmd + extra, entry, grant, None), "4" * 64)
+        self.assertEqual(chain._options(cmd + extra, entry, grant, "4" * 64), "4" * 64)
+        for bad in [
+            extra[:2],
+            extra[2:],
+            extra[:-1] + ["?"],
+            extra + extra,
+            ["--previous", "other.json", *extra[2:]],
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                chain._options(cmd + bad, entry, grant, None)
+        with self.assertRaises(ValueError):
+            chain._options(cmd + extra, entry, grant, "3" * 64)
+
     def test_shared_empty_template(self):
         jobs = {}
         for n, item in rc.expand(["all"]).items():
