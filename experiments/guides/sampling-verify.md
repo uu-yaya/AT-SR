@@ -4,12 +4,12 @@
 
 ## 从空目录生成合成校样
 
-在仓库根目录执行。RUN 指向可写工作目录，synthetic 必须尚不存在。图内字体由 ATSR_FONT_DIR 下的 SimHei.ttf 和系统 Arial 提供，必要时用 ATSR_ARIAL 指定 Arial 文件。表无需图形字体。
+在仓库根目录执行。RUN 指向可写工作目录，synthetic 必须尚不存在。先导出 ATSR_FONT_DIR 指向模板目录。临时目录用 pwd -P 取得物理路径，避免 macOS 的 /var 别名。图内字体由 ATSR_FONT_DIR 下的 SimHei.ttf 和系统 Arial 提供，必要时用 ATSR_ARIAL 指定 Arial 文件。表无需图形字体。
 
 ~~~sh
 uv sync --locked --offline
-export RUN="$(mktemp -d)"
-export ATSR_FONT_DIR="/path/to/school-template"
+export RUN="$(cd "$(mktemp -d)" && pwd -P)"
+: "${ATSR_FONT_DIR:?请先指定含 SimHei.ttf 的学校模板目录}"
 .venv/bin/python -c 'import os; from pathlib import Path; from tests.test_presentation_sampling import fixture; print(fixture(Path(os.environ["RUN"])/"synthetic"))'
 pin="$(cat "$RUN/synthetic/synthetic.pin")"
 for q in motion-tail joint-sampling weight-stability; do
