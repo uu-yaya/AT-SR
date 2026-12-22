@@ -88,17 +88,44 @@ def manifest(path, digest, root, entries):
 def examples(uid, data):
     if uid == "missing-examples":
         need(set(data) == {"19a", "19b"}, "图 19 缺子图核验")
+        for name, d in data.items():
+            reason = "no_two_boundaries" if name == "19a" else "no_evaluable_component"
+            need(
+                [r["draw"] for r in d["rounds"]] == [1, 2, 3]
+                and d["reason"] == (None if d["selected"] is not None else reason),
+                name + " 缺轮或省略证据错误",
+            )
         return {k: d["selected"] is not None for k, d in data.items()}
     if uid == "repair-predictions":
+        need(
+            [(r["condition"], r["draw"]) for r in data["rounds"]]
+            == [(c, i) for c in ("C5", "C6") for i in (1, 2, 3)],
+            "图 20 轮次不全",
+        )
         states = {v["group"]: True for v in data["selection"]["chosen"]}
+        need(not states.keys() & data["selection"]["omitted"].keys(), "图 20 组状态冲突")
         states.update(dict.fromkeys(data["selection"]["omitted"], False))
         need(set(states) == {"corrected", "still_wrong"}, "图 20 未核验全部组")
     elif uid == "detection-examples":
+        for k, v in data["selection"].items():
+            need(
+                v["state"] in ("selected", "no_case")
+                and [r["batch"] for r in v["batches"]] == [1, 2, 3]
+                and (v["state"] == "selected") == bool(v["chosen"]),
+                k + " 缺轮或未运行",
+            )
         states = {k: v["state"] == "selected" for k, v in data["selection"].items()}
         need(
             set(states) == {"added", "loss", "recovered_hit", "recovered_missed"}, "检测案例组不全"
         )
     elif uid == "interpolation-examples":
+        for s in data["selection"]:
+            need(
+                s["status"] in ("selected", "empty_group")
+                and [r["draw"] for r in s["history"]] == [1, 2, 3]
+                and (s["status"] == "selected") == bool(s["winner"]),
+                s["condition"] + " 缺轮或未运行",
+            )
         states = {s["condition"]: s["status"] == "selected" for s in data["selection"]}
         need(set(states) == {"C5", "C6"}, "候选案例组不全")
     else:
@@ -112,6 +139,7 @@ def inspect(folder, item):
     result = item["result"]
     expected = result["files"]
     here = folder / uid
+    need(not any(p.is_symlink() for p in here.rglob("*")), f"{uid} 产物路径含链接")
     files = {
         p.relative_to(folder).as_posix(): sha(p)
         for p in here.rglob("*")
@@ -130,7 +158,7 @@ def inspect(folder, item):
         if (here / "caption.json").exists():
             need(not read(here / "caption.json").get("reference"), f"{uid} 空例仍有引用")
         return dict(status="omitted", examples=groups, reference=None)
-    need(state not in OMITTED.values(), f"{uid} 非空项被省略")
+    need(state in ("passed", "svg-checked", "tex-checked"), f"{uid} 非空项未完成核验")
     figure = item["kind"] == "图"
     suffix = "figure.tex" if figure else "table.tex"
     tex = (here / suffix).read_text(encoding="utf-8")
@@ -204,7 +232,7 @@ def counts(rows):
             kind: [uid for uid, r in rows.items() if r["status"] == status and r["kind"] == kind]
             for kind in ("图", "表")
         }
-        for status in sorted({r["status"] for r in rows.values()})
+        for status in sorted({r["status"] for r in rows.values()} | {"exported", "omitted"})
     }
 
 
@@ -237,14 +265,40 @@ def replay(out, jobs, entries, reverse):
         for uid in order:
             rows[uid] = one(out, entries[uid], jobs[uid], guard)
             save(out / "items" / uid / "status.json", rows[uid])
+        # 最后一项完成后再验一次，避免中途换件或不同输出相互影响。
+        for uid, row in rows.items():
+            if row["status"] in ("exported", "omitted"):
+                try:
+                    need(
+                        sha(jobs[uid]["receipt"]) == jobs[uid]["receipt_sha256"],
+                        uid + " 重放期间来源变化",
+                    )
+                    (item,) = document(out / row["index"], row["index_sha256"])["items"]
+                    need(
+                        inspect(out / "items" / uid, item)["status"] == row["status"],
+                        uid + " 导出状态变化",
+                    )
+                except RUNTIME_ERRORS as exc:
+                    row.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+                    save(out / "items" / uid / "status.json", row)
         checks = crosschecks(out, rows)
     blocked = [k for k, row in rows.items() if row["status"] not in ("exported", "omitted")]
     failed = [k for k, v in checks.items() if v["status"] == "failed"]
     ok = not blocked and not failed and not any(guard.attempts.values())
+    by_status = counts(rows)
     return dict(
         ok=ok,
         order=order,
-        counts=counts(rows),
+        counts=by_status,
+        totals={
+            state: {k: len(ids) for k, ids in kinds.items()} for state, kinds in by_status.items()
+        },
+        exceptions={
+            uid: [name for name, chosen in row.get("examples", {}).items() if not chosen]
+            for uid, row in rows.items()
+            if row.get("examples")
+        },
+        unpaired=[k for k, v in checks.items() if v["status"] == "different_sources"],
         items=rows,
         blocked=blocked,
         checks=checks,

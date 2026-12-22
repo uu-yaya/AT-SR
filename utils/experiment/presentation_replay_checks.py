@@ -139,7 +139,7 @@ def matrix(*records):
             if ref["source"]["seal_sha256"] != data["source"]["seal_sha256"]:
                 return distinct("识别条目未共用封存", record=i)
             same(ref, data, ("roster", "labels", "assignment"), "识别登记")
-            if "members" in data:
+            if P6[i] != "repair-predictions" or "members" in data:
                 same(ref, data, ("members",), "识别成员序号")
             for name, ids in data["pieces"].items():
                 if name in pieces:
@@ -180,7 +180,7 @@ def point_scope(points):
             counts["artificial_used"] += int(used)
             counts["artificial_changed"] += int(changed)
             counts["evaluable"] += int(written and p["scales_valid"])
-    return dict(counts, changed_clips=len(clips))
+    return dict(counts, changed_clip_occurrences=len(clips))
 
 
 def component_scope(rows):
@@ -194,12 +194,14 @@ def component_scope(rows):
         pre, post = r["pre"], r["post"]
         a, b = float(np.float32(pre)), float(np.float32(post))
         need(
-            all(np.isfinite(x) for x in (pre, post, a, b)) and r["input"] == [a, b],
+            all(np.isfinite(x) for x in (pre, post, a, b))
+            and ("input" not in r or r["input"] == [a, b]),
             f"入网精度错位 {ident}",
         )
         built = abs(pre - post) > 1e-6
         network = abs(a - b) > 1e-6
         need((not built and not network) or r["dependent"], f"无依赖却变化 {ident}")
+        counts["input_pairs_checked"] += int("input" in r)
         counts["dependent"] += int(r["dependent"])
         counts["eligible"] += int(r["dependent"] and r["reference_valid"])
         counts["float64_changed"] += int(built)
@@ -265,7 +267,6 @@ def precision(d14, fig19):
                 post=c["post"],
                 dependent=c["masked"],
                 reference_valid=True,
-                input=[float(np.float32(c[k])) for k in ("pre", "post")],
             )
             for c in comps
         ]
