@@ -76,7 +76,7 @@ class Table(unittest.TestCase):
         from utils.experiment.inputs.build import fingerprint
 
         jobs = {fingerprint(k): [k] for k in ("a", "b", "c")}
-        doc = dict(
+        doc: dict = dict(
             grant=dict(base_generator="x", generator="y"),
             ticket=dict(jobs=jobs),
             cases={k: dict(file=k) for k in "abc"},
@@ -115,3 +115,65 @@ class Table(unittest.TestCase):
                 Path("seal.json"), "s", "g", scopes={"y": "bc"}, out=Path(".")
             )
             self.assertEqual(set(data), {"b", "c"})
+
+    def test_c0_sources_are_alternatives_not_independent_dependencies(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from tempfile import TemporaryDirectory
+        from utils.experiment.scoring import recognition_comparison as cmp
+        from utils.experiment.inputs.build import fingerprint
+
+        c0 = ["Clean-Ref:C0", "Naive-Rep:C0", "AT-SR:C0"]
+        jobs = {
+            fingerprint(k): dict(inputs=["original" if k in c0 else "other"], id=k)
+            for k in c0 + ["other"]
+        }
+        doc: dict = dict(
+            grant=dict(base_generator="x", generator="y"),
+            ticket=dict(jobs=jobs),
+            cases={
+                v["id"]: dict(file=v["id"], input=v["inputs"][0]) for v in jobs.values()
+            },
+        )
+        scopes = {"base": c0, "separate": ["other"]}
+        unavailable = set(c0)
+
+        def array(path, pin):
+            if pin in unavailable:
+                raise FileNotFoundError(pin)
+            return doc["cases"][pin]["input"]
+
+        with (
+            TemporaryDirectory() as work,
+            patch.object(cmp.windows, "document", return_value=doc) as opened,
+            patch.object(cmp.cases, "generator", return_value="x"),
+            patch.object(cmp, "generator", return_value="y"),
+            patch.object(cmp.cc, "header", return_value=doc["cases"]),
+            patch.object(cmp.ev, "task_ids", side_effect=lambda x: [x["id"]]),
+            patch.object(cmp.ev, "observable", side_effect=lambda x: x),
+            patch.object(cmp.spec, "observable", side_effect=lambda x: x),
+            patch.object(cmp.spec, "arrays", side_effect=array),
+            patch.object(cmp.recognition_paths, "check_case"),
+        ):
+
+            def check(rows):
+                with self.assertRaises(ValueError):
+                    cmp.verify(Path("seal.json"), "s", "g", scopes=rows, out=Path(work))
+                return json.loads((Path(work) / "blocked.json").read_bytes())
+
+            report = check(scopes)
+            self.assertEqual(report["blocked"], ["base", "separate"])
+            self.assertEqual(report["retry_separately"], [])
+            self.assertEqual(
+                {r["case"] for r in report["shared"][0]["sources"]}, unavailable
+            )
+            other = {"separate": ["other"]}
+            self.assertEqual(check(other)["blocked"], ["separate"])
+            unavailable.remove(c0[1])
+            self.assertEqual(check(scopes)["retry_separately"], ["separate"])
+            _, data = cmp.verify(
+                Path("seal.json"), "s", "g", scopes=other, out=Path(work)
+            )
+            self.assertEqual(data[c0[1]], "original")
+            self.assertEqual(opened.call_count, 4)

@@ -18,6 +18,45 @@ from . import recognition_59a as base, recognition_pairing, recognition_paths
 from .recognition_scores import assess
 
 
+def original_observations(source, doc, data, scopes):
+    """原始预测与共用观测分开。某个预测损坏时仍可取同一输入的已核观测。"""
+    job = doc["ticket"]["jobs"].get(fp(rc.name(rc.CLEAN, "C0", None)))
+    if not job:
+        return []
+    covered = {doc["cases"][k]["input"] for k in data}
+    shared = []
+    for i, sid in enumerate(job["inputs"]):
+        if sid in covered:
+            continue
+        unavailable = []
+        for ident, row in doc["cases"].items():
+            if row["input"] != sid:
+                continue
+            try:
+                arr = spec.arrays(source.parent / (ident + ".npz"), row["file"])
+                obs = ev.observable(arr)
+                need(spec.observable(obs) == sid, "Different reference")
+            except (ValueError, OSError, TypeError, IndexError, KeyError) as exc:
+                unavailable.append(
+                    dict(case=ident, method=row.get("method"), reason=str(exc))
+                )
+                continue
+            data[ident] = obs
+            covered.add(sid)
+            break
+        else:
+            shared.append(
+                dict(
+                    case=sid,
+                    template=i,
+                    rows=sorted(scopes),
+                    reason="Missing original observation",
+                    sources=unavailable,
+                )
+            )
+    return shared
+
+
 def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
     doc = windows.document(source, seal_sha256)
     need(
@@ -52,6 +91,10 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
             )
             continue
         data[ident] = value
+    shared = (
+        original_observations(source, doc, data, scopes) if scopes is not None else []
+    )
+    errors.extend(shared)
     if errors:
         blocked = {r for e in errors for r in e["rows"]}
         save(
@@ -59,11 +102,14 @@ def verify(source, seal_sha256, grant_sha256, *, scopes=None, out=None):
             dict(
                 seal_sha256=seal_sha256,
                 errors=errors,
+                first=errors[0],
+                shared=shared,
                 blocked=sorted(blocked),
                 retry_separately=sorted(set(scopes) - blocked),
             ),
         )
-        raise ValueError(f"Failed {errors[0]['case']} in {sorted(blocked)}")
+        reason = "; shared original observation unavailable" if shared else ""
+        raise ValueError(f"Failed {errors[0]['case']} in {sorted(blocked)}{reason}")
     return doc, data
 
 
@@ -93,30 +139,6 @@ def project(base, plan):
 
 def open_rows(source, seal_sha256, grant_sha256, binding, scopes, out):
     doc, data = verify(source, seal_sha256, grant_sha256, scopes=scopes, out=out)
-    # 部分比较未请求原始预测。只读同输入的原始观测，不能依赖原始类别预测。
-    refs: dict[str, list[str]] = {}
-    for ident, row in doc["cases"].items():
-        refs.setdefault(row["input"], []).append(ident)
-    name = rc.name(rc.CLEAN, "C0", None)
-    job = doc["ticket"]["jobs"].get(fp(name))
-    if job:
-        covered = {doc["cases"][k]["input"] for k in data}
-        for sid in set(job["inputs"]) - covered:
-            for ident in refs[sid]:
-                try:
-                    arr = spec.arrays(
-                        source.parent / (ident + ".npz"), doc["cases"][ident]["file"]
-                    )
-                    need(
-                        spec.observable(ev.observable(arr)) == sid,
-                        "Different reference",
-                    )
-                except (ValueError, OSError, KeyError, TypeError, IndexError):
-                    continue
-                data[ident] = arr
-                break
-            else:
-                raise ValueError(f"Missing original observation {sid}")
     plan = {k: v for subset in scopes.values() for k, v in subset.items()}
     return doc, data, *join(doc, data, binding, plan)
 
