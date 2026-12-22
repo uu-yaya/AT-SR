@@ -70,7 +70,18 @@ def _round(parser):
     parser.add_argument("--epoch", type=int, required=True)
 
 
+def _checkpoint(parser):
+    parser.add_argument("--training", type=Path, required=True)
+    parser.add_argument("--receipt-sha256", required=True)
+
+
 def predict():
+    if "--mpgcn-validate-fixed" in {v.split("=")[0] for v in sys.argv[1:]}:
+        from . import mpgcn_fixed_validation as fixed
+        from .mpgcn_verify import dispatch
+
+        return dispatch(fixed.ENTRY, fixed.verify, fixed.SCOPE, extra=_checkpoint)
+
     if "--mpgcn-two-steps" in {v.split("=")[0] for v in sys.argv[1:]}:
         from .predict.mpgcn_updates import verify as update
         from .mpgcn_verify import dispatch
@@ -170,6 +181,23 @@ def predict():
 
 def score():
     flags = {v.split("=")[0] for v in sys.argv[1:]}
+    if "--score-mpgcn-fixed" in flags:
+        from .scoring.mpgcn_fixed_validation import verify as fixed_score
+        from .mpgcn_verify import dispatch
+
+        def fixed_args(parser):
+            _checkpoint(parser)
+            parser.add_argument("--seal-sha256", required=True)
+            parser.add_argument("--p0", type=Path, required=True)
+            labels = parser.add_mutually_exclusive_group(required=True)
+            labels.add_argument("--annotations", type=Path)
+            labels.add_argument("--binding", type=Path)
+            parser.add_argument("--binding-sha256")
+
+        return dispatch(
+            "--score-mpgcn-fixed", fixed_score, "registered-validation", extra=fixed_args
+        )
+
     if "--check-mpgcn-updates" in flags:
         from .scoring.mpgcn_updates import verify as review
         from .mpgcn_verify import dispatch
