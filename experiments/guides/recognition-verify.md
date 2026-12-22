@@ -1,6 +1,6 @@
 # 群体活动识别与消融的合成核验
 
-本页覆盖 P6 的 #98–109 和 #111，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 四项消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
+本页覆盖 P6 的 #98–112，仅运行合成 Verify。分别核对调度、P5 合成准入、四路实际入网值与复评分、表 59–60 配对与状态、表 62 四项消融及视频级聚类自助法。调度探针和十维选模 Probe 各有独立用途。未加载真实片段、活动标注或历史检查点，未执行训练、真实测试预测或正式区间估计。
 
 ## 环境与入口
 
@@ -395,3 +395,38 @@ uv run --locked --offline python -B -m unittest -v tests.test_recognition_plan \
 - `replicates.npz` 的 `a_correct`、`b_correct` 按视频、比较、轮次排列，`video_size` 为各视频片段数。`round_net` 按抽样、比较、轮次保存整数净判对数，`sample_size` 计入重复抽中视频的全部片段，`missing_class` 标记保留的缺类样本。`clip_net` 与 `weighted_net` 分别从重复片段和视频重数得到三轮净判对合计，逐次数值相同。
 - 三轮共用分母，故 `difference_pp` 为三轮整数合计乘 100，除以三倍当次片段数。对 120,000 个差值核对两条路径。独立排序核对 24 个端点，零基第 249、250 项按 1∶39 插值，第 9749、9750 项按 39∶1 插值。先用分数判断端点是否严格同侧，再显示小数。触零记为包含零，不作单向判定。
 - `table59b` 单列四项汇总及 12 行逐轮判对数、MCA、MPCA、PF、NF 和差值，`table59b-pairs.json` 关联 16,044 条片段配对。原始比例用 0–1，差值及三轮样本标准差用百分点。所有数字均为合成核验数据。
+
+## V14　从联合封存复核表 59(b) 和表 62(a) 的区间
+
+沿用 V05–12 的 `seal`、`private`、`compare_score` 和首次独立留存的 `comparison.pins`。`--score-comparison-intervals` 读取同一批合成前向的封存，先核对整体登记、执行身份、模型、批次和任务，再逐件核对选中任务的输入、实收张量与八类得分。全部通过后，才按片段键关联这张登记绑定的合成标签。V13 的调度探针及标签只用于独立核算抽样算法。
+
+99 份联合预测中，本节需要 48 份，包括两种对照 12 份、四种消融 24 份和完整方案 12 份。每份覆盖同序的 1,337 个片段。共享的完整预测只取一次。单独的 36 份表 62 封存缺少四项对照。若某个消融在容差内改判，仍须按上文的要求附独立冷启动重放回执及首次留存的回执摘要。
+
+```bash
+v14="$(compare_score --score-comparison-intervals)"
+test "$(recognition_field "$v14" predictions)" = 48
+test "$(recognition_field "$v14" forward_calls)" = 0
+test "$(recognition_field "$v14" paired_refs)" = 16044
+test "$(recognition_field "$v14" replicates_checked)" = 120000
+test "$(recognition_field "$v14" endpoints_checked)" = 24
+archive="$(recognition_field "$v14" report)"
+recognition_field "$v14" report_sha256 > "$out/intervals.pin"
+chmod 400 "$out/intervals.pin"
+repeat14="$(atsr-score --score-comparison-intervals "$seal" \
+    --seal-sha256 "$(sed -n '2p' "$out/comparison.pins")" \
+    --grant-sha256 "$(sed -n '1p' "$out/comparison.pins")" \
+    --binding "$private" --compare-intervals "$archive" \
+    --intervals-sha256 "$(cat "$out/intervals.pin")" --output-root "$out/recheck")"
+test "$(recognition_field "$repeat14" compared_sha256)" = "$(cat "$out/intervals.pin")"
+uv run --locked --offline python -B -m unittest -v \
+    tests.test_recognition_intervals tests.test_recognition_comparison_intervals
+```
+
+**逐项回查**
+
+1. `intervals.json` 的 `comparison_keys` 和 `comparison_order` 按同一列号对齐。前四列依次为 C5、C6 各自的 Miss-Only、Naive-Rep。后八列依次为 ITRC 的 C5、C6，SCG 的 C4、C5、C6，OFMR 的 C5、C6 及 RMFM 的 C14。以表、条件和方法组成的键定位，不能只按条件对齐。
+2. `sources.pieces` 用份名索引任务、输入来源、模板、调用、预测类别摘要和八类混淆矩阵。对成员下标 `i`，用 `sources.assignment[i]` 取对应的模板，找到封存中的八类得分。`table59b` 保存四行区间和十二行逐轮明细。按 `reference_start` 从 `table59b-pairs.json` 取该轮的 1,337 条配对，共 16,044 条。`table59b_references_sha256` 与原表同轮引用摘要核对，`references_sha256` 核对含类别和比较键的扩展引用。`table62a` 保留原表八行顺序和 24 行逐轮明细。
+3. 每轮 `videos` 列出片段数和两侧判对数，逐项对应 `replicates.npz` 的 `video_size`、`a_correct`、`b_correct`。12 列和三轮共用 V13 的同一份索引。`bounds_exact_pp` 保存精确端点。完整方案减当行对照的 MCA 差下限严格为正时记 `increase`，上限严格为负时记 `decrease`，触零或跨零均记 `includes_zero`。`round_sd_pp` 描述三轮扰动差异，MPCA 只报点估计。
+4. `--compare-intervals` 先从原封存重新计算，再用首次回执留存的摘要复核旧归档的每个数组、引用和表项。请保留首次凭据，避免从待验副本取摘要。发生缺件时查看 `failure.json`。逐件核验的 `blocked.json` 列出首差、直接受阻行和 `not_directly_affected`。各行共用抽样索引，恢复后须整体复核 12 项。`--row` 仍可用于 `--score-59b` 和 `--score-62` 单行复评。
+
+合成网络的差值可以全为零。[分类计数测试](../../tests/test_recognition_comparison_intervals.py) 单独覆盖正负差、轮间波动与同数换件。这些算例只用于检查统计和错配拦截，不参与正式区间估计。
