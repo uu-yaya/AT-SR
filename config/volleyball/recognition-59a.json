@@ -1,0 +1,7 @@
+{
+  "mode": "synthetic-Verify",
+  "protocol": "P6.table59a.template.v1",
+  "templates": ["spike", "linear", "gap", "empty"],
+  "assignment": "ordinal-mod-template-count",
+  "seeds": [10101, 10102, 10103]
+}
