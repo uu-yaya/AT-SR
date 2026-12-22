@@ -275,8 +275,9 @@ def _endpoint(e, links, where):
 
 def endpoint_clip(m, where, paired=None):
     gaps, ends = m["missing"], m["endpoints"]
-    _locations(gaps, m["anchor"], "gap_index", where)
+    absent = set(_locations(gaps, m["anchor"], "gap_index", where))
     poses = _locations(ends, m["anchor"], "index", where, temporal=False)
+    need(absent.isdisjoint(poses), f"{where} 人工偏移端点也是缺失点")
     changed = {e["index"]: e["changed"] for e in ends}
     lookup = dict(zip(poses, (e["index"] for e in ends), strict=True))
     links = defaultdict(list)
@@ -286,6 +287,10 @@ def endpoint_clip(m, where, paired=None):
     for i, g in enumerate(gaps):
         sides = [g["left"], g["right"]]
         _gap(g["t"], sides, where)
+        need(
+            all((s, g["slot"], g["joint"]) not in absent for s in sides),
+            f"{where} 缺失点 {i} 以缺失位置作端点",
+        )
         keys = [lookup.get((s, g["slot"], g["joint"])) for s in sides]
         used = [k for k in keys if k is not None]
         _same(g["offset_indices"], used, f"{where} 缺失点 {i} 关联端点")
@@ -324,7 +329,11 @@ def endpoint_clip(m, where, paired=None):
             if e["index"] in observed:
                 q = pad_map[e["index"]]
                 need(
-                    all(e[k] == q[k] for k in ("slot", "joint", "frame")),
+                    all(e[k] == q[k] for k in ("slot", "joint", "frame"))
+                    and type(q["used_by_frames"]) is list
+                    and all(
+                        gaps[i]["frame"] in q["used_by_frames"] for i in e["links"]
+                    ),
                     f"{where} 跨实验端点错位",
                 )
         comparison = dict(
@@ -418,8 +427,20 @@ def _identity(doc, kind):
             and doc["plan"]["mode"] == "Verify"
             and doc["plan"]["formal"] is False
             and doc["plan"]["split"] == "test"
+            and "3.1" in doc["plan"]["experiments"]
+            and doc["plan"]["matrix"]
+            == "d3e30b6ca93040f7aa83c37fc4df7b4698a7b5226e9d45fc447b2318996d9039"
+            and doc["sealed"] == upstream["expected"]
             and doc["seals"].keys() == {"M-A", "M-B"},
             "D11 来源、冲突或方案不符",
+        )
+        requests = [
+            q for q in doc["plan"]["requests"] if q["condition"] in ORDER["D11"]
+        ]
+        _same(
+            requests,
+            [dict(condition=c, draw=d) for c in sorted(ORDER["D11"]) for d in DRAWS],
+            "D11 轮次计划",
         )
         key(doc["prepared_sha256"])
         for name, n in (("M-A", doc["actual"]), ("M-B", doc["sealed"])):
@@ -489,6 +510,20 @@ def _identity(doc, kind):
     return roster
 
 
+def linked_recovery(c, d, clips, values, paired):
+    gaps = [g for m in clips for g in m["missing"] if g["associated"]]
+    return dict(
+        condition=c,
+        draw=d,
+        associated=len(gaps),
+        missed=values["missed"],
+        detected_unchanged=values["detected_unchanged"],
+        unmodified=values["n"] - values["modified"],
+        not_recovered=sum(not g["written"] for g in gaps) if paired else None,
+        reason=None if paired else "D12 has no final fill mask",
+    )
+
+
 def _replay(doc, kind, paired=None):
     roster = _identity(doc, kind)
     members = []
@@ -497,8 +532,18 @@ def _replay(doc, kind, paired=None):
         c, d = m["condition"], m["draw"]
         where = f"{kind}/{c}/{d}/{m['sample']}"
         if kind == "D11":
-            _locations(m["points"], m["anchor"], "index", where)
+            absent = set(_locations(m["points"], m["anchor"], "index", where))
             row = dict(m, points=[fill_point(p, where) for p in m["points"]])
+            changes = {}
+            for p in row["points"]:
+                for t, moved in zip(p["endpoints"], p["moved"], strict=True):
+                    if t >= 0:
+                        loc = t, p["slot"], p["joint"]
+                        need(
+                            loc not in absent
+                            and changes.setdefault(loc, moved) == moved,
+                            f"{where} 点 {p['index']} 端点身份或修改状态矛盾",
+                        )
         else:
             other = None
             if paired is not None:
@@ -527,22 +572,8 @@ def _replay(doc, kind, paired=None):
                 values = fill_round([p for m in clips for p in m["points"]])
             else:
                 values = endpoint_round(clips)
-                gaps = [g for m in clips for g in m["missing"] if g["associated"]]
                 recovery.append(
-                    dict(
-                        condition=c,
-                        draw=d,
-                        associated=len(gaps),
-                        missed=values["missed"],
-                        detected_unchanged=values["detected_unchanged"],
-                        unmodified=values["n"] - values["modified"],
-                        not_recovered=sum(not g["written"] for g in gaps)
-                        if paired is not None
-                        else None,
-                        reason=None
-                        if paired is not None
-                        else "D12 has no final fill mask",
-                    )
+                    linked_recovery(c, d, clips, values, paired is not None)
                 )
             rows.append(
                 dict(
