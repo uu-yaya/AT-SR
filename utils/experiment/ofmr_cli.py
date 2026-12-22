@@ -299,7 +299,8 @@ def predict():
 
 
 def score():
-    if "--score-59a" in {v.split("=")[0] for v in sys.argv[1:]}:
+    requested = {v.split("=")[0] for v in sys.argv[1:]}
+    if requested & {"--score-states", "--score-59a"}:
         from .scoring.recognition_59a import score as comparison
         from .mpgcn_verify import dispatch
 
@@ -308,6 +309,10 @@ def score():
             parser.add_argument("--seal-sha256", required=True)
             parser.add_argument("--binding", type=Path, required=True)
 
+        if "--score-states" in requested:
+            from .scoring.recognition_states import score as states
+
+            return dispatch("--score-states", states, "synthetic", extra=comparison_args)
         return dispatch("--score-59a", comparison, "synthetic", extra=comparison_args)
 
     flags = {v.split("=")[0] for v in sys.argv[1:]}
