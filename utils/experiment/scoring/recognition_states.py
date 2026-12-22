@@ -88,8 +88,22 @@ def panel(rounds):
 
 
 def score(source, *, seal_sha256, grant_sha256, binding, out):
-    doc, samples = base.verify(source, seal_sha256, grant_sha256)
-    cs, members, labels, _ = base.join(doc, samples, binding)
+    from .. import recognition_comparison as cc, recognition_windows as windows
+
+    if windows.document(source, seal_sha256)["grant"]["schema"] == cc.SCHEMA:
+        from . import recognition_comparison as extension
+
+        doc, arrays = extension.verify(source, seal_sha256, grant_sha256)
+        plan, d, labels, _, _ = extension.join(doc, arrays, binding)
+        need(
+            "101" in d["request"] and spec.pieces(None).keys() <= plan.keys(),
+            "Missing full baseline",
+        )
+        cs = d["base"]["conditions"]
+        members = d["members"]
+    else:
+        doc, samples = base.verify(source, seal_sha256, grant_sha256)
+        cs, members, labels, _ = base.join(doc, samples, binding)
     need(
         set(cs) >= (set(spec.conditions(None)) - {"C0"}),
         "Table 60 requires all disturbed conditions",
