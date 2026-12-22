@@ -190,6 +190,24 @@ class Freeze(TestCase):
         info["contract"]["classes"].reverse()
         check(info, read(src.with_name("model.json")))
 
+    def test_genuine_other_epoch_cannot_inherit_approval(self):
+        series = self.args["series"]
+        head, rows = spec.manifest(series, self.args["series_sha256"])
+        # 第 49 轮确属这次运行，逐轮旧入口仍可回放。
+        other, _ = spec.fetch(series.parent, head, rows[48])
+        spec.restore(other, head, 49)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / "identity.json"
+            model = path.with_name("model.json")
+            model.write_bytes((series.parent / "state-49.json").read_bytes())
+            info = read(self.package["identity"])
+            save(path, {**info, "epoch": 49, "model_sha256": sha(model)})
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                public.load(path, self.package["identity_sha256"], purpose="Verify")
+            # 即使误用副本摘要，原批准记录也不能授权同一运行的另一个状态。
+            with self.assertRaisesRegex(ValueError, "approval"):
+                public.load(path, sha(path), purpose="Verify")
+
     def test_detached_reload_never_opens_private_material(self):
         from utils.experiment.mpgcn_validation import ticket
         from utils.experiment.inputs.build import fingerprint

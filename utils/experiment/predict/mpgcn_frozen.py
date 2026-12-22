@@ -11,14 +11,14 @@ from ..pad_contract import checked_bytes, key
 from .handoff import only
 
 
-def identity(head, epoch, model_sha256, approval):
+def identity(head, epoch, model_sha256, evidence_id):
     need(type(epoch) is int and 1 <= epoch <= head["epochs"], "Invalid model epoch")
     original = spec.checkpoint(spec.Probe(head["scenario"], epoch), head, epoch)
     need(
         sha256(wire(original)).hexdigest() == model_sha256,
         "Unregistered synthetic state, historical weight or repackaged file",
     )
-    return dict(
+    info = dict(
         reader=fingerprint(version("utils/experiment/predict/mpgcn_frozen.py")),
         schema="atsr.verify.synthetic.inference.v1",
         mode="Verify",
@@ -31,8 +31,10 @@ def identity(head, epoch, model_sha256, approval):
         contract=head["contract"],
         header_id=fingerprint(head),
         model_sha256=key(model_sha256),
-        approval=key(approval),
+        evidence_id=key(evidence_id),
     )
+    # 批准范围包括精确的获选模型身份，不向预测端分发复核明细。
+    return dict(**info, approval=fingerprint(info))
 
 
 def wire(doc):
@@ -57,7 +59,11 @@ def receive(source, identity_sha256, *, purpose):
             "Not a synthetic Verify identity",
         )
     head = spec.header(info["run"], info["scenario"])
-    expected = identity(head, info["epoch"], info["model_sha256"], info["approval"])
+    expected = identity(head, info["epoch"], info["model_sha256"], info["evidence_id"])
+    need(
+        info["approval"] == expected["approval"],
+        "Model differs from selection approval",
+    )
     need(raw == wire(expected), "Inference identity or graph contract differs")
     model = path.with_name("model.json")
     with only(model):

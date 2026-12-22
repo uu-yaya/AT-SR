@@ -43,8 +43,8 @@ def witness(source, digest, series_sha256, ledger_sha256):
     return doc
 
 
-def publish(out, header, chosen, approval, raw):
-    info = public.identity(header, chosen["epoch"], chosen["state"], approval)
+def publish(out, header, chosen, evidence_id, raw):
+    info = public.identity(header, chosen["epoch"], chosen["state"], evidence_id)
     target = out / "inference"
     need(not target.exists(), "Preserve previous handoff")
     with TemporaryDirectory(dir=out) as tmp:
@@ -61,6 +61,8 @@ def publish(out, header, chosen, approval, raw):
     return dict(
         identity=str(target / "identity.json"),
         identity_sha256=pin,
+        approval=info["approval"],
+        evidence_id=evidence_id,
         model_sha256=chosen["state"],
     )
 
