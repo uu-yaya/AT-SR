@@ -1,0 +1,57 @@
+{
+  "version": "nba-native-72-v1",
+  "state": "locked_for_NBA_0.3",
+  "parts": {
+    "train": {
+      "video_ids": 121,
+      "clips": 6096
+    },
+    "validation": {
+      "video_ids": 30,
+      "clips": 1528
+    },
+    "test": {
+      "video_ids": 30,
+      "clips": 1548
+    }
+  },
+  "official_test_unchanged": true,
+  "train_validation_union_matches_official_train": true,
+  "overlapping_video_ids": 0,
+  "unlisted_excluded": 241,
+  "selection": {
+    "seed": 20261226,
+    "draws": 20000,
+    "unit": "official train video_id",
+    "selection": "minimize worst absolute deviation of each class validation fraction from 0.20, then total size deviation, then sum of class deviations, then IDs",
+    "max_abs_class_deviation_pp": 0.7417582417582419
+  },
+  "manifest_sha256": {
+    "class_coverage.csv": "0408fd882065463e3e53d124799bfc65914bcf0f6c24fce04ee7d5a94de362aa",
+    "test_clips.csv": "f4b31b7bc014cae7d6a0824a7833be35df7ea775d65bdb7e79a57a736848038d",
+    "test_video_ids": "4826788a2b66b27ed7521f0b8519ebebf07df637a4cc71e62eae6ab7148e3d67",
+    "train_clips.csv": "79af0bf30e30d853b7bc634f6e8a40a4387b396a09540da9212e618f51d0d5c5",
+    "train_video_ids": "003b34e5b8c1212aeb51444d29779ca92d78e470145f411b2227a982a3c696a9",
+    "unlisted_clips.csv": "21e6c11025e12ee7f368cc78abfbf7b89588dbf27424cb464bd76b4407f7801f",
+    "validation_clips.csv": "5541be63f95910279f8fd9730e86bd4fddb82616abcded89d8d5b81bfd6136e3",
+    "validation_video_ids": "da9c1db590877376e5146a4f502602bbac3244f8775436c5531d9ea3fc8af476"
+  },
+  "source_receipt_sha256": "2f4c7a6fcfde35d23c0c5f2eae364c066f791078eb56c3d6467862ce2d9e528d",
+  "native_source_sha256": {
+    "config/nba/mpgcn.yaml": "e6c9a86d0029c259ca8ee8cca8d7ac255d4bc654a5c4531d310b60dc3924d129",
+    "config/nba_gendata.yaml": "8baeefed1bc80e2a759238655cfab71f6168bdc5ab530f02f679cda376870a27",
+    "models/mpgcn/reader/nba_reader.py": "a2cc1cfecfa7e5a0ae312418d745dd5153b8b989b2f8a7c3a22542d39a9d5240",
+    "models/mpgcn/reader/pose_reassign.py": "f6b67f269f31f84d6e6cc4a1be64cbd05150c43eec96d3684dcb76a92b4dd707",
+    "models/mpgcn/dataset/graphs.py": "c62f8d9b3f5f5001e125aee81db01be8beacc72f658dfa88d1cab96fce9341b6",
+    "models/mpgcn/dataset/nba_feeder.py": "2a1a7834d987c7aa3354eec158a41e76512ba4697e8e9fb6f25652b14256ac69",
+    "models/mpgcn/dataset/utils.py": "901001b48b2946a3d7719a6e159d0aabd8b7922dcd035c30490463bfcc79c557",
+    "uv.lock": "cc243d662fbbd023f46c5671039f791861535f3fff996d304d7e163024c72a82",
+    "utils/readers/anatomy.py": "ce8c8b6c9abfe8802a5d100ecb19fae1a07ee24faf613af3e9a82101efe3beb3",
+    "utils/experiment/inputs/population.py": "b8e8d4fcfa3fedf5c51dec8519f5d358fb96132d86aea817c5945ce043d67757",
+    "utils/experiment/inputs/weight_evidence.py": "4debd9084a010a30fb90e37e34226e033d4d0f480e2eb10384609508b4426a12",
+    "utils/experiment/inputs/table21.py": "99f1c2d3e7ef10a7b55812443d2623246879426eaf00198350d312f6cf0300ff"
+  },
+  "commit": "ca15290cde5be84dd17f7dc834f8f0eeb753cb5f",
+  "python": "3.11.9",
+  "numpy": "1.26.4"
+}

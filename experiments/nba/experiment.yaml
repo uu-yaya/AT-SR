@@ -1,0 +1,32 @@
+# NBA 冻结协议 v1。冻结不启动训练、正式推理或评分。
+dataset: nba
+mode: Frozen
+split: nba-native-72-v1
+protocol: atsr-nba-native72-20261226-v1
+seeds: [656422696, 1670989958, 1479325634]
+bootstrap_seed: 20261226
+bootstrap_draws: 10000
+frames: 72
+visibility: B
+detection:
+  V: 1.330834063894972
+  R: 1.4727352090926913
+  N: 0.9103958832988805
+target_alpha: 0.019
+max_span: 6
+scg: 0.18359375
+# 仅包含送入识别模型的版本。C8–C12 是检测幅度诊断。
+recognition:
+  C0: [Clean-Ref, Naive-Rep-V, Naive-Rep-R, Naive-Rep-N, AT-SR-V, AT-SR-R, AT-SR-N]
+  C1: &missing [Unrepaired, Mask-Only, AT-SR-V, AT-SR-R, AT-SR-N]
+  C2: *missing
+  C3: &offset [Unrepaired, AT-SR-V, AT-SR-R, AT-SR-N]
+  C4: [Unrepaired, AT-SR-V, AT-SR-R, AT-SR-N, w/o SCG]
+  C5: &mixed [Unrepaired, Miss-Only, Naive-Rep-V, Naive-Rep-R, Naive-Rep-N, AT-SR-V, AT-SR-R, AT-SR-N, w/o ITRC, w/o SCG, w/o OFMR]
+  C6: *mixed
+  C7: [Unrepaired, Miss-Only, AT-SR-V, AT-SR-R, AT-SR-N]
+  C13: *offset
+  NBA-VB: *offset
+  NBA-S1: *missing
+  NBA-S2: [Unrepaired, Miss-Only, Naive-Rep-V, Naive-Rep-R, Naive-Rep-N, AT-SR-V, AT-SR-R, AT-SR-N]
+  C14: [w/o RMFM, AT-SR-N]

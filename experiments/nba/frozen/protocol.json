@@ -1,0 +1,1159 @@
+{
+  "amplitudes": {
+    "C10": 1.25,
+    "C11": 1.5,
+    "C12": 1.75,
+    "C13": 2.0,
+    "C3": 1.0,
+    "C4": 2.0,
+    "C5": 2.0,
+    "C6": 2.0,
+    "C7": 1.0,
+    "C8": 0.5,
+    "C9": 0.75,
+    "NBA-S2": 2.0,
+    "NBA-VB": 2.0
+  },
+  "calibration": {
+    "centres_inclusive": [
+      2,
+      69
+    ],
+    "condition": "train_C0",
+    "dataset": "NBA",
+    "primary_alpha": 0.019,
+    "removed_components": {
+      "MedSub": {
+        "alpha": 0.019,
+        "threshold": 15.911710528183505,
+        "unit": "torso_length"
+      },
+      "PeakFilter": {
+        "alpha": 0.019,
+        "threshold": 1.1083670924549598,
+        "unit": "torso_length"
+      },
+      "ScaleNorm": {
+        "alpha": 0.019,
+        "threshold": 57.90352196365641,
+        "unit": "pixel"
+      }
+    },
+    "slots": 12,
+    "target_g": 0.9103958832988805,
+    "window": 72
+  },
+  "clean_draw": 0,
+  "comparisons": [
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-V"
+    ],
+    [
+      "C0",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C0",
+      "Naive-Rep-N",
+      "AT-SR-N"
+    ],
+    [
+      "C0",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C0",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "Naive-Rep-N"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C1",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C1",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C1",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C1",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C1",
+      "Mask-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C2",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C2",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C2",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C2",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C2",
+      "Mask-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C3",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C3",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C3",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C3",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C4",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C4",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C4",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C4",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C4",
+      "w/o SCG",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "Naive-Rep-N",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C5",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "Miss-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "w/o ITRC",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "w/o SCG",
+      "AT-SR-N"
+    ],
+    [
+      "C5",
+      "w/o OFMR",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "Naive-Rep-N",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C6",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "Miss-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "w/o ITRC",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "w/o SCG",
+      "AT-SR-N"
+    ],
+    [
+      "C6",
+      "w/o OFMR",
+      "AT-SR-N"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C7",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C7",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C7",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C7",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "C7",
+      "Miss-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "C13",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "C13",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "C13",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C13",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-VB",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "NBA-VB",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-VB",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-VB",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-VB",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-VB",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-VB",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "NBA-VB",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S1",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "NBA-S1",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-S1",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S1",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-S1",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S1",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S1",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "NBA-S1",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S1",
+      "Mask-Only",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "NBA-S2",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "NBA-S2",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-S2",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-S2",
+      "Unrepaired",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "Naive-Rep-N",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "NBA-S2",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "AT-SR-V",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "NBA-S2",
+      "Clean-Ref",
+      "AT-SR-N"
+    ],
+    [
+      "NBA-S2",
+      "Miss-Only",
+      "AT-SR-N"
+    ],
+    [
+      "C14",
+      "w/o RMFM",
+      "AT-SR-N"
+    ]
+  ],
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "NBA-VB",
+    "NBA-S1",
+    "NBA-S2",
+    "C14"
+  ],
+  "data_archive_sha256": "452a1836598a33ba7d850f432555d490302c2b9839d15a58d98f6d7b9baf7030",
+  "detection": {
+    "N": 0.9103958832988805,
+    "R": 1.4727352090926913,
+    "V": 1.330834063894972
+  },
+  "execution_authorized_by_freeze": false,
+  "frozen_at": "2026-12-26T18:32:44+08:00",
+  "gain_reference": {
+    "arm": "G0",
+    "rule": "accept_all_available_candidates"
+  },
+  "gate": {
+    "comparison": "strictly_greater",
+    "fallback": "F3",
+    "head_shoulder_evidence": true,
+    "high_enabled": false,
+    "high_threshold": null,
+    "measure": "unilateral_limb_overextension_reduction",
+    "method": "G2",
+    "no_virtual": "F1",
+    "profile": "H2",
+    "threshold": 0.18359375
+  },
+  "id": "atsr-nba-native72-20261226-v1",
+  "input": {
+    "channels": [
+      "x",
+      "y",
+      "v"
+    ],
+    "frames": 72,
+    "joints": 17,
+    "objects": [
+      "Basketball",
+      "Net"
+    ],
+    "people": 12,
+    "perturb": {
+      "artificial_missing": "zero_x_y_v",
+      "artificial_offset": "retain_observed_v",
+      "objects": "unchanged"
+    },
+    "preserve_native_slot_order": true,
+    "recover": {
+      "applies_to": "successful_coordinate_recoveries_native_or_artificial",
+      "bilateral": "linear_interpolation_with_same_temporal_weights",
+      "empty_slots": "exclude_keep_zero",
+      "endpoints": "same_observed_frames_as_coordinate_recovery",
+      "feedback_to_coordinate_repair": false,
+      "observed": "preserve_input_visibility",
+      "single": "copy_observed_endpoint_visibility",
+      "unresolved": "zero",
+      "use_hidden_original_score": false
+    },
+    "track_reassignment": false,
+    "visibility": "B"
+  },
+  "local_evaluation": {
+    "c14": {
+      "eligible": "depends_on_unrecovered_artificial_missing_and_valid_reference_and_finite_clean_pre_post",
+      "feature_groups": 15,
+      "primary": [
+        "J_relative_xy",
+        "B_vector_xy"
+      ],
+      "valid_timesteps": {
+        "B": 72,
+        "J": 72,
+        "M": 70,
+        "V": 70
+      }
+    },
+    "missing_coverage": "GFR_all_artificial_missing",
+    "missing_error": "NME_miss_common_successful_evaluable",
+    "modification": "UMR_all_untouched",
+    "nonfinite_or_empty_denominator": null,
+    "offset_error": "NME_off_all_injected_offsets",
+    "pad_component_conditions": [
+      "C0",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "pad_metrics": [
+      "Cov",
+      "Rec",
+      "Prec",
+      "UAR"
+    ],
+    "reference": "original_detector_observations",
+    "tolerance_px": 1e-06
+  },
+  "mask_types": {
+    "C1": "rand",
+    "C2": "part",
+    "C5": "rand",
+    "C6": "part",
+    "C7": "rand",
+    "NBA-S1": "long",
+    "NBA-S2": "long"
+  },
+  "metrics": {
+    "MCA": "clip_weighted_percent",
+    "MPCA": "equal_weight_9_classes_percent",
+    "change_tolerance": 1e-06,
+    "delta_MCA_pp": "B_minus_A",
+    "paired_bootstrap": {
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "resamples": 10000,
+      "seed": 20261226,
+      "shared_draws": true,
+      "unit": "game"
+    },
+    "round_mean": "equal",
+    "sd_ddof": 1,
+    "states": [
+      "Clean-Ref",
+      "Unrepaired",
+      "method"
+    ]
+  },
+  "missing": {
+    "long_frames": 18,
+    "part_frames": 5,
+    "rand_probability": 0.1,
+    "slot_part_draw": "n_of_5n_without_replacement",
+    "whole_frames": 72,
+    "whole_window_max_attempts": 512
+  },
+  "offset": {
+    "fallback": "O0_if_bilateral_over_span_and_finite",
+    "independent_reference": "O2",
+    "max_span": 6,
+    "method": "O-FB",
+    "missing_side": "retain_observation",
+    "reference_exclusion": "PAD-G",
+    "span": "right_frame_minus_left_frame"
+  },
+  "perturbed_draws": [
+    1,
+    2,
+    3
+  ],
+  "recognition": {
+    "C0": [
+      "Clean-Ref",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-N",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "C1": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "C13": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "C14": [
+      "w/o RMFM",
+      "AT-SR-N"
+    ],
+    "C2": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "C3": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "C4": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N",
+      "w/o SCG"
+    ],
+    "C5": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-N",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N",
+      "w/o ITRC",
+      "w/o SCG",
+      "w/o OFMR"
+    ],
+    "C6": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-N",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N",
+      "w/o ITRC",
+      "w/o SCG",
+      "w/o OFMR"
+    ],
+    "C7": [
+      "Unrepaired",
+      "Miss-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "NBA-S1": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "NBA-S2": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-N",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ],
+    "NBA-VB": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-N"
+    ]
+  },
+  "recovery": {
+    "endpoint_coordinates": "after_accepted_offsets",
+    "endpoint_indices": "original_observed",
+    "method": "M-B",
+    "reselect_endpoints_M1": false,
+    "residual_mask": "R0"
+  },
+  "sampling": {
+    "D_cutoff": 30.620056846401898,
+    "adjacent_same_joint_allowed": false,
+    "arms": {
+      "C13": "uniform",
+      "NBA-S2": "long",
+      "NBA-VB": "transfer"
+    },
+    "centres_zero_based": [
+      2,
+      69
+    ],
+    "joints": [
+      "nose",
+      "left_eye",
+      "right_eye",
+      "left_ear",
+      "right_ear",
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "level": "P99.9",
+    "long_pool_excludes": [
+      "rand",
+      "long"
+    ],
+    "minimum_scale_px": 5,
+    "nba": [
+      0.05896340995678744,
+      0.05996062287453016,
+      0.05973049681658953,
+      0.0637193484875604,
+      0.06382162673553401,
+      0.06549643304610192,
+      0.06566263519905904,
+      0.06173770743307167,
+      0.06212125086297272,
+      0.055524303868674726,
+      0.05586949295558567,
+      0.06265821166483418,
+      0.06302897031373852,
+      0.0519317804086016,
+      0.051228617453783015,
+      0.049783937201155745,
+      0.04876115472141962
+    ],
+    "planned_before_screen": "(E+10)//20",
+    "uniform": "positions",
+    "volleyball": [
+      0.05554925745380342,
+      0.06144428069379889,
+      0.062351207346105886,
+      0.050334429203038204,
+      0.05418886747534293,
+      0.03151570116766807,
+      0.030268677020745947,
+      0.06257793900918263,
+      0.06212447568302913,
+      0.14272758190681328,
+      0.12901031629067,
+      0.03639043192381816,
+      0.04160526017458338,
+      0.024940482938442355,
+      0.023580092959981862,
+      0.06042398820995352,
+      0.07096701054302233
+    ],
+    "weighted_pool_excludes": [
+      "rand",
+      "part"
+    ],
+    "weights_id": "5f19776ce34ee6cb271487d38e6f026fc017a4b17ed6852a0b3afca5624c2e2a"
+  },
+  "schema": "atsr.nba.protocol.v1",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "split": "nba-native-72-v1",
+  "status": "Frozen",
+  "training": {
+    "batch": 16,
+    "classes": [
+      "2p-succ.",
+      "2p-fail.-off.",
+      "2p-fail.-def.",
+      "2p-layup-succ.",
+      "2p-layup-fail.-off.",
+      "2p-layup-fail.-def.",
+      "3p-succ.",
+      "3p-fail.-off.",
+      "3p-fail.-def."
+    ],
+    "config_sha256": "e6c9a86d0029c259ca8ee8cca8d7ac255d4bc654a5c4531d310b60dc3924d129",
+    "cosine": {
+      "max_epoch": 65,
+      "warm_up": 5
+    },
+    "device_config": [
+      0
+    ],
+    "ids": {
+      "train": {
+        "clips": 6096,
+        "video_ids": 121
+      },
+      "validation": {
+        "clips": 1528,
+        "video_ids": 30
+      }
+    },
+    "input_shape": [
+      4,
+      6,
+      72,
+      228,
+      1
+    ],
+    "native_ids": {
+      "train": "9e5556234488ed208a70170c859a2e945513c5151675163f64fdc3322a2e8ef0",
+      "validation": "90f9b9e09bec9650361c6003dd2d28fb80342c6bcbabf7d95eee10ce0cdac879"
+    },
+    "optimizer": {
+      "lr": 0.1,
+      "momentum": 0.9,
+      "nesterov": true,
+      "weight_decay": 0.0002
+    },
+    "seed": 1,
+    "select": "maximum validation correct, earliest tie",
+    "split_sha256": "d5feb0dddd013120227d72cbf6606035bc10d9ebc695537e040f5d5afcdbdb94",
+    "steps_per_epoch": 381,
+    "test_opened": false,
+    "train_epochs": 65,
+    "validation_each_epoch": true
+  },
+  "upstream_commit": "341740a1572fa608862799112d921d6e5979af5d",
+  "validation_indices_in_sorted_official_train_zero_based": [
+    0,
+    18,
+    23,
+    28,
+    31,
+    36,
+    38,
+    42,
+    46,
+    50,
+    57,
+    58,
+    61,
+    77,
+    80,
+    81,
+    87,
+    90,
+    93,
+    94,
+    103,
+    111,
+    113,
+    119,
+    124,
+    125,
+    137,
+    144,
+    146,
+    147
+  ],
+  "validation_only": {
+    "delta_zero": "sensitivity_only",
+    "scg": {
+      "arm": "T50",
+      "selected_by": "original_rule_validation_grid",
+      "threshold": 1.8359375,
+      "use": "comparison_only"
+    },
+    "visibility": {
+      "A": "zero_after_recovery_comparison_only",
+      "C": "withheld_original_score_for_post_hoc_diagnostic_only"
+    }
+  },
+  "verify": {
+    "decision_sha256": {
+      "ITRC": "dd9db6c3b9b16521cea980fc95fb9570c688646d914e67990dbe613427db5b82",
+      "PAD": "2c98ef4283d29e7ec80dda1fd62f8baa663e179419dc844b4142c35abd0c9498",
+      "SCG": "0326bea1af732ccec58f81250f2b9f60c66142173b7f01c2eb3e1f00c051e223",
+      "sampling": "e76a88eb5d24c6e87ff450aa97e6a6fe99e7e68f42e6c84c4baff85fdfaea344",
+      "visibility": "bab6572662e83e3f01fa6cf330055e0e1af0a846d81899d29fa637d93b6bba72"
+    },
+    "features_identical_to_verify": "ae9734d9e8a7c56bf1f6e9a6378efc79c74dc9c27b6f566b1f5f0605e4c10e34",
+    "prior_receipt": "7821dbff4b09bda72ec7526d7987f9c479c5218e6d64b646218be184800500d4",
+    "synthetic": {
+      "bootstrap_seed": 20261226,
+      "comparisons_by_round": 346,
+      "excluded_conditions": [
+        "C0",
+        "C14"
+      ],
+      "numeric_feature_masks_verified": true,
+      "pairs": 122,
+      "pf_nf_verified": true,
+      "resamples": 10000,
+      "seed": 48,
+      "synthetic_games": 30,
+      "synthetic_samples": 1548,
+      "three_states": 168,
+      "versions": 214
+    }
+  }
+}

@@ -52,10 +52,18 @@ RESEARCH_PURPOSES = (
 )
 
 
+# Preserve the original Volleyball domain registry and legacy streams.
+NBA_PURPOSES = (
+    "Part-18f", "Part-72f", "transfer-points", "transfer-directions",
+    "long-points", "long-directions",
+)
+
+
 def research_stream(seed, key, *, attempt=1, position=None):
     """sha256-le32-v1。固定顺序 JSON 的小端摘要字与轮种子共同进入 SeedSequence。"""
     purpose = key["purpose"]
-    if purpose not in RESEARCH_PURPOSES or type(attempt) is not int or attempt < 1:
+    allowed = RESEARCH_PURPOSES + NBA_PURPOSES if key.get("data") == "nba-native-72-v1" else RESEARCH_PURPOSES
+    if purpose not in allowed or type(attempt) is not int or attempt < 1:
         raise ValueError("Unknown random purpose or invalid attempt")
     if purpose.endswith("-directions") and position is None:
         raise ValueError("Directions need a bound position")
