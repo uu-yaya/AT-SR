@@ -30,6 +30,13 @@ stage register "$py" -Bu -m utils.experiment.grid_entry register "$x"
 bash "$base/validate.sh" "$x" "$py"
 stage select "$py" -Bu -m utils.experiment.grid_select
 tail -1 "$work/logs/select.log"
+for pair in 'registration.json training.json' 'selection.lock selection.lock'; do
+    read -r from to <<< "$pair"
+    if [ ! -e "$base/results/$to" ]; then
+        cp -n "$work/$from" "$base/results/$to"
+    fi
+    cmp "$work/$from" "$base/results/$to"
+done
 stage sensitivity "$py" -Bu -m utils.experiment.grid_sensitivity
 if [ ! -f "$base/results/validation_qa.json" ]; then
     deps="$(dirname "$x")/2026-12-23_AT-SR_骨架与识别综合对比/proof/deps"

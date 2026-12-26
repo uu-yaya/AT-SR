@@ -1,0 +1,1321 @@
+﻿bp,condition,draw,method,correct,n,source
+10,C0,0,AT-SR,1251,1337,Formal
+10,C13,1,AT-SR,1231,1337,Formal
+10,C13,2,AT-SR,1227,1337,Formal
+10,C13,3,AT-SR,1221,1337,Formal
+10,C14,1,AT-SR,1163,1337,Formal
+10,C14,2,AT-SR,1154,1337,Formal
+10,C14,3,AT-SR,1161,1337,Formal
+10,C1,1,AT-SR,1248,1337,Formal
+10,C1,2,AT-SR,1250,1337,Formal
+10,C1,3,AT-SR,1249,1337,Formal
+10,C2,1,AT-SR,1251,1337,Formal
+10,C2,2,AT-SR,1255,1337,Formal
+10,C2,3,AT-SR,1253,1337,Formal
+10,C3,1,AT-SR,1226,1337,Formal
+10,C3,2,AT-SR,1242,1337,Formal
+10,C3,3,AT-SR,1236,1337,Formal
+10,C4,1,AT-SR,1207,1337,Formal
+10,C4,2,AT-SR,1208,1337,Formal
+10,C4,3,AT-SR,1209,1337,Formal
+10,C5,1,AT-SR,1196,1337,Formal
+10,C5,2,AT-SR,1201,1337,Formal
+10,C5,3,AT-SR,1208,1337,Formal
+10,C6,1,AT-SR,1203,1337,Formal
+10,C6,2,AT-SR,1204,1337,Formal
+10,C6,3,AT-SR,1204,1337,Formal
+10,C7,1,AT-SR,1228,1337,Formal
+10,C7,2,AT-SR,1236,1337,Formal
+10,C7,3,AT-SR,1234,1337,Formal
+10,C0,0,Clean-Ref,1251,1337,Formal
+10,C1,1,Mask-Only,1243,1337,Formal
+10,C1,2,Mask-Only,1243,1337,Formal
+10,C1,3,Mask-Only,1244,1337,Formal
+10,C2,1,Mask-Only,1241,1337,Formal
+10,C2,2,Mask-Only,1251,1337,Formal
+10,C2,3,Mask-Only,1254,1337,Formal
+10,C5,1,Miss-Only,1197,1337,Formal
+10,C5,2,Miss-Only,1198,1337,Formal
+10,C5,3,Miss-Only,1199,1337,Formal
+10,C6,1,Miss-Only,1197,1337,Formal
+10,C6,2,Miss-Only,1200,1337,Formal
+10,C6,3,Miss-Only,1202,1337,Formal
+10,C7,1,Miss-Only,1229,1337,Formal
+10,C7,2,Miss-Only,1237,1337,Formal
+10,C7,3,Miss-Only,1235,1337,Formal
+10,C0,0,Naive-Rep,1251,1337,Formal
+10,C5,1,Naive-Rep,1196,1337,Formal
+10,C5,2,Naive-Rep,1197,1337,Formal
+10,C5,3,Naive-Rep,1211,1337,Formal
+10,C6,1,Naive-Rep,1205,1337,Formal
+10,C6,2,Naive-Rep,1200,1337,Formal
+10,C6,3,Naive-Rep,1206,1337,Formal
+10,C13,1,Unrepaired,1228,1337,Formal
+10,C13,2,Unrepaired,1227,1337,Formal
+10,C13,3,Unrepaired,1221,1337,Formal
+10,C1,1,Unrepaired,102,1337,Formal
+10,C1,2,Unrepaired,102,1337,Formal
+10,C1,3,Unrepaired,102,1337,Formal
+10,C2,1,Unrepaired,948,1337,Formal
+10,C2,2,Unrepaired,944,1337,Formal
+10,C2,3,Unrepaired,950,1337,Formal
+10,C3,1,Unrepaired,1226,1337,Formal
+10,C3,2,Unrepaired,1243,1337,Formal
+10,C3,3,Unrepaired,1237,1337,Formal
+10,C4,1,Unrepaired,1200,1337,Formal
+10,C4,2,Unrepaired,1208,1337,Formal
+10,C4,3,Unrepaired,1207,1337,Formal
+10,C5,1,Unrepaired,102,1337,Formal
+10,C5,2,Unrepaired,102,1337,Formal
+10,C5,3,Unrepaired,102,1337,Formal
+10,C6,1,Unrepaired,830,1337,Formal
+10,C6,2,Unrepaired,821,1337,Formal
+10,C6,3,Unrepaired,840,1337,Formal
+10,C7,1,Unrepaired,102,1337,Formal
+10,C7,2,Unrepaired,102,1337,Formal
+10,C7,3,Unrepaired,102,1337,Formal
+10,C5,1,w/o ITRC,1196,1337,Formal
+10,C5,2,w/o ITRC,1199,1337,Formal
+10,C5,3,w/o ITRC,1208,1337,Formal
+10,C6,1,w/o ITRC,1203,1337,Formal
+10,C6,2,w/o ITRC,1204,1337,Formal
+10,C6,3,w/o ITRC,1204,1337,Formal
+10,C5,1,w/o OFMR,1197,1337,Formal
+10,C5,2,w/o OFMR,1201,1337,Formal
+10,C5,3,w/o OFMR,1208,1337,Formal
+10,C6,1,w/o OFMR,1203,1337,Formal
+10,C6,2,w/o OFMR,1204,1337,Formal
+10,C6,3,w/o OFMR,1204,1337,Formal
+10,C14,1,w/o RMFM,999,1337,Formal
+10,C14,2,w/o RMFM,967,1337,Formal
+10,C14,3,w/o RMFM,969,1337,Formal
+10,C4,1,w/o SCG,1207,1337,Formal
+10,C4,2,w/o SCG,1207,1337,Formal
+10,C4,3,w/o SCG,1211,1337,Formal
+10,C5,1,w/o SCG,1195,1337,Formal
+10,C5,2,w/o SCG,1199,1337,Formal
+10,C5,3,w/o SCG,1210,1337,Formal
+10,C6,1,w/o SCG,1205,1337,Formal
+10,C6,2,w/o SCG,1200,1337,Formal
+10,C6,3,w/o SCG,1206,1337,Formal
+10,C3,1,Naive-Rep,1225,1337,supplement
+10,C3,1,w/o SCG,1225,1337,supplement
+10,C3,2,Naive-Rep,1243,1337,supplement
+10,C3,2,w/o SCG,1243,1337,supplement
+10,C3,3,Naive-Rep,1236,1337,supplement
+10,C3,3,w/o SCG,1236,1337,supplement
+10,C4,1,Naive-Rep,1207,1337,supplement
+10,C4,2,Naive-Rep,1207,1337,supplement
+10,C4,3,Naive-Rep,1211,1337,supplement
+10,C7,1,Naive-Rep,1227,1337,supplement
+10,C7,1,w/o ITRC,1228,1337,supplement
+10,C7,1,w/o OFMR,1228,1337,supplement
+10,C7,1,w/o SCG,1227,1337,supplement
+10,C7,2,Naive-Rep,1234,1337,supplement
+10,C7,2,w/o ITRC,1234,1337,supplement
+10,C7,2,w/o OFMR,1235,1337,supplement
+10,C7,2,w/o SCG,1234,1337,supplement
+10,C7,3,Naive-Rep,1234,1337,supplement
+10,C7,3,w/o ITRC,1233,1337,supplement
+10,C7,3,w/o OFMR,1234,1337,supplement
+10,C7,3,w/o SCG,1234,1337,supplement
+20,C0,0,AT-SR,1250,1337,Formal
+20,C13,1,AT-SR,1250,1337,Formal
+20,C13,2,AT-SR,1246,1337,Formal
+20,C13,3,AT-SR,1243,1337,Formal
+20,C14,1,AT-SR,1163,1337,Formal
+20,C14,2,AT-SR,1154,1337,Formal
+20,C14,3,AT-SR,1161,1337,Formal
+20,C1,1,AT-SR,1248,1337,Formal
+20,C1,2,AT-SR,1250,1337,Formal
+20,C1,3,AT-SR,1249,1337,Formal
+20,C2,1,AT-SR,1250,1337,Formal
+20,C2,2,AT-SR,1255,1337,Formal
+20,C2,3,AT-SR,1253,1337,Formal
+20,C3,1,AT-SR,1227,1337,Formal
+20,C3,2,AT-SR,1242,1337,Formal
+20,C3,3,AT-SR,1236,1337,Formal
+20,C4,1,AT-SR,1246,1337,Formal
+20,C4,2,AT-SR,1245,1337,Formal
+20,C4,3,AT-SR,1247,1337,Formal
+20,C5,1,AT-SR,1235,1337,Formal
+20,C5,2,AT-SR,1233,1337,Formal
+20,C5,3,AT-SR,1235,1337,Formal
+20,C6,1,AT-SR,1240,1337,Formal
+20,C6,2,AT-SR,1240,1337,Formal
+20,C6,3,AT-SR,1244,1337,Formal
+20,C7,1,AT-SR,1226,1337,Formal
+20,C7,2,AT-SR,1235,1337,Formal
+20,C7,3,AT-SR,1232,1337,Formal
+20,C0,0,Clean-Ref,1251,1337,Formal
+20,C1,1,Mask-Only,1243,1337,Formal
+20,C1,2,Mask-Only,1243,1337,Formal
+20,C1,3,Mask-Only,1244,1337,Formal
+20,C2,1,Mask-Only,1241,1337,Formal
+20,C2,2,Mask-Only,1251,1337,Formal
+20,C2,3,Mask-Only,1254,1337,Formal
+20,C5,1,Miss-Only,1197,1337,Formal
+20,C5,2,Miss-Only,1198,1337,Formal
+20,C5,3,Miss-Only,1199,1337,Formal
+20,C6,1,Miss-Only,1197,1337,Formal
+20,C6,2,Miss-Only,1200,1337,Formal
+20,C6,3,Miss-Only,1202,1337,Formal
+20,C7,1,Miss-Only,1229,1337,Formal
+20,C7,2,Miss-Only,1237,1337,Formal
+20,C7,3,Miss-Only,1235,1337,Formal
+20,C0,0,Naive-Rep,1251,1337,Formal
+20,C5,1,Naive-Rep,1231,1337,Formal
+20,C5,2,Naive-Rep,1233,1337,Formal
+20,C5,3,Naive-Rep,1234,1337,Formal
+20,C6,1,Naive-Rep,1241,1337,Formal
+20,C6,2,Naive-Rep,1238,1337,Formal
+20,C6,3,Naive-Rep,1244,1337,Formal
+20,C13,1,Unrepaired,1228,1337,Formal
+20,C13,2,Unrepaired,1227,1337,Formal
+20,C13,3,Unrepaired,1221,1337,Formal
+20,C1,1,Unrepaired,102,1337,Formal
+20,C1,2,Unrepaired,102,1337,Formal
+20,C1,3,Unrepaired,102,1337,Formal
+20,C2,1,Unrepaired,948,1337,Formal
+20,C2,2,Unrepaired,944,1337,Formal
+20,C2,3,Unrepaired,950,1337,Formal
+20,C3,1,Unrepaired,1226,1337,Formal
+20,C3,2,Unrepaired,1243,1337,Formal
+20,C3,3,Unrepaired,1237,1337,Formal
+20,C4,1,Unrepaired,1200,1337,Formal
+20,C4,2,Unrepaired,1208,1337,Formal
+20,C4,3,Unrepaired,1207,1337,Formal
+20,C5,1,Unrepaired,102,1337,Formal
+20,C5,2,Unrepaired,102,1337,Formal
+20,C5,3,Unrepaired,102,1337,Formal
+20,C6,1,Unrepaired,830,1337,Formal
+20,C6,2,Unrepaired,821,1337,Formal
+20,C6,3,Unrepaired,840,1337,Formal
+20,C7,1,Unrepaired,102,1337,Formal
+20,C7,2,Unrepaired,102,1337,Formal
+20,C7,3,Unrepaired,102,1337,Formal
+20,C5,1,w/o ITRC,1235,1337,Formal
+20,C5,2,w/o ITRC,1234,1337,Formal
+20,C5,3,w/o ITRC,1232,1337,Formal
+20,C6,1,w/o ITRC,1240,1337,Formal
+20,C6,2,w/o ITRC,1240,1337,Formal
+20,C6,3,w/o ITRC,1244,1337,Formal
+20,C5,1,w/o OFMR,1236,1337,Formal
+20,C5,2,w/o OFMR,1233,1337,Formal
+20,C5,3,w/o OFMR,1231,1337,Formal
+20,C6,1,w/o OFMR,1240,1337,Formal
+20,C6,2,w/o OFMR,1240,1337,Formal
+20,C6,3,w/o OFMR,1244,1337,Formal
+20,C14,1,w/o RMFM,999,1337,Formal
+20,C14,2,w/o RMFM,967,1337,Formal
+20,C14,3,w/o RMFM,969,1337,Formal
+20,C4,1,w/o SCG,1248,1337,Formal
+20,C4,2,w/o SCG,1247,1337,Formal
+20,C4,3,w/o SCG,1248,1337,Formal
+20,C5,1,w/o SCG,1232,1337,Formal
+20,C5,2,w/o SCG,1232,1337,Formal
+20,C5,3,w/o SCG,1234,1337,Formal
+20,C6,1,w/o SCG,1241,1337,Formal
+20,C6,2,w/o SCG,1238,1337,Formal
+20,C6,3,w/o SCG,1244,1337,Formal
+20,C3,1,Naive-Rep,1227,1337,supplement
+20,C3,1,w/o SCG,1227,1337,supplement
+20,C3,2,Naive-Rep,1243,1337,supplement
+20,C3,2,w/o SCG,1243,1337,supplement
+20,C3,3,Naive-Rep,1234,1337,supplement
+20,C3,3,w/o SCG,1234,1337,supplement
+20,C4,1,Naive-Rep,1248,1337,supplement
+20,C4,2,Naive-Rep,1247,1337,supplement
+20,C4,3,Naive-Rep,1248,1337,supplement
+20,C7,1,Naive-Rep,1227,1337,supplement
+20,C7,1,w/o ITRC,1227,1337,supplement
+20,C7,1,w/o OFMR,1226,1337,supplement
+20,C7,1,w/o SCG,1227,1337,supplement
+20,C7,2,Naive-Rep,1234,1337,supplement
+20,C7,2,w/o ITRC,1234,1337,supplement
+20,C7,2,w/o OFMR,1234,1337,supplement
+20,C7,2,w/o SCG,1234,1337,supplement
+20,C7,3,Naive-Rep,1232,1337,supplement
+20,C7,3,w/o ITRC,1231,1337,supplement
+20,C7,3,w/o OFMR,1232,1337,supplement
+20,C7,3,w/o SCG,1231,1337,supplement
+35,C0,0,AT-SR,1250,1337,Formal
+35,C13,1,AT-SR,1249,1337,Formal
+35,C13,2,AT-SR,1250,1337,Formal
+35,C13,3,AT-SR,1248,1337,Formal
+35,C14,1,AT-SR,1163,1337,Formal
+35,C14,2,AT-SR,1154,1337,Formal
+35,C14,3,AT-SR,1161,1337,Formal
+35,C1,1,AT-SR,1248,1337,Formal
+35,C1,2,AT-SR,1248,1337,Formal
+35,C1,3,AT-SR,1249,1337,Formal
+35,C2,1,AT-SR,1250,1337,Formal
+35,C2,2,AT-SR,1255,1337,Formal
+35,C2,3,AT-SR,1252,1337,Formal
+35,C3,1,AT-SR,1229,1337,Formal
+35,C3,2,AT-SR,1241,1337,Formal
+35,C3,3,AT-SR,1239,1337,Formal
+35,C4,1,AT-SR,1249,1337,Formal
+35,C4,2,AT-SR,1252,1337,Formal
+35,C4,3,AT-SR,1246,1337,Formal
+35,C5,1,AT-SR,1239,1337,Formal
+35,C5,2,AT-SR,1234,1337,Formal
+35,C5,3,AT-SR,1238,1337,Formal
+35,C6,1,AT-SR,1243,1337,Formal
+35,C6,2,AT-SR,1247,1337,Formal
+35,C6,3,AT-SR,1249,1337,Formal
+35,C7,1,AT-SR,1229,1337,Formal
+35,C7,2,AT-SR,1235,1337,Formal
+35,C7,3,AT-SR,1236,1337,Formal
+35,C0,0,Clean-Ref,1251,1337,Formal
+35,C1,1,Mask-Only,1243,1337,Formal
+35,C1,2,Mask-Only,1243,1337,Formal
+35,C1,3,Mask-Only,1244,1337,Formal
+35,C2,1,Mask-Only,1241,1337,Formal
+35,C2,2,Mask-Only,1251,1337,Formal
+35,C2,3,Mask-Only,1254,1337,Formal
+35,C5,1,Miss-Only,1197,1337,Formal
+35,C5,2,Miss-Only,1198,1337,Formal
+35,C5,3,Miss-Only,1199,1337,Formal
+35,C6,1,Miss-Only,1197,1337,Formal
+35,C6,2,Miss-Only,1200,1337,Formal
+35,C6,3,Miss-Only,1202,1337,Formal
+35,C7,1,Miss-Only,1229,1337,Formal
+35,C7,2,Miss-Only,1237,1337,Formal
+35,C7,3,Miss-Only,1235,1337,Formal
+35,C0,0,Naive-Rep,1251,1337,Formal
+35,C5,1,Naive-Rep,1238,1337,Formal
+35,C5,2,Naive-Rep,1235,1337,Formal
+35,C5,3,Naive-Rep,1238,1337,Formal
+35,C6,1,Naive-Rep,1246,1337,Formal
+35,C6,2,Naive-Rep,1244,1337,Formal
+35,C6,3,Naive-Rep,1249,1337,Formal
+35,C13,1,Unrepaired,1228,1337,Formal
+35,C13,2,Unrepaired,1227,1337,Formal
+35,C13,3,Unrepaired,1221,1337,Formal
+35,C1,1,Unrepaired,102,1337,Formal
+35,C1,2,Unrepaired,102,1337,Formal
+35,C1,3,Unrepaired,102,1337,Formal
+35,C2,1,Unrepaired,948,1337,Formal
+35,C2,2,Unrepaired,944,1337,Formal
+35,C2,3,Unrepaired,950,1337,Formal
+35,C3,1,Unrepaired,1226,1337,Formal
+35,C3,2,Unrepaired,1243,1337,Formal
+35,C3,3,Unrepaired,1237,1337,Formal
+35,C4,1,Unrepaired,1200,1337,Formal
+35,C4,2,Unrepaired,1208,1337,Formal
+35,C4,3,Unrepaired,1207,1337,Formal
+35,C5,1,Unrepaired,102,1337,Formal
+35,C5,2,Unrepaired,102,1337,Formal
+35,C5,3,Unrepaired,102,1337,Formal
+35,C6,1,Unrepaired,830,1337,Formal
+35,C6,2,Unrepaired,821,1337,Formal
+35,C6,3,Unrepaired,840,1337,Formal
+35,C7,1,Unrepaired,102,1337,Formal
+35,C7,2,Unrepaired,102,1337,Formal
+35,C7,3,Unrepaired,102,1337,Formal
+35,C5,1,w/o ITRC,1238,1337,Formal
+35,C5,2,w/o ITRC,1235,1337,Formal
+35,C5,3,w/o ITRC,1240,1337,Formal
+35,C6,1,w/o ITRC,1243,1337,Formal
+35,C6,2,w/o ITRC,1247,1337,Formal
+35,C6,3,w/o ITRC,1249,1337,Formal
+35,C5,1,w/o OFMR,1239,1337,Formal
+35,C5,2,w/o OFMR,1235,1337,Formal
+35,C5,3,w/o OFMR,1236,1337,Formal
+35,C6,1,w/o OFMR,1243,1337,Formal
+35,C6,2,w/o OFMR,1247,1337,Formal
+35,C6,3,w/o OFMR,1249,1337,Formal
+35,C14,1,w/o RMFM,999,1337,Formal
+35,C14,2,w/o RMFM,967,1337,Formal
+35,C14,3,w/o RMFM,969,1337,Formal
+35,C4,1,w/o SCG,1247,1337,Formal
+35,C4,2,w/o SCG,1251,1337,Formal
+35,C4,3,w/o SCG,1246,1337,Formal
+35,C5,1,w/o SCG,1239,1337,Formal
+35,C5,2,w/o SCG,1234,1337,Formal
+35,C5,3,w/o SCG,1242,1337,Formal
+35,C6,1,w/o SCG,1246,1337,Formal
+35,C6,2,w/o SCG,1244,1337,Formal
+35,C6,3,w/o SCG,1249,1337,Formal
+35,C3,1,Naive-Rep,1227,1337,supplement
+35,C3,1,w/o SCG,1227,1337,supplement
+35,C3,2,Naive-Rep,1240,1337,supplement
+35,C3,2,w/o SCG,1240,1337,supplement
+35,C3,3,Naive-Rep,1242,1337,supplement
+35,C3,3,w/o SCG,1242,1337,supplement
+35,C4,1,Naive-Rep,1247,1337,supplement
+35,C4,2,Naive-Rep,1251,1337,supplement
+35,C4,3,Naive-Rep,1246,1337,supplement
+35,C7,1,Naive-Rep,1229,1337,supplement
+35,C7,1,w/o ITRC,1228,1337,supplement
+35,C7,1,w/o OFMR,1228,1337,supplement
+35,C7,1,w/o SCG,1229,1337,supplement
+35,C7,2,Naive-Rep,1234,1337,supplement
+35,C7,2,w/o ITRC,1235,1337,supplement
+35,C7,2,w/o OFMR,1234,1337,supplement
+35,C7,2,w/o SCG,1236,1337,supplement
+35,C7,3,Naive-Rep,1236,1337,supplement
+35,C7,3,w/o ITRC,1235,1337,supplement
+35,C7,3,w/o OFMR,1236,1337,supplement
+35,C7,3,w/o SCG,1234,1337,supplement
+50,C0,0,AT-SR,1252,1337,Formal
+50,C13,1,AT-SR,1249,1337,Formal
+50,C13,2,AT-SR,1250,1337,Formal
+50,C13,3,AT-SR,1249,1337,Formal
+50,C14,1,AT-SR,1163,1337,Formal
+50,C14,2,AT-SR,1154,1337,Formal
+50,C14,3,AT-SR,1161,1337,Formal
+50,C1,1,AT-SR,1249,1337,Formal
+50,C1,2,AT-SR,1248,1337,Formal
+50,C1,3,AT-SR,1249,1337,Formal
+50,C2,1,AT-SR,1252,1337,Formal
+50,C2,2,AT-SR,1255,1337,Formal
+50,C2,3,AT-SR,1252,1337,Formal
+50,C3,1,AT-SR,1228,1337,Formal
+50,C3,2,AT-SR,1243,1337,Formal
+50,C3,3,AT-SR,1234,1337,Formal
+50,C4,1,AT-SR,1247,1337,Formal
+50,C4,2,AT-SR,1253,1337,Formal
+50,C4,3,AT-SR,1244,1337,Formal
+50,C5,1,AT-SR,1242,1337,Formal
+50,C5,2,AT-SR,1245,1337,Formal
+50,C5,3,AT-SR,1242,1337,Formal
+50,C6,1,AT-SR,1242,1337,Formal
+50,C6,2,AT-SR,1249,1337,Formal
+50,C6,3,AT-SR,1250,1337,Formal
+50,C7,1,AT-SR,1227,1337,Formal
+50,C7,2,AT-SR,1237,1337,Formal
+50,C7,3,AT-SR,1237,1337,Formal
+50,C0,0,Clean-Ref,1251,1337,Formal
+50,C1,1,Mask-Only,1243,1337,Formal
+50,C1,2,Mask-Only,1243,1337,Formal
+50,C1,3,Mask-Only,1244,1337,Formal
+50,C2,1,Mask-Only,1241,1337,Formal
+50,C2,2,Mask-Only,1251,1337,Formal
+50,C2,3,Mask-Only,1254,1337,Formal
+50,C5,1,Miss-Only,1197,1337,Formal
+50,C5,2,Miss-Only,1198,1337,Formal
+50,C5,3,Miss-Only,1199,1337,Formal
+50,C6,1,Miss-Only,1197,1337,Formal
+50,C6,2,Miss-Only,1200,1337,Formal
+50,C6,3,Miss-Only,1202,1337,Formal
+50,C7,1,Miss-Only,1229,1337,Formal
+50,C7,2,Miss-Only,1237,1337,Formal
+50,C7,3,Miss-Only,1235,1337,Formal
+50,C0,0,Naive-Rep,1254,1337,Formal
+50,C5,1,Naive-Rep,1244,1337,Formal
+50,C5,2,Naive-Rep,1245,1337,Formal
+50,C5,3,Naive-Rep,1243,1337,Formal
+50,C6,1,Naive-Rep,1247,1337,Formal
+50,C6,2,Naive-Rep,1248,1337,Formal
+50,C6,3,Naive-Rep,1253,1337,Formal
+50,C13,1,Unrepaired,1228,1337,Formal
+50,C13,2,Unrepaired,1227,1337,Formal
+50,C13,3,Unrepaired,1221,1337,Formal
+50,C1,1,Unrepaired,102,1337,Formal
+50,C1,2,Unrepaired,102,1337,Formal
+50,C1,3,Unrepaired,102,1337,Formal
+50,C2,1,Unrepaired,948,1337,Formal
+50,C2,2,Unrepaired,944,1337,Formal
+50,C2,3,Unrepaired,950,1337,Formal
+50,C3,1,Unrepaired,1226,1337,Formal
+50,C3,2,Unrepaired,1243,1337,Formal
+50,C3,3,Unrepaired,1237,1337,Formal
+50,C4,1,Unrepaired,1200,1337,Formal
+50,C4,2,Unrepaired,1208,1337,Formal
+50,C4,3,Unrepaired,1207,1337,Formal
+50,C5,1,Unrepaired,102,1337,Formal
+50,C5,2,Unrepaired,102,1337,Formal
+50,C5,3,Unrepaired,102,1337,Formal
+50,C6,1,Unrepaired,830,1337,Formal
+50,C6,2,Unrepaired,821,1337,Formal
+50,C6,3,Unrepaired,840,1337,Formal
+50,C7,1,Unrepaired,102,1337,Formal
+50,C7,2,Unrepaired,102,1337,Formal
+50,C7,3,Unrepaired,102,1337,Formal
+50,C5,1,w/o ITRC,1241,1337,Formal
+50,C5,2,w/o ITRC,1248,1337,Formal
+50,C5,3,w/o ITRC,1243,1337,Formal
+50,C6,1,w/o ITRC,1243,1337,Formal
+50,C6,2,w/o ITRC,1249,1337,Formal
+50,C6,3,w/o ITRC,1250,1337,Formal
+50,C5,1,w/o OFMR,1249,1337,Formal
+50,C5,2,w/o OFMR,1246,1337,Formal
+50,C5,3,w/o OFMR,1242,1337,Formal
+50,C6,1,w/o OFMR,1242,1337,Formal
+50,C6,2,w/o OFMR,1249,1337,Formal
+50,C6,3,w/o OFMR,1250,1337,Formal
+50,C14,1,w/o RMFM,999,1337,Formal
+50,C14,2,w/o RMFM,967,1337,Formal
+50,C14,3,w/o RMFM,969,1337,Formal
+50,C4,1,w/o SCG,1247,1337,Formal
+50,C4,2,w/o SCG,1254,1337,Formal
+50,C4,3,w/o SCG,1249,1337,Formal
+50,C5,1,w/o SCG,1242,1337,Formal
+50,C5,2,w/o SCG,1250,1337,Formal
+50,C5,3,w/o SCG,1241,1337,Formal
+50,C6,1,w/o SCG,1247,1337,Formal
+50,C6,2,w/o SCG,1248,1337,Formal
+50,C6,3,w/o SCG,1253,1337,Formal
+50,C3,1,Naive-Rep,1227,1337,supplement
+50,C3,1,w/o SCG,1227,1337,supplement
+50,C3,2,Naive-Rep,1241,1337,supplement
+50,C3,2,w/o SCG,1241,1337,supplement
+50,C3,3,Naive-Rep,1237,1337,supplement
+50,C3,3,w/o SCG,1237,1337,supplement
+50,C4,1,Naive-Rep,1247,1337,supplement
+50,C4,2,Naive-Rep,1254,1337,supplement
+50,C4,3,Naive-Rep,1249,1337,supplement
+50,C7,1,Naive-Rep,1223,1337,supplement
+50,C7,1,w/o ITRC,1227,1337,supplement
+50,C7,1,w/o OFMR,1227,1337,supplement
+50,C7,1,w/o SCG,1224,1337,supplement
+50,C7,2,Naive-Rep,1235,1337,supplement
+50,C7,2,w/o ITRC,1237,1337,supplement
+50,C7,2,w/o OFMR,1236,1337,supplement
+50,C7,2,w/o SCG,1237,1337,supplement
+50,C7,3,Naive-Rep,1236,1337,supplement
+50,C7,3,w/o ITRC,1237,1337,supplement
+50,C7,3,w/o OFMR,1237,1337,supplement
+50,C7,3,w/o SCG,1234,1337,supplement
+60,C0,0,AT-SR,1252,1337,Formal
+60,C13,1,AT-SR,1249,1337,Formal
+60,C13,2,AT-SR,1250,1337,Formal
+60,C13,3,AT-SR,1251,1337,Formal
+60,C14,1,AT-SR,1163,1337,Formal
+60,C14,2,AT-SR,1154,1337,Formal
+60,C14,3,AT-SR,1161,1337,Formal
+60,C1,1,AT-SR,1250,1337,Formal
+60,C1,2,AT-SR,1248,1337,Formal
+60,C1,3,AT-SR,1248,1337,Formal
+60,C2,1,AT-SR,1252,1337,Formal
+60,C2,2,AT-SR,1255,1337,Formal
+60,C2,3,AT-SR,1252,1337,Formal
+60,C3,1,AT-SR,1232,1337,Formal
+60,C3,2,AT-SR,1243,1337,Formal
+60,C3,3,AT-SR,1233,1337,Formal
+60,C4,1,AT-SR,1248,1337,Formal
+60,C4,2,AT-SR,1254,1337,Formal
+60,C4,3,AT-SR,1245,1337,Formal
+60,C5,1,AT-SR,1243,1337,Formal
+60,C5,2,AT-SR,1247,1337,Formal
+60,C5,3,AT-SR,1241,1337,Formal
+60,C6,1,AT-SR,1242,1337,Formal
+60,C6,2,AT-SR,1250,1337,Formal
+60,C6,3,AT-SR,1249,1337,Formal
+60,C7,1,AT-SR,1228,1337,Formal
+60,C7,2,AT-SR,1236,1337,Formal
+60,C7,3,AT-SR,1236,1337,Formal
+60,C0,0,Clean-Ref,1251,1337,Formal
+60,C1,1,Mask-Only,1243,1337,Formal
+60,C1,2,Mask-Only,1243,1337,Formal
+60,C1,3,Mask-Only,1244,1337,Formal
+60,C2,1,Mask-Only,1241,1337,Formal
+60,C2,2,Mask-Only,1251,1337,Formal
+60,C2,3,Mask-Only,1254,1337,Formal
+60,C5,1,Miss-Only,1197,1337,Formal
+60,C5,2,Miss-Only,1198,1337,Formal
+60,C5,3,Miss-Only,1199,1337,Formal
+60,C6,1,Miss-Only,1197,1337,Formal
+60,C6,2,Miss-Only,1200,1337,Formal
+60,C6,3,Miss-Only,1202,1337,Formal
+60,C7,1,Miss-Only,1229,1337,Formal
+60,C7,2,Miss-Only,1237,1337,Formal
+60,C7,3,Miss-Only,1235,1337,Formal
+60,C0,0,Naive-Rep,1253,1337,Formal
+60,C5,1,Naive-Rep,1245,1337,Formal
+60,C5,2,Naive-Rep,1247,1337,Formal
+60,C5,3,Naive-Rep,1245,1337,Formal
+60,C6,1,Naive-Rep,1249,1337,Formal
+60,C6,2,Naive-Rep,1247,1337,Formal
+60,C6,3,Naive-Rep,1252,1337,Formal
+60,C13,1,Unrepaired,1228,1337,Formal
+60,C13,2,Unrepaired,1227,1337,Formal
+60,C13,3,Unrepaired,1221,1337,Formal
+60,C1,1,Unrepaired,102,1337,Formal
+60,C1,2,Unrepaired,102,1337,Formal
+60,C1,3,Unrepaired,102,1337,Formal
+60,C2,1,Unrepaired,948,1337,Formal
+60,C2,2,Unrepaired,944,1337,Formal
+60,C2,3,Unrepaired,950,1337,Formal
+60,C3,1,Unrepaired,1226,1337,Formal
+60,C3,2,Unrepaired,1243,1337,Formal
+60,C3,3,Unrepaired,1237,1337,Formal
+60,C4,1,Unrepaired,1200,1337,Formal
+60,C4,2,Unrepaired,1208,1337,Formal
+60,C4,3,Unrepaired,1207,1337,Formal
+60,C5,1,Unrepaired,102,1337,Formal
+60,C5,2,Unrepaired,102,1337,Formal
+60,C5,3,Unrepaired,102,1337,Formal
+60,C6,1,Unrepaired,830,1337,Formal
+60,C6,2,Unrepaired,821,1337,Formal
+60,C6,3,Unrepaired,840,1337,Formal
+60,C7,1,Unrepaired,102,1337,Formal
+60,C7,2,Unrepaired,102,1337,Formal
+60,C7,3,Unrepaired,102,1337,Formal
+60,C5,1,w/o ITRC,1241,1337,Formal
+60,C5,2,w/o ITRC,1250,1337,Formal
+60,C5,3,w/o ITRC,1243,1337,Formal
+60,C6,1,w/o ITRC,1243,1337,Formal
+60,C6,2,w/o ITRC,1250,1337,Formal
+60,C6,3,w/o ITRC,1249,1337,Formal
+60,C5,1,w/o OFMR,1248,1337,Formal
+60,C5,2,w/o OFMR,1244,1337,Formal
+60,C5,3,w/o OFMR,1243,1337,Formal
+60,C6,1,w/o OFMR,1242,1337,Formal
+60,C6,2,w/o OFMR,1249,1337,Formal
+60,C6,3,w/o OFMR,1249,1337,Formal
+60,C14,1,w/o RMFM,999,1337,Formal
+60,C14,2,w/o RMFM,967,1337,Formal
+60,C14,3,w/o RMFM,969,1337,Formal
+60,C4,1,w/o SCG,1250,1337,Formal
+60,C4,2,w/o SCG,1254,1337,Formal
+60,C4,3,w/o SCG,1250,1337,Formal
+60,C5,1,w/o SCG,1244,1337,Formal
+60,C5,2,w/o SCG,1250,1337,Formal
+60,C5,3,w/o SCG,1245,1337,Formal
+60,C6,1,w/o SCG,1249,1337,Formal
+60,C6,2,w/o SCG,1249,1337,Formal
+60,C6,3,w/o SCG,1252,1337,Formal
+60,C3,1,Naive-Rep,1227,1337,supplement
+60,C3,1,w/o SCG,1227,1337,supplement
+60,C3,2,Naive-Rep,1243,1337,supplement
+60,C3,2,w/o SCG,1243,1337,supplement
+60,C3,3,Naive-Rep,1237,1337,supplement
+60,C3,3,w/o SCG,1237,1337,supplement
+60,C4,1,Naive-Rep,1250,1337,supplement
+60,C4,2,Naive-Rep,1254,1337,supplement
+60,C4,3,Naive-Rep,1250,1337,supplement
+60,C7,1,Naive-Rep,1226,1337,supplement
+60,C7,1,w/o ITRC,1227,1337,supplement
+60,C7,1,w/o OFMR,1228,1337,supplement
+60,C7,1,w/o SCG,1226,1337,supplement
+60,C7,2,Naive-Rep,1235,1337,supplement
+60,C7,2,w/o ITRC,1236,1337,supplement
+60,C7,2,w/o OFMR,1233,1337,supplement
+60,C7,2,w/o SCG,1234,1337,supplement
+60,C7,3,Naive-Rep,1236,1337,supplement
+60,C7,3,w/o ITRC,1234,1337,supplement
+60,C7,3,w/o OFMR,1236,1337,supplement
+60,C7,3,w/o SCG,1235,1337,supplement
+70,C0,0,AT-SR,1252,1337,Formal
+70,C13,1,AT-SR,1249,1337,Formal
+70,C13,2,AT-SR,1248,1337,Formal
+70,C13,3,AT-SR,1250,1337,Formal
+70,C14,1,AT-SR,1163,1337,Formal
+70,C14,2,AT-SR,1154,1337,Formal
+70,C14,3,AT-SR,1161,1337,Formal
+70,C1,1,AT-SR,1251,1337,Formal
+70,C1,2,AT-SR,1248,1337,Formal
+70,C1,3,AT-SR,1248,1337,Formal
+70,C2,1,AT-SR,1253,1337,Formal
+70,C2,2,AT-SR,1256,1337,Formal
+70,C2,3,AT-SR,1251,1337,Formal
+70,C3,1,AT-SR,1233,1337,Formal
+70,C3,2,AT-SR,1239,1337,Formal
+70,C3,3,AT-SR,1234,1337,Formal
+70,C4,1,AT-SR,1246,1337,Formal
+70,C4,2,AT-SR,1254,1337,Formal
+70,C4,3,AT-SR,1245,1337,Formal
+70,C5,1,AT-SR,1242,1337,Formal
+70,C5,2,AT-SR,1247,1337,Formal
+70,C5,3,AT-SR,1242,1337,Formal
+70,C6,1,AT-SR,1241,1337,Formal
+70,C6,2,AT-SR,1252,1337,Formal
+70,C6,3,AT-SR,1247,1337,Formal
+70,C7,1,AT-SR,1231,1337,Formal
+70,C7,2,AT-SR,1238,1337,Formal
+70,C7,3,AT-SR,1232,1337,Formal
+70,C0,0,Clean-Ref,1251,1337,Formal
+70,C1,1,Mask-Only,1243,1337,Formal
+70,C1,2,Mask-Only,1243,1337,Formal
+70,C1,3,Mask-Only,1244,1337,Formal
+70,C2,1,Mask-Only,1241,1337,Formal
+70,C2,2,Mask-Only,1251,1337,Formal
+70,C2,3,Mask-Only,1254,1337,Formal
+70,C5,1,Miss-Only,1197,1337,Formal
+70,C5,2,Miss-Only,1198,1337,Formal
+70,C5,3,Miss-Only,1199,1337,Formal
+70,C6,1,Miss-Only,1197,1337,Formal
+70,C6,2,Miss-Only,1200,1337,Formal
+70,C6,3,Miss-Only,1202,1337,Formal
+70,C7,1,Miss-Only,1229,1337,Formal
+70,C7,2,Miss-Only,1237,1337,Formal
+70,C7,3,Miss-Only,1235,1337,Formal
+70,C0,0,Naive-Rep,1255,1337,Formal
+70,C5,1,Naive-Rep,1247,1337,Formal
+70,C5,2,Naive-Rep,1247,1337,Formal
+70,C5,3,Naive-Rep,1245,1337,Formal
+70,C6,1,Naive-Rep,1250,1337,Formal
+70,C6,2,Naive-Rep,1248,1337,Formal
+70,C6,3,Naive-Rep,1253,1337,Formal
+70,C13,1,Unrepaired,1228,1337,Formal
+70,C13,2,Unrepaired,1227,1337,Formal
+70,C13,3,Unrepaired,1221,1337,Formal
+70,C1,1,Unrepaired,102,1337,Formal
+70,C1,2,Unrepaired,102,1337,Formal
+70,C1,3,Unrepaired,102,1337,Formal
+70,C2,1,Unrepaired,948,1337,Formal
+70,C2,2,Unrepaired,944,1337,Formal
+70,C2,3,Unrepaired,950,1337,Formal
+70,C3,1,Unrepaired,1226,1337,Formal
+70,C3,2,Unrepaired,1243,1337,Formal
+70,C3,3,Unrepaired,1237,1337,Formal
+70,C4,1,Unrepaired,1200,1337,Formal
+70,C4,2,Unrepaired,1208,1337,Formal
+70,C4,3,Unrepaired,1207,1337,Formal
+70,C5,1,Unrepaired,102,1337,Formal
+70,C5,2,Unrepaired,102,1337,Formal
+70,C5,3,Unrepaired,102,1337,Formal
+70,C6,1,Unrepaired,830,1337,Formal
+70,C6,2,Unrepaired,821,1337,Formal
+70,C6,3,Unrepaired,840,1337,Formal
+70,C7,1,Unrepaired,102,1337,Formal
+70,C7,2,Unrepaired,102,1337,Formal
+70,C7,3,Unrepaired,102,1337,Formal
+70,C5,1,w/o ITRC,1242,1337,Formal
+70,C5,2,w/o ITRC,1249,1337,Formal
+70,C5,3,w/o ITRC,1244,1337,Formal
+70,C6,1,w/o ITRC,1242,1337,Formal
+70,C6,2,w/o ITRC,1252,1337,Formal
+70,C6,3,w/o ITRC,1247,1337,Formal
+70,C5,1,w/o OFMR,1248,1337,Formal
+70,C5,2,w/o OFMR,1243,1337,Formal
+70,C5,3,w/o OFMR,1243,1337,Formal
+70,C6,1,w/o OFMR,1243,1337,Formal
+70,C6,2,w/o OFMR,1249,1337,Formal
+70,C6,3,w/o OFMR,1247,1337,Formal
+70,C14,1,w/o RMFM,999,1337,Formal
+70,C14,2,w/o RMFM,967,1337,Formal
+70,C14,3,w/o RMFM,969,1337,Formal
+70,C4,1,w/o SCG,1249,1337,Formal
+70,C4,2,w/o SCG,1254,1337,Formal
+70,C4,3,w/o SCG,1251,1337,Formal
+70,C5,1,w/o SCG,1246,1337,Formal
+70,C5,2,w/o SCG,1247,1337,Formal
+70,C5,3,w/o SCG,1247,1337,Formal
+70,C6,1,w/o SCG,1250,1337,Formal
+70,C6,2,w/o SCG,1251,1337,Formal
+70,C6,3,w/o SCG,1252,1337,Formal
+70,C3,1,Naive-Rep,1227,1337,supplement
+70,C3,1,w/o SCG,1227,1337,supplement
+70,C3,2,Naive-Rep,1240,1337,supplement
+70,C3,2,w/o SCG,1240,1337,supplement
+70,C3,3,Naive-Rep,1240,1337,supplement
+70,C3,3,w/o SCG,1240,1337,supplement
+70,C4,1,Naive-Rep,1249,1337,supplement
+70,C4,2,Naive-Rep,1254,1337,supplement
+70,C4,3,Naive-Rep,1251,1337,supplement
+70,C7,1,Naive-Rep,1226,1337,supplement
+70,C7,1,w/o ITRC,1231,1337,supplement
+70,C7,1,w/o OFMR,1231,1337,supplement
+70,C7,1,w/o SCG,1227,1337,supplement
+70,C7,2,Naive-Rep,1237,1337,supplement
+70,C7,2,w/o ITRC,1236,1337,supplement
+70,C7,2,w/o OFMR,1235,1337,supplement
+70,C7,2,w/o SCG,1235,1337,supplement
+70,C7,3,Naive-Rep,1236,1337,supplement
+70,C7,3,w/o ITRC,1232,1337,supplement
+70,C7,3,w/o OFMR,1232,1337,supplement
+70,C7,3,w/o SCG,1235,1337,supplement
+80,C0,0,AT-SR,1252,1337,Formal
+80,C13,1,AT-SR,1248,1337,Formal
+80,C13,2,AT-SR,1248,1337,Formal
+80,C13,3,AT-SR,1250,1337,Formal
+80,C14,1,AT-SR,1163,1337,Formal
+80,C14,2,AT-SR,1154,1337,Formal
+80,C14,3,AT-SR,1161,1337,Formal
+80,C1,1,AT-SR,1251,1337,Formal
+80,C1,2,AT-SR,1248,1337,Formal
+80,C1,3,AT-SR,1249,1337,Formal
+80,C2,1,AT-SR,1253,1337,Formal
+80,C2,2,AT-SR,1256,1337,Formal
+80,C2,3,AT-SR,1251,1337,Formal
+80,C3,1,AT-SR,1236,1337,Formal
+80,C3,2,AT-SR,1237,1337,Formal
+80,C3,3,AT-SR,1235,1337,Formal
+80,C4,1,AT-SR,1247,1337,Formal
+80,C4,2,AT-SR,1252,1337,Formal
+80,C4,3,AT-SR,1245,1337,Formal
+80,C5,1,AT-SR,1243,1337,Formal
+80,C5,2,AT-SR,1246,1337,Formal
+80,C5,3,AT-SR,1242,1337,Formal
+80,C6,1,AT-SR,1242,1337,Formal
+80,C6,2,AT-SR,1251,1337,Formal
+80,C6,3,AT-SR,1249,1337,Formal
+80,C7,1,AT-SR,1230,1337,Formal
+80,C7,2,AT-SR,1234,1337,Formal
+80,C7,3,AT-SR,1233,1337,Formal
+80,C0,0,Clean-Ref,1251,1337,Formal
+80,C1,1,Mask-Only,1243,1337,Formal
+80,C1,2,Mask-Only,1243,1337,Formal
+80,C1,3,Mask-Only,1244,1337,Formal
+80,C2,1,Mask-Only,1241,1337,Formal
+80,C2,2,Mask-Only,1251,1337,Formal
+80,C2,3,Mask-Only,1254,1337,Formal
+80,C5,1,Miss-Only,1197,1337,Formal
+80,C5,2,Miss-Only,1198,1337,Formal
+80,C5,3,Miss-Only,1199,1337,Formal
+80,C6,1,Miss-Only,1197,1337,Formal
+80,C6,2,Miss-Only,1200,1337,Formal
+80,C6,3,Miss-Only,1202,1337,Formal
+80,C7,1,Miss-Only,1229,1337,Formal
+80,C7,2,Miss-Only,1237,1337,Formal
+80,C7,3,Miss-Only,1235,1337,Formal
+80,C0,0,Naive-Rep,1254,1337,Formal
+80,C5,1,Naive-Rep,1248,1337,Formal
+80,C5,2,Naive-Rep,1248,1337,Formal
+80,C5,3,Naive-Rep,1249,1337,Formal
+80,C6,1,Naive-Rep,1249,1337,Formal
+80,C6,2,Naive-Rep,1248,1337,Formal
+80,C6,3,Naive-Rep,1255,1337,Formal
+80,C13,1,Unrepaired,1228,1337,Formal
+80,C13,2,Unrepaired,1227,1337,Formal
+80,C13,3,Unrepaired,1221,1337,Formal
+80,C1,1,Unrepaired,102,1337,Formal
+80,C1,2,Unrepaired,102,1337,Formal
+80,C1,3,Unrepaired,102,1337,Formal
+80,C2,1,Unrepaired,948,1337,Formal
+80,C2,2,Unrepaired,944,1337,Formal
+80,C2,3,Unrepaired,950,1337,Formal
+80,C3,1,Unrepaired,1226,1337,Formal
+80,C3,2,Unrepaired,1243,1337,Formal
+80,C3,3,Unrepaired,1237,1337,Formal
+80,C4,1,Unrepaired,1200,1337,Formal
+80,C4,2,Unrepaired,1208,1337,Formal
+80,C4,3,Unrepaired,1207,1337,Formal
+80,C5,1,Unrepaired,102,1337,Formal
+80,C5,2,Unrepaired,102,1337,Formal
+80,C5,3,Unrepaired,102,1337,Formal
+80,C6,1,Unrepaired,830,1337,Formal
+80,C6,2,Unrepaired,821,1337,Formal
+80,C6,3,Unrepaired,840,1337,Formal
+80,C7,1,Unrepaired,102,1337,Formal
+80,C7,2,Unrepaired,102,1337,Formal
+80,C7,3,Unrepaired,102,1337,Formal
+80,C5,1,w/o ITRC,1243,1337,Formal
+80,C5,2,w/o ITRC,1249,1337,Formal
+80,C5,3,w/o ITRC,1245,1337,Formal
+80,C6,1,w/o ITRC,1242,1337,Formal
+80,C6,2,w/o ITRC,1251,1337,Formal
+80,C6,3,w/o ITRC,1249,1337,Formal
+80,C5,1,w/o OFMR,1248,1337,Formal
+80,C5,2,w/o OFMR,1244,1337,Formal
+80,C5,3,w/o OFMR,1245,1337,Formal
+80,C6,1,w/o OFMR,1246,1337,Formal
+80,C6,2,w/o OFMR,1249,1337,Formal
+80,C6,3,w/o OFMR,1247,1337,Formal
+80,C14,1,w/o RMFM,999,1337,Formal
+80,C14,2,w/o RMFM,967,1337,Formal
+80,C14,3,w/o RMFM,969,1337,Formal
+80,C4,1,w/o SCG,1249,1337,Formal
+80,C4,2,w/o SCG,1254,1337,Formal
+80,C4,3,w/o SCG,1252,1337,Formal
+80,C5,1,w/o SCG,1249,1337,Formal
+80,C5,2,w/o SCG,1248,1337,Formal
+80,C5,3,w/o SCG,1248,1337,Formal
+80,C6,1,w/o SCG,1247,1337,Formal
+80,C6,2,w/o SCG,1250,1337,Formal
+80,C6,3,w/o SCG,1254,1337,Formal
+80,C3,1,Naive-Rep,1232,1337,supplement
+80,C3,1,w/o SCG,1232,1337,supplement
+80,C3,2,Naive-Rep,1238,1337,supplement
+80,C3,2,w/o SCG,1238,1337,supplement
+80,C3,3,Naive-Rep,1238,1337,supplement
+80,C3,3,w/o SCG,1238,1337,supplement
+80,C4,1,Naive-Rep,1249,1337,supplement
+80,C4,2,Naive-Rep,1254,1337,supplement
+80,C4,3,Naive-Rep,1252,1337,supplement
+80,C7,1,Naive-Rep,1229,1337,supplement
+80,C7,1,w/o ITRC,1229,1337,supplement
+80,C7,1,w/o OFMR,1230,1337,supplement
+80,C7,1,w/o SCG,1229,1337,supplement
+80,C7,2,Naive-Rep,1232,1337,supplement
+80,C7,2,w/o ITRC,1233,1337,supplement
+80,C7,2,w/o OFMR,1233,1337,supplement
+80,C7,2,w/o SCG,1233,1337,supplement
+80,C7,3,Naive-Rep,1236,1337,supplement
+80,C7,3,w/o ITRC,1232,1337,supplement
+80,C7,3,w/o OFMR,1233,1337,supplement
+80,C7,3,w/o SCG,1236,1337,supplement
+90,C0,0,AT-SR,1252,1337,Formal
+90,C13,1,AT-SR,1249,1337,Formal
+90,C13,2,AT-SR,1250,1337,Formal
+90,C13,3,AT-SR,1253,1337,Formal
+90,C14,1,AT-SR,1163,1337,Formal
+90,C14,2,AT-SR,1154,1337,Formal
+90,C14,3,AT-SR,1161,1337,Formal
+90,C1,1,AT-SR,1251,1337,Formal
+90,C1,2,AT-SR,1247,1337,Formal
+90,C1,3,AT-SR,1248,1337,Formal
+90,C2,1,AT-SR,1252,1337,Formal
+90,C2,2,AT-SR,1256,1337,Formal
+90,C2,3,AT-SR,1251,1337,Formal
+90,C3,1,AT-SR,1243,1337,Formal
+90,C3,2,AT-SR,1246,1337,Formal
+90,C3,3,AT-SR,1240,1337,Formal
+90,C4,1,AT-SR,1248,1337,Formal
+90,C4,2,AT-SR,1254,1337,Formal
+90,C4,3,AT-SR,1245,1337,Formal
+90,C5,1,AT-SR,1243,1337,Formal
+90,C5,2,AT-SR,1247,1337,Formal
+90,C5,3,AT-SR,1243,1337,Formal
+90,C6,1,AT-SR,1244,1337,Formal
+90,C6,2,AT-SR,1251,1337,Formal
+90,C6,3,AT-SR,1247,1337,Formal
+90,C7,1,AT-SR,1236,1337,Formal
+90,C7,2,AT-SR,1237,1337,Formal
+90,C7,3,AT-SR,1237,1337,Formal
+90,C0,0,Clean-Ref,1251,1337,Formal
+90,C1,1,Mask-Only,1243,1337,Formal
+90,C1,2,Mask-Only,1243,1337,Formal
+90,C1,3,Mask-Only,1244,1337,Formal
+90,C2,1,Mask-Only,1241,1337,Formal
+90,C2,2,Mask-Only,1251,1337,Formal
+90,C2,3,Mask-Only,1254,1337,Formal
+90,C5,1,Miss-Only,1197,1337,Formal
+90,C5,2,Miss-Only,1198,1337,Formal
+90,C5,3,Miss-Only,1199,1337,Formal
+90,C6,1,Miss-Only,1197,1337,Formal
+90,C6,2,Miss-Only,1200,1337,Formal
+90,C6,3,Miss-Only,1202,1337,Formal
+90,C7,1,Miss-Only,1229,1337,Formal
+90,C7,2,Miss-Only,1237,1337,Formal
+90,C7,3,Miss-Only,1235,1337,Formal
+90,C0,0,Naive-Rep,1254,1337,Formal
+90,C5,1,Naive-Rep,1250,1337,Formal
+90,C5,2,Naive-Rep,1246,1337,Formal
+90,C5,3,Naive-Rep,1247,1337,Formal
+90,C6,1,Naive-Rep,1250,1337,Formal
+90,C6,2,Naive-Rep,1249,1337,Formal
+90,C6,3,Naive-Rep,1254,1337,Formal
+90,C13,1,Unrepaired,1228,1337,Formal
+90,C13,2,Unrepaired,1227,1337,Formal
+90,C13,3,Unrepaired,1221,1337,Formal
+90,C1,1,Unrepaired,102,1337,Formal
+90,C1,2,Unrepaired,102,1337,Formal
+90,C1,3,Unrepaired,102,1337,Formal
+90,C2,1,Unrepaired,948,1337,Formal
+90,C2,2,Unrepaired,944,1337,Formal
+90,C2,3,Unrepaired,950,1337,Formal
+90,C3,1,Unrepaired,1226,1337,Formal
+90,C3,2,Unrepaired,1243,1337,Formal
+90,C3,3,Unrepaired,1237,1337,Formal
+90,C4,1,Unrepaired,1200,1337,Formal
+90,C4,2,Unrepaired,1208,1337,Formal
+90,C4,3,Unrepaired,1207,1337,Formal
+90,C5,1,Unrepaired,102,1337,Formal
+90,C5,2,Unrepaired,102,1337,Formal
+90,C5,3,Unrepaired,102,1337,Formal
+90,C6,1,Unrepaired,830,1337,Formal
+90,C6,2,Unrepaired,821,1337,Formal
+90,C6,3,Unrepaired,840,1337,Formal
+90,C7,1,Unrepaired,102,1337,Formal
+90,C7,2,Unrepaired,102,1337,Formal
+90,C7,3,Unrepaired,102,1337,Formal
+90,C5,1,w/o ITRC,1243,1337,Formal
+90,C5,2,w/o ITRC,1248,1337,Formal
+90,C5,3,w/o ITRC,1247,1337,Formal
+90,C6,1,w/o ITRC,1244,1337,Formal
+90,C6,2,w/o ITRC,1251,1337,Formal
+90,C6,3,w/o ITRC,1247,1337,Formal
+90,C5,1,w/o OFMR,1249,1337,Formal
+90,C5,2,w/o OFMR,1244,1337,Formal
+90,C5,3,w/o OFMR,1246,1337,Formal
+90,C6,1,w/o OFMR,1247,1337,Formal
+90,C6,2,w/o OFMR,1249,1337,Formal
+90,C6,3,w/o OFMR,1245,1337,Formal
+90,C14,1,w/o RMFM,999,1337,Formal
+90,C14,2,w/o RMFM,967,1337,Formal
+90,C14,3,w/o RMFM,969,1337,Formal
+90,C4,1,w/o SCG,1250,1337,Formal
+90,C4,2,w/o SCG,1252,1337,Formal
+90,C4,3,w/o SCG,1252,1337,Formal
+90,C5,1,w/o SCG,1248,1337,Formal
+90,C5,2,w/o SCG,1251,1337,Formal
+90,C5,3,w/o SCG,1247,1337,Formal
+90,C6,1,w/o SCG,1248,1337,Formal
+90,C6,2,w/o SCG,1253,1337,Formal
+90,C6,3,w/o SCG,1252,1337,Formal
+90,C3,1,Naive-Rep,1243,1337,supplement
+90,C3,1,w/o SCG,1243,1337,supplement
+90,C3,2,Naive-Rep,1248,1337,supplement
+90,C3,2,w/o SCG,1248,1337,supplement
+90,C3,3,Naive-Rep,1245,1337,supplement
+90,C3,3,w/o SCG,1245,1337,supplement
+90,C4,1,Naive-Rep,1250,1337,supplement
+90,C4,2,Naive-Rep,1252,1337,supplement
+90,C4,3,Naive-Rep,1252,1337,supplement
+90,C7,1,Naive-Rep,1235,1337,supplement
+90,C7,1,w/o ITRC,1236,1337,supplement
+90,C7,1,w/o OFMR,1236,1337,supplement
+90,C7,1,w/o SCG,1236,1337,supplement
+90,C7,2,Naive-Rep,1237,1337,supplement
+90,C7,2,w/o ITRC,1237,1337,supplement
+90,C7,2,w/o OFMR,1238,1337,supplement
+90,C7,2,w/o SCG,1236,1337,supplement
+90,C7,3,Naive-Rep,1238,1337,supplement
+90,C7,3,w/o ITRC,1237,1337,supplement
+90,C7,3,w/o OFMR,1235,1337,supplement
+90,C7,3,w/o SCG,1237,1337,supplement
+100,C0,0,AT-SR,1252,1337,Formal
+100,C13,1,AT-SR,1250,1337,Formal
+100,C13,2,AT-SR,1250,1337,Formal
+100,C13,3,AT-SR,1253,1337,Formal
+100,C14,1,AT-SR,1163,1337,Formal
+100,C14,2,AT-SR,1154,1337,Formal
+100,C14,3,AT-SR,1161,1337,Formal
+100,C1,1,AT-SR,1252,1337,Formal
+100,C1,2,AT-SR,1247,1337,Formal
+100,C1,3,AT-SR,1248,1337,Formal
+100,C2,1,AT-SR,1252,1337,Formal
+100,C2,2,AT-SR,1257,1337,Formal
+100,C2,3,AT-SR,1252,1337,Formal
+100,C3,1,AT-SR,1248,1337,Formal
+100,C3,2,AT-SR,1250,1337,Formal
+100,C3,3,AT-SR,1247,1337,Formal
+100,C4,1,AT-SR,1248,1337,Formal
+100,C4,2,AT-SR,1254,1337,Formal
+100,C4,3,AT-SR,1245,1337,Formal
+100,C5,1,AT-SR,1248,1337,Formal
+100,C5,2,AT-SR,1248,1337,Formal
+100,C5,3,AT-SR,1244,1337,Formal
+100,C6,1,AT-SR,1243,1337,Formal
+100,C6,2,AT-SR,1252,1337,Formal
+100,C6,3,AT-SR,1247,1337,Formal
+100,C7,1,AT-SR,1239,1337,Formal
+100,C7,2,AT-SR,1240,1337,Formal
+100,C7,3,AT-SR,1241,1337,Formal
+100,C0,0,Clean-Ref,1251,1337,Formal
+100,C1,1,Mask-Only,1243,1337,Formal
+100,C1,2,Mask-Only,1243,1337,Formal
+100,C1,3,Mask-Only,1244,1337,Formal
+100,C2,1,Mask-Only,1241,1337,Formal
+100,C2,2,Mask-Only,1251,1337,Formal
+100,C2,3,Mask-Only,1254,1337,Formal
+100,C5,1,Miss-Only,1197,1337,Formal
+100,C5,2,Miss-Only,1198,1337,Formal
+100,C5,3,Miss-Only,1199,1337,Formal
+100,C6,1,Miss-Only,1197,1337,Formal
+100,C6,2,Miss-Only,1200,1337,Formal
+100,C6,3,Miss-Only,1202,1337,Formal
+100,C7,1,Miss-Only,1229,1337,Formal
+100,C7,2,Miss-Only,1237,1337,Formal
+100,C7,3,Miss-Only,1235,1337,Formal
+100,C0,0,Naive-Rep,1255,1337,Formal
+100,C5,1,Naive-Rep,1248,1337,Formal
+100,C5,2,Naive-Rep,1247,1337,Formal
+100,C5,3,Naive-Rep,1247,1337,Formal
+100,C6,1,Naive-Rep,1251,1337,Formal
+100,C6,2,Naive-Rep,1250,1337,Formal
+100,C6,3,Naive-Rep,1252,1337,Formal
+100,C13,1,Unrepaired,1228,1337,Formal
+100,C13,2,Unrepaired,1227,1337,Formal
+100,C13,3,Unrepaired,1221,1337,Formal
+100,C1,1,Unrepaired,102,1337,Formal
+100,C1,2,Unrepaired,102,1337,Formal
+100,C1,3,Unrepaired,102,1337,Formal
+100,C2,1,Unrepaired,948,1337,Formal
+100,C2,2,Unrepaired,944,1337,Formal
+100,C2,3,Unrepaired,950,1337,Formal
+100,C3,1,Unrepaired,1226,1337,Formal
+100,C3,2,Unrepaired,1243,1337,Formal
+100,C3,3,Unrepaired,1237,1337,Formal
+100,C4,1,Unrepaired,1200,1337,Formal
+100,C4,2,Unrepaired,1208,1337,Formal
+100,C4,3,Unrepaired,1207,1337,Formal
+100,C5,1,Unrepaired,102,1337,Formal
+100,C5,2,Unrepaired,102,1337,Formal
+100,C5,3,Unrepaired,102,1337,Formal
+100,C6,1,Unrepaired,830,1337,Formal
+100,C6,2,Unrepaired,821,1337,Formal
+100,C6,3,Unrepaired,840,1337,Formal
+100,C7,1,Unrepaired,102,1337,Formal
+100,C7,2,Unrepaired,102,1337,Formal
+100,C7,3,Unrepaired,102,1337,Formal
+100,C5,1,w/o ITRC,1241,1337,Formal
+100,C5,2,w/o ITRC,1248,1337,Formal
+100,C5,3,w/o ITRC,1246,1337,Formal
+100,C6,1,w/o ITRC,1245,1337,Formal
+100,C6,2,w/o ITRC,1252,1337,Formal
+100,C6,3,w/o ITRC,1247,1337,Formal
+100,C5,1,w/o OFMR,1249,1337,Formal
+100,C5,2,w/o OFMR,1246,1337,Formal
+100,C5,3,w/o OFMR,1246,1337,Formal
+100,C6,1,w/o OFMR,1246,1337,Formal
+100,C6,2,w/o OFMR,1248,1337,Formal
+100,C6,3,w/o OFMR,1245,1337,Formal
+100,C14,1,w/o RMFM,999,1337,Formal
+100,C14,2,w/o RMFM,967,1337,Formal
+100,C14,3,w/o RMFM,969,1337,Formal
+100,C4,1,w/o SCG,1251,1337,Formal
+100,C4,2,w/o SCG,1255,1337,Formal
+100,C4,3,w/o SCG,1253,1337,Formal
+100,C5,1,w/o SCG,1248,1337,Formal
+100,C5,2,w/o SCG,1251,1337,Formal
+100,C5,3,w/o SCG,1248,1337,Formal
+100,C6,1,w/o SCG,1251,1337,Formal
+100,C6,2,w/o SCG,1253,1337,Formal
+100,C6,3,w/o SCG,1254,1337,Formal
+100,C3,1,Naive-Rep,1249,1337,supplement
+100,C3,1,w/o SCG,1249,1337,supplement
+100,C3,2,Naive-Rep,1255,1337,supplement
+100,C3,2,w/o SCG,1255,1337,supplement
+100,C3,3,Naive-Rep,1249,1337,supplement
+100,C3,3,w/o SCG,1249,1337,supplement
+100,C4,1,Naive-Rep,1251,1337,supplement
+100,C4,2,Naive-Rep,1255,1337,supplement
+100,C4,3,Naive-Rep,1253,1337,supplement
+100,C7,1,Naive-Rep,1244,1337,supplement
+100,C7,1,w/o ITRC,1237,1337,supplement
+100,C7,1,w/o OFMR,1238,1337,supplement
+100,C7,1,w/o SCG,1245,1337,supplement
+100,C7,2,Naive-Rep,1244,1337,supplement
+100,C7,2,w/o ITRC,1239,1337,supplement
+100,C7,2,w/o OFMR,1239,1337,supplement
+100,C7,2,w/o SCG,1245,1337,supplement
+100,C7,3,Naive-Rep,1248,1337,supplement
+100,C7,3,w/o ITRC,1241,1337,supplement
+100,C7,3,w/o OFMR,1241,1337,supplement
+100,C7,3,w/o SCG,1248,1337,supplement
+150,C0,0,AT-SR,1250,1337,Formal
+150,C13,1,AT-SR,1251,1337,Formal
+150,C13,2,AT-SR,1249,1337,Formal
+150,C13,3,AT-SR,1253,1337,Formal
+150,C14,1,AT-SR,1163,1337,Formal
+150,C14,2,AT-SR,1154,1337,Formal
+150,C14,3,AT-SR,1161,1337,Formal
+150,C1,1,AT-SR,1251,1337,Formal
+150,C1,2,AT-SR,1247,1337,Formal
+150,C1,3,AT-SR,1248,1337,Formal
+150,C2,1,AT-SR,1251,1337,Formal
+150,C2,2,AT-SR,1255,1337,Formal
+150,C2,3,AT-SR,1251,1337,Formal
+150,C3,1,AT-SR,1248,1337,Formal
+150,C3,2,AT-SR,1248,1337,Formal
+150,C3,3,AT-SR,1251,1337,Formal
+150,C4,1,AT-SR,1248,1337,Formal
+150,C4,2,AT-SR,1251,1337,Formal
+150,C4,3,AT-SR,1248,1337,Formal
+150,C5,1,AT-SR,1247,1337,Formal
+150,C5,2,AT-SR,1247,1337,Formal
+150,C5,3,AT-SR,1245,1337,Formal
+150,C6,1,AT-SR,1241,1337,Formal
+150,C6,2,AT-SR,1250,1337,Formal
+150,C6,3,AT-SR,1248,1337,Formal
+150,C7,1,AT-SR,1242,1337,Formal
+150,C7,2,AT-SR,1246,1337,Formal
+150,C7,3,AT-SR,1248,1337,Formal
+150,C0,0,Clean-Ref,1251,1337,Formal
+150,C1,1,Mask-Only,1243,1337,Formal
+150,C1,2,Mask-Only,1243,1337,Formal
+150,C1,3,Mask-Only,1244,1337,Formal
+150,C2,1,Mask-Only,1241,1337,Formal
+150,C2,2,Mask-Only,1251,1337,Formal
+150,C2,3,Mask-Only,1254,1337,Formal
+150,C5,1,Miss-Only,1197,1337,Formal
+150,C5,2,Miss-Only,1198,1337,Formal
+150,C5,3,Miss-Only,1199,1337,Formal
+150,C6,1,Miss-Only,1197,1337,Formal
+150,C6,2,Miss-Only,1200,1337,Formal
+150,C6,3,Miss-Only,1202,1337,Formal
+150,C7,1,Miss-Only,1229,1337,Formal
+150,C7,2,Miss-Only,1237,1337,Formal
+150,C7,3,Miss-Only,1235,1337,Formal
+150,C0,0,Naive-Rep,1251,1337,Formal
+150,C5,1,Naive-Rep,1248,1337,Formal
+150,C5,2,Naive-Rep,1248,1337,Formal
+150,C5,3,Naive-Rep,1247,1337,Formal
+150,C6,1,Naive-Rep,1245,1337,Formal
+150,C6,2,Naive-Rep,1250,1337,Formal
+150,C6,3,Naive-Rep,1250,1337,Formal
+150,C13,1,Unrepaired,1228,1337,Formal
+150,C13,2,Unrepaired,1227,1337,Formal
+150,C13,3,Unrepaired,1221,1337,Formal
+150,C1,1,Unrepaired,102,1337,Formal
+150,C1,2,Unrepaired,102,1337,Formal
+150,C1,3,Unrepaired,102,1337,Formal
+150,C2,1,Unrepaired,948,1337,Formal
+150,C2,2,Unrepaired,944,1337,Formal
+150,C2,3,Unrepaired,950,1337,Formal
+150,C3,1,Unrepaired,1226,1337,Formal
+150,C3,2,Unrepaired,1243,1337,Formal
+150,C3,3,Unrepaired,1237,1337,Formal
+150,C4,1,Unrepaired,1200,1337,Formal
+150,C4,2,Unrepaired,1208,1337,Formal
+150,C4,3,Unrepaired,1207,1337,Formal
+150,C5,1,Unrepaired,102,1337,Formal
+150,C5,2,Unrepaired,102,1337,Formal
+150,C5,3,Unrepaired,102,1337,Formal
+150,C6,1,Unrepaired,830,1337,Formal
+150,C6,2,Unrepaired,821,1337,Formal
+150,C6,3,Unrepaired,840,1337,Formal
+150,C7,1,Unrepaired,102,1337,Formal
+150,C7,2,Unrepaired,102,1337,Formal
+150,C7,3,Unrepaired,102,1337,Formal
+150,C5,1,w/o ITRC,1243,1337,Formal
+150,C5,2,w/o ITRC,1245,1337,Formal
+150,C5,3,w/o ITRC,1247,1337,Formal
+150,C6,1,w/o ITRC,1243,1337,Formal
+150,C6,2,w/o ITRC,1250,1337,Formal
+150,C6,3,w/o ITRC,1248,1337,Formal
+150,C5,1,w/o OFMR,1247,1337,Formal
+150,C5,2,w/o OFMR,1245,1337,Formal
+150,C5,3,w/o OFMR,1244,1337,Formal
+150,C6,1,w/o OFMR,1244,1337,Formal
+150,C6,2,w/o OFMR,1247,1337,Formal
+150,C6,3,w/o OFMR,1247,1337,Formal
+150,C14,1,w/o RMFM,999,1337,Formal
+150,C14,2,w/o RMFM,967,1337,Formal
+150,C14,3,w/o RMFM,969,1337,Formal
+150,C4,1,w/o SCG,1245,1337,Formal
+150,C4,2,w/o SCG,1252,1337,Formal
+150,C4,3,w/o SCG,1253,1337,Formal
+150,C5,1,w/o SCG,1253,1337,Formal
+150,C5,2,w/o SCG,1252,1337,Formal
+150,C5,3,w/o SCG,1247,1337,Formal
+150,C6,1,w/o SCG,1244,1337,Formal
+150,C6,2,w/o SCG,1252,1337,Formal
+150,C6,3,w/o SCG,1251,1337,Formal
+150,C3,1,Naive-Rep,1247,1337,supplement
+150,C3,1,w/o SCG,1247,1337,supplement
+150,C3,2,Naive-Rep,1253,1337,supplement
+150,C3,2,w/o SCG,1253,1337,supplement
+150,C3,3,Naive-Rep,1251,1337,supplement
+150,C3,3,w/o SCG,1251,1337,supplement
+150,C4,1,Naive-Rep,1245,1337,supplement
+150,C4,2,Naive-Rep,1252,1337,supplement
+150,C4,3,Naive-Rep,1253,1337,supplement
+150,C7,1,Naive-Rep,1248,1337,supplement
+150,C7,1,w/o ITRC,1242,1337,supplement
+150,C7,1,w/o OFMR,1241,1337,supplement
+150,C7,1,w/o SCG,1247,1337,supplement
+150,C7,2,Naive-Rep,1245,1337,supplement
+150,C7,2,w/o ITRC,1245,1337,supplement
+150,C7,2,w/o OFMR,1244,1337,supplement
+150,C7,2,w/o SCG,1250,1337,supplement
+150,C7,3,Naive-Rep,1255,1337,supplement
+150,C7,3,w/o ITRC,1249,1337,supplement
+150,C7,3,w/o OFMR,1248,1337,supplement
+150,C7,3,w/o SCG,1250,1337,supplement
+200,C0,0,AT-SR,1252,1337,Formal
+200,C13,1,AT-SR,1251,1337,Formal
+200,C13,2,AT-SR,1249,1337,Formal
+200,C13,3,AT-SR,1251,1337,Formal
+200,C14,1,AT-SR,1163,1337,Formal
+200,C14,2,AT-SR,1154,1337,Formal
+200,C14,3,AT-SR,1161,1337,Formal
+200,C1,1,AT-SR,1251,1337,Formal
+200,C1,2,AT-SR,1249,1337,Formal
+200,C1,3,AT-SR,1250,1337,Formal
+200,C2,1,AT-SR,1250,1337,Formal
+200,C2,2,AT-SR,1255,1337,Formal
+200,C2,3,AT-SR,1251,1337,Formal
+200,C3,1,AT-SR,1249,1337,Formal
+200,C3,2,AT-SR,1251,1337,Formal
+200,C3,3,AT-SR,1249,1337,Formal
+200,C4,1,AT-SR,1249,1337,Formal
+200,C4,2,AT-SR,1252,1337,Formal
+200,C4,3,AT-SR,1248,1337,Formal
+200,C5,1,AT-SR,1248,1337,Formal
+200,C5,2,AT-SR,1245,1337,Formal
+200,C5,3,AT-SR,1246,1337,Formal
+200,C6,1,AT-SR,1241,1337,Formal
+200,C6,2,AT-SR,1250,1337,Formal
+200,C6,3,AT-SR,1248,1337,Formal
+200,C7,1,AT-SR,1243,1337,Formal
+200,C7,2,AT-SR,1243,1337,Formal
+200,C7,3,AT-SR,1248,1337,Formal
+200,C0,0,Clean-Ref,1251,1337,Formal
+200,C1,1,Mask-Only,1243,1337,Formal
+200,C1,2,Mask-Only,1243,1337,Formal
+200,C1,3,Mask-Only,1244,1337,Formal
+200,C2,1,Mask-Only,1241,1337,Formal
+200,C2,2,Mask-Only,1251,1337,Formal
+200,C2,3,Mask-Only,1254,1337,Formal
+200,C5,1,Miss-Only,1197,1337,Formal
+200,C5,2,Miss-Only,1198,1337,Formal
+200,C5,3,Miss-Only,1199,1337,Formal
+200,C6,1,Miss-Only,1197,1337,Formal
+200,C6,2,Miss-Only,1200,1337,Formal
+200,C6,3,Miss-Only,1202,1337,Formal
+200,C7,1,Miss-Only,1229,1337,Formal
+200,C7,2,Miss-Only,1237,1337,Formal
+200,C7,3,Miss-Only,1235,1337,Formal
+200,C0,0,Naive-Rep,1250,1337,Formal
+200,C5,1,Naive-Rep,1250,1337,Formal
+200,C5,2,Naive-Rep,1245,1337,Formal
+200,C5,3,Naive-Rep,1245,1337,Formal
+200,C6,1,Naive-Rep,1247,1337,Formal
+200,C6,2,Naive-Rep,1247,1337,Formal
+200,C6,3,Naive-Rep,1252,1337,Formal
+200,C13,1,Unrepaired,1228,1337,Formal
+200,C13,2,Unrepaired,1227,1337,Formal
+200,C13,3,Unrepaired,1221,1337,Formal
+200,C1,1,Unrepaired,102,1337,Formal
+200,C1,2,Unrepaired,102,1337,Formal
+200,C1,3,Unrepaired,102,1337,Formal
+200,C2,1,Unrepaired,948,1337,Formal
+200,C2,2,Unrepaired,944,1337,Formal
+200,C2,3,Unrepaired,950,1337,Formal
+200,C3,1,Unrepaired,1226,1337,Formal
+200,C3,2,Unrepaired,1243,1337,Formal
+200,C3,3,Unrepaired,1237,1337,Formal
+200,C4,1,Unrepaired,1200,1337,Formal
+200,C4,2,Unrepaired,1208,1337,Formal
+200,C4,3,Unrepaired,1207,1337,Formal
+200,C5,1,Unrepaired,102,1337,Formal
+200,C5,2,Unrepaired,102,1337,Formal
+200,C5,3,Unrepaired,102,1337,Formal
+200,C6,1,Unrepaired,830,1337,Formal
+200,C6,2,Unrepaired,821,1337,Formal
+200,C6,3,Unrepaired,840,1337,Formal
+200,C7,1,Unrepaired,102,1337,Formal
+200,C7,2,Unrepaired,102,1337,Formal
+200,C7,3,Unrepaired,102,1337,Formal
+200,C5,1,w/o ITRC,1242,1337,Formal
+200,C5,2,w/o ITRC,1246,1337,Formal
+200,C5,3,w/o ITRC,1248,1337,Formal
+200,C6,1,w/o ITRC,1243,1337,Formal
+200,C6,2,w/o ITRC,1250,1337,Formal
+200,C6,3,w/o ITRC,1248,1337,Formal
+200,C5,1,w/o OFMR,1248,1337,Formal
+200,C5,2,w/o OFMR,1245,1337,Formal
+200,C5,3,w/o OFMR,1244,1337,Formal
+200,C6,1,w/o OFMR,1243,1337,Formal
+200,C6,2,w/o OFMR,1248,1337,Formal
+200,C6,3,w/o OFMR,1249,1337,Formal
+200,C14,1,w/o RMFM,999,1337,Formal
+200,C14,2,w/o RMFM,967,1337,Formal
+200,C14,3,w/o RMFM,969,1337,Formal
+200,C4,1,w/o SCG,1248,1337,Formal
+200,C4,2,w/o SCG,1250,1337,Formal
+200,C4,3,w/o SCG,1252,1337,Formal
+200,C5,1,w/o SCG,1252,1337,Formal
+200,C5,2,w/o SCG,1250,1337,Formal
+200,C5,3,w/o SCG,1249,1337,Formal
+200,C6,1,w/o SCG,1246,1337,Formal
+200,C6,2,w/o SCG,1249,1337,Formal
+200,C6,3,w/o SCG,1251,1337,Formal
+200,C3,1,Naive-Rep,1244,1337,supplement
+200,C3,1,w/o SCG,1244,1337,supplement
+200,C3,2,Naive-Rep,1253,1337,supplement
+200,C3,2,w/o SCG,1253,1337,supplement
+200,C3,3,Naive-Rep,1254,1337,supplement
+200,C3,3,w/o SCG,1254,1337,supplement
+200,C4,1,Naive-Rep,1248,1337,supplement
+200,C4,2,Naive-Rep,1250,1337,supplement
+200,C4,3,Naive-Rep,1252,1337,supplement
+200,C7,1,Naive-Rep,1245,1337,supplement
+200,C7,1,w/o ITRC,1242,1337,supplement
+200,C7,1,w/o OFMR,1247,1337,supplement
+200,C7,1,w/o SCG,1247,1337,supplement
+200,C7,2,Naive-Rep,1251,1337,supplement
+200,C7,2,w/o ITRC,1241,1337,supplement
+200,C7,2,w/o OFMR,1243,1337,supplement
+200,C7,2,w/o SCG,1250,1337,supplement
+200,C7,3,Naive-Rep,1251,1337,supplement
+200,C7,3,w/o ITRC,1248,1337,supplement
+200,C7,3,w/o OFMR,1245,1337,supplement
+200,C7,3,w/o SCG,1246,1337,supplement

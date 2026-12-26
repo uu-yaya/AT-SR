@@ -322,7 +322,9 @@ def main():
     fig.savefig(svg, metadata={"Date": None})
     fig.savefig(png, dpi=450)
     plt.close(fig)
-    text.write_text(caption(selection), encoding="utf-8")
+    # Keep text and vector output free of trailing whitespace while preserving all SVG commands.
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text(encoding="utf-8").splitlines())+"\n", encoding="utf-8")
+    text.write_text("\n".join(line.rstrip() for line in caption(selection).splitlines())+"\n", encoding="utf-8")
     qa.update(
         validation_only=True, method="AT-SR", scope="Volleyball validation",
         levels_bp=BP, selected_bp=selection["selected_bp"], tied_bp=selection["tied_bp"],

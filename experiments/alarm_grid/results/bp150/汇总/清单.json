@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "links": "7a19c9708ec34094d0c23613eea7734de30744f9069de4ee16d0b02d3653a5ab",
+    "timing": "c70d1e68aa389ebdd925757177058b2d8101dec56afb06409246b110df78185c",
+    "local": "095c23d89cac8737d20cfd38eebe7e3046f911b54f68fc2a0c5ed496afea1ea3",
+    "tables": "b4499d9eb6e4b7f381478270205de05d519a5a8a51d5d24e361038e85914d80a",
+    "approval": "3c87cce41f5bc2c9f9be0189964582a13190fcb6670714d2a8d9f80ab62a075e",
+    "model": "144dfe3ae8ec373e89159754c37f90bbc9f00409af3f764100696dd009c6ea06"
+  },
+  "classes": [
+    "r_set",
+    "l_set",
+    "r_spike",
+    "l_spike",
+    "r_pass",
+    "l_pass",
+    "r_winpoint",
+    "l_winpoint"
+  ],
+  "files": {
+    "01_验证集选模.csv": "cd45d35673234e40c4b8e69a0eb43c71a1c9b917ca6a88e86f2e56e594f707f8",
+    "02_全部识别版本.csv": "718b5fdfdf0225f58025f7be0eae11722ea41f50587ff730854671437f90d5fe",
+    "03_整体对比.csv": "2448991dc0470e99fc6d601aa65b66b97a0205ea0113076f21ff878688bb1328",
+    "04_方法与模块配对.csv": "69fe7498b6df87b753bc578b1bdaeb86fed122340fa49b17319dc59265d9474a",
+    "05_配对逐轮明细.csv": "dac43304dc34bd6919a70b54fdc2ddc940e6594cdb6100c4f85a4c8fe6144732",
+    "06_八种状态.csv": "182282a8cc3f37c01480090a02e5568abba181d1e48965701180180a03395198",
+    "07_模块作用范围.csv": "c0f9b6da68a01b841d4f7402bdabccabfc97071eba4a3fbc5da751e271ee5127",
+    "08_误差降低与预测变化.csv": "7455c9f463a38131c405493f442720d3e5fedb59e080df1bf2d5ac29ae32738e",
+    "09_片段对应.csv": "680745b60172a88c45783783b851a8cd1f4479b1c517d1cac078b6d38021ed60",
+    "10_抽样比较.csv": "d5a624e34766988b5a9a3781ce868cbf75b4d809c55503521c6b6f2e0d717e51",
+    "11_耗时.csv": "acba2441fdfb39eabad77ac4422ddf4f3d625335e84a709efd80d7763afcba33"
+  }
+}

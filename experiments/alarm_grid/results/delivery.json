@@ -1,0 +1,28 @@
+{
+  "extra": 231,
+  "files": {
+    "audit.json": "a64213d9469c6d03b3573275c9c4e1028f10cc91cb1a9e12ad01f6194666c9fc",
+    "final.json": "302a1dd3d45e57912c5306db6fde9323ad9575d7be88c5500847b49c5464529f",
+    "paired.csv": "3b1abe0d58e45d483dcf9587b843841765c4ffd0160dda5071ea187c4698c5c1",
+    "recognition_rounds.csv": "54d14cf3b6230a3a6cf6ca60425e380086a35e9e30775e1e6a15184dd2604fb1",
+    "selection.json": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+    "supplement/audit.json": "cf7e9b0dbb562d55fbb53920fc3b023547f3b96e69fd29d44af8c394f4d96683",
+    "supplement/final.json": "c72472c39c03b3f7988489c53ad0768c6daceda9fbf1fabd7772950846e15bce",
+    "supplement_paired.csv": "feb8bef9398b0259fd3b8968ea7d9a8cf6363c378ae64d89bffb9840f71f4842",
+    "table_C.csv": "1f896d01aef0fc633110f6c1bcbbdac23156513b770e83667f780d83b17dadf4",
+    "test.csv": "cb633e3ae1eb873006e841c26db76255de71e11186c1f4b5629b535c0a475a03",
+    "test_diagnostics.csv": "bb0196ce9efd82f8a0db278d7973c26123a116375bce1355d20a7466d4950952",
+    "training.json": "4a33910c974ec2c11c308b4f9e16e16e8b6b9f2e96d719daf61991d7837b6fb5",
+    "validation.csv": "2cd03d5ca1db32446a19dbbcc4d826ff7b03eee742a2e349285c90da3fcb45eb",
+    "validation_diagnostics.pdf": "8755accec898f32a032dfdc1c5eef5ac2adb14dea4f6fe9e23df0f35194ffbce",
+    "validation_loo.csv": "ce4e91efda047f66b1375f8d2b4fdf46e537ee0fa3a550376c1d333b47dc76cd",
+    "validation_paired.csv": "85eb2d22cc064d3d45f5aed2c78ed50dca5968018b384d182492572c5d0acb77",
+    "validation_rounds.csv": "1d6fae2eb8f0a88dd85260e12c21f819b841a2cc931afb89a14ddf4401a90aa7",
+    "报警档位对照.xlsx": "dc418b0720a23d6086e0b03ac05b0180c7e93065a25b2dd32c68c00308fbd180"
+  },
+  "formal_tests": 44,
+  "grid_tests": 6,
+  "test_judgments": 1764840,
+  "validation_choice_bp": 150,
+  "versions": 1320
+}

@@ -1,0 +1,3 @@
+﻿condition,proportion_n,proportion_mean,proportion_sd,mask_only_n,mask_only_mean,mask_only_sd,count_total,total_total
+C1,3,0.17980600575930925,0.0003822640992755857,3,1337,0.0,2776213,15440046
+C2,3,0.0197617934557967,6.083925870355444e-05,3,1337,0.0,305123,15440046

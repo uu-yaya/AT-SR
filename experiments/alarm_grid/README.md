@@ -17,7 +17,7 @@
 
 1.5% 比 0.5% 多判对 57 次（+0.492 个百分点）。[配对明细](results/validation_paired.csv)显示，103 次由错转对，46 次由对转错。C3、C7 分别净增 26 次，C4、C5、C6 分别为 −1、+5、+1 次。改善集中在 1L 偏移。与此同时，C0 少判对一个片段，全窗 UMR 上升 0.258 个百分点。1.5% 对 2.0% 仅领先一次，对 1.0% 仅领先三次，不能据此判定存在尖锐或全局唯一的最优点。
 
-把同一批片段上的 15 个结果一起保留，[逐一移除验证视频](results/validation_loo.csv)后有 6/8 次仍由 1.5% 领先，另两次分别由 1.0%、2.0% 领先。每次移除后 1.5% 相较 0.5% 仍有正差。验证集上从 8 个视频有放回成对抽样 10,000 次，按所抽视频的实际片段数重算差值，百分位区间为 [+0.147, +0.859] 个百分点。该区间是选档后的描述性检查。第 41 轮模型也曾在该验证集选出，不能用这一结果作独立验证或显著性声明。
+将每个片段的 15 次判断作为一组，[逐一移除验证视频](results/validation_loo.csv)后有 6/8 次仍由 1.5% 领先，另两次分别由 1.0%、2.0% 领先。每次移除后 1.5% 相较 0.5% 仍有正差。验证集上从 8 个视频有放回成对抽样 10,000 次，按所抽视频的实际片段数重算差值，百分位区间为 [+0.147, +0.859] 个百分点。该区间是选档后的描述性检查。第 41 轮模型也曾在该验证集选出，不能用这一结果作独立验证或显著性声明。
 
 从 0.5% 到 1.5%，偏移召回率由 58.74% 升至 95.22%，F1 由 58.93% 升至 87.99%，全部人工偏移点的躯干归一化平均误差由 0.5315 降至 0.2369。未扰动点报警率（UAR）由 0.360% 升至 1.175%。继续提高到 2.0% 时，召回率继续提高，但 UAR 升至 1.589%，F1 降至 85.76%。这些差异可用于解释识别表现，不参与选档。它们先按每个条件每轮的点数统计，再等权平均。C0 没有人工偏移，不评价偏移召回率、精确率、F1 和偏移误差。检测按中间 16 帧评价，C0 的 UMR 分母为全 20 帧 3,147,380 个有效观测点。
 
@@ -29,6 +29,40 @@
 - 所有档验证完成后，重算每个档位的判对数和 C0 修改数，用 [SHA-256 记录](results/selection.lock)锁定选择，再允许本次测试。测试集的 16 个视频、1,337 个片段在原 Formal 已经用过，本轮属于同一测试集上的追加分析。测试结果单独列出，不能据此重新挑选档位或声称是全新盲测。
 - 依序执行每档 43 份 PAD 测试输入、25 份 SOR 测试版本、25,403 项恢复记录、28 组识别输入和 99 个识别版本（每档 132,363 次预测），包含原对照、模块消融、局部统计、逐片段关联、配对区间及计时。跨档复核每个预测的分数、类别、冻结模型和不依赖 PAD 的对照结果。0.5% 另与原归档对齐全部 99 版逐片段类别。图表输出聚焦本次跨档比较，原论文和原版图册保持原样。
 
+## 测试集结论与 1L 补测
+
+[三张对照表与逐轮数据](results/报警档位对照.xlsx) · [测试集全档指标](results/test.csv) · [与原档比较](results/paired.csv) · [补测与原有方案配对比较](results/supplement_paired.csv) · [完整复核](results/audit.json) · [补测复核](results/supplement/audit.json)
+
+原 11 档均已完成。0.5% 档与原归档的 132,363 个识别类别逐一相同。验证集冻结后，测试集 C3–C7 五条件平均 MCA 从 92.845% 提升到 93.283%，净增 88 次判对，差值 +0.439 个百分点。正翻转 190 次，负翻转 102 次，按 16 个视频进行 10,000 次配对重抽样的 95% 百分位区间为 [+0.175, +0.711] 个百分点。20,055 次判断来自 1,337 个片段在 15 个条件与轮次组合上的重复评价。2.0% 的测试集 MCA 为 93.293%，比选定档多判对两次。此结果仅供描述，选档保持不变。
+
+| 测试集统计 | 原 0.5% | 所选 1.5% |
+|---|---:|---:|
+| 五条件判对次数（共 20,055 次） | 18,620 | 18,708 |
+| C0 MCA | 93.642% | 93.493% |
+| C0 UMR | 0.167% | 0.444% |
+| 偏移点召回率 | 58.72% | 95.05% |
+| 检测 F1 | 58.63% | 87.09% |
+| UAR | 0.428% | 1.287% |
+| 全部偏移点的躯干归一化平均误差 | 0.5371 | 0.2457 |
+
+### 1L 偏移下，改善是否超过朴素邻帧修复？
+
+本轮[追加清单](supplement.json)在验证集选档后确定。原 Formal 每档有 99 个识别版本。在 Off-1L 补测 w/o SCG 和 Naive-Rep，在 Off-2L 补测 Naive-Rep，在 Rand + Off-1L 补测 w/o ITRC、w/o SCG、w/o OFMR 和 Naive-Rep。每项三轮，每档新增 21 个版本。11 档共新增 231 个版本、308,847 次模型预测。合并后 1,320 条[逐轮记录](results/recognition_rounds.csv)均已复核。表 A 列输入端方法，表 B 保留 Part-20f 并纳入两组 1L 条件，表 C 使用未舍入的同档 MCA 计算 AT-SR 减 Naive-Rep。
+
+| 条件 | AT-SR 原档 | AT-SR 所选档 | Naive-Rep 所选档 | 所选档 AT-SR 减 Naive-Rep（pp） | 视频配对 95% 区间（pp） |
+|---|---:|---:|---:|---:|---:|
+| Off-1L | 92.371% | 93.418% | 93.518% | −0.100 | [−0.457, +0.253] |
+| Rand + Off-1L | 92.271% | 93.144% | 93.443% | −0.299 | [−0.568, −0.025] |
+| Off-2L | 93.343% | 93.418% | 93.493% | −0.075 | [−0.242, +0.126] |
+| Rand + Off-2L | 92.969% | 93.219% | 93.318% | −0.100 | [−0.381, +0.160] |
+| Part-5f + Off-2L | 93.269% | 93.219% | 93.368% | −0.150 | [−0.415, +0.129] |
+
+从原档到所选档，AT-SR 在 Off-1L 和 Rand + Off-1L 的 MCA 分别提高 1.047 和 0.873 个百分点，两者合计净增 77 次判对。相同档位下，两组均未超过 Naive-Rep。Rand + Off-1L 中，AT-SR 相对 Naive-Rep 有 13 次正翻转、25 次负翻转，合计少判对 12 次。相对 w/o ITRC、w/o SCG、w/o OFMR，AT-SR 的变化分别为 0.000、−0.274、+0.075 个百分点。w/o ITRC 与 AT-SR 的平均值相同，仍有 7 次正翻转和 7 次负翻转。上述补测属于看到阶段结果后增加的探索性对照，区间未校正多重比较，无法单独将差距归因于某一模块。
+
+补测从未带标签的原始受扰输入构建特征，逐片段核对原 AT-SR 的坐标与四路输入，并复算 Rand + Off-2L 第一轮的四种已有对照以及 Off-2L 三轮的 w/o SCG 特征。w/o ITRC 使用 O0 邻帧候选重算骨长证据和门控，w/o SCG 将所有可用候选直接写回，w/o OFMR 保留偏移修复但从受扰输入读取缺口端点，Naive-Rep 采用 O0 直接写回及受扰端点。全部预测封存后，按相同片段、相同轮次和相同类别顺序评分。
+
+纯偏移条件下，Naive-Rep 与 w/o SCG 在全部 11 档的预测分数和类别均相同。[逐档核查记录](results/supplement/audit.json)显示所选档 Off-1L 的 4,011 对输入中有一对特征指纹不同。对该片段复算，最大绝对差约为 7.11×10⁻¹⁵。Rand + Off-1L 在同一档的 4,011 对特征均不同，其中 25 次预测类别不同。两种方法保留独立记录。
+
 ## 运行与核验
 
 使用原项目的锁定 Python 环境、原始 Formal 归档及匹配的模型源文件，在 macOS、APFS、MPS 上逐档串行执行。在本分支根目录运行以下命令。
@@ -36,11 +70,20 @@
 ```bash
 py="$(cd ../AT-SR && pwd)/.venv/bin/python"
 archive="$(cd ../../../论文辅导/codex_outputs/2026-12-23_AT-SR_Formal实跑 && pwd)"
+export PYTHONPATH="$PWD:$PWD/models:$archive/env"
+export ATSR_FORMAL_PAIR_ROOT="$archive/pairs" ATSR_LOCAL_ROOT="$archive/local-metrics"
+export ATSR_C13_PIN=e855c6d6b68f3e0a5230f247cbdf2942970dbfb0b12d92ac01d7fc26beee1965
 caffeinate -i bash experiments/alarm_grid/run.sh "$archive" "$py"
+"$py" -B -m utils.experiment.grid_audit "$archive"
+caffeinate -i bash experiments/alarm_grid/supplement.sh "$archive" "$py"
+"$py" -B -m utils.experiment.grid_extra_audit "$archive"
+"$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node" experiments/alarm_grid/build_tables.mjs experiments/alarm_grid/results/recognition_rounds.csv /tmp/AT-SR-check.xlsx
 "$py" -B -m unittest discover -s tests -p 'test_alarm_grid.py' -v
 "$py" -B -m unittest discover -s tests -p 'test_formal*.py' -v
 ```
 
-入口按已登记顺序运行，遇到校验失败即退出。续跑复核已发布阶段和选择摘要。逐片段预测与中间记录保存在本机 workdir，逐阶段日志位于 workdir/logs。大体积的中间数组在单档复核并归档后回收，回收清单记录在各档 cleanup.json。不要将 workdir 或原始模型加入 Git。结果中带 pct 的列按百分数表示，带 pp 的列为百分点，recall、precision、f1、uar 和 umr 原值为比例。NME 为相对参考躯干尺度的无量纲误差。
+本次已用原归档补齐实测测试所需路径，44 项 Formal 测试和 6 项档位测试全部通过。工作簿从逐轮判对数汇总，已检查 1,320 条记录、583 个展示值、表内计算与四页预览，未在原生 Excel 中测试。[交付校验清单](results/delivery.json)列出主结果摘要和工作簿指纹。
+
+首次从头运行需要独立空的 workdir 与 results，以免重建时的时间戳与已封存的记录冲突。已有结果可只运行两条审计命令复核。对现有本地运行，入口按已登记顺序运行，遇到校验失败即退出。续跑复核已发布阶段和选择摘要。逐片段预测与中间记录保存在本机 workdir，逐阶段日志位于 workdir/logs。大体积的中间数组在单档复核并归档后回收，回收清单记录在各档 cleanup.json。不要将 workdir 或原始模型加入 Git。结果中带 pct 的列按百分数表示，带 pp 的列为百分点，recall、precision、f1、uar 和 umr 原值为比例。NME 为相对参考躯干尺度的无量纲误差。
 
 实验设计流程参考工具来源见 Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://arxiv.org/abs/2609.00065v2). arXiv:2609.00065. [DOI](https://doi.org/10.48550/arXiv.2609.00065)。档位、指标及实验结论均来自本项目。

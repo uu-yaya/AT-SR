@@ -1,0 +1,9 @@
+# 封存记录按原字节校验。正式导出器采用 CSV 的 CRLF 行尾。
+*.csv -text whitespace=cr-at-eol
+*.json -text
+# 大型逐片段明细保留在本地分支，默认查看各档摘要和跨档汇总。
+bp*/sor/reports/test/tables.json -diff
+bp*/recognition/tables.json -diff
+bp*/pad/evaluation/test/*/report.json -diff
+bp*/recover/tables/figure18_members.csv -diff
+bp*/local-metrics/tables/association.csv -diff

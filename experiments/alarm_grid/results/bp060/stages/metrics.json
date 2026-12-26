@@ -1,0 +1,12 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "local-metrics/index.json": "91f2830db80ef937a40fce2ef8f18c0db0ddb83cc0a63e0a0ca4cab8cfb8b846",
+    "local-metrics/receipt.json": "3f3db23814f3fae426b92eca03fd7a5a37d5b68e830529f39c218c4cf78d9ec9"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "f6d78f1ee08a67fddc523fbee74be7986fc0f2667e896adddbe43c01916e3171",
+  "stage": "metrics",
+  "tau": 1.2222346262671562,
+  "time": "2026-12-26T21:12:35+08:00"
+}

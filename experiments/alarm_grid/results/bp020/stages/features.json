@@ -1,0 +1,11 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "network-input/index.json": "6dd3873de89b9dc759d97dfde8f3d6e51fd74e555431384d724d2a9a83d6cf7f"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "aa2f8edd8a4c18f261886ec3b59afbdab25ad47c068009db8b7b21d28f7a878c",
+  "stage": "features",
+  "tau": 1.9327580310951893,
+  "time": "2026-12-26T16:55:19+08:00"
+}

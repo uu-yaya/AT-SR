@@ -1,0 +1,12 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "timing.json": "7fc52007231259757a09908d79ff1b341599bbf99c07e9d6e8f513ee889dccb0",
+    "汇总/清单.json": "0e3e9990e24122bc1118bee256bbc2ef3b6f87f3cdaf9a0adcfd63b0d1d70cb4"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "d162eacbc24eb7a03c3f5da3f5fad5e8e7b996d417b2ff44d0e48573d94e8c8a",
+  "stage": "timing",
+  "tau": 0.5840831902737649,
+  "time": "2026-12-27T00:32:32+08:00"
+}

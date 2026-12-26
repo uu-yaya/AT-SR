@@ -1,0 +1,16 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "analysis-freeze.json": "ad0ba7fb6359649d942a4185133c01161d64901b41b66509b2079e17cdd5a64d",
+    "recover/joins/receipt.json": "7bcf3761ed3cd2b5f98adb1942393c1ed38545511abad2930ed6d89102039b0a",
+    "recover/ready.json": "2f6c263f7b01ad2b42a0ed3de57651ce736ed145c5c56e0c6e7a32b5be4d3592",
+    "recover/score/index.json": "243ea3998b0ccfcbd0c9589a8510113cb53908f15558d2f616a15951e763b6df",
+    "recover/tables/report.json": "888d75d427209af90615fc2a46317fa0c8a1885e5d6f34721623ff880940d807",
+    "sor/reports/test/tables.json": "d5a7ef4610d7d6465ace7b859cb582de61daae0b5942c98a1bf23baac4de62b6"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "2e5ff56b711050ce2850727fdbcc34505b6524eb383e055d9aa25afb53d447a7",
+  "stage": "local",
+  "tau": 0.7274573359560397,
+  "time": "2026-12-26T20:02:35+08:00"
+}

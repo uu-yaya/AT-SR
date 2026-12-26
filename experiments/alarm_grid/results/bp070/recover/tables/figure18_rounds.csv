@@ -1,0 +1,7 @@
+﻿condition,draw,all_changed,all_endpoints,all_modified_artificial_offsets,all_modified_endpoints,all_modified_links,all_modified_unperturbed,all_used_no_change,all_using_modified,all_written,artificial_changed,artificial_endpoints,artificial_modified_artificial_offsets,artificial_modified_endpoints,artificial_modified_links,artificial_modified_unperturbed,artificial_used_no_change,artificial_using_modified,artificial_written,local_change,native_changed,native_endpoints,native_modified_artificial_offsets,native_modified_endpoints,native_modified_links,native_modified_unperturbed,native_used_no_change,native_using_modified,native_written,used_clips,write_status_differences
+C5,1,40720,883251,36569,37879,41828,1310,0,40720,542542,40720,883251,36569,37879,41828,1310,0,40720,542542,1337,0,0,0,0,0,0,0,0,0,1337,0
+C5,2,40375,881882,36293,37559,41467,1266,0,40375,541195,40375,881882,36293,37559,41467,1266,0,40375,541195,1337,0,0,0,0,0,0,0,0,0,1337,0
+C5,3,40529,879601,36360,37660,41613,1300,0,40529,540108,40529,879601,36360,37660,41613,1300,0,40529,540108,1337,0,0,0,0,0,0,0,0,0,1337,0
+C6,1,14330,101631,2845,2935,14675,90,0,14330,270900,14330,101631,2845,2935,14675,90,0,14330,270900,1181,0,0,0,0,0,0,0,0,0,1181,0
+C6,2,14765,102052,2925,3012,15060,87,0,14765,272130,14765,102052,2925,3012,15060,87,0,14765,272130,1192,0,0,0,0,0,0,0,0,0,1192,0
+C6,3,14225,101440,2839,2890,14450,51,0,14225,271080,14225,101440,2839,2890,14450,51,0,14225,271080,1173,0,0,0,0,0,0,0,0,0,1173,0

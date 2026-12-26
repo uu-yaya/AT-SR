@@ -8,7 +8,7 @@
 
 ## English caption
 
-**Effect of the PAD target alarm rate on AT-SR validation performance.** The comparison uses 773 clips from eight Volleyball validation videos. Only the target rate used for training-set calibration varies. MP-GCN uses ball trajectories and the same epoch-41 checkpoint throughout. The open circle marks the original 0.5% setting and the filled square marks the validation choice of 1.5%. 
+**Effect of the PAD target alarm rate on AT-SR validation performance.** The comparison uses 773 clips from eight Volleyball validation videos. Only the target rate used for training-set calibration varies. MP-GCN uses ball trajectories and the same epoch-41 checkpoint throughout. The open circle marks the original 0.5% setting and the filled square marks the validation choice of 1.5%.
 
 (a) Mean multiclass accuracy (MCA) over five perturbation conditions. (b, c) MCA and the full-window modification rate of unperturbed points (UMR) on the original input (C0), evaluated once. (d–g) Recall, detection F₁, the alarm rate of unperturbed points in the central frames, and mean torso-normalized offset repair error over the five conditions. Recall and repair error include all injected offsets. F₁ is the harmonic mean of precision and recall. Arrows indicate the preferred direction. Differences subtract the original setting from the selected setting. Rate differences are in percentage points (pp). Repair error is dimensionless.
 
