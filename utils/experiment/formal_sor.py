@@ -12,6 +12,7 @@ from uuid import uuid4
 import zlib
 
 import numpy as np
+from . import formal_pad
 from atsr.pipeline import _config
 from utils.io import need, now, read, save, sha
 from . import formal_pairs as pairs, preflight_sor as stages, sor_topk as topk_checks
@@ -48,7 +49,7 @@ def source(root, split, c, d):
     need(
         cfg["offset"]["max_span"] == 6
         and cfg["gate"]["threshold"] == 0.18359375
-        and cfg["detector"]["threshold"] == 1.330834063894972,
+        and cfg["detector"]["threshold"] == formal_pad.G,
         "Changed frozen parameters",
     )
     key = pairs.version_key(c, d)

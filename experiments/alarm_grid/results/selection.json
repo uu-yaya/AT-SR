@@ -1,0 +1,157 @@
+{
+  "arms": {
+    "10": {
+      "pad/calibration.json": "3cd1005acb08e82506aceea5f20d945740c63b9ad5bd1e83152616db93096f96",
+      "validation/clips.csv": "1bfe5add0f8be7e22ea91f400b1f8054f30c3699afa836d6bb740ccd8a028155",
+      "validation/sealed.json": "12610ad6f76353228085a7d54104aa71eb83f6f88e2de1a67bf3ced2108e2a65",
+      "validation/summary.json": "4b3f134a614b824291e48cad028c1e37cdb0d68e10cc64d09c0245acc6e961ee"
+    },
+    "100": {
+      "pad/calibration.json": "5284dd4b38ff7b47e42c89f3f7c8a1dec7e3d8b1f522741ad0293d2e967fd13a",
+      "validation/clips.csv": "987ec27f01eb5664e8b95953e19fa042a7e7f3aa2e1414f4122c98f2c80a58f3",
+      "validation/sealed.json": "0ddcd05b8e6133a85d7d29306440c23ddf8c1bf288cf5ee5b7955c8e12429b1a",
+      "validation/summary.json": "785e99d190f22236d7cab6d7dc719f362a49e86b07838e6243d0976104d86bfa"
+    },
+    "150": {
+      "pad/calibration.json": "f314321ced1d063818541dbe9e9f2937de099abe7486db78f59539ee1881088b",
+      "validation/clips.csv": "95c1c185a65171c42921debecb80578f86fd06b2edeaadd79f4b0ee32fe4c977",
+      "validation/sealed.json": "a8ff11bf446dfdfe4ae5f7afa1f2de019c3f50dd24bfb5ac072d13108f479e9f",
+      "validation/summary.json": "8576fb62061a521579d1e9674076d6b5eae715d9b8e51af2f5624dd58097f317"
+    },
+    "20": {
+      "pad/calibration.json": "872239985ae42fa269766c8f5ee5bb407eae14c6bfeb5fa646dbd9767932a177",
+      "validation/clips.csv": "f6e16e1b6329a0533bedc77631410e42654c2125e902262dd79ba90592482574",
+      "validation/sealed.json": "a6239cfe91a7768fe90dfeaf189c769d8999e5d1e6365458e0486e59e6a94f14",
+      "validation/summary.json": "7e3e8df58caf481dcccd9dc390378b3bacc0c8dae2faba11a645b7644b1181fa"
+    },
+    "200": {
+      "pad/calibration.json": "3a82fb8bb1a6b3d3ab66264885b92f04c436ccc60037342791c1d1b32088f395",
+      "validation/clips.csv": "e10e616639b3dd78e95286b4b084040891cf0a3792177ac26c3af50acbe5908f",
+      "validation/sealed.json": "1935453cc0790c4edd46c1209c4c2d36f2cc519f3600d404d9241d172a581ae7",
+      "validation/summary.json": "11ea7615f7a3f3b60cc307bb5e97395fc83533737cc24f7b986e182bc3044263"
+    },
+    "35": {
+      "pad/calibration.json": "bcc52e189f29552c289153c388c6ed0100c160ed5bd9d2efb33134d17c8bd266",
+      "validation/clips.csv": "f9cc57d85591bb36775e8ff82a73c0fd06424fd92f3e8f19fc89ad53719d7f59",
+      "validation/sealed.json": "96c8f4b4cd75263956451176069fefefa72b86c79e65e36d02028ec9620246e3",
+      "validation/summary.json": "14582d748273e325a8341bb06ff00311e9902c1bac7727f8380cd72698bca896"
+    },
+    "50": {
+      "pad/calibration.json": "6604c28e1cac02c53bb20468cf37282fb4794c29cbb93fc038b13ae14721aab7",
+      "validation/clips.csv": "cdd95ccc0d9afb51fa67e6d2be44d2d8f01f0df083326c5b28c76824f8e8613a",
+      "validation/sealed.json": "f00bbbb340afcec1a0310959afb95c40b58e9130002e757fc5db9b961af7ad36",
+      "validation/summary.json": "d34e76a6504d619018692c8bf30faee0131b85402178e37c66b283c48c14e2fe"
+    },
+    "60": {
+      "pad/calibration.json": "81f03559954e55c2332ef20e7d10ae97595734f5f8c4905dc353daa880ad1972",
+      "validation/clips.csv": "dd75fed047918b118f381415506301f3dcc5f9792219041cd91bf27d4bafaf7c",
+      "validation/sealed.json": "d2cba7b1affd7d78585a7f8f68eb49c7377865d54b1150fd688628a5150eb575",
+      "validation/summary.json": "730327975953f2f4087cf9f811a3bda4d982bdee1ed1b3fe1526d1bc64ea1b78"
+    },
+    "70": {
+      "pad/calibration.json": "9a5473ef2ba2a65440f52d6278f1f93a72a05bf6bf70361c3db8805d5ea4b969",
+      "validation/clips.csv": "76bc14e6adcb25ec955392a7320552bf39aafeaabd3bcaf80a36128a7f73f18c",
+      "validation/sealed.json": "cc7a1d4bcb9fddc0864cd1c9a55622e69e94a0bd2d9f0b365e3b4e64b8b46327",
+      "validation/summary.json": "0b7545647181cb9a0edd44bba0b23c3a2cb0785046f28ee8a3a03418aabbe9bd"
+    },
+    "80": {
+      "pad/calibration.json": "71e277601193e5bd53e80552ae56cd079fd53aab172c2bbeda912621c523cc54",
+      "validation/clips.csv": "4a176de5ebe838970b93a001aa4fce8c1ece561be28e34190405fb9ef01c19aa",
+      "validation/sealed.json": "87da4ceb22f3ee7250f0046da094236b4a291543ce3bbde08ba18af54c47c417",
+      "validation/summary.json": "26a5bacafe07686bc8853b1032dd8ba27ac0798ac635f019a93488dc83769a54"
+    },
+    "90": {
+      "pad/calibration.json": "e81df367ca84690c90bf76292ff41b0330a420a23c85f37a5ec1e3f9e3009374",
+      "validation/clips.csv": "7731858af13382a850a603fbf102513b83bf966e920cce0e3b98026102d487b3",
+      "validation/sealed.json": "30d1e15ae9594e6fcce7a51e532bb3ed35350dd6ea823575974b801a2a60f8c5",
+      "validation/summary.json": "be79196a65aa49c9836014f3aab804fdf9f6c2fcf72441d5d19f48f41d91a280"
+    }
+  },
+  "files": {
+    "validation.csv": "2cd03d5ca1db32446a19dbbcc4d826ff7b03eee742a2e349285c90da3fcb45eb",
+    "validation_rounds.csv": "1d6fae2eb8f0a88dd85260e12c21f819b841a2cc931afb89a14ddf4401a90aa7"
+  },
+  "identity": {
+    "classes": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "device": {
+      "autocast": false,
+      "ball": true,
+      "batch": 16,
+      "cpu_threads": 4,
+      "device_name": "Apple M5 Pro",
+      "fast_math": false,
+      "gpu": "mps",
+      "inputs": "JVBM",
+      "mps_fallback": false,
+      "numpy": "1.26.4",
+      "pad": "repeat last and crop",
+      "platform": "macOS-26.3-arm64-arm-64bit",
+      "precision": "float32",
+      "python": "3.11.9",
+      "torch": "2.11.0",
+      "training": false
+    },
+    "manifest": "e080eeac9824fc964556047c804242ccb84f13bf13474740c8bccba84f60329c",
+    "model": "144dfe3ae8ec373e89159754c37f90bbc9f00409af3f764100696dd009c6ea06",
+    "roster": "d63e053c47f6f0c92c740bb36e58c1034ecd59376e95fee00f671cc81d44e557",
+    "versions": {
+      "C0": "650248d730adcc065ba93742368421aec34f5230645aa2a236823b4528cfa19c",
+      "C3-1": "5d7c13fccc74cc4744b7e6e05e0c648c6687d57bd152daebb6be54677cfc48da",
+      "C3-2": "fa2f7c6b0ffb73de57d35ba54dae48c3610cf58df26b165fe12af691f3408b1b",
+      "C3-3": "8a060ebfa631d150aa50fe1fa1ba58e2e9ba5aecb6821c0dbb97238dce308a10",
+      "C4-1": "258629150b7dcac34c0af4547a6ca15ccb4a059e23f7a495b96f065b3c4d311c",
+      "C4-2": "ad6232acf428640e09ec870292bfaeaafc3345e47e2ce0238da8063328f7e5ea",
+      "C4-3": "2d5047eff33db2818c17f1e9d7355a71340756ddcdc3b32c522e1ec99ab20019",
+      "C5-1": "888fe472ab3607d7a78ef86877592cd1276606cacf9a488847982b1c4afdb85b",
+      "C5-2": "267731262334a818d4aaaea4ced21d633be077d2e8dc3d7fd58041d0dbd19104",
+      "C5-3": "2dee50803369e37b8d4a19e77ae2100929e41f695c2c247a4cad2163896d6985",
+      "C6-1": "a5f47bea0231db01f77155ace3d0b5f75b5c8d1ee2257b7c7cb80516cefd35c0",
+      "C6-2": "c2cf45d108939268941ddaa57feb889d5ef68aaf37e5bc6d7da96767317ac1fa",
+      "C6-3": "e83ddb6d09f190c571cd26f4245d3278e7708f22609aff2038ec1ae786f5f052",
+      "C7-1": "61c196129b525db9a69341b8d6dc339e9af8b8355de21294938dd54afd88bd51",
+      "C7-2": "493e9e5da288d3b1bc91b4f74f3a49fc21739ff5722b0909fd2c0df0f87cdcc9",
+      "C7-3": "e68d31695c5a738bcb20623d6833890814063790f8e913e2b3a6cb39787e25ed"
+    }
+  },
+  "plan": "38147b109eb7da80d0a3bfd4533bd1cf5c77d5ca65a3ce3cb4e2019737547d54",
+  "rule": {
+    "conditions": [
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "draws": [
+      1,
+      2,
+      3
+    ],
+    "method": "AT-SR",
+    "n": 773,
+    "order": [
+      "mean MCA desc",
+      "C0 MCA desc",
+      "C0 UMR asc"
+    ],
+    "split": "validation",
+    "tie": "report all exact ties, use nearest original then lower bp only for display"
+  },
+  "scope": "validation only",
+  "selected_bp": 150,
+  "selected_tau": 0.7274573359560397,
+  "selection_code": "f62bc7fc45d8f9e16309b20979a88a710b4aba537fcc632e5b3a4121c82340a9",
+  "tied_bp": [
+    150
+  ],
+  "training": "4a33910c974ec2c11c308b4f9e16e16e8b6b9f2e96d719daf61991d7837b6fb5"
+}

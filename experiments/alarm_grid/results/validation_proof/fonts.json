@@ -1,0 +1,79 @@
+{
+  "file": "/Users/yayauu/Desktop/毕业设计/Experiments/formal-experiment/AT-SR-alarm-grid/experiments/alarm_grid/results/validation_diagnostics.pdf",
+  "status": "PASS",
+  "pages": [
+    {
+      "page": 1,
+      "role": "figure",
+      "rect": [
+        0.0,
+        0.0,
+        416.6929016113281,
+        476.220458984375
+      ],
+      "checked": 240,
+      "fonts": {
+        "ArialMT": [
+          {
+            "xref": 46,
+            "name": "FZEGZC+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          },
+          {
+            "xref": 53,
+            "name": "CECFXM+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          }
+        ],
+        "SimHei": [
+          {
+            "xref": 67,
+            "name": "BGDFPR+SimHei",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Regular"
+          }
+        ],
+        "Arial-BoldMT": [
+          {
+            "xref": 32,
+            "name": "CDZGNY+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          },
+          {
+            "xref": 39,
+            "name": "TLDYKE+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          }
+        ],
+        "SimHei-Bold": [
+          {
+            "xref": 60,
+            "name": "DLICZX+SimHei-Bold",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Bold"
+          }
+        ]
+      },
+      "sizes_pt": [
+        8.0,
+        8.5,
+        9.0,
+        11.0
+      ],
+      "block": [],
+      "review": [],
+      "status": "PASS"
+    }
+  ],
+  "sha256": "8755accec898f32a032dfdc1c5eef5ac2adb14dea4f6fe9e23df0f35194ffbce"
+}

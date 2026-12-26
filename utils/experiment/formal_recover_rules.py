@@ -1,6 +1,7 @@
 """P4 正式运行。训练值、验证专项和图 19 选例规则在测试评分前固定。"""
 from collections import Counter
 from pathlib import Path
+from . import formal_pad
 from .formal_pairs_source import ROOT, pinned, freeze
 from .formal_pairs import versions, version_key
 from .formal_pairs_generate import REGISTRATION_PIN, AUDIT_PIN
@@ -19,7 +20,7 @@ EPS = 1e-6
 
 def rules():
     return dict(versions=list(NAMES), scope31=sorted(C31), scope32=sorted(C32),
-                draws=[1,2,3], profile="PAD-G", threshold=1.330834063894972,
+                draws=[1,2,3], profile="PAD-G", threshold=formal_pad.G,
                 gate="full SCG", gate_cutoff=0.18359375, max_span=6,
                 modified_pixels_gt=EPS, changed_pixels_gt=EPS, err_class_tolerance=EPS,
                 changed_scalar_gt=EPS, reference="HRNet before perturbation; positive finite scale",

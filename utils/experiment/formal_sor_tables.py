@@ -21,6 +21,7 @@ from .scoring import sor_selection as selection
 from .scoring.sor_expectation import numeric
 from .scoring.sor_offsets import stats, direction
 
+FREEZE = "922c1c7e146bafc41f81971c21f37d0d47e60fdfb276a4b624980671a4009eab"
 PLAN = "c4905707a4ddf7cc353e023361c8fabea520b293cd8985e2b0d00160df99bea3"
 
 
@@ -505,7 +506,7 @@ def evaluate(root, groups, dest):
         plan["test_predictions"] == sha(root / "test.index.json"),
         "Selection plan origin mismatch",
     )
-    freeze = "922c1c7e146bafc41f81971c21f37d0d47e60fdfb276a4b624980671a4009eab"
+    freeze = FREEZE
     checked_json(root.parent / "analysis-freeze.json", freeze)
     files = {"plan": PLAN, "analysis_freeze": freeze}
     controls = {"limb": [], "retain": []}
