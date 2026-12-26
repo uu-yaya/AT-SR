@@ -1,0 +1,16 @@
+schema: atsr.volleyball-weak.pad-candidates.v1
+input_run: ws-verify-20261226
+training_receipt: 5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5
+split: train
+condition: C0
+window: WS-41
+centres_inclusive: [2, 38]
+coordinate_channels: [x, y]
+id_filter: false
+# 千分数，1 表示 0.1%。全局及消融用 G，逐关节用 J。
+G: [1, 2, 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+J: [5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+chosen_policy: null
+chosen_rate: null
+official_test_allowed: false
+training_allowed: false

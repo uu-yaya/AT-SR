@@ -1,0 +1,32 @@
+{
+  "alarm_digests": {
+    "MedSub": "286ba5f1fd26c05f5dc6a51b8b18c0b06c7e82e44911022884a9898067ee00f9",
+    "PAD": "fdfe0d8221f6686c5adbecf00645dab5b73ff1d30c3b12cf69964247ea565fa1",
+    "PeakFilter": "c185a376d6423b5f5e85393532e8f4a43afe7dcbe942e617fd3ae25dce373154",
+    "ScaleNorm": "83f3db7522dbc25aa14d0e4ca872a5307eb56a7dc27fe77546fa494a55bd685d"
+  },
+  "checked": [
+    "accepted",
+    "after_offsets",
+    "coordinates",
+    "post_valid",
+    "remaining",
+    "explicit_missing",
+    "written",
+    "JVBM before and after RMFM"
+  ],
+  "clips": 773,
+  "component_windows": 10049,
+  "labels": false,
+  "pad_skipped": 2626,
+  "seal": "fca8de8a618000b9ce40e5bc5ed7bba1ff1aa3a127f10156dbd2399197f5942c",
+  "sources": {
+    "experiments/volleyball-weak/readiness/replay.py": "aad97ec8357f603d2b3ff09da4fc025f1921e9b61a96d2e4638b83dc402b2695",
+    "experiments/volleyball-weak/results/ws-components-20261227/calibration.json": "8a2e201c58246e4f89e766bffe2406a4744a354739e841f4bf876e702d1041ce",
+    "utils/experiment/volleyball_weak/runner/repair.py": "b82939ebb85685154fda7d6935849cfaad4923f8595441fcab8ca64924165742"
+  },
+  "split": "validation",
+  "test": false,
+  "training": false,
+  "versions": 19325
+}

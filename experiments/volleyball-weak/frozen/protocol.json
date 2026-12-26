@@ -1,0 +1,2614 @@
+{
+  "ablations": {
+    "w/o ITRC": [
+      "C5",
+      "C6"
+    ],
+    "w/o OFMR": [
+      "C5",
+      "C6",
+      "WS-S2"
+    ],
+    "w/o RMFM": [
+      "C14"
+    ],
+    "w/o SCG": [
+      "C4",
+      "C5",
+      "C6"
+    ]
+  },
+  "amplitudes": {
+    "C10": 1.25,
+    "C11": 1.5,
+    "C12": 1.75,
+    "C13": 2.0,
+    "C3": 1.0,
+    "C4": 2.0,
+    "C5": 2.0,
+    "C6": 2.0,
+    "C7": 1.0,
+    "C8": 0.5,
+    "C9": 0.75,
+    "WS-FS": 2.0,
+    "WS-S2": 2.0
+  },
+  "archive_members_sha256": "5bad6194d2601750c15560e1e9ba3821ece5793308d5ac827ff438dbd869215f",
+  "clean_draw": 0,
+  "common20": {
+    "arms": [
+      "FS-20",
+      "WS-20-V",
+      "WS-20-R"
+    ],
+    "assignment_before_slice": true,
+    "calibration_sha256": "5e40da91375866485ae07954314dfe4b33aa027bd03b6979272e836718e09ab6",
+    "comparison": "within_source_paired_changes",
+    "conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "methods": [
+      "Miss-Only",
+      "Naive-Rep",
+      "AT-SR"
+    ],
+    "pair_person_by_slot": false,
+    "pairing": [
+      "video",
+      "anchor",
+      "relative_frame"
+    ],
+    "part_frames": 5,
+    "position_uniform": true,
+    "recalibration_alpha": 0.005,
+    "recognition": false,
+    "reference": "FS-20 HRNet",
+    "rng_protocol": "atsr.volleyball.common20.verify.v1",
+    "source_domains": {
+      "FS-20": "volleyball-fs-common20-v1",
+      "WS-20": "volleyball-ws-common20-v1"
+    },
+    "thresholds": {
+      "R": 0.746136236718743,
+      "V": 1.330834063894972
+    },
+    "thresholds_by_source": {
+      "FS-20": [
+        "V"
+      ],
+      "WS-20": [
+        "V",
+        "R"
+      ]
+    },
+    "track_id_groups": [
+      "same",
+      "changed",
+      "unclear"
+    ],
+    "window": [
+      10,
+      30
+    ]
+  },
+  "comparisons": [
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-V"
+    ],
+    [
+      "C0",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C0",
+      "Naive-Rep-W",
+      "AT-SR-W"
+    ],
+    [
+      "C0",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C0",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "Naive-Rep-W"
+    ],
+    [
+      "C0",
+      "Clean-Ref",
+      "Miss-Only"
+    ],
+    [
+      "C0",
+      "Miss-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C1",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      "Mask-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C2",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      "Mask-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C3",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C4",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      "w/o SCG",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "Naive-Rep-W",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C5",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "Miss-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "w/o ITRC",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "w/o SCG",
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      "w/o OFMR",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "Naive-Rep-W",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C6",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "Miss-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "w/o ITRC",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "w/o SCG",
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      "w/o OFMR",
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C7",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      "Miss-Only",
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "C13",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "C14",
+      "w/o RMFM",
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "WS-FS",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "WS-FS",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "WS-FS",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "WS-FS",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "WS-S1",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "WS-S1",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "WS-S1",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "WS-S1",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      "Mask-Only",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "Unrepaired",
+      "AT-SR-V"
+    ],
+    [
+      "WS-S2",
+      "Naive-Rep-V",
+      "AT-SR-V"
+    ],
+    [
+      "WS-S2",
+      "Unrepaired",
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      "Naive-Rep-R",
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      "Unrepaired",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "Naive-Rep-W",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "AT-SR-V",
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "AT-SR-V",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "Clean-Ref",
+      "Unrepaired"
+    ],
+    [
+      "WS-S2",
+      "Clean-Ref",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "Miss-Only",
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      "w/o OFMR",
+      "AT-SR-W"
+    ]
+  ],
+  "component_cutoffs": {
+    "MedSub": 14.912292315072374,
+    "PAD": 0.8524561386391806,
+    "PeakFilter": 1.0130485013683739,
+    "ScaleNorm": 31.852876848349158
+  },
+  "component_units": {
+    "MedSub": "torso_length",
+    "PAD": "torso_length",
+    "PeakFilter": "torso_length",
+    "ScaleNorm": "pixel"
+  },
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "WS-FS",
+    "WS-S1",
+    "WS-S2"
+  ],
+  "controls": {
+    "assignment": "original_41",
+    "ball": "unchanged",
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261226,
+    "bootstrap_unit": "video",
+    "classes": 8,
+    "clips": {
+      "test": 1337,
+      "train": 2720,
+      "validation": 773
+    },
+    "common20": {
+      "arms": [
+        "FS-20",
+        "WS-20-V",
+        "WS-20-R"
+      ],
+      "pairing": [
+        "video",
+        "anchor",
+        "relative_frame"
+      ],
+      "part_frames": 5,
+      "position_uniform": true,
+      "recalibration_alpha": 0.005,
+      "recognition": false,
+      "window": [
+        10,
+        30
+      ]
+    },
+    "component_conditions": [
+      "C0",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "components": [
+      "MedSub",
+      "ScaleNorm",
+      "PeakFilter"
+    ],
+    "dataset": "volleyball-weak",
+    "detection": {
+      "R": 0.766192800052835,
+      "V": 1.330834063894972,
+      "W": 0.8524561386391806
+    },
+    "frames": 41,
+    "id": "atsr-volleyball-weak-41-v1",
+    "inputs": "JVBM",
+    "local_only": [
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "max_span": 6,
+    "no_evidence": "F1",
+    "paired_rounds": true,
+    "part_frames": {
+      "C14": 41,
+      "C2": 5,
+      "C6": 5,
+      "WS-S1": 10,
+      "WS-S2": 10
+    },
+    "quantile": "P99.9",
+    "recognition": {
+      "C0": [
+        "Clean-Ref",
+        "Miss-Only",
+        "Naive-Rep-V",
+        "Naive-Rep-R",
+        "Naive-Rep-W",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "C1": [
+        "Unrepaired",
+        "Mask-Only",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "C13": [
+        "Unrepaired",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "C14": [
+        "w/o RMFM",
+        "AT-SR-W"
+      ],
+      "C2": [
+        "Unrepaired",
+        "Mask-Only",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "C3": [
+        "Unrepaired",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "C4": [
+        "Unrepaired",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W",
+        "w/o SCG"
+      ],
+      "C5": [
+        "Unrepaired",
+        "Miss-Only",
+        "Naive-Rep-V",
+        "Naive-Rep-R",
+        "Naive-Rep-W",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W",
+        "w/o ITRC",
+        "w/o SCG",
+        "w/o OFMR"
+      ],
+      "C6": [
+        "Unrepaired",
+        "Miss-Only",
+        "Naive-Rep-V",
+        "Naive-Rep-R",
+        "Naive-Rep-W",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W",
+        "w/o ITRC",
+        "w/o SCG",
+        "w/o OFMR"
+      ],
+      "C7": [
+        "Unrepaired",
+        "Miss-Only",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "WS-FS": [
+        "Unrepaired",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "WS-S1": [
+        "Unrepaired",
+        "Mask-Only",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W"
+      ],
+      "WS-S2": [
+        "Unrepaired",
+        "Miss-Only",
+        "Naive-Rep-V",
+        "Naive-Rep-R",
+        "Naive-Rep-W",
+        "AT-SR-V",
+        "AT-SR-R",
+        "AT-SR-W",
+        "w/o OFMR"
+      ]
+    },
+    "sampling": {
+      "C13": "position_uniform",
+      "WS-FS": "fs_p999",
+      "main": "ws_p999"
+    },
+    "scg": 0.18359375,
+    "seeds": [
+      656422696,
+      1670989958,
+      1479325634
+    ],
+    "split": "volleyball-weak-native41-v1",
+    "target_alpha": 0.004,
+    "track_ids": "diagnostic_only",
+    "training": {
+      "config": "config/volleyball-weak/mpgcn.yaml",
+      "effective_temporal_dilations": [
+        1,
+        2
+      ],
+      "epochs": 65,
+      "eval_batch_size": 16,
+      "from_scratch": true,
+      "input": "original",
+      "seed": 1,
+      "selection": "most_correct_validation_then_earliest",
+      "train_batch_size": 16,
+      "warm_up": 5
+    },
+    "xy_channels": 2
+  },
+  "data_archive_sha256": "e22c7537348dc0fd541e7f0c9978d579d43187859d1b284c0c2983be0ebe3aac",
+  "detection": {
+    "centres_inclusive": [
+      2,
+      38
+    ],
+    "comparison": "strictly_greater",
+    "cutoffs": {
+      "R": 0.766192800052835,
+      "V": 1.330834063894972,
+      "W": 0.8524561386391806
+    },
+    "global_targets": {
+      "R": 0.005,
+      "V": 0.005,
+      "W": 0.004
+    },
+    "main": "W"
+  },
+  "execution_authorized_by_freeze": false,
+  "frozen_at": "2026-12-27T02:35:55+08:00",
+  "gain_reference": "G0_accept_all_available_candidates",
+  "gate": {
+    "comparison": "strictly_greater",
+    "fallback": "F3",
+    "head_shoulder_evidence": true,
+    "high_enabled": false,
+    "high_threshold": null,
+    "measure": "unilateral_limb_overextension_reduction",
+    "method": "G2",
+    "no_virtual": "F1",
+    "profile": "H2",
+    "threshold": 0.18359375
+  },
+  "id": "atsr-volleyball-weak-41-v1",
+  "input": {
+    "ball": "unchanged",
+    "coordinates": [
+      "x",
+      "y"
+    ],
+    "frames": 41,
+    "joints": 17,
+    "native_missing": "both_xy_zero_in_occupied_slot",
+    "pose_assignment": "MP-GCN",
+    "rgb": false,
+    "slots": 12,
+    "source": "YOLOv8x + BoT-SORT",
+    "tracks": "diagnostic_only"
+  },
+  "local_evaluation": {
+    "c14": {
+      "error": "absolute_scalar_error_on_shared_valid_reference_depending_on_unrecovered_artificial_missing",
+      "groups": [
+        "J_absolute",
+        "J_relative",
+        "V_1",
+        "V_2",
+        "B_vector",
+        "B_angle",
+        "M_1",
+        "M_2"
+      ],
+      "neutral_B_angle": "pi/2",
+      "valid_timesteps": {
+        "B": 41,
+        "J": 41,
+        "M": 39,
+        "V": 39
+      }
+    },
+    "empty_denominator": null,
+    "missing_coverage": "GFR_all_injected_missing",
+    "missing_error": "NME_miss_common_filled_positive_finite_scale",
+    "modification": "UMR_all_untouched",
+    "native_missing": "coverage_only",
+    "offset_error": "NME_off_all_injected_offsets",
+    "pad_metrics": [
+      "Cov",
+      "Rec",
+      "Prec",
+      "UAR"
+    ],
+    "pad_rejected": "retain_in_evaluation",
+    "reference": "original_observations",
+    "tolerance_px": 1e-06,
+    "within_draw": "pool_counts"
+  },
+  "metrics": {
+    "MCA": "clip_weighted_percent",
+    "MPCA": "equal_weight_8_classes_percent_require_all",
+    "change_tolerance": 1e-06,
+    "confusion": "true_rows_predicted_columns",
+    "delta_MCA_pp": "B_minus_A",
+    "omit_states": [
+      "C0",
+      "C14"
+    ],
+    "paired_bootstrap": {
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "resamples": 10000,
+      "seed": 20261226,
+      "shared_draws": true,
+      "statistic": "delta_MCA_pp",
+      "unit": "video"
+    },
+    "round_mean": "equal",
+    "sd_ddof": 1,
+    "single_round_sd": null,
+    "states": [
+      "Clean-Ref",
+      "Unrepaired",
+      "method"
+    ],
+    "transitions": [
+      "wrong_to_correct",
+      "correct_to_wrong",
+      "wrong_to_different_wrong"
+    ]
+  },
+  "missing": {
+    "added": "observed_positions_only",
+    "conditions": {
+      "C1": "rand",
+      "C14": "whole",
+      "C2": "part",
+      "C5": "rand",
+      "C6": "part",
+      "C7": "rand",
+      "WS-S1": "long",
+      "WS-S2": "long"
+    },
+    "parts": {
+      "head": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "left_arm": [
+        5,
+        7,
+        9
+      ],
+      "left_leg": [
+        11,
+        13,
+        15
+      ],
+      "right_arm": [
+        6,
+        8,
+        10
+      ],
+      "right_leg": [
+        12,
+        14,
+        16
+      ]
+    },
+    "rand_probability": 0.1,
+    "redraw_if_emptied_slot": true,
+    "slot_part_draw": "n_of_5n_without_replacement",
+    "whole_window_max_attempts": 512
+  },
+  "offset": {
+    "fallback": "O0_if_bilateral_over_span_and_finite",
+    "independent_reference": "O2",
+    "max_span": 6,
+    "method": "O-FB",
+    "missing_side": "retain_observation",
+    "reference_exclusion": "PAD-G",
+    "span": "right_frame_minus_left_frame"
+  },
+  "offset_draw": {
+    "count": "(eligible_count + 10) // 20 before mask screening",
+    "eligible": "observed_centres_excluding_two_frames_each_end_scale_at_least_5px",
+    "long_screening": [
+      "Rand",
+      "Part-10f"
+    ],
+    "overrides": {
+      "C13": "position_uniform",
+      "WS-FS": "fs_p999",
+      "WS-S2": "long"
+    },
+    "same_points_directions": [
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "screening": [
+      "Rand",
+      "Part-5f"
+    ],
+    "shortage": "stop"
+  },
+  "perturbed_draws": [
+    1,
+    2,
+    3
+  ],
+  "recognition": {
+    "C0": [
+      "Clean-Ref",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-W",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "C1": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "C13": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "C14": [
+      "w/o RMFM",
+      "AT-SR-W"
+    ],
+    "C2": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "C3": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "C4": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W",
+      "w/o SCG"
+    ],
+    "C5": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-W",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W",
+      "w/o ITRC",
+      "w/o SCG",
+      "w/o OFMR"
+    ],
+    "C6": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-W",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W",
+      "w/o ITRC",
+      "w/o SCG",
+      "w/o OFMR"
+    ],
+    "C7": [
+      "Unrepaired",
+      "Miss-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "WS-FS": [
+      "Unrepaired",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "WS-S1": [
+      "Unrepaired",
+      "Mask-Only",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W"
+    ],
+    "WS-S2": [
+      "Unrepaired",
+      "Miss-Only",
+      "Naive-Rep-V",
+      "Naive-Rep-R",
+      "Naive-Rep-W",
+      "AT-SR-V",
+      "AT-SR-R",
+      "AT-SR-W",
+      "w/o OFMR"
+    ]
+  },
+  "recovery": {
+    "endpoint_coordinates": "after_accepted_offsets",
+    "endpoint_indices": "original_observed",
+    "method": "M-B",
+    "reselect_endpoints_M1": false,
+    "residual_mask": "R0"
+  },
+  "rng": {
+    "data": "volleyball-weak-native41-v1",
+    "derivation": "PCG64/sha256-le32-v1",
+    "numpy": "1.26.4",
+    "protocol": "atsr.ws41.pad.validation.v1",
+    "split": "actual_partition",
+    "suffix": {
+      "fs_p999": "/fs-transfer",
+      "long": "/part-10f",
+      "position_uniform": "",
+      "ws_p999": ""
+    }
+  },
+  "sampling": {
+    "arms": {
+      "fs_p999": {
+        "method": "joint_weighted",
+        "quantile": "P99.9",
+        "source": "FS-20",
+        "weights": [
+          0.05554925745380342,
+          0.06144428069379889,
+          0.062351207346105886,
+          0.050334429203038204,
+          0.05418886747534293,
+          0.03151570116766807,
+          0.030268677020745947,
+          0.06257793900918263,
+          0.06212447568302913,
+          0.14272758190681328,
+          0.12901031629067,
+          0.03639043192381816,
+          0.04160526017458338,
+          0.024940482938442355,
+          0.023580092959981862,
+          0.06042398820995352,
+          0.07096701054302233
+        ],
+        "weights_id": "038a1dc678a017985345bec9f93b59a5c93e11f8eb9d1694c9fcfb12b939a1e5"
+      },
+      "position_uniform": {
+        "method": "position_uniform"
+      },
+      "ws_p999": {
+        "method": "joint_weighted",
+        "quantile": "P99.9",
+        "source": "WS-41",
+        "weights": [
+          0.05511611916922212,
+          0.0553672176620204,
+          0.05517889379242169,
+          0.058631623211932826,
+          0.0576271040972049,
+          0.060389187517985964,
+          0.059636019326912405,
+          0.06120525761958037,
+          0.06013808902518769,
+          0.05850594882199888,
+          0.05743878022760619,
+          0.06246075008357176,
+          0.06239797546037219,
+          0.05699935786520921,
+          0.05806652645960189,
+          0.05957311741639156,
+          0.06126803224277994
+        ]
+      }
+    },
+    "description": "各关节的权重赋给该关节的每个候选位置，实际入选比例受候选数和抽样约束影响。",
+    "id": "ws-sampling-20261226",
+    "joints": [
+      "nose",
+      "left_eye",
+      "right_eye",
+      "left_ear",
+      "right_ear",
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "population": "train_all_eligible_centers",
+    "same_id": "diagnostic_only",
+    "selected_quantile": "P99.9",
+    "target": "WS-41",
+    "transfer_scope": "joint_weights_only",
+    "weighting_unit": "eligible_position"
+  },
+  "schema": "atsr.ws41.protocol.v1",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "split": "volleyball-weak-native41-v1",
+  "stages": [
+    "train_on_original_and_select_on_validation",
+    "seal_test_predictions",
+    "score_sealed_predictions"
+  ],
+  "status": "Frozen",
+  "training": {
+    "batch": 16,
+    "classes": [
+      "r_set",
+      "l_set",
+      "r_spike",
+      "l_spike",
+      "r_pass",
+      "l_pass",
+      "r_winpoint",
+      "l_winpoint"
+    ],
+    "config": "568b48abfa433c43e93cb4634dd9eb796d099185e2a32574142d34e0d069a166",
+    "cosine": {
+      "max_epoch": 65,
+      "warm_up": 5
+    },
+    "effective_temporal_dilations": [
+      1,
+      2
+    ],
+    "epochs": 65,
+    "model_args": {
+      "dilation": [
+        2,
+        3
+      ],
+      "kernel_size": [
+        3,
+        2
+      ],
+      "reduct_ratio": 1,
+      "use_att": true
+    },
+    "optimizer": {
+      "lr": 0.1,
+      "momentum": 0.9,
+      "nesterov": true,
+      "weight_decay": 0.0002
+    },
+    "schema": "ws41.mpgcn.v1",
+    "seed": 1,
+    "select": "max correct, earliest epoch",
+    "shape": [
+      4,
+      4,
+      41,
+      216,
+      1
+    ],
+    "split": {
+      "test": [
+        16,
+        1337
+      ],
+      "train": [
+        31,
+        2720
+      ],
+      "validation": [
+        8,
+        773
+      ]
+    },
+    "test_opened": false,
+    "train_steps": 170,
+    "validation_batches": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      5
+    ]
+  },
+  "upstream_commit": "341740a1572fa608862799112d921d6e5979af5d",
+  "versions": [
+    [
+      "C0",
+      0,
+      "Clean-Ref"
+    ],
+    [
+      "C0",
+      0,
+      "Miss-Only"
+    ],
+    [
+      "C0",
+      0,
+      "Naive-Rep-V"
+    ],
+    [
+      "C0",
+      0,
+      "Naive-Rep-R"
+    ],
+    [
+      "C0",
+      0,
+      "Naive-Rep-W"
+    ],
+    [
+      "C0",
+      0,
+      "AT-SR-V"
+    ],
+    [
+      "C0",
+      0,
+      "AT-SR-R"
+    ],
+    [
+      "C0",
+      0,
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C1",
+      1,
+      "Mask-Only"
+    ],
+    [
+      "C1",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C1",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C1",
+      2,
+      "Mask-Only"
+    ],
+    [
+      "C1",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C1",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C1",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C1",
+      3,
+      "Mask-Only"
+    ],
+    [
+      "C1",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C1",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C1",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C2",
+      1,
+      "Mask-Only"
+    ],
+    [
+      "C2",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C2",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C2",
+      2,
+      "Mask-Only"
+    ],
+    [
+      "C2",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C2",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C2",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C2",
+      3,
+      "Mask-Only"
+    ],
+    [
+      "C2",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C2",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C2",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C3",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C3",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C3",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C3",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C3",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C3",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C3",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C3",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C4",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C4",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      1,
+      "w/o SCG"
+    ],
+    [
+      "C4",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C4",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C4",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      2,
+      "w/o SCG"
+    ],
+    [
+      "C4",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C4",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C4",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C4",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C4",
+      3,
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C5",
+      1,
+      "Miss-Only"
+    ],
+    [
+      "C5",
+      1,
+      "Naive-Rep-V"
+    ],
+    [
+      "C5",
+      1,
+      "Naive-Rep-R"
+    ],
+    [
+      "C5",
+      1,
+      "Naive-Rep-W"
+    ],
+    [
+      "C5",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      1,
+      "w/o ITRC"
+    ],
+    [
+      "C5",
+      1,
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      1,
+      "w/o OFMR"
+    ],
+    [
+      "C5",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C5",
+      2,
+      "Miss-Only"
+    ],
+    [
+      "C5",
+      2,
+      "Naive-Rep-V"
+    ],
+    [
+      "C5",
+      2,
+      "Naive-Rep-R"
+    ],
+    [
+      "C5",
+      2,
+      "Naive-Rep-W"
+    ],
+    [
+      "C5",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      2,
+      "w/o ITRC"
+    ],
+    [
+      "C5",
+      2,
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      2,
+      "w/o OFMR"
+    ],
+    [
+      "C5",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C5",
+      3,
+      "Miss-Only"
+    ],
+    [
+      "C5",
+      3,
+      "Naive-Rep-V"
+    ],
+    [
+      "C5",
+      3,
+      "Naive-Rep-R"
+    ],
+    [
+      "C5",
+      3,
+      "Naive-Rep-W"
+    ],
+    [
+      "C5",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C5",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C5",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C5",
+      3,
+      "w/o ITRC"
+    ],
+    [
+      "C5",
+      3,
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      3,
+      "w/o OFMR"
+    ],
+    [
+      "C6",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C6",
+      1,
+      "Miss-Only"
+    ],
+    [
+      "C6",
+      1,
+      "Naive-Rep-V"
+    ],
+    [
+      "C6",
+      1,
+      "Naive-Rep-R"
+    ],
+    [
+      "C6",
+      1,
+      "Naive-Rep-W"
+    ],
+    [
+      "C6",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      1,
+      "w/o ITRC"
+    ],
+    [
+      "C6",
+      1,
+      "w/o SCG"
+    ],
+    [
+      "C6",
+      1,
+      "w/o OFMR"
+    ],
+    [
+      "C6",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C6",
+      2,
+      "Miss-Only"
+    ],
+    [
+      "C6",
+      2,
+      "Naive-Rep-V"
+    ],
+    [
+      "C6",
+      2,
+      "Naive-Rep-R"
+    ],
+    [
+      "C6",
+      2,
+      "Naive-Rep-W"
+    ],
+    [
+      "C6",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      2,
+      "w/o ITRC"
+    ],
+    [
+      "C6",
+      2,
+      "w/o SCG"
+    ],
+    [
+      "C6",
+      2,
+      "w/o OFMR"
+    ],
+    [
+      "C6",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C6",
+      3,
+      "Miss-Only"
+    ],
+    [
+      "C6",
+      3,
+      "Naive-Rep-V"
+    ],
+    [
+      "C6",
+      3,
+      "Naive-Rep-R"
+    ],
+    [
+      "C6",
+      3,
+      "Naive-Rep-W"
+    ],
+    [
+      "C6",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C6",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C6",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C6",
+      3,
+      "w/o ITRC"
+    ],
+    [
+      "C6",
+      3,
+      "w/o SCG"
+    ],
+    [
+      "C6",
+      3,
+      "w/o OFMR"
+    ],
+    [
+      "C7",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C7",
+      1,
+      "Miss-Only"
+    ],
+    [
+      "C7",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C7",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C7",
+      2,
+      "Miss-Only"
+    ],
+    [
+      "C7",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C7",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C7",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C7",
+      3,
+      "Miss-Only"
+    ],
+    [
+      "C7",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C7",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C7",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "C13",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "C13",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "C13",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "C13",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C13",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "C13",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "C13",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "C13",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "C14",
+      1,
+      "w/o RMFM"
+    ],
+    [
+      "C14",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "C14",
+      2,
+      "w/o RMFM"
+    ],
+    [
+      "C14",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "C14",
+      3,
+      "w/o RMFM"
+    ],
+    [
+      "C14",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "WS-FS",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "WS-FS",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "WS-FS",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "WS-FS",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "WS-FS",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "WS-FS",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "WS-FS",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "WS-FS",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "WS-FS",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "WS-FS",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "WS-S1",
+      1,
+      "Mask-Only"
+    ],
+    [
+      "WS-S1",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S1",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S1",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "WS-S1",
+      2,
+      "Mask-Only"
+    ],
+    [
+      "WS-S1",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S1",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S1",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S1",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "WS-S1",
+      3,
+      "Mask-Only"
+    ],
+    [
+      "WS-S1",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S1",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S1",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      1,
+      "Unrepaired"
+    ],
+    [
+      "WS-S2",
+      1,
+      "Miss-Only"
+    ],
+    [
+      "WS-S2",
+      1,
+      "Naive-Rep-V"
+    ],
+    [
+      "WS-S2",
+      1,
+      "Naive-Rep-R"
+    ],
+    [
+      "WS-S2",
+      1,
+      "Naive-Rep-W"
+    ],
+    [
+      "WS-S2",
+      1,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S2",
+      1,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      1,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      1,
+      "w/o OFMR"
+    ],
+    [
+      "WS-S2",
+      2,
+      "Unrepaired"
+    ],
+    [
+      "WS-S2",
+      2,
+      "Miss-Only"
+    ],
+    [
+      "WS-S2",
+      2,
+      "Naive-Rep-V"
+    ],
+    [
+      "WS-S2",
+      2,
+      "Naive-Rep-R"
+    ],
+    [
+      "WS-S2",
+      2,
+      "Naive-Rep-W"
+    ],
+    [
+      "WS-S2",
+      2,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S2",
+      2,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      2,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      2,
+      "w/o OFMR"
+    ],
+    [
+      "WS-S2",
+      3,
+      "Unrepaired"
+    ],
+    [
+      "WS-S2",
+      3,
+      "Miss-Only"
+    ],
+    [
+      "WS-S2",
+      3,
+      "Naive-Rep-V"
+    ],
+    [
+      "WS-S2",
+      3,
+      "Naive-Rep-R"
+    ],
+    [
+      "WS-S2",
+      3,
+      "Naive-Rep-W"
+    ],
+    [
+      "WS-S2",
+      3,
+      "AT-SR-V"
+    ],
+    [
+      "WS-S2",
+      3,
+      "AT-SR-R"
+    ],
+    [
+      "WS-S2",
+      3,
+      "AT-SR-W"
+    ],
+    [
+      "WS-S2",
+      3,
+      "w/o OFMR"
+    ]
+  ]
+}

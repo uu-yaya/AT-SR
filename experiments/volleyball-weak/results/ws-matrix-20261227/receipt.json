@@ -1,0 +1,69 @@
+{
+  "ablations": [
+    [
+      "C5",
+      "w/o ITRC"
+    ],
+    [
+      "C6",
+      "w/o ITRC"
+    ],
+    [
+      "C4",
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      "w/o SCG"
+    ],
+    [
+      "C6",
+      "w/o SCG"
+    ],
+    [
+      "C5",
+      "w/o OFMR"
+    ],
+    [
+      "C6",
+      "w/o OFMR"
+    ],
+    [
+      "WS-S2",
+      "w/o OFMR"
+    ],
+    [
+      "C14",
+      "w/o RMFM"
+    ]
+  ],
+  "comparisons": 125,
+  "features": 1744,
+  "inputs": {
+    "2-14075": "9b88d142ffabc501dee4cefefa810299616ee13f40a1f25dc3a5dd7f9b2a5d12",
+    "3-24730": "5c0659fc2ce893d9ad22b842ff9fc3865ee89144574c2ffec245e65cab1ad0e6",
+    "30-12285": "e631585ab937a76384e39a0a9e9859a5c91aa7ce0786610c29efc6a390d11732",
+    "32-2850": "59905581a42da39842a7abb4f9f35cd742d908bc89c9ea97f0d43070e53fe951",
+    "40-1070": "5128e0156f9e983abc290de76cd64922c14f8f03b65387b277ce0abd38490011",
+    "52-975": "f96108d85049593a8a01e5dd6198043c32c8b2ffbc6c02d72cb72dc893119d92",
+    "54-9870": "e0de5543a9c4c0333eaf66bbd384d10893b214b7f7c2b0b7341644ecce2926a3",
+    "6-1725": "5ba879330722acf90a16b8e603c4a01b47c2acceb58fb7f39aea07f9580c1388"
+  },
+  "labels": false,
+  "per_draw_comparisons": 351,
+  "selection": "first_clip_per_video",
+  "sources": {
+    "experiments/volleyball-weak/readiness/protocol.yaml": "9863554371eb70c0129ea8e3a22b103e537f7a26a6f3f5c83b300cbf330ae6a0",
+    "experiments/volleyball-weak/results/ws-sampling-20261226/policy.json": "816a1b14c8deceaa4593bb8df0b92f04297f43bc371630f4e4b61726c0e6c29b",
+    "models/mpgcn/dataset/atsr_feeders/volleyball_weak.py": "dc041b58e7ca7753bf3015cd26a9089a203980b9d8a6b74cc4b6a538c8e0fdae",
+    "utils/experiment/volleyball_weak/runner/check_matrix.py": "1673402e7087b201a590bed2ef32d4cfe1fc21ee37b5aab8cbaa406a3281d255",
+    "utils/experiment/volleyball_weak/runner/matrix.py": "87122f14cb63b714117b76754a402f2343f859c9921ed998d9169271e14625ae",
+    "utils/experiment/volleyball_weak/runner/perturb.py": "0b0cf2beed895d8088b4fe3f1bdff44be71598e76639d16b605319516ac75587",
+    "utils/experiment/volleyball_weak/runner/repair.py": "b82939ebb85685154fda7d6935849cfaad4923f8595441fcab8ca64924165742"
+  },
+  "split": "validation",
+  "test": false,
+  "training": false,
+  "versions": 218,
+  "videos": 8
+}

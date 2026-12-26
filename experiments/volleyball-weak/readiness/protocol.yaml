@@ -1,0 +1,63 @@
+# 此版记录确认的实验设计。Verify 只用于工程核对，正式运行须另有冻结回执和分阶段授权。
+id: atsr-volleyball-weak-41-v1
+mode: Verify
+dataset: volleyball-weak
+split: volleyball-weak-native41-v1
+clips: {train: 2720, validation: 773, test: 1337}
+frames: 41
+classes: 8
+inputs: JVBM
+ball: unchanged
+xy_channels: 2
+assignment: original_41
+track_ids: diagnostic_only
+seeds: [656422696, 1670989958, 1479325634]
+bootstrap_seed: 20261226
+bootstrap_draws: 10000
+bootstrap_unit: video
+paired_rounds: true
+training:
+  config: config/volleyball-weak/mpgcn.yaml
+  input: original
+  from_scratch: true
+  seed: 1
+  epochs: 65
+  warm_up: 5
+  train_batch_size: 16
+  eval_batch_size: 16
+  selection: most_correct_validation_then_earliest
+  effective_temporal_dilations: [1, 2]
+# V/R/W 为阈值对照。WS-FS 只改变抽样分布。
+target_alpha: 0.004
+detection: {V: 1.330834063894972, R: 0.766192800052835, W: 0.8524561386391806}
+max_span: 6
+scg: 0.18359375
+no_evidence: F1
+quantile: P99.9
+sampling: {main: ws_p999, C13: position_uniform, WS-FS: fs_p999}
+part_frames: {C2: 5, C6: 5, WS-S1: 10, WS-S2: 10, C14: 41}
+components: [MedSub, ScaleNorm, PeakFilter]
+component_conditions: [C0, C3, C4, C5, C6]
+local_only: [C8, C9, C10, C11, C12]
+common20:
+  window: [10,30]
+  pairing: [video, anchor, relative_frame]
+  position_uniform: true
+  part_frames: 5
+  arms: [FS-20, WS-20-V, WS-20-R]
+  recalibration_alpha: 0.005
+  recognition: false
+recognition:
+  C0: [Clean-Ref, Miss-Only, Naive-Rep-V, Naive-Rep-R, Naive-Rep-W, AT-SR-V, AT-SR-R, AT-SR-W]
+  C1: &missing [Unrepaired, Mask-Only, AT-SR-V, AT-SR-R, AT-SR-W]
+  C2: *missing
+  C3: &offset [Unrepaired, AT-SR-V, AT-SR-R, AT-SR-W]
+  C4: [Unrepaired, AT-SR-V, AT-SR-R, AT-SR-W, w/o SCG]
+  C5: &mixed [Unrepaired, Miss-Only, Naive-Rep-V, Naive-Rep-R, Naive-Rep-W, AT-SR-V, AT-SR-R, AT-SR-W, w/o ITRC, w/o SCG, w/o OFMR]
+  C6: *mixed
+  C7: [Unrepaired, Miss-Only, AT-SR-V, AT-SR-R, AT-SR-W]
+  C13: *offset
+  C14: [w/o RMFM, AT-SR-W]
+  WS-FS: *offset
+  WS-S1: *missing
+  WS-S2: [Unrepaired, Miss-Only, Naive-Rep-V, Naive-Rep-R, Naive-Rep-W, AT-SR-V, AT-SR-R, AT-SR-W, w/o OFMR]

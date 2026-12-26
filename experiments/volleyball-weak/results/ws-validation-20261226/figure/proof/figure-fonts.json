@@ -1,0 +1,56 @@
+{
+  "file": "experiments/volleyball-weak/results/ws-validation-20261226/figure/ws41-pad-validation.pdf",
+  "status": "PASS",
+  "pages": [
+    {
+      "page": 1,
+      "role": "figure",
+      "rect": [
+        0.0,
+        0.0,
+        416.6929016113281,
+        462.0472412109375
+      ],
+      "checked": 158,
+      "fonts": {
+        "ArialMT": [
+          {
+            "xref": 48,
+            "name": "DBRLED+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          }
+        ],
+        "SimHei": [
+          {
+            "xref": 55,
+            "name": "CJQQZE+SimHei",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Regular"
+          }
+        ],
+        "Arial-BoldMT": [
+          {
+            "xref": 41,
+            "name": "COYSXK+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          }
+        ]
+      },
+      "sizes_pt": [
+        8.0,
+        8.5,
+        9.0,
+        11.0
+      ],
+      "block": [],
+      "review": [],
+      "status": "PASS"
+    }
+  ],
+  "sha256": "613ba5d4f31f01b7d6a76cd9ef49fe60e0bd3bca3e3331ac8ea6e820c0e0da47"
+}

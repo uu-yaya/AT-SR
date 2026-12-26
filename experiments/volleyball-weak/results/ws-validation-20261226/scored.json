@@ -1,0 +1,16 @@
+{
+  "hashes": {
+    "J_minus_G.csv": "f2a0d6ed70d872cb6b15dd6fa7743f68e47538b2cb4b1abd952abe109fdcd1a6",
+    "joint_rounds.csv": "d2ace1650bc56fcbdd169885071b993e9c3ca82c24eba4d5976c8845efc4a33a",
+    "joints.csv": "5f9064ef254e3896c6ff730e8e86406096907f331795628944ee26496c9c4d1e",
+    "rounds.csv": "24ae1c1516f831699d983ab02ac7b85426c44222a00081f3130a85fe5875a76a",
+    "summary.csv": "c8b0219b244a274ce8b2c35d7f2513905bd70b50612037903259e11eb9ad028c",
+    "videos.csv": "877c25bc95050189c7f2be4ea8b7b46c345c054f09b6e4c95a1684c8c4813250"
+  },
+  "paired": 6957,
+  "positions": 2030571,
+  "retries": 0,
+  "seal": "91d54726bb1f5cc0c430904036b0b49bfdea08f87148de34d96d125b1207eb92",
+  "time": "2026-12-26T23:46:31+08:00",
+  "version": "3806693c07d72918d852ba4249a5e8ce1e7761ae035a88b6e0e870fe42e3716a"
+}

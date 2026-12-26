@@ -1,0 +1,10 @@
+{
+  "full_receipts": {
+    "extra_score": "b61169270e1c75d89af1d0d01881fe3952375a8980cfd50bcf18fbb86ba6dd4b",
+    "planned_score": "733abbe19059170eb01a2d8951eecbe1eb558af722ef3fc09c771ee2db83e4b5"
+  },
+  "original_config": "fe3f9200cce135867e8687f8debeb4d6a8c487b3dd98536d76614eeec3f7d84b",
+  "scope": "prior score receipt only, no change to the sealed inputs, decisions or thresholds",
+  "transcription": "b61169270e1c75d89af1d01881fe3952375a8980cfd50bcf18fbb86ba6dd4b",
+  "upstream_sha256": "dfc4a20d9ea9afbde7e24af35743bf42888ccbf79205955ceb3fc5bbbf213904"
+}

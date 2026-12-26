@@ -1,0 +1,13 @@
+# 人工确认的抽样策略。只在原生 WS-41 上使用，不改 WS-0 的历史状态。
+id: ws-sampling-20261226
+target: WS-41
+population: train_all_eligible_centers
+selected_quantile: P99.9
+same_id: diagnostic_only
+arms:
+  ws_p999: {method: joint_weighted, source: WS-41}
+  position_uniform: {method: position_uniform}
+  fs_p999: {method: joint_weighted, source: FS-20}
+# 校验训练统计、冻结登记。文件路径均相对项目或毕业设计目录定位。
+ws_receipt_sha256: 5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5
+fs_registration_sha256: df49e54fc269188b069db65a7bc96c9f3a5990af89cc084b506509431bcc107f

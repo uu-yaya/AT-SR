@@ -1,0 +1,80 @@
+{
+  "anatomy_sha256": "ce8c8b6c9abfe8802a5d100ecb19fae1a07ee24faf613af3e9a82101efe3beb3",
+  "checks": [
+    "training_roster",
+    "input_hashes",
+    "native_41",
+    "package_20",
+    "sorted_thresholds",
+    "strict_exceedance",
+    "monotone_thresholds",
+    "joint_tallies"
+  ],
+  "fit_sha256": "c5fd89ee65a9262451844f8aba5593ad561450cc2b8d58f35cb3cefabe978d41",
+  "formal": false,
+  "labels_used": false,
+  "model_training": false,
+  "outputs": {
+    "candidates.json": "ab02baceffb431c8d1a86c6610bded14a1597143f9ba6e06549bb127b07851e5",
+    "components.csv": "22fd23c77f8b77dfa95a7ea9a04860382e879b84e160a13e15064d85165ec39a",
+    "global.csv": "0c69e4c59566cbb3a48e3924b4429858d384f2e2f31dfe17f4edfcaf56a2bde4",
+    "global_by_joint.csv": "4c6adc1570f8ac940834a4ff78826c5616fb35268a4b479f54b072929f9fb871",
+    "joint_totals.csv": "60e07d9af7c8f40d791d857bc8f11cd438cb50772597d4c817efb51eade47f43",
+    "joints.csv": "4c575e7761e74a287c027e5ae618210ada9ef26211d8d0ffaac54b7223c0d6d4"
+  },
+  "plan": {
+    "G": [
+      1,
+      2,
+      5,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "J": [
+      5,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "centres_inclusive": [
+      2,
+      38
+    ],
+    "chosen_policy": null,
+    "chosen_rate": null,
+    "condition": "C0",
+    "coordinate_channels": [
+      "x",
+      "y"
+    ],
+    "id_filter": false,
+    "input_run": "ws-verify-20261226",
+    "official_test_allowed": false,
+    "schema": "atsr.volleyball-weak.pad-candidates.v1",
+    "split": "train",
+    "training_allowed": false,
+    "training_receipt": "5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5",
+    "window": "WS-41"
+  },
+  "run": "ws-pad-20261226",
+  "time": "2026-12-26T23:30:37+08:00",
+  "trace_sha256": "0cc3e0013aebdf4b243ecb858143c9804d585493d55ddcfe28d96e5d9dd49c1e",
+  "training_only": true
+}

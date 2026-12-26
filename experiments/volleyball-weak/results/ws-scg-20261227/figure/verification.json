@@ -1,0 +1,31 @@
+{
+  "aggregation": "Equal-weight mean and sample SD, no SD for clean. Contrasts use paired F2 minus F1 within each draw.",
+  "contrasts": 8,
+  "draws": {
+    "C0": 1,
+    "C3": 3,
+    "C4": 3
+  },
+  "inputs": {
+    "docs/画图约定/AT-SR_图表制作清单与绘图模板/examples/atsr_style.py": "19c3bbe04069c30e035dcf6cee3e448efaef28a957cdd57403569d6707916bcb",
+    "experiments/volleyball-weak/results/ws-scg-20261227/branch_rounds.csv": "2236da5bcacd2c5ec34193d47668dbab02b4490b498fb003dbdba0969178ed16",
+    "experiments/volleyball-weak/results/ws-scg-20261227/choice.json": "21173cb2d93a26ef317825a8e0ada220b58d8eac6e187560ca3739e736c7689d",
+    "experiments/volleyball-weak/scg/figure/draw.py": "d5a30a435fed0b0dacca1d089398c3074d69bcf303b606a75ef91be44207aa6f"
+  },
+  "matplotlib": "3.11.2",
+  "outputs": {
+    "paired.csv": "37dc75f76973c32c682e059cdd148dbfc57c483edd9f8b4735c7077e8a4cd081",
+    "points.csv": "be20f1b078582c4a7b9e094b1689862eeeb1d7c9f3a46993398b06f71a03e5d3",
+    "ws41-scg-fallback.pdf": "361bfbaea3a508b3be2c2dbaa5b5d40bbc0cb4c3381a1ce46b07452ea0a49830",
+    "ws41-scg-fallback.png": "97c61905bfe3df7c07991defdb62c266e708893e96c4a55e95cd209d70b8fcce",
+    "ws41-scg-fallback.svg": "e189e21680301def6225319200579bc8d6d2d92c1314d196a93f67151bbff705"
+  },
+  "points": 16,
+  "rows_checked": 14,
+  "sampling": [
+    "clean",
+    "ws_p999"
+  ],
+  "scope": "Checked pairing by version and draw. Recomputed full-window UMR and distance per thousand and all-target NME from the offset factor and error change.",
+  "split": "validation"
+}

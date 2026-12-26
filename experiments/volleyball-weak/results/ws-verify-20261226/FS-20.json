@@ -1,0 +1,23 @@
+{
+  "D": {
+    "above_p999": 8821,
+    "p50": 0.03772553819439245,
+    "p95": 0.5639114577157526,
+    "p999": 2.7139171691065367
+  },
+  "ball_frames_checked_per_clip": 41,
+  "centers_d": 8820144,
+  "clips": 2720,
+  "common_frames": [
+    -10,
+    9
+  ],
+  "native": 0,
+  "observed": 11025180,
+  "ws_reassignment": {
+    "changed_id_slots": 3009,
+    "changed_xy_slots": 3009,
+    "clips_with_xy_change": 292,
+    "slot_frames": 652800
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "audit_code": "663809a42040648581c8f83052784798f72ca1f1f302154ccacfe83801d20ddc",
+  "auto_select": false,
+  "code": "996e2a3a9212d74753459561e09fc1a60efb45e61daf3732bc7455d01d5bbcf8",
+  "exploratory": true,
+  "files": {
+    "by_video.csv": "e77507ef6dc7d4e077ef4d6af5dc8950a7589c19e0a9c738cf3c9fe9637b73f3",
+    "costs.csv": "50d8cccb3006110e54fd1bdcf9b9e76bc7ca3b87de75e726572f02d6097bc7d4",
+    "overview.csv": "e34dded10c83d42d42fd26935cabc7c275482c887c673e7766e4c48ab711a10a"
+  },
+  "primary": "733abbe19059170eb01a2d8951eecbe1eb558af722ef3fc09c771ee2db83e4b5",
+  "scores_checked": "0539e74185022318ac501fb052f0a2553c06c4cd189732d1c17bf3377ee2ba77",
+  "supplementary": "b61169270e1c75d89af1d0d01881fe3952375a8980cfd50bcf18fbb86ba6dd4b",
+  "videos": [
+    "2",
+    "3",
+    "6",
+    "30",
+    "32",
+    "40",
+    "52",
+    "54"
+  ]
+}

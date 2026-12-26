@@ -1,0 +1,20 @@
+{
+  "audit": "423bb1908fd6645510e9fc4477dee84ef5fea6ff80ce957cfa5dc1cfc3983b94",
+  "auto_select": false,
+  "evaluate": "20eaf6d8b15907487097159f3d10864b816c2b1a4f172406910297a4b840550d",
+  "files": {
+    "audit.json": "43e3b28a425ba8c18171f0561fd3ae9dd1bc1b38e31c3cd5b7e14c56176435a7",
+    "paired.csv": "41127309d64e0e92f540e699e09f451f38fa6073c62dc70f330ac837f08d9ca3",
+    "paired_rounds.csv": "d192f7b86f8227b624ddffb0a18520c24d9dd4dd4717247b030865a2cc2a7905",
+    "protocol.json": "51d1effe87c44ef027e2987af21bf20c617f8f8c8f77af7d1568d80c6bc74544",
+    "rounds.csv": "8b96286147c2010cde91047f32ec4e064e6c5d97d4004563a117278551018b72",
+    "scoring_provenance.json": "eb2b32d20e8a47477f24450eed0d7c25f3236a59cd6449796d8001e135d2fa3f",
+    "seal.json": "6a406a6438c5a1e1ed24ada17919c5150fa2ae0fa932699619b4913842f914c3",
+    "summary.csv": "38834610e3ddd84e2d8614494c0fda8fe07058fc5e6f1960b0982c5e183a0a9f",
+    "videos.csv": "5cfa7545e66a290a2a8526410ddab9e6840b110bf9a10662b0e966cda024112d"
+  },
+  "formal": false,
+  "matched_prior_rows": 76,
+  "pairing_check": "3806693c07d72918d852ba4249a5e8ce1e7761ae035a88b6e0e870fe42e3716a",
+  "time": "2026-12-27T00:15:56+08:00"
+}

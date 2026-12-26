@@ -1,0 +1,62 @@
+{
+  "alarms": 35801,
+  "alarms_v": 8033,
+  "alpha": 0.005,
+  "assignment_frames": 41,
+  "centers_inclusive": [
+    2,
+    17
+  ],
+  "clips": 2720,
+  "condition": "C0",
+  "domain": 7160058,
+  "equal": 0,
+  "frames": 20,
+  "frozen": false,
+  "git_head": "11f7d5ded2d670081bbbe96c8ea48b554cd363cc",
+  "included": 7160058,
+  "input_receipt": "5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5",
+  "labels_used": false,
+  "lower": 0.7461353756380605,
+  "method": "G",
+  "model_training": false,
+  "numpy": "1.26.4",
+  "observed": 8930642,
+  "official_test": false,
+  "outputs": {
+    "train_counts.csv": "9ee9b07dbf5ea7b9eca79add5ddb7479483f14d33466173819998d7c17bbaf3f"
+  },
+  "peaks": 2132874,
+  "python": "3.11.9",
+  "random_seed": null,
+  "rank": 7124256.715,
+  "rate": 0.005000099161207912,
+  "rejected": 0,
+  "sample": "all decidable centers, zero nonpeaks, linear quantile, strict >",
+  "sample_sha256": "0b3a86a81c72f69b8feeca8197bf4b284090a326c527ecbfe5692d825e5e9ec6",
+  "schema": "atsr.ws20.calibration.v1",
+  "sources": {
+    "atsr/pad/__init__.py": "e279f8be723d8b924dea954a58b691d5eb88190cd64ff354f00a8d016ab013bb",
+    "atsr/pad/gap_endpoint_indexer.py": "794c62b503312fe284c44646a3246f170b32fe3194c58c185e5a0e4db24d5d84",
+    "atsr/pad/missing_state_parser.py": "bba35abf8be4676fa85d65e8ef6293f1dca604362c423c9e32ab8646348cb2b2",
+    "atsr/pad/temporal_offset_detector.py": "42a7b4bdf6bcc3221b6ab1e2a79563666e863990f8da3fabe1a7d567bb5e57c7",
+    "atsr/resources/volleyball/parameters.json": "23ad0f82d25463d5a88d6154c0f045560994c6e083f84fac5b68cb89461454b6",
+    "experiments/volleyball-weak/common20/calibrate.py": "3c4d05f935b7d765f4ae24b210a83bef1ee9a6fa6d710ecd16ccd8362a25e343",
+    "experiments/volleyball-weak/pad/ws_trace.py": "9f943136b9cd9d517334066907a9c60a2dcb0678cdada896cb9f0e466a3fee70",
+    "utils/experiment/predict/pad_components.py": "05d8df830efc411bed67b1f4b942c1d42ade2aa8f9f5c8f29f83077cd1cf1d5e",
+    "utils/experiment/predict/pad_trace.py": "49de996f970462f64370def9ddd563a3ddbcc3e846a2eec754f84910f92c3851"
+  },
+  "split": "train",
+  "threshold": 0.746136236718743,
+  "threshold_v": 1.330834063894972,
+  "time": "2026-12-27T02:17:54+08:00",
+  "uar": 0.005000099161207912,
+  "uar_v": 0.0011219182861367883,
+  "upper": 0.7461365799467076,
+  "validation_used": false,
+  "videos": 31,
+  "window": [
+    10,
+    30
+  ]
+}

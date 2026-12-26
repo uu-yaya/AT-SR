@@ -1,0 +1,20 @@
+schema: atsr.ws41.pad.validation.v1
+domain: volleyball-weak-native41-v1
+split: validation
+clips: 773
+videos: 8
+numpy: 1.26.4
+seeds: [656422696, 1670989958, 1479325634]
+rng: PCG64/sha256-le32-v1
+primary: ws_p999
+supplementary: [position_uniform, fs_p999]
+offset_factors: [1, 2]
+offset_plan: half_up_five_percent_before_screening
+screening_only: [Rand, Part-5f]
+sampling_sha256: 816a1b14c8deceaa4593bb8df0b92f04297f43bc371630f4e4b61726c0e6c29b
+calibration_receipt_sha256: 3be91223298d32be0fadf6c9b82ffb3db34b8b606c07c7f6e743a655cf5cd021
+auto_select: false
+formal: false
+test: false
+training: false
+use_labels: false

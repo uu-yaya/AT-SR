@@ -1,0 +1,7 @@
+window,subset,level,centers,slot_frames,all17_slot_frames,centers_in_all17_pct,with_1_joints,with_2_joints,with_3_joints,with_4_joints,with_5_joints,with_6_joints,with_7_joints,with_8_joints,with_9_joints,with_10_joints,with_11_joints,with_12_joints,with_13_joints,with_14_joints,with_15_joints,with_16_joints,with_17_joints
+WS-41,all,P99.9,15930,1116,793,84.62649089767734,53,31,18,25,8,15,16,14,19,10,17,13,21,21,27,15,793
+WS-41,same,P99.9,14976,7735,19,2.1567841880341883,4512,2004,372,364,120,99,59,52,28,31,28,11,4,9,10,13,19
+WS-20,all,P99.9,6999,498,346,84.0405772253179,22,13,13,6,13,12,7,6,7,8,5,6,7,6,9,12,346
+WS-20,same,P99.9,6582,3919,4,1.0331206320267396,2456,1003,164,193,25,19,12,12,5,5,5,6,2,1,5,2,4
+WS-20-inner,all,P99.9,6999,491,355,86.22660380054293,22,14,14,3,10,11,8,6,1,4,4,5,11,9,6,8,355
+WS-20-inner,same,P99.9,6581,3923,4,1.0332776173833764,2463,998,166,194,25,19,11,12,6,4,5,6,2,1,5,2,4

@@ -1,0 +1,9 @@
+{
+  "code": "6d9b0101d409bc32b70358a44e49eee400050704a38fe1bf35777da2d18350d2",
+  "exploratory": true,
+  "outputs": {
+    "clean_by_evidence.csv": "1bc4b3da9ddac4492feb8f75337368dba5c8adc055fd984658ef0b53f1f94406",
+    "paired_contributions.csv": "cf23850416d1c6255d72c3bd3954765e0750ea8dc257f304e3e9374cec3b0dce"
+  },
+  "source": "d69dcc8d2d8d6e705742d52646ee8d96c966d15542f91816d4fc5972460ee4bc"
+}

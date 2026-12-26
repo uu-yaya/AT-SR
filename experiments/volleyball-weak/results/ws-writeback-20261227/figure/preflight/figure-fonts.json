@@ -1,0 +1,65 @@
+{
+  "file": "experiments/volleyball-weak/results/ws-writeback-20261227/figure/ws41-sor-writeback.pdf",
+  "status": "PASS",
+  "pages": [
+    {
+      "page": 1,
+      "role": "figure",
+      "rect": [
+        0.0,
+        0.0,
+        416.6929016113281,
+        439.3700866699219
+      ],
+      "checked": 365,
+      "fonts": {
+        "ArialMT": [
+          {
+            "xref": 22,
+            "name": "ECQPUM+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          }
+        ],
+        "Arial-BoldMT": [
+          {
+            "xref": 15,
+            "name": "BATXQG+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          }
+        ],
+        "SimHei-Bold": [
+          {
+            "xref": 29,
+            "name": "FHLVQW+SimHei-Bold",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Bold"
+          }
+        ],
+        "SimHei": [
+          {
+            "xref": 36,
+            "name": "BWFSAR+SimHei",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Regular"
+          }
+        ]
+      },
+      "sizes_pt": [
+        8.0,
+        8.5,
+        9.0,
+        11.0
+      ],
+      "block": [],
+      "review": [],
+      "status": "PASS"
+    }
+  ],
+  "sha256": "7f7b11db1be9dae90e8fce9462066b42775f3786870d48d950928c59af59b098"
+}

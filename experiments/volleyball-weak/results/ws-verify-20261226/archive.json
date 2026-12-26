@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "e22c7537348dc0fd541e7f0c9978d579d43187859d1b284c0c2983be0ebe3aac",
+  "bytes": 1119083488,
+  "crc_and_readback": true,
+  "files": 202917,
+  "members_sha256": "5bad6194d2601750c15560e1e9ba3821ece5793308d5ac827ff438dbd869215f",
+  "official_test_evaluated": false,
+  "source": "https://drive.google.com/file/d/1fIfQWNZzDBiLqoMJVW4qxJOQNZ97NSjs/view",
+  "uncompressed_bytes": 3509659612,
+  "verified_at": "2026-12-26T22:08:30+08:00"
+}

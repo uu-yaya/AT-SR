@@ -1,0 +1,62 @@
+{
+  "abs_tol": 1e-10,
+  "alarms_by_arm": [
+    4321751,
+    3872824,
+    4455082,
+    4015766
+  ],
+  "arms": [
+    "G004",
+    "J004",
+    "G005",
+    "J005"
+  ],
+  "clips": 773,
+  "counts_checked": [
+    "targets",
+    "alarms",
+    "tp",
+    "accepted",
+    "unperturbed",
+    "modified"
+  ],
+  "maximum_absolute_error": {
+    "mean_px": 0.0,
+    "median_px": 0.0,
+    "nme_off": 6.661338147750939e-16,
+    "p95_px": 0.0,
+    "umr": 0.0
+  },
+  "modified_by_arm": [
+    25017,
+    70436,
+    31779,
+    89793
+  ],
+  "rounds_sha256": "8b96286147c2010cde91047f32ec4e064e6c5d97d4004563a117278551018b72",
+  "rows_checked": 76,
+  "targets_by_version": [
+    0,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619,
+    225619
+  ],
+  "verified": true,
+  "versions": 19
+}

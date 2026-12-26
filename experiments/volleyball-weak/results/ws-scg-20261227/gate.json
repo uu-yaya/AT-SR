@@ -1,0 +1,536 @@
+{
+  "arms": [
+    {
+      "arm": "G0",
+      "policy": "G0",
+      "threshold": null
+    },
+    {
+      "arm": "F1_00",
+      "policy": "F1",
+      "threshold": -14.468749999999998
+    },
+    {
+      "arm": "F1_01",
+      "policy": "F1",
+      "threshold": -4.359374999999999
+    },
+    {
+      "arm": "F1_02",
+      "policy": "F1",
+      "threshold": -0.7734374999999999
+    },
+    {
+      "arm": "F1_03",
+      "policy": "F1",
+      "threshold": 0.0
+    },
+    {
+      "arm": "F1_04",
+      "policy": "F1",
+      "threshold": 0.00286865234375
+    },
+    {
+      "arm": "F1_05",
+      "policy": "F1",
+      "threshold": 0.0057373046875
+    },
+    {
+      "arm": "F1_06",
+      "policy": "F1",
+      "threshold": 0.011474609375
+    },
+    {
+      "arm": "F1_07",
+      "policy": "F1",
+      "threshold": 0.02294921875
+    },
+    {
+      "arm": "F1_08",
+      "policy": "F1",
+      "threshold": 0.034423828125
+    },
+    {
+      "arm": "F1_09",
+      "policy": "F1",
+      "threshold": 0.0458984375
+    },
+    {
+      "arm": "F1_10",
+      "policy": "F1",
+      "threshold": 0.057373046875
+    },
+    {
+      "arm": "F1_11",
+      "policy": "F1",
+      "threshold": 0.06884765625
+    },
+    {
+      "arm": "F1_12",
+      "policy": "F1",
+      "threshold": 0.080322265625
+    },
+    {
+      "arm": "F1_13",
+      "policy": "F1",
+      "threshold": 0.091796875
+    },
+    {
+      "arm": "F1_14",
+      "policy": "F1",
+      "threshold": 0.103271484375
+    },
+    {
+      "arm": "F1_15",
+      "policy": "F1",
+      "threshold": 0.11474609375
+    },
+    {
+      "arm": "F1_16",
+      "policy": "F1",
+      "threshold": 0.126220703125
+    },
+    {
+      "arm": "F1_17",
+      "policy": "F1",
+      "threshold": 0.1376953125
+    },
+    {
+      "arm": "F1_18",
+      "policy": "F1",
+      "threshold": 0.149169921875
+    },
+    {
+      "arm": "F1_19",
+      "policy": "F1",
+      "threshold": 0.16064453125
+    },
+    {
+      "arm": "F1_20",
+      "policy": "F1",
+      "threshold": 0.172119140625
+    },
+    {
+      "arm": "F1_21",
+      "policy": "F1",
+      "threshold": 0.18359375
+    },
+    {
+      "arm": "F1_22",
+      "policy": "F1",
+      "threshold": 0.195068359375
+    },
+    {
+      "arm": "F1_23",
+      "policy": "F1",
+      "threshold": 0.20654296875
+    },
+    {
+      "arm": "F1_24",
+      "policy": "F1",
+      "threshold": 0.218017578125
+    },
+    {
+      "arm": "F1_25",
+      "policy": "F1",
+      "threshold": 0.2294921875
+    },
+    {
+      "arm": "F1_26",
+      "policy": "F1",
+      "threshold": 0.240966796875
+    },
+    {
+      "arm": "F1_27",
+      "policy": "F1",
+      "threshold": 0.25244140625
+    },
+    {
+      "arm": "F1_28",
+      "policy": "F1",
+      "threshold": 0.263916015625
+    },
+    {
+      "arm": "F1_29",
+      "policy": "F1",
+      "threshold": 0.275390625
+    },
+    {
+      "arm": "F1_30",
+      "policy": "F1",
+      "threshold": 0.286865234375
+    },
+    {
+      "arm": "F1_31",
+      "policy": "F1",
+      "threshold": 0.291015625
+    },
+    {
+      "arm": "F1_32",
+      "policy": "F1",
+      "threshold": 0.29833984375
+    },
+    {
+      "arm": "F1_33",
+      "policy": "F1",
+      "threshold": 0.309814453125
+    },
+    {
+      "arm": "F1_34",
+      "policy": "F1",
+      "threshold": 0.3212890625
+    },
+    {
+      "arm": "F1_35",
+      "policy": "F1",
+      "threshold": 0.332763671875
+    },
+    {
+      "arm": "F1_36",
+      "policy": "F1",
+      "threshold": 0.34423828125
+    },
+    {
+      "arm": "F1_37",
+      "policy": "F1",
+      "threshold": 0.355712890625
+    },
+    {
+      "arm": "F1_38",
+      "policy": "F1",
+      "threshold": 0.3671875
+    },
+    {
+      "arm": "F1_39",
+      "policy": "F1",
+      "threshold": 0.458984375
+    },
+    {
+      "arm": "F1_40",
+      "policy": "F1",
+      "threshold": 0.55078125
+    },
+    {
+      "arm": "F1_41",
+      "policy": "F1",
+      "threshold": 0.642578125
+    },
+    {
+      "arm": "F1_42",
+      "policy": "F1",
+      "threshold": 0.734375
+    },
+    {
+      "arm": "F1_43",
+      "policy": "F1",
+      "threshold": 0.91796875
+    },
+    {
+      "arm": "F1_44",
+      "policy": "F1",
+      "threshold": 1.1015625
+    },
+    {
+      "arm": "F1_45",
+      "policy": "F1",
+      "threshold": 1.27734375
+    },
+    {
+      "arm": "F1_46",
+      "policy": "F1",
+      "threshold": 1.28515625
+    },
+    {
+      "arm": "F1_47",
+      "policy": "F1",
+      "threshold": 1.46875
+    },
+    {
+      "arm": "F1_48",
+      "policy": "F1",
+      "threshold": 1.8359375
+    },
+    {
+      "arm": "F1_49",
+      "policy": "F1",
+      "threshold": 2.203125
+    },
+    {
+      "arm": "F1_50",
+      "policy": "F1",
+      "threshold": 2.328125
+    },
+    {
+      "arm": "F1_51",
+      "policy": "F1",
+      "threshold": 2.9375
+    },
+    {
+      "arm": "F2_00",
+      "policy": "F2",
+      "threshold": -14.468749999999998
+    },
+    {
+      "arm": "F2_01",
+      "policy": "F2",
+      "threshold": -4.359374999999999
+    },
+    {
+      "arm": "F2_02",
+      "policy": "F2",
+      "threshold": -0.7734374999999999
+    },
+    {
+      "arm": "F2_03",
+      "policy": "F2",
+      "threshold": 0.0
+    },
+    {
+      "arm": "F2_04",
+      "policy": "F2",
+      "threshold": 0.00286865234375
+    },
+    {
+      "arm": "F2_05",
+      "policy": "F2",
+      "threshold": 0.0057373046875
+    },
+    {
+      "arm": "F2_06",
+      "policy": "F2",
+      "threshold": 0.011474609375
+    },
+    {
+      "arm": "F2_07",
+      "policy": "F2",
+      "threshold": 0.02294921875
+    },
+    {
+      "arm": "F2_08",
+      "policy": "F2",
+      "threshold": 0.034423828125
+    },
+    {
+      "arm": "F2_09",
+      "policy": "F2",
+      "threshold": 0.0458984375
+    },
+    {
+      "arm": "F2_10",
+      "policy": "F2",
+      "threshold": 0.057373046875
+    },
+    {
+      "arm": "F2_11",
+      "policy": "F2",
+      "threshold": 0.06884765625
+    },
+    {
+      "arm": "F2_12",
+      "policy": "F2",
+      "threshold": 0.080322265625
+    },
+    {
+      "arm": "F2_13",
+      "policy": "F2",
+      "threshold": 0.091796875
+    },
+    {
+      "arm": "F2_14",
+      "policy": "F2",
+      "threshold": 0.103271484375
+    },
+    {
+      "arm": "F2_15",
+      "policy": "F2",
+      "threshold": 0.11474609375
+    },
+    {
+      "arm": "F2_16",
+      "policy": "F2",
+      "threshold": 0.126220703125
+    },
+    {
+      "arm": "F2_17",
+      "policy": "F2",
+      "threshold": 0.1376953125
+    },
+    {
+      "arm": "F2_18",
+      "policy": "F2",
+      "threshold": 0.149169921875
+    },
+    {
+      "arm": "F2_19",
+      "policy": "F2",
+      "threshold": 0.16064453125
+    },
+    {
+      "arm": "F2_20",
+      "policy": "F2",
+      "threshold": 0.172119140625
+    },
+    {
+      "arm": "F2_21",
+      "policy": "F2",
+      "threshold": 0.18359375
+    },
+    {
+      "arm": "F2_22",
+      "policy": "F2",
+      "threshold": 0.195068359375
+    },
+    {
+      "arm": "F2_23",
+      "policy": "F2",
+      "threshold": 0.20654296875
+    },
+    {
+      "arm": "F2_24",
+      "policy": "F2",
+      "threshold": 0.218017578125
+    },
+    {
+      "arm": "F2_25",
+      "policy": "F2",
+      "threshold": 0.2294921875
+    },
+    {
+      "arm": "F2_26",
+      "policy": "F2",
+      "threshold": 0.240966796875
+    },
+    {
+      "arm": "F2_27",
+      "policy": "F2",
+      "threshold": 0.25244140625
+    },
+    {
+      "arm": "F2_28",
+      "policy": "F2",
+      "threshold": 0.263916015625
+    },
+    {
+      "arm": "F2_29",
+      "policy": "F2",
+      "threshold": 0.275390625
+    },
+    {
+      "arm": "F2_30",
+      "policy": "F2",
+      "threshold": 0.286865234375
+    },
+    {
+      "arm": "F2_31",
+      "policy": "F2",
+      "threshold": 0.291015625
+    },
+    {
+      "arm": "F2_32",
+      "policy": "F2",
+      "threshold": 0.29833984375
+    },
+    {
+      "arm": "F2_33",
+      "policy": "F2",
+      "threshold": 0.309814453125
+    },
+    {
+      "arm": "F2_34",
+      "policy": "F2",
+      "threshold": 0.3212890625
+    },
+    {
+      "arm": "F2_35",
+      "policy": "F2",
+      "threshold": 0.332763671875
+    },
+    {
+      "arm": "F2_36",
+      "policy": "F2",
+      "threshold": 0.34423828125
+    },
+    {
+      "arm": "F2_37",
+      "policy": "F2",
+      "threshold": 0.355712890625
+    },
+    {
+      "arm": "F2_38",
+      "policy": "F2",
+      "threshold": 0.3671875
+    },
+    {
+      "arm": "F2_39",
+      "policy": "F2",
+      "threshold": 0.458984375
+    },
+    {
+      "arm": "F2_40",
+      "policy": "F2",
+      "threshold": 0.55078125
+    },
+    {
+      "arm": "F2_41",
+      "policy": "F2",
+      "threshold": 0.642578125
+    },
+    {
+      "arm": "F2_42",
+      "policy": "F2",
+      "threshold": 0.734375
+    },
+    {
+      "arm": "F2_43",
+      "policy": "F2",
+      "threshold": 0.91796875
+    },
+    {
+      "arm": "F2_44",
+      "policy": "F2",
+      "threshold": 1.1015625
+    },
+    {
+      "arm": "F2_45",
+      "policy": "F2",
+      "threshold": 1.27734375
+    },
+    {
+      "arm": "F2_46",
+      "policy": "F2",
+      "threshold": 1.28515625
+    },
+    {
+      "arm": "F2_47",
+      "policy": "F2",
+      "threshold": 1.46875
+    },
+    {
+      "arm": "F2_48",
+      "policy": "F2",
+      "threshold": 1.8359375
+    },
+    {
+      "arm": "F2_49",
+      "policy": "F2",
+      "threshold": 2.203125
+    },
+    {
+      "arm": "F2_50",
+      "policy": "F2",
+      "threshold": 2.328125
+    },
+    {
+      "arm": "F2_51",
+      "policy": "F2",
+      "threshold": 2.9375
+    }
+  ],
+  "code": "a54ccf579fc26afbd8f3a9f34d62cdf1ff7a25b321f918d0c82d2b4f72dce842",
+  "grid": "2bee5fcaacd8f59ac2d5324bdbd3361f66e2c7b150abf38ec14ca83354e0db90",
+  "method": "G0 or G2/F3, strict >, F1 accept and F2 keep, all candidates locked before scoring",
+  "prior": "2ba917a1ebf96893bbbceed22dfff92bf9322bf6ecd394dc84b90fe9730a320d",
+  "receipt": "fb9588a3504be1cf0178b6c7fc7326d26d7e706ef4e7acf510a2eabf6ccc2309",
+  "seal": "b7b7478fdd42c978234e4770ecf30b1bce40f1d518a1cb193079eca02763fc61",
+  "time": "2026-12-27T00:37:57+08:00"
+}

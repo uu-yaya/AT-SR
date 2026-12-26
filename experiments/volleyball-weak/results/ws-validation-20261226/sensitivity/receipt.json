@@ -1,0 +1,23 @@
+{
+  "audit_code": "663809a42040648581c8f83052784798f72ca1f1f302154ccacfe83801d20ddc",
+  "auto_select": false,
+  "decision_seal": "2047200173027ddda79e814154a67a93a581de692f02aac4bde6c3651bc63ec5",
+  "exploratory": true,
+  "files": {
+    "J_minus_G.csv": "9f47ea288b2eb5324d61bdf18554856eadfcd56087ea069e88903192f2e17bc1",
+    "grid.json": "4b96f25fb97eca8766744025e11a794144f814d634ef783935c0682a25a2982d",
+    "joints.csv": "fda4192c03871e12a22dde06fd4c8e999dc7b4a24a0180977ef36403f87dc838",
+    "rounds.csv": "1bed1d8368fc6ab187e60d9a90d461df6de5e36951f8e6bae579b77270673aaf",
+    "summary.csv": "6ef6835b44b2143fe0f778d757537382aa8cc07c12de57c09b2f3fa7b43a459b",
+    "videos.csv": "a4df2862f62be7de985d766cc6b8130c1ba580aaf7a03c3da75170a913bc9d2a"
+  },
+  "max_errors": [
+    0.0,
+    1.1102230246251565e-16
+  ],
+  "rows_checked": [
+    266,
+    98
+  ],
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "arms": 27,
+  "bitorder": "little",
+  "bits_per_window": 7548,
+  "independent_windows": 14687,
+  "input_sha256": "c1657fda7a841d069b703bfcb7b6aaf6f50e667d727df67808d7afbc7c639036",
+  "labels_used": false,
+  "predict_sha256": "5b0e5055ab7238c6d688e6b6b0b96bd530e6dbdf1eb6cad66167bafd2b21cac4",
+  "private_read": false,
+  "protocol_sha256": "3e894fcfc6c1ec36723a838e0784008330d94b1fb9dc7e116403677ffe90cc5a",
+  "rejected": 0,
+  "sealed_sha256": "7d09e656fdde506cb1d1a7efa842c633ef71be525ae4877cb656f3fc83556746",
+  "time": "2026-12-26T23:45:48+08:00",
+  "windows": 14687
+}

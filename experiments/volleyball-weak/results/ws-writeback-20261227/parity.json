@@ -1,0 +1,18 @@
+{
+  "alarms": 136916,
+  "batch": "6a406a6438c5a1e1ed24ada17919c5150fa2ae0fa932699619b4913842f914c3",
+  "code": "389d10e89505cb0b15637cbb92f5659ad4fdf35427d383d965e58ac52762718a",
+  "reference": "f3d182d4fd479de24b703ca1da7c78771c1ce33f3f7fd56155ea2d26006cffeb",
+  "verified": true,
+  "video_first": {
+    "2": 0,
+    "3": 71,
+    "30": 333,
+    "32": 430,
+    "40": 520,
+    "52": 588,
+    "54": 665,
+    "6": 232
+  },
+  "windows": 608
+}

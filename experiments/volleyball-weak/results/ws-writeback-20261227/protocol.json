@@ -1,0 +1,223 @@
+{
+  "aggregation": "pooled_per_draw_then_equal_draw_mean_sample_sd",
+  "arms": [
+    "G004",
+    "J004",
+    "G005",
+    "J005"
+  ],
+  "auto_select": false,
+  "background": "observed_full_window_except_injected_positions",
+  "candidate": "O-FB",
+  "changed_above_px": 1e-06,
+  "clips": 773,
+  "design": "fe3f9200cce135867e8687f8debeb4d6a8c487b3dd98536d76614eeec3f7d84b",
+  "distances": "modified_background_only_px",
+  "extra_score": "b61169270e1c75d89af1d01881fe3952375a8980cfd50bcf18fbb86ba6dd4b",
+  "extra_seal": "2047200173027ddda79e814154a67a93a581de692f02aac4bde6c3651bc63ec5",
+  "fallback": "F3",
+  "formal": false,
+  "frames": 41,
+  "gate": "G2",
+  "grid": [
+    {
+      "alpha": 0.004,
+      "arm": "G004",
+      "column": 4,
+      "method": "G",
+      "origin": "extra",
+      "threshold": 0.8524561386391806
+    },
+    {
+      "alpha": 0.004,
+      "arm": "J004",
+      "column": 5,
+      "method": "J",
+      "origin": "extra",
+      "threshold": [
+        0.48541612526107375,
+        0.4699928265074746,
+        0.4673255558566865,
+        0.42060431765285666,
+        0.4184593405119093,
+        0.5138978441746481,
+        0.5072287745503818,
+        0.9174128403837839,
+        0.9038743187005595,
+        1.2396968122219105,
+        1.2552832379287813,
+        0.6258144424929623,
+        0.6280106364079264,
+        0.8161515999091292,
+        0.8363552470938853,
+        1.2439371559396046,
+        1.269443960401588
+      ]
+    },
+    {
+      "alpha": 0.005,
+      "arm": "G005",
+      "column": 3,
+      "method": "G",
+      "origin": "planned",
+      "threshold": 0.766192800052835
+    },
+    {
+      "alpha": 0.005,
+      "arm": "J005",
+      "column": 15,
+      "method": "J",
+      "origin": "planned",
+      "threshold": [
+        0.43246611105370364,
+        0.41777449977634895,
+        0.4169592700523348,
+        0.3766229632341369,
+        0.37599416490057197,
+        0.46108723317065775,
+        0.4533137279187938,
+        0.8286230640841734,
+        0.8266125993029092,
+        1.1452269129748374,
+        1.163072375828253,
+        0.5612463706840605,
+        0.559260320486121,
+        0.7394209223404921,
+        0.760562405849676,
+        1.1411183968304954,
+        1.1666157675352562
+      ]
+    }
+  ],
+  "independent_reference": "O2",
+  "input_seal": "91d54726bb1f5cc0c430904036b0b49bfdea08f87148de34d96d125b1207eb92",
+  "max_span": 6,
+  "no_virtual": "F1",
+  "planned_score": "733abbe19059170eb01a2d8951eecbe1eb558af722ef3fc09c771ee2db83e4b5",
+  "schema": "atsr.ws41.sor.validation.v1",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "sources": {
+    "atsr/pipeline.py": "a7f9af0dcc2f850b455b10ebda4268c827a4879eb388bd8f639274ecb58de320",
+    "atsr/point_indices.py": "9d400ceb300dff3607ead238c816fdd660380eb07dff4168ef33f74131c89034",
+    "atsr/resources/volleyball/atsr_1.0.0.yaml": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+    "atsr/sor/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "atsr/sor/bone_length_consistency_evaluation.py": "dce34f2dad23bde7823f0342c69d0d02da8196c6ff7e01424c63f8cd1675799e",
+    "atsr/sor/independent_temporal_reference_construction.py": "98ea5fb03bca4d99b14272ab1b4f2fd486bd2acb832a80251f97d1c3a12d7f15",
+    "atsr/sor/neighbour_candidates.py": "22b563d392c68e458aad91a108717deb77bdd6ca882695e8f8a55cdbf6c73f63",
+    "atsr/sor/reference_features.py": "1f6a91ed958bad2827268d9b991999d20c191a5676000803cad2c54485077442",
+    "atsr/sor/selective_candidate_gate.py": "75915f0750d910887e099cc3baec7e6a7bbb8a9b7fef0f8ad16dca4c48115295",
+    "experiments/volleyball-weak/writeback/protocol.yaml": "fe3f9200cce135867e8687f8debeb4d6a8c487b3dd98536d76614eeec3f7d84b",
+    "experiments/volleyball-weak/writeback/seal.py": "17738a06300a2cdd02c4496066a40d278131a0212eb1d9f20db5c937020aa733",
+    "experiments/volleyball-weak/writeback/ws_sor.py": "a070e900032dfc51d4935bd44b318e014e745add8c130ccb68dd5efb04f932b8",
+    "utils/experiment/sor_evidence.py": "c337207702f16cf1cf02bed43fad212deac00db287d7d5344b329ccac8a719b4"
+  },
+  "split": "validation",
+  "target_error": "all_offset_points_with_pre_injection_scale",
+  "test": false,
+  "threshold": 0.18359375,
+  "training": false,
+  "upstream": "ws-validation-20261226",
+  "use_labels": false,
+  "versions": [
+    [
+      "clean",
+      "C0",
+      0
+    ],
+    [
+      "ws_p999",
+      "C3",
+      1
+    ],
+    [
+      "ws_p999",
+      "C4",
+      1
+    ],
+    [
+      "ws_p999",
+      "C3",
+      2
+    ],
+    [
+      "ws_p999",
+      "C4",
+      2
+    ],
+    [
+      "ws_p999",
+      "C3",
+      3
+    ],
+    [
+      "ws_p999",
+      "C4",
+      3
+    ],
+    [
+      "position_uniform",
+      "C3",
+      1
+    ],
+    [
+      "position_uniform",
+      "C4",
+      1
+    ],
+    [
+      "position_uniform",
+      "C3",
+      2
+    ],
+    [
+      "position_uniform",
+      "C4",
+      2
+    ],
+    [
+      "position_uniform",
+      "C3",
+      3
+    ],
+    [
+      "position_uniform",
+      "C4",
+      3
+    ],
+    [
+      "fs_p999",
+      "C3",
+      1
+    ],
+    [
+      "fs_p999",
+      "C4",
+      1
+    ],
+    [
+      "fs_p999",
+      "C3",
+      2
+    ],
+    [
+      "fs_p999",
+      "C4",
+      2
+    ],
+    [
+      "fs_p999",
+      "C3",
+      3
+    ],
+    [
+      "fs_p999",
+      "C4",
+      3
+    ]
+  ],
+  "videos": 8
+}

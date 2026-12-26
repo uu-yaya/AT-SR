@@ -1,0 +1,33 @@
+# 弱监督排球主方案沿用全监督排球与 NBA 的完整写回规则。
+# 仅登记本次选择，保留 WS-5 原始比较和排序。
+id: ws-scg-selection-20261227
+target: WS-41
+decision: same_writeback_as_fs_volleyball_and_nba
+threshold_source: shared_gate
+gate:
+  profile: H2
+  method: G2
+  measure: unilateral_limb_overextension_reduction
+  comparison: strictly_greater
+  threshold: 0.18359375
+  fallback: F3
+  head_shoulder_evidence: true
+  no_virtual: F1
+  high_enabled: false
+  high_threshold: null
+validation_run: ws-scg-20261227
+validation_arm: F1_21
+pad:
+  alpha: 0.004
+  arm: G004
+  column: 4
+  method: G
+  origin: extra
+  threshold: 0.8524561386391806
+matches_sha256:
+  atsr/resources/volleyball/atsr_1.0.0.yaml: f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23
+  experiments/nba/frozen/protocol.json: 9a26c6633f3a82a5f4a468c87a15f7d5ad0f9237b03e41f0f56c7cdc4fc0435d
+  experiments/volleyball-weak/results/ws-scg-20261227/receipt.json: e3cc0959b7f1c5329179803ca60db6aa2a1bc1b603885e8ff2e4cae66f460312
+full_protocol_frozen: false
+training_allowed: false
+official_test_allowed: false

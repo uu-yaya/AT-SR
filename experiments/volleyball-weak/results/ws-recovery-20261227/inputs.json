@@ -1,0 +1,165 @@
+{
+  "batch": "ws-recovery-20261227",
+  "clips": 773,
+  "code": {
+    "experiments/volleyball-weak/recovery/whole41.py": "9bdf48cd33a089c02003b7f95686e576acdaa610db306fdced4eb3058cd1f77e",
+    "experiments/volleyball-weak/recovery/ws_inputs.py": "688733b74ad7ca972048aaa419c7524293c2c331dabce85a2b4a00edbc43060b"
+  },
+  "conditions": "WS-5 C0 once, C1-C7 and new Part-41f C14 each three draws",
+  "frames": 41,
+  "git_head": "11f7d5ded2d670081bbbe96c8ea48b554cd363cc",
+  "index": "728245b17e9ccc60996ad63c10137927bde6facf908cb9f6e7115f5684f6e4ff",
+  "labels": false,
+  "numpy": "1.26.4",
+  "prior": "e3cc0959b7f1c5329179803ca60db6aa2a1bc1b603885e8ff2e4cae66f460312",
+  "python": "3.11.9",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "selection": {
+    "decision": "same_writeback_as_fs_volleyball_and_nba",
+    "full_protocol_frozen": false,
+    "gate": {
+      "comparison": "strictly_greater",
+      "fallback": "F3",
+      "head_shoulder_evidence": true,
+      "high_enabled": false,
+      "high_threshold": null,
+      "measure": "unilateral_limb_overextension_reduction",
+      "method": "G2",
+      "no_virtual": "F1",
+      "profile": "H2",
+      "threshold": 0.18359375
+    },
+    "id": "ws-scg-selection-20261227",
+    "matches_sha256": {
+      "atsr/resources/volleyball/atsr_1.0.0.yaml": "f3536b822c33622897761eaa4772edcc9e62862fb91a838b502f625e6b884a23",
+      "experiments/nba/frozen/protocol.json": "9a26c6633f3a82a5f4a468c87a15f7d5ad0f9237b03e41f0f56c7cdc4fc0435d",
+      "experiments/volleyball-weak/results/ws-scg-20261227/receipt.json": "e3cc0959b7f1c5329179803ca60db6aa2a1bc1b603885e8ff2e4cae66f460312"
+    },
+    "official_test_allowed": false,
+    "pad": {
+      "alpha": 0.004,
+      "arm": "G004",
+      "column": 4,
+      "method": "G",
+      "origin": "extra",
+      "threshold": 0.8524561386391806
+    },
+    "target": "WS-41",
+    "threshold_source": "shared_gate",
+    "training_allowed": false,
+    "validation_arm": "F1_21",
+    "validation_run": "ws-scg-20261227"
+  },
+  "source": "969a0adfb6f57b0d91a43279cabca9674c52a8406a8be58cfd161cfb3f029457",
+  "split": "validation",
+  "test": false,
+  "time": "2026-12-27T01:17:53+08:00",
+  "training": false,
+  "versions": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      14,
+      1
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      14,
+      3
+    ]
+  ],
+  "videos": 8
+}

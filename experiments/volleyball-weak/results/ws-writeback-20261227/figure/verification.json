@@ -1,0 +1,34 @@
+{
+  "aggregation": "Equal-weight mean and sample SD, no SD for clean",
+  "background_plus_targets": 4975288,
+  "draws": {
+    "C0": 1,
+    "C3": 3,
+    "C4": 3
+  },
+  "inputs": {
+    "docs/画图约定/AT-SR_图表制作清单与绘图模板/examples/atsr_style.py": "19c3bbe04069c30e035dcf6cee3e448efaef28a957cdd57403569d6707916bcb",
+    "experiments/volleyball-weak/results/ws-writeback-20261227/audit.json": "43e3b28a425ba8c18171f0561fd3ae9dd1bc1b38e31c3cd5b7e14c56176435a7",
+    "experiments/volleyball-weak/results/ws-writeback-20261227/protocol.json": "51d1effe87c44ef027e2987af21bf20c617f8f8c8f77af7d1568d80c6bc74544",
+    "experiments/volleyball-weak/results/ws-writeback-20261227/receipt.json": "d69dcc8d2d8d6e705742d52646ee8d96c966d15542f91816d4fc5972460ee4bc",
+    "experiments/volleyball-weak/results/ws-writeback-20261227/rounds.csv": "8b96286147c2010cde91047f32ec4e064e6c5d97d4004563a117278551018b72",
+    "experiments/volleyball-weak/results/ws-writeback-20261227/summary.csv": "38834610e3ddd84e2d8614494c0fda8fe07058fc5e6f1960b0982c5e183a0a9f",
+    "experiments/volleyball-weak/writeback/figure/draw.py": "ea54e77163b52318c31eedc740270bd5b214d0d1be9b629f8655d5d59edc5101",
+    "experiments/volleyball-weak/writeback/protocol.yaml": "fe3f9200cce135867e8687f8debeb4d6a8c487b3dd98536d76614eeec3f7d84b"
+  },
+  "matplotlib": "3.11.2",
+  "outputs": {
+    "points.csv": "f438ab1df68416dcb3b6bb0bf1478e398508514e4fb8fc37ca411ae0f47328f5",
+    "ws41-sor-writeback.pdf": "7f7b11db1be9dae90e8fce9462066b42775f3786870d48d950928c59af59b098",
+    "ws41-sor-writeback.png": "a55cbdce0fe973ce673e92773782c741ac8dfbf7c45bf955c56d28143cd9fe83",
+    "ws41-sor-writeback.svg": "f332f138a0a2a6c379fbfd9cbe78e7b93ef64f2ffa0fa35739d20ec0e77ece57"
+  },
+  "plotted_points": 32,
+  "rows_checked": 28,
+  "sampling": [
+    "clean",
+    "ws_p999"
+  ],
+  "scope": "Checked input hashes, version and draw pairing, UMR, NME from sums and 32 summary means and SDs. Medians use independently audited per-draw values.",
+  "split": "validation"
+}

@@ -1,0 +1,17 @@
+{
+  "audit": "6b38d799ad1be09c03e94b623d0f1515e4905b21354da87ac622893f1ea2e75e",
+  "code": "825b285a781fa508cc95b4bdcbc8dfb74a51c9b5f60bcdb268c7ad10427c890e",
+  "policy_changed": false,
+  "reference": "F1 counts minus F2 counts; F2 minus F1 for rates and errors",
+  "time": "2026-12-27T00:41:50+08:00",
+  "unchanged_paired_effect_across_cuts": 52,
+  "version_totals": {
+    "accepted_off": 205972,
+    "beneficial": 190354,
+    "harmful": 15618,
+    "modified": 39236,
+    "rejected_clips": 307,
+    "rejected_targets": 39501,
+    "targets": 3384285
+  }
+}

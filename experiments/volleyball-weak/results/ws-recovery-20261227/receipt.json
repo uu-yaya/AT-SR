@@ -1,0 +1,27 @@
+{
+  "ball_dual_zero_frames": 2055,
+  "batch": "ws-recovery-20261227",
+  "clips": 773,
+  "epsilon": 1e-06,
+  "files": {
+    "inputs.json": "6d0c23addcd3bd28d1119b55295ef7811ffecf6f00c9dee1cce8f6ac4b21b4b0",
+    "ofmr_rounds.csv": "418398591b43a538dc2bc042e758549fc611e05f7959d75e22f08f22de303ac4",
+    "ofmr_summary.csv": "c65e61cbd19016269ff52b996a99e3c10edbeb3b5e9e4796eb28f51ae3651610",
+    "rmfm_rounds.csv": "4552aa607a1df51a116f8641885976968f730e5d4d819e0db234a37650f6598b",
+    "rmfm_summary.csv": "0aacf688540d8b2df76890c61523c0c533f94c7f440eada744e9062227b86407",
+    "seal.json": "fca8de8a618000b9ce40e5bc5ed7bba1ff1aa3a127f10156dbd2399197f5942c"
+  },
+  "labels": false,
+  "max_abs_endpoint_replay_px": 4.547473508864641e-13,
+  "sources": {
+    "experiments/volleyball-weak/recovery/endpoint_check.py": "dc10613a82e9e4d84ff8aa00f11ef98ce53a8ae9e9e318d63815278c6432e536",
+    "experiments/volleyball-weak/recovery/feature_check.py": "edaf79667cbd14b77e7238a21da19b853f8a09c82d30fdfc62b1c9391d021488",
+    "experiments/volleyball-weak/recovery/ws_score.py": "bd6ae01c7b1654c41842527525bb1256c276c74db8a930af875245ac8766e28a"
+  },
+  "split": "validation",
+  "summary": "within round pooled, across rounds equal weight and sample SD. Empty cell means undefined.",
+  "test": false,
+  "time": "2026-12-27T01:28:54+08:00",
+  "training": false,
+  "versions": 19325
+}

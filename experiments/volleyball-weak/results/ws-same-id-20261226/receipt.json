@@ -1,0 +1,97 @@
+{
+  "code": "9db1fc8d1620ca5c4044fd18ee2bcdbf9eb0f7e8b505bf179994212ae0cc9a30",
+  "outputs": {
+    "WS-20-clips.csv": "b57a608a09b2bc89884e7e4e20e8de12fda88f966ae1312c2c91f66b2caa51a7",
+    "WS-20-inner-clips.csv": "f3610a45aa3e7e16c4f315c351be88c9b0f27a259993fc81171969977eba6163",
+    "WS-20-inner.json": "a95a103d7a989c8b2fa8cf845a70651c31e5dc94a5809989daa53336119f4158",
+    "WS-20.json": "4532653796891056afe654c4400b6665ac2c5a3274a2ae35fb700e68e0fd9230",
+    "WS-41-clips.csv": "a2808b005a7b1c16f009b4485da83e2a3501f880ed473a393e0bd6f4528c6a71",
+    "WS-41.json": "afb2c691e40d8726aaa7fd98493c8b21e00d2c0852ac6a16e46e76c0304d0f59",
+    "joints.csv": "447653770e2477dee53fbe679db268631035b7d36acaec5adeb6046cb5f43201",
+    "summary.csv": "fe0dca19e915705bbcc873a7dbb09e2c4ab9c6130925cfd13ce170f7686548dd",
+    "video_exclusions.csv": "db22fded0c1043eb10af7d0548e44b8cccdd08f827f0bae5d40eef3a9bcc72a3"
+  },
+  "selected_quantile": null,
+  "source": {
+    "clips": 2720,
+    "created": "2026-12-26T23:01:23+08:00",
+    "extraction": "d2553575b1fc75b71834727815c20c2bef9830894ae7efa11603b6a9079eb232",
+    "locations": {
+      "WS-20": "61fb0c2b03ee1f9c35d22095bc0a2827aeb9a0f7695564ba25b3638095169b28",
+      "WS-20-inner": "84cee2922b65b8d89ee01b12e6ea831cb823a919fab8c23b5cde53f908aea8af",
+      "WS-41": "9b8ed332e096f6ea67a2e40f90a211e5f779a3a771b65d90a19324821b800614"
+    },
+    "records": {
+      "WS-20": "8cc577226ffc441236e7eef4e71cd9e06d8a948f830460274fededf4f2e91080",
+      "WS-20-inner": "4c39a63619849d31f9971eeb5033485e2e2a22fe7e7f2f49d2d6006efd9634a0",
+      "WS-41": "69402ac840e765c3cc79e6321d22a277b8e53ee7cb655a9a6c5bf71336be5ddc"
+    },
+    "source": "5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5",
+    "split": "train",
+    "whole_p999_hist": {
+      "WS-20": [
+        0,
+        22,
+        13,
+        13,
+        6,
+        13,
+        12,
+        7,
+        6,
+        7,
+        8,
+        5,
+        6,
+        7,
+        6,
+        9,
+        12,
+        346
+      ],
+      "WS-20-inner": [
+        0,
+        22,
+        14,
+        14,
+        3,
+        10,
+        11,
+        8,
+        6,
+        1,
+        4,
+        4,
+        5,
+        11,
+        9,
+        6,
+        8,
+        355
+      ],
+      "WS-41": [
+        0,
+        53,
+        31,
+        18,
+        25,
+        8,
+        15,
+        16,
+        14,
+        19,
+        10,
+        17,
+        13,
+        21,
+        21,
+        27,
+        15,
+        793
+      ]
+    }
+  },
+  "testing": false,
+  "training": false,
+  "verified_at": "2026-12-26T23:01:28+08:00"
+}

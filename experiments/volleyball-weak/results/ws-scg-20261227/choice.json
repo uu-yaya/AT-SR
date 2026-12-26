@@ -1,0 +1,25 @@
+{
+  "anchor": 0.18359375,
+  "auto_freeze": false,
+  "gate": "G2/F3",
+  "labels": false,
+  "pad": {
+    "alpha": 0.004,
+    "arm": "G004",
+    "column": 4,
+    "method": "G",
+    "origin": "extra",
+    "threshold": 0.8524561386391806
+  },
+  "policies": [
+    "F1",
+    "F2"
+  ],
+  "predictions": "82e649749913d76ba1a988911c2c40fa3b1a88ed4a343749f491170d0f1012a0",
+  "rule": "cd2fd804c6d60a3a7a7f48945a0e1cbea50fdfe350b61923e4676093ffbad94e",
+  "source": "d69dcc8d2d8d6e705742d52646ee8d96c966d15542f91816d4fc5972460ee4bc",
+  "span": 6,
+  "split": "validation",
+  "test": false,
+  "time": "2026-12-27T00:32:44+08:00"
+}

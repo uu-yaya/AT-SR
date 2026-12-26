@@ -1,0 +1,13 @@
+{
+  "anchor_checks": 14,
+  "auto_select": false,
+  "code": "c0ace2afd4826b14eec7e32ce1e4ede9d50ec2bd7ac2ae00505fea8caba039be",
+  "first": {
+    "F1": 1.1015625,
+    "F2": 0.91796875
+  },
+  "frozen": false,
+  "official_test": false,
+  "score": "30ded9ef2770b8056be55eb33acb165b089c445cc909a885550c83f9ceada1a2",
+  "time": "2026-12-27T00:38:11+08:00"
+}

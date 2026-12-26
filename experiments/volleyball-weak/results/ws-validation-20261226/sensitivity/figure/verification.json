@@ -1,0 +1,39 @@
+{
+  "additional_candidates": 14,
+  "clips": 773,
+  "error": "one sample SD across three draws, Clean once without SD",
+  "exclusions": [
+    "position_uniform",
+    "fs_p999",
+    "FS-G"
+  ],
+  "exploratory": true,
+  "groups_checked": 120,
+  "inputs": {
+    "docs/画图约定/AT-SR_图表制作清单与绘图模板/examples/atsr_style.py": "19c3bbe04069c30e035dcf6cee3e448efaef28a957cdd57403569d6707916bcb",
+    "experiments/volleyball-weak/pad/calibration.yaml": "d81c32d118ed71187c5b65059ddb925cdea799d51df6c352313859990217584d",
+    "experiments/volleyball-weak/results/ws-validation-20261226/rounds.csv": "24ae1c1516f831699d983ab02ac7b85426c44222a00081f3130a85fe5875a76a",
+    "experiments/volleyball-weak/results/ws-validation-20261226/scored.json": "733abbe19059170eb01a2d8951eecbe1eb558af722ef3fc09c771ee2db83e4b5",
+    "experiments/volleyball-weak/results/ws-validation-20261226/sensitivity/grid.json": "4b96f25fb97eca8766744025e11a794144f814d634ef783935c0682a25a2982d",
+    "experiments/volleyball-weak/results/ws-validation-20261226/sensitivity/receipt.json": "b61169270e1c75d89af1d0d01881fe3952375a8980cfd50bcf18fbb86ba6dd4b",
+    "experiments/volleyball-weak/results/ws-validation-20261226/sensitivity/rounds.csv": "1bed1d8368fc6ab187e60d9a90d461df6de5e36951f8e6bae579b77270673aaf",
+    "experiments/volleyball-weak/results/ws-validation-20261226/sensitivity/summary.csv": "6ef6835b44b2143fe0f778d757537382aa8cc07c12de57c09b2f3fa7b43a459b",
+    "experiments/volleyball-weak/results/ws-validation-20261226/summary.csv": "c8b0219b244a274ce8b2c35d7f2513905bd70b50612037903259e11eb9ad028c",
+    "experiments/volleyball-weak/validation/figure/draw.py": "b6b254fbbe3f1f458d8c2968502b9740be0258ae9d1016b410b9f977b4f7f5c1",
+    "experiments/volleyball-weak/validation/figure/extended.py": "fc27f21e7731ff2e00f3b84bddc2990e257495eb40a414f5ef278f7c54523706",
+    "experiments/volleyball-weak/validation/protocol.yaml": "04dee10be614fc848e828666ffa1a141cdcb1302318bb4cf18d61a455d156a4a"
+  },
+  "matplotlib": "3.11.2",
+  "original_candidates": 26,
+  "outputs": {
+    "points.csv": "5c347c2ed3149c5af5fe9ba4999ae41f8fe166e3a54776d97af4edf3eb7a92fe",
+    "ws41-pad-exploratory.pdf": "e1f53507af965dca4b2cf7fc23d0c03a397a6c849409f4131bf80c90e3057c4d",
+    "ws41-pad-exploratory.png": "b34522755ec01f91bea0a9ea50dbc4813bc0a556f7cc8fb41b37a4a59a334b03",
+    "ws41-pad-exploratory.svg": "33e7f99525f6df0ab797a5b24929c8ad5488f8ab14461e81eadba50e10a0cb9e"
+  },
+  "plotted_points": 200,
+  "rounds_checked": 280,
+  "scope": "Recomputed plotted aggregates from round counts, tolerance 1e-12",
+  "split": "validation",
+  "videos": 8
+}

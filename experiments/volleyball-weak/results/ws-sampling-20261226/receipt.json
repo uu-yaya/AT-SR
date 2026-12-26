@@ -1,0 +1,40 @@
+{
+  "comparison": "D > threshold_D",
+  "fs": {
+    "above": 8821,
+    "centers": 8820144,
+    "threshold_D": 2.7139171691065367,
+    "weights_id": "038a1dc678a017985345bec9f93b59a5c93e11f8eb9d1694c9fcfb12b939a1e5"
+  },
+  "id": "ws-sampling-20261226",
+  "outputs_sha256": {
+    "joint_weights.csv": "e412c1996b8c46cf5513370c01b5a5b7b21ce876fa2302a1d3d2074a474462a7",
+    "policy.json": "816a1b14c8deceaa4593bb8df0b92f04297f43bc371630f4e4b61726c0e6c29b"
+  },
+  "perturbations_generated": false,
+  "scope": "training_sampling_policy_only",
+  "source_root": "毕业设计",
+  "sources_sha256": {
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/results/ws-verify-20261226/FS-20.json": "4c454d10146e55bac71be93d679389327e1beba7f7ac11df8f34fd740e9419be",
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/results/ws-verify-20261226/WS-41/joint_weights.csv": "787f59936e15eb3e20db90943101a13bbd9247c2dfd073814c602c999daa228b",
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/results/ws-verify-20261226/WS-41/summary.json": "9639f692dda5d14c406d9fd64d627392b268fdb942a5ee81eb0fe660e0f324ee",
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/results/ws-verify-20261226/receipt.json": "5cf7c4f0ca33b77f7d9d609ed10ef0aeb6d02e7e71051d0c7308bc6b4fe509d5",
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/sampling/policy.py": "e0f12f1378778a652ca64b6ec4c0c6cda038ce30cc19f663f060786b5207a394",
+    "Experiments/formal-experiment/AT-SR/experiments/volleyball-weak/sampling/selection.yaml": "68a04cc33a210effd7195dc775ee0844b4e5b126531a48cf6863ec77ee47d972",
+    "论文辅导/codex_outputs/2026-12-19_AT-SR_B2冻结与P0收尾执行/freeze/decision.json": "5074df7212975fcb95d0abf6a646d63e55d748d179a9394e1f44282fbb938413",
+    "论文辅导/codex_outputs/2026-12-19_AT-SR_B2冻结与P0收尾执行/freeze/registration.json": "df49e54fc269188b069db65a7bc96c9f3a5990af89cc084b506509431bcc107f",
+    "论文辅导/codex_outputs/2026-12-19_AT-SR_P0第六批校验/Verify-09a36b8/store/Verify/weights/a8789282e38491044bfcf3937feed2b03a8f42b1e7975fbb701e36df6e644c3e.json": "25ca17ffb5038d6c11817b3ac41dc50e05f1cee2d6679262949d1ee3a1ffeb30",
+    "论文辅导/codex_outputs/2026-12-19_AT-SR_P0第六批校验/Verify-09a36b8/workdir/inputs/weights/52a0e3917dc6f5c751df8151640c1bc76c6a73e229757a8b3b170d5d6004357a.json": "9004b0b58becde9f1d51cf33cf6c788d8cb23a799f24d3e740d5629abbdd613d"
+  },
+  "test_used": false,
+  "training_clips": 2720,
+  "validation_used": false,
+  "ws": {
+    "above": 15930,
+    "centers": 15929506,
+    "changed": 15929,
+    "same": 0,
+    "threshold_D": 26.28306602234767,
+    "unclear": 1
+  }
+}

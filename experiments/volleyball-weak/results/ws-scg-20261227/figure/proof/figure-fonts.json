@@ -1,0 +1,65 @@
+{
+  "file": "experiments/volleyball-weak/results/ws-scg-20261227/figure/ws41-scg-fallback.pdf",
+  "status": "PASS",
+  "pages": [
+    {
+      "page": 1,
+      "role": "figure",
+      "rect": [
+        0.0,
+        0.0,
+        416.6929016113281,
+        360.0
+      ],
+      "checked": 264,
+      "fonts": {
+        "ArialMT": [
+          {
+            "xref": 22,
+            "name": "DKRXOW+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          }
+        ],
+        "SimHei": [
+          {
+            "xref": 36,
+            "name": "DYYFUB+SimHei",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Regular"
+          }
+        ],
+        "Arial-BoldMT": [
+          {
+            "xref": 15,
+            "name": "BNFIKA+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          }
+        ],
+        "SimHei-Bold": [
+          {
+            "xref": 29,
+            "name": "BFQGWC+SimHei-Bold",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Bold"
+          }
+        ]
+      },
+      "sizes_pt": [
+        8.0,
+        8.5,
+        9.0,
+        11.0
+      ],
+      "block": [],
+      "review": [],
+      "status": "PASS"
+    }
+  ],
+  "sha256": "361bfbaea3a508b3be2c2dbaa5b5d40bbc0cb4c3381a1ce46b07452ea0a49830"
+}

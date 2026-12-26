@@ -1,0 +1,24 @@
+{
+  "clips": 773,
+  "index": "7be6c164e648ed0dc06f233e4c89102de5b0d89e5c29a9a35d6e7a130f2d2d22",
+  "inputs": "6d0c23addcd3bd28d1119b55295ef7811ffecf6f00c9dee1cce8f6ac4b21b4b0",
+  "labels": false,
+  "sources": {
+    "atsr/ofmr/boundary_aware_linear_interpolator.py": "3c5ab44e3759e64428a940c57413a1c783783b271f45edf082fd37e89da649c8",
+    "atsr/ofmr/residual_missing_tagger.py": "ac00a2dcfdeb03c757bc83856ac69f8673ddc469a5e781f90f8b1f703e3f4098",
+    "atsr/pad/gap_endpoint_indexer.py": "794c62b503312fe284c44646a3246f170b32fe3194c58c185e5a0e4db24d5d84",
+    "experiments/volleyball-weak/recovery/whole41.py": "9bdf48cd33a089c02003b7f95686e576acdaa610db306fdced4eb3058cd1f77e",
+    "experiments/volleyball-weak/recovery/ws_inputs.py": "688733b74ad7ca972048aaa419c7524293c2c331dabce85a2b4a00edbc43060b",
+    "experiments/volleyball-weak/recovery/ws_ofmr.py": "acb3bf4f094fd180c9289f7591d3740a63fde87fffea29385b68624ae51bd6b9",
+    "experiments/volleyball-weak/recovery/ws_seal.py": "f1d7e807d53e63b59f19c98a0ae7d2e717bc274fbed33d2cd5b18f5403ee2f82",
+    "models/mpgcn/dataset/atsr_feeders/volleyball.py": "3ca10e55e484132a07d3d2693273a903ab710eb814c7478da3288bf6ef96d3bf",
+    "models/mpgcn/dataset/atsr_feeders/volleyball_weak.py": "dc041b58e7ca7753bf3015cd26a9089a203980b9d8a6b74cc4b6a538c8e0fdae",
+    "models/mpgcn/dataset/utils.py": "901001b48b2946a3d7719a6e159d0aabd8b7922dcd035c30490463bfcc79c557",
+    "utils/io.py": "ef20d3a8d8950efeafced1d3df85190990a5afcfdbfee8d8169c85d4f91f695d"
+  },
+  "tensors": "SHA256 of pre then post, float64 C-order by condition and draw. Per clip, JVBM shape (4,4,41,216,1)",
+  "test": false,
+  "time": "2026-12-27T01:27:25+08:00",
+  "training": false,
+  "versions": 19325
+}

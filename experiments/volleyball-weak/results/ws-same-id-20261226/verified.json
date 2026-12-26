@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-26T23:01:36+08:00",
+  "cooccurrence": "f9a2eee3eb2663644dec356e3ac95345d609282c73db67233cebba31dbbda4c0",
+  "full": 18,
+  "leave_one_out": 558,
+  "same_id_independently_checked": true,
+  "script": "fd689808e79c85b3bd719b09b40ea8c0baa293843807c777137b737e4747bd13",
+  "selected_quantile": null,
+  "source": "16d3e1b5c0bf03441e7bb4d60b874982138a08431ccef750a9bca962c7d505e1",
+  "verified": true,
+  "windows": [
+    "WS-41",
+    "WS-20",
+    "WS-20-inner"
+  ]
+}

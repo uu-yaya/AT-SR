@@ -1,0 +1,14 @@
+schema: atsr.volleyball.common20.verify.v1
+scope: first_registered_clip_per_validation_video
+source_domains: {FS-20: volleyball-fs-common20-v1, WS-20: volleyball-ws-common20-v1}
+arms: {FS-20: [V], WS-20: [V, R]}
+sampling: position_uniform
+split: validation
+seeds: [656422696, 1670989958, 1479325634]
+generator: PCG64/sha256-le32-v1
+numpy: 1.26.4
+calibration_sha256: 5e40da91375866485ae07954314dfe4b33aa027bd03b6979272e836718e09ab6
+training: false
+test: false
+frozen: false
+activity_labels: false

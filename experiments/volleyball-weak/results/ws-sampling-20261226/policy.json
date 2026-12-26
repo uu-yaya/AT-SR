@@ -1,0 +1,83 @@
+{
+  "arms": {
+    "fs_p999": {
+      "method": "joint_weighted",
+      "quantile": "P99.9",
+      "source": "FS-20",
+      "weights": [
+        0.05554925745380342,
+        0.06144428069379889,
+        0.062351207346105886,
+        0.050334429203038204,
+        0.05418886747534293,
+        0.03151570116766807,
+        0.030268677020745947,
+        0.06257793900918263,
+        0.06212447568302913,
+        0.14272758190681328,
+        0.12901031629067,
+        0.03639043192381816,
+        0.04160526017458338,
+        0.024940482938442355,
+        0.023580092959981862,
+        0.06042398820995352,
+        0.07096701054302233
+      ],
+      "weights_id": "038a1dc678a017985345bec9f93b59a5c93e11f8eb9d1694c9fcfb12b939a1e5"
+    },
+    "position_uniform": {
+      "method": "position_uniform"
+    },
+    "ws_p999": {
+      "method": "joint_weighted",
+      "quantile": "P99.9",
+      "source": "WS-41",
+      "weights": [
+        0.05511611916922212,
+        0.0553672176620204,
+        0.05517889379242169,
+        0.058631623211932826,
+        0.0576271040972049,
+        0.060389187517985964,
+        0.059636019326912405,
+        0.06120525761958037,
+        0.06013808902518769,
+        0.05850594882199888,
+        0.05743878022760619,
+        0.06246075008357176,
+        0.06239797546037219,
+        0.05699935786520921,
+        0.05806652645960189,
+        0.05957311741639156,
+        0.06126803224277994
+      ]
+    }
+  },
+  "description": "各关节的权重赋给该关节的每个候选位置，实际入选比例受候选数和抽样约束影响。",
+  "id": "ws-sampling-20261226",
+  "joints": [
+    "nose",
+    "left_eye",
+    "right_eye",
+    "left_ear",
+    "right_ear",
+    "left_shoulder",
+    "right_shoulder",
+    "left_elbow",
+    "right_elbow",
+    "left_wrist",
+    "right_wrist",
+    "left_hip",
+    "right_hip",
+    "left_knee",
+    "right_knee",
+    "left_ankle",
+    "right_ankle"
+  ],
+  "population": "train_all_eligible_centers",
+  "same_id": "diagnostic_only",
+  "selected_quantile": "P99.9",
+  "target": "WS-41",
+  "transfer_scope": "joint_weights_only",
+  "weighting_unit": "eligible_position"
+}

@@ -1,0 +1,130 @@
+{
+  "alarms": 3587342,
+  "clips": 773,
+  "code": "9407466f1b1ad3036c7204c7bf7619db2c88342ffbe2b13a6f5897458c08d203",
+  "index": "497f58fb3b765d51b98ceb0e9de0a41e06a7b15dba46c3a7a39d1076e56d4580",
+  "labels": false,
+  "prepared": "1e21e8fbe34827c00f01d46d6aeea081df2fe417691fe5afef465c1ee12fcd08",
+  "prior_versions_verified": 7,
+  "rejected": 307,
+  "rule": {
+    "anchor": 0.18359375,
+    "ignore_missing": true,
+    "keep": 0.95,
+    "lower_bound": 0,
+    "margin": 0.01,
+    "min_gain": 0.05,
+    "policy": [
+      "F1",
+      "F2"
+    ],
+    "reference": "G0",
+    "selection": "C0-C7 by condition, UMR/harmful/NMEoff/background Lref",
+    "tests": {
+      "1L": [
+        3,
+        7
+      ],
+      "2L": [
+        4,
+        5,
+        6
+      ]
+    },
+    "threshold": 0.8524561386391806,
+    "validation": "WS-41/ws_p999",
+    "versions": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        3
+      ]
+    ]
+  },
+  "test": false,
+  "time": "2026-12-27T00:36:23+08:00",
+  "truth_in_predict": false
+}

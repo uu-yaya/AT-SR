@@ -1,0 +1,65 @@
+{
+  "file": "experiments/volleyball-weak/results/ws-scg-20261227/calibration_figure/ws41-scg-calibration.pdf",
+  "status": "PASS",
+  "pages": [
+    {
+      "page": 1,
+      "role": "figure",
+      "rect": [
+        0.0,
+        0.0,
+        416.6929016113281,
+        479.05511474609375
+      ],
+      "checked": 381,
+      "fonts": {
+        "ArialMT": [
+          {
+            "xref": 22,
+            "name": "HCKNSE+ArialMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Regular"
+          }
+        ],
+        "SimHei": [
+          {
+            "xref": 36,
+            "name": "BBHUFU+SimHei",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Regular"
+          }
+        ],
+        "Arial-BoldMT": [
+          {
+            "xref": 15,
+            "name": "FPGMVX+Arial-BoldMT",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "Arial Bold"
+          }
+        ],
+        "SimHei-Bold": [
+          {
+            "xref": 29,
+            "name": "GCQTJW+SimHei-Bold",
+            "type": "Type0",
+            "embedded": true,
+            "internal": "SimHei Bold"
+          }
+        ]
+      },
+      "sizes_pt": [
+        8.0,
+        8.5,
+        9.0,
+        11.0
+      ],
+      "block": [],
+      "review": [],
+      "status": "PASS"
+    }
+  ],
+  "sha256": "4e2d2df019e94297efeb62b60f75f21a9128c16139787bea128153df16004749"
+}

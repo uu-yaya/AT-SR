@@ -1,0 +1,47 @@
+{
+  "activity_labels": false,
+  "ball_equal": true,
+  "config_sha256": "568b48abfa433c43e93cb4634dd9eb796d099185e2a32574142d34e0d069a166",
+  "ids_equal": true,
+  "inference": false,
+  "input_dims": 2,
+  "official_test": false,
+  "pose_equal": true,
+  "sample": "0-3596",
+  "split": "train",
+  "verified": true,
+  "windows": {
+    "WS-20": {
+      "features_sha256": "3f17ba6d0934730cddee353a591d22af304d0ee5f5d60ce822fc9f9cf3b8f174",
+      "jvbm_equal": true,
+      "shape": [
+        4,
+        4,
+        20,
+        216,
+        1
+      ],
+      "window": [
+        10,
+        30
+      ],
+      "xy_equal": true
+    },
+    "WS-41": {
+      "features_sha256": "6a6ce7e593fe187316e9ba0adcc43b4b156c97423f05d51a31b4637597713e8e",
+      "jvbm_equal": true,
+      "shape": [
+        4,
+        4,
+        41,
+        216,
+        1
+      ],
+      "window": [
+        0,
+        41
+      ],
+      "xy_equal": true
+    }
+  }
+}

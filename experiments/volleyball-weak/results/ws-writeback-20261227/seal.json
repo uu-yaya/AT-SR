@@ -1,0 +1,21 @@
+{
+  "arms": [
+    "G004",
+    "J004",
+    "G005",
+    "J005"
+  ],
+  "clips": 773,
+  "files": "c9118fe8662dc1d3e36a99376b559369fd3e606bd1acaf90467c37feef394780",
+  "git_head": "11f7d5ded2d670081bbbe96c8ea48b554cd363cc",
+  "labels_used": false,
+  "numpy": "1.26.4",
+  "ofmr": false,
+  "private_read": false,
+  "protocol": "51d1effe87c44ef027e2987af21bf20c617f8f8c8f77af7d1568d80c6bc74544",
+  "python": "3.11.9",
+  "test": false,
+  "time": "2026-12-27T00:12:57+08:00",
+  "training": false,
+  "versions": 19
+}

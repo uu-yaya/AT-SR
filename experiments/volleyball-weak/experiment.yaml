@@ -1,0 +1,19 @@
+# WS-0 仅登记与核验，后续选择另行冻结。
+id: atsr-volleyball-weak-inputs-v1
+dataset: volleyball-weak
+phase: training_observations
+upstream: config/volleyball-weak/mpgcn.yaml
+split: {train: 2720, validation: 773, test: 1337}
+windows:
+  WS-41: {frames: 41, indices: [0, 41], assignment_frames: 41}
+  WS-20: {frames: 20, indices: [10, 30], assignment_frames: 41}
+  WS-20-inner: {frames: 20, indices: [10, 30], assignment_frames: 20}
+  FS-20: {frames: 20, offsets: [-10, 10], source: volleyball_hrnet}
+recognition_xy_channels: 2
+pair_by: [video, anchor, frame]
+align_person_by_slot: false
+quantiles: [P99, P99.5, P99.8, P99.9, P99.95, P99.99]
+selected_quantile: null
+pad_threshold: null
+training_allowed: false
+official_test_allowed: false
