@@ -4,7 +4,7 @@
 
 ## 按实验协议查阅
 
-- [Volleyball 弱监督](volleyball-weak/README.md)使用自动检测与跟踪得到的骨架，已接入原生 41 帧和共同 20 帧。已完成原生 41 帧验证集上的 [PAD 参数比较](volleyball-weak/results/ws-validation-20261226/README.md)和 [SOR 写回比较](volleyball-weak/results/ws-writeback-20261227/README.md)。已确认全局 PAD 目标报警比例 0.4%，完成[无结构证据写回比较与 SCG 标定](volleyball-weak/results/ws-scg-20261227/README.md)。[写回规则](volleyball-weak/scg/selection.yaml)沿用全监督 Volleyball 与 NBA 的设置，骨长偏差接受阈值为 0.18359375。已完成[原生 41 帧缺失恢复与特征屏蔽核验](volleyball-weak/results/ws-recovery-20261227/README.md)和[训练与评价方案核验](volleyball-weak/readiness/README.md)。[完整实验协议 v1](volleyball-weak/frozen/protocol.json) 已于 2026-12-27 冻结。[冻结回执](volleyball-weak/frozen/verification.json)记录本次文件版本，尚未启动正式训练或测试。
+- [Volleyball 弱监督](volleyball-weak/README.md)使用自动检测与跟踪得到的骨架，已接入原生 41 帧和共同 20 帧。已完成原生 41 帧验证集上的 [PAD 参数比较](volleyball-weak/results/ws-validation-20261226/README.md)和 [SOR 写回比较](volleyball-weak/results/ws-writeback-20261227/README.md)。已确认全局 PAD 目标报警比例 0.4%，完成[无结构证据写回比较与 SCG 标定](volleyball-weak/results/ws-scg-20261227/README.md)。[写回规则](volleyball-weak/scg/selection.yaml)沿用全监督 Volleyball 与 NBA 的设置，骨长偏差接受阈值为 0.18359375。已完成[原生 41 帧缺失恢复与特征屏蔽核验](volleyball-weak/results/ws-recovery-20261227/README.md)和[训练与评价方案核验](volleyball-weak/readiness/README.md)。[完整实验协议 v1](volleyball-weak/frozen/protocol.json) 已于 2026-12-27 冻结。[冻结回执](volleyball-weak/frozen/verification.json)记录本次文件版本。已完成[正式局部修复与组件消融](volleyball-weak/results/ws41-local-v1/README.md)、[整窗缺失与特征屏蔽](volleyball-weak/results/ws-c14-local-v1/README.md)和[共同 20 帧对照](volleyball-weak/results/ws-common20-local-v1/README.md)。尚未启动弱监督 MP-GCN 训练或识别评价。
 
 ## 我的数据能回答哪个问题？
 

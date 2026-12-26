@@ -1,0 +1,39 @@
+{
+  "across_draws": "equal weighting, sample SD",
+  "ball_dual_zero_frames": 4230,
+  "batch": "ws-c14-local-v1",
+  "clips": 1337,
+  "condition": "C14",
+  "empty_denominator": null,
+  "epsilon": 1e-06,
+  "files": {
+    "ofmr_rounds.csv": "80937513c183f0ce2ec95febd0085d0ef801f7a9d3a82c4088524fb80710dbf5",
+    "ofmr_summary.csv": "2f869e0bdff9f4dceebcdffaaab7e37472674dfcbc0a27be47be9ceca3d6a6f0",
+    "rmfm_rounds.csv": "8ec2952d7330c3fb4b861f3650c0bd4d2afb7d48a6ddb92cb65866622de561af",
+    "rmfm_summary.csv": "f67dd79500afdb2438b434f3c79e402211518a4e8c53c8c1e0972fe78c0f7476",
+    "seal.json": "72847f8ff7a7cf4669d65876b6b89a61031a990975f4b10fae4b57bdf2c90870"
+  },
+  "formal": true,
+  "labels": false,
+  "max_abs_endpoint_replay_px": 2.2737367544323206e-13,
+  "recognition": false,
+  "replayed": 4011,
+  "schema": "atsr.ws41.local.c14.score.v1",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "sources": {
+    "experiments/volleyball-weak/official/c14_score.py": "8c757330fb016fc83b76cc4dcfbe65fef469020c1454e143a7f15c78015362c2",
+    "experiments/volleyball-weak/recovery/endpoint_check.py": "dc10613a82e9e4d84ff8aa00f11ef98ce53a8ae9e9e318d63815278c6432e536",
+    "experiments/volleyball-weak/recovery/feature_check.py": "edaf79667cbd14b77e7238a21da19b853f8a09c82d30fdfc62b1c9391d021488"
+  },
+  "split": "test",
+  "time": "2026-12-27T02:46:49+08:00",
+  "training": false,
+  "verification": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "versions": 4011,
+  "videos": 16,
+  "within_draw": "pooled"
+}

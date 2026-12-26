@@ -1,0 +1,80 @@
+{
+  "batch": "ws-common20-local-v1",
+  "clips": 1337,
+  "code": "6248724171eb7a389cecdf2f60a60510d267fff3d6c03b36aae66aa702fb4654",
+  "common20": {
+    "arms": [
+      "FS-20",
+      "WS-20-V",
+      "WS-20-R"
+    ],
+    "assignment_before_slice": true,
+    "calibration_sha256": "5e40da91375866485ae07954314dfe4b33aa027bd03b6979272e836718e09ab6",
+    "comparison": "within_source_paired_changes",
+    "conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "methods": [
+      "Miss-Only",
+      "Naive-Rep",
+      "AT-SR"
+    ],
+    "pair_person_by_slot": false,
+    "pairing": [
+      "video",
+      "anchor",
+      "relative_frame"
+    ],
+    "part_frames": 5,
+    "position_uniform": true,
+    "recalibration_alpha": 0.005,
+    "recognition": false,
+    "reference": "FS-20 HRNet",
+    "rng_protocol": "atsr.volleyball.common20.verify.v1",
+    "seeds": [
+      656422696,
+      1670989958,
+      1479325634
+    ],
+    "source_domains": {
+      "FS-20": "volleyball-fs-common20-v1",
+      "WS-20": "volleyball-ws-common20-v1"
+    },
+    "thresholds": {
+      "R": 0.746136236718743,
+      "V": 1.330834063894972
+    },
+    "thresholds_by_source": {
+      "FS-20": [
+        "V"
+      ],
+      "WS-20": [
+        "V",
+        "R"
+      ]
+    },
+    "track_id_groups": [
+      "same",
+      "changed",
+      "unclear"
+    ],
+    "window": [
+      10,
+      30
+    ]
+  },
+  "freeze": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "index_sha256": "8918f23b8e6449e3c66b790aa065d8e0d7601deb848c36885adc093452fd9e8c",
+  "labels": false,
+  "recognition": false,
+  "split": "test",
+  "time": "2026-12-27T02:49:14+08:00",
+  "training": false
+}

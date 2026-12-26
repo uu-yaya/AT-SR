@@ -1,0 +1,30 @@
+{
+  "batch": "ws-c14-local-v1",
+  "clips": 1337,
+  "condition": "C14",
+  "formal": true,
+  "inputs": "be9b78e3219e8beff699e8af4a52728d015f00d09ea0e7c3d65d693d6532a8e7",
+  "labels": false,
+  "methods": [
+    "w/o RMFM",
+    "AT-SR-W"
+  ],
+  "numpy": "1.26.4",
+  "recognition": false,
+  "schema": "atsr.ws41.local.c14.seal.v1",
+  "sealed": "cea1eb603705c174f2d22572b5e4c5228987a7af4ed817d1d675ec3dd30636c1",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "sources": {
+    "experiments/volleyball-weak/official/c14_seal.py": "6bd97b7e34f2e8557017b6b48d3db15408beee5ee1ccc1f749efb9be4aef209f"
+  },
+  "split": "test",
+  "time": "2026-12-27T02:45:25+08:00",
+  "training": false,
+  "verification": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "versions": 4011,
+  "videos": 16
+}

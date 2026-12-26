@@ -1,0 +1,62 @@
+{
+  "clips": 1337,
+  "completed": "2026-12-27T02:52:42+08:00",
+  "files": {
+    "coordinates_rounds.csv": "ac52dd480e52ef7c34f5ee47b1779975cf9d97ba0c9bfd1e945428012461d12b",
+    "coordinates_summary.csv": "b7d4d548df4e1f5e5a71545a2e781ec5a1fba04cc6db016359c10413fdb4b6a0",
+    "pad_rounds.csv": "e32874875e16292edcd99c2693a808d1c37c97e2796eb72fa08ca009bdc0e3fc",
+    "pad_summary.csv": "84a3ced49920adba18264359b447a50d8b1305d4940956f623c16ec7ec22ee41",
+    "paired_missing_rounds.csv": "5b287a53d07222b40f643da2afdca50694abbee56b8a11f462c6a4ef301874b6",
+    "paired_missing_summary.csv": "50b89b03498de465b6b1e568d22a8be1710c479d0e1098815e18fce44ee876cb",
+    "seal.json": "6c3ca58c6bdeceb1ff1e4841edf37784c27c488eeeddcf531c3b22765232197a"
+  },
+  "implementation": "5e55320e569c922150bec666571a34b6f7f86b3032846258730f75e579cd499f",
+  "labels": false,
+  "numpy": "1.26.4",
+  "official_local": true,
+  "recognition": false,
+  "roster": {
+    "clips": 1337,
+    "ordered_keys_sha256": "4fec5e140050c2c3939c5ca0c8ffe393560d0a5f7aab466df03d03cfe29a44b3",
+    "videos": [
+      4,
+      5,
+      9,
+      11,
+      14,
+      20,
+      21,
+      25,
+      29,
+      34,
+      35,
+      37,
+      43,
+      44,
+      45,
+      47
+    ]
+  },
+  "rows": {
+    "coordinates_rounds": 212,
+    "coordinates_summary": 76,
+    "pad_rounds": 186,
+    "pad_summary": 66,
+    "paired_missing_rounds": 195,
+    "paired_missing_summary": 65
+  },
+  "run": "ws41-local-v1",
+  "score": "b1a723724ee57f969151409fc1b72c767582eec179c942c5fe0e88aefbe50cc3",
+  "seal": "6c3ca58c6bdeceb1ff1e4841edf37784c27c488eeeddcf531c3b22765232197a",
+  "seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "split": "test",
+  "summary": "pooled within draw, equal draws, sample sd",
+  "training": false,
+  "units": "fraction, reference torso length",
+  "verification": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "versions_per_clip": 49
+}

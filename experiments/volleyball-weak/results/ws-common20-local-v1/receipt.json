@@ -1,0 +1,27 @@
+{
+  "clips": 1337,
+  "code": "26e5d4b90bf3fdfc3dc6eb80888ad18054ce39b74cc1d84690b2887f726bb4b6",
+  "files": {
+    "index.csv": "8918f23b8e6449e3c66b790aa065d8e0d7601deb848c36885adc093452fd9e8c",
+    "paired.csv": "a5b12dc5d04547b5b0925f2046dcaf66650bdd7f1fd219571884ce93e89ec46a",
+    "rounds.csv": "790775f53174e4562403e0c25121f31ee94b1c938db0fec4bd6fc45c84ce5294",
+    "seal.json": "c95212daae4723228649f5cbbd763ee3685649a5b5dfb9ed43c169ac32859cfd",
+    "summary.csv": "cefda56678bca7a26995b50c7cb118ab7138a3c728a0b160c5f8385ca5acdd38",
+    "videos.csv": "9395695143923ee06379ddf0396673f92e707827f4c528870c8ab6388ad3fbc3"
+  },
+  "freeze": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "labels": false,
+  "numpy": "1.26.4",
+  "outputs": 235312,
+  "prediction_code": "6248724171eb7a389cecdf2f60a60510d267fff3d6c03b36aae66aa702fb4654",
+  "python": "3.11.9",
+  "recognition": false,
+  "schema": "atsr.common20.local.v1",
+  "scope": "local_repair_only",
+  "seal": "c95212daae4723228649f5cbbd763ee3685649a5b5dfb9ed43c169ac32859cfd",
+  "split": "test",
+  "time": "2026-12-27T02:50:48+08:00",
+  "training": false,
+  "versions": 58828,
+  "videos": 16
+}
