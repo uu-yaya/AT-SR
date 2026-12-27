@@ -1,0 +1,1745 @@
+condition,draw,method,true_class,n,predicted_r_set,predicted_l_set,predicted_r_spike,predicted_l_spike,predicted_r_pass,predicted_l_pass,predicted_r_winpoint,predicted_l_winpoint
+C0,0,Clean-Ref,r_set,192,159,1,10,0,21,1,0,0
+C0,0,Clean-Ref,l_set,168,2,145,0,4,0,17,0,0
+C0,0,Clean-Ref,r_spike,173,3,0,162,5,1,1,1,0
+C0,0,Clean-Ref,l_spike,179,0,4,1,170,0,4,0,0
+C0,0,Clean-Ref,r_pass,210,11,0,0,1,196,2,0,0
+C0,0,Clean-Ref,l_pass,226,0,5,0,1,4,216,0,0
+C0,0,Clean-Ref,r_winpoint,87,0,0,0,0,3,0,75,9
+C0,0,Clean-Ref,l_winpoint,102,0,0,0,0,0,0,6,96
+C0,0,Miss-Only,r_set,192,155,3,5,0,28,0,0,1
+C0,0,Miss-Only,l_set,168,1,144,0,4,0,19,0,0
+C0,0,Miss-Only,r_spike,173,2,0,159,8,2,1,1,0
+C0,0,Miss-Only,l_spike,179,0,4,0,172,0,3,0,0
+C0,0,Miss-Only,r_pass,210,5,0,1,1,200,3,0,0
+C0,0,Miss-Only,l_pass,226,0,4,0,1,2,219,0,0
+C0,0,Miss-Only,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,Miss-Only,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,Naive-Rep-V,r_set,192,154,3,6,0,28,0,0,1
+C0,0,Naive-Rep-V,l_set,168,1,141,0,4,0,22,0,0
+C0,0,Naive-Rep-V,r_spike,173,2,0,159,8,2,1,1,0
+C0,0,Naive-Rep-V,l_spike,179,0,4,0,170,0,5,0,0
+C0,0,Naive-Rep-V,r_pass,210,5,0,1,1,199,3,0,1
+C0,0,Naive-Rep-V,l_pass,226,0,3,0,1,2,220,0,0
+C0,0,Naive-Rep-V,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,Naive-Rep-R,r_set,192,157,3,4,0,26,0,0,2
+C0,0,Naive-Rep-R,l_set,168,1,137,0,4,0,26,0,0
+C0,0,Naive-Rep-R,r_spike,173,3,0,156,8,3,1,1,1
+C0,0,Naive-Rep-R,l_spike,179,0,4,0,170,1,4,0,0
+C0,0,Naive-Rep-R,r_pass,210,4,0,1,1,201,2,0,1
+C0,0,Naive-Rep-R,l_pass,226,0,4,1,1,1,219,0,0
+C0,0,Naive-Rep-R,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,Naive-Rep-W,r_set,192,156,3,5,0,26,0,0,2
+C0,0,Naive-Rep-W,l_set,168,1,137,0,4,0,26,0,0
+C0,0,Naive-Rep-W,r_spike,173,3,0,157,8,2,1,1,1
+C0,0,Naive-Rep-W,l_spike,179,0,4,0,169,1,5,0,0
+C0,0,Naive-Rep-W,r_pass,210,4,0,1,1,201,2,0,1
+C0,0,Naive-Rep-W,l_pass,226,0,4,0,1,1,220,0,0
+C0,0,Naive-Rep-W,r_winpoint,87,0,0,0,0,3,0,77,7
+C0,0,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,AT-SR-V,r_set,192,155,3,5,0,28,0,0,1
+C0,0,AT-SR-V,l_set,168,1,144,0,4,0,19,0,0
+C0,0,AT-SR-V,r_spike,173,2,0,159,8,2,1,1,0
+C0,0,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C0,0,AT-SR-V,r_pass,210,5,0,1,1,200,3,0,0
+C0,0,AT-SR-V,l_pass,226,0,4,0,1,2,219,0,0
+C0,0,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,AT-SR-R,r_set,192,155,3,5,0,28,0,0,1
+C0,0,AT-SR-R,l_set,168,1,144,0,4,0,19,0,0
+C0,0,AT-SR-R,r_spike,173,3,0,158,8,2,1,1,0
+C0,0,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C0,0,AT-SR-R,r_pass,210,5,0,1,1,200,3,0,0
+C0,0,AT-SR-R,l_pass,226,0,4,1,1,2,218,0,0
+C0,0,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C0,0,AT-SR-W,r_set,192,155,3,5,0,28,0,0,1
+C0,0,AT-SR-W,l_set,168,1,144,0,4,0,19,0,0
+C0,0,AT-SR-W,r_spike,173,2,0,159,8,2,1,1,0
+C0,0,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C0,0,AT-SR-W,r_pass,210,5,0,1,1,200,3,0,0
+C0,0,AT-SR-W,l_pass,226,0,4,0,1,2,219,0,0
+C0,0,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,76,8
+C0,0,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C1,1,Unrepaired,r_set,192,9,6,0,0,0,0,177,0
+C1,1,Unrepaired,l_set,168,13,14,1,0,0,0,140,0
+C1,1,Unrepaired,r_spike,173,1,2,2,0,1,0,167,0
+C1,1,Unrepaired,l_spike,179,8,1,0,0,0,0,170,0
+C1,1,Unrepaired,r_pass,210,1,4,0,0,4,0,201,0
+C1,1,Unrepaired,l_pass,226,0,5,0,0,3,1,216,1
+C1,1,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C1,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,102,0
+C1,1,Mask-Only,r_set,192,154,1,9,1,23,1,0,3
+C1,1,Mask-Only,l_set,168,2,138,0,12,0,16,0,0
+C1,1,Mask-Only,r_spike,173,2,0,166,4,0,0,0,1
+C1,1,Mask-Only,l_spike,179,0,3,0,172,0,4,0,0
+C1,1,Mask-Only,r_pass,210,8,0,3,2,196,1,0,0
+C1,1,Mask-Only,l_pass,226,0,5,1,1,4,213,0,2
+C1,1,Mask-Only,r_winpoint,87,0,0,0,0,2,0,68,17
+C1,1,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+C1,1,AT-SR-V,r_set,192,153,2,5,0,28,1,0,3
+C1,1,AT-SR-V,l_set,168,1,137,0,4,1,25,0,0
+C1,1,AT-SR-V,r_spike,173,4,0,154,9,3,0,1,2
+C1,1,AT-SR-V,l_spike,179,0,5,0,169,1,4,0,0
+C1,1,AT-SR-V,r_pass,210,4,0,1,1,200,2,0,2
+C1,1,AT-SR-V,l_pass,226,0,3,0,0,4,218,0,1
+C1,1,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,10,92
+C1,1,AT-SR-R,r_set,192,153,2,5,0,28,1,0,3
+C1,1,AT-SR-R,l_set,168,1,139,0,4,1,23,0,0
+C1,1,AT-SR-R,r_spike,173,4,0,155,8,3,0,1,2
+C1,1,AT-SR-R,l_spike,179,0,6,0,168,1,4,0,0
+C1,1,AT-SR-R,r_pass,210,4,0,1,1,200,2,0,2
+C1,1,AT-SR-R,l_pass,226,0,3,0,1,3,218,0,1
+C1,1,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,10,92
+C1,1,AT-SR-W,r_set,192,154,2,5,0,27,1,0,3
+C1,1,AT-SR-W,l_set,168,1,138,0,4,1,24,0,0
+C1,1,AT-SR-W,r_spike,173,4,0,155,8,3,0,1,2
+C1,1,AT-SR-W,l_spike,179,0,6,0,168,1,4,0,0
+C1,1,AT-SR-W,r_pass,210,4,0,1,1,200,2,0,2
+C1,1,AT-SR-W,l_pass,226,0,3,0,0,3,219,0,1
+C1,1,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,10,92
+C1,2,Unrepaired,r_set,192,11,8,3,0,0,0,170,0
+C1,2,Unrepaired,l_set,168,15,8,0,0,0,0,145,0
+C1,2,Unrepaired,r_spike,173,3,3,1,0,0,0,166,0
+C1,2,Unrepaired,l_spike,179,6,1,3,0,0,0,169,0
+C1,2,Unrepaired,r_pass,210,1,6,0,0,7,0,196,0
+C1,2,Unrepaired,l_pass,226,1,6,0,0,0,2,216,1
+C1,2,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C1,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,101,1
+C1,2,Mask-Only,r_set,192,155,1,10,1,22,1,0,2
+C1,2,Mask-Only,l_set,168,1,138,1,15,0,13,0,0
+C1,2,Mask-Only,r_spike,173,3,0,162,5,1,1,0,1
+C1,2,Mask-Only,l_spike,179,0,4,0,172,0,3,0,0
+C1,2,Mask-Only,r_pass,210,8,0,3,1,196,2,0,0
+C1,2,Mask-Only,l_pass,226,0,6,0,1,3,214,0,2
+C1,2,Mask-Only,r_winpoint,87,0,0,0,0,2,0,68,17
+C1,2,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+C1,2,AT-SR-V,r_set,192,153,3,6,0,28,0,0,2
+C1,2,AT-SR-V,l_set,168,1,143,0,5,1,18,0,0
+C1,2,AT-SR-V,r_spike,173,4,0,155,8,2,1,1,2
+C1,2,AT-SR-V,l_spike,179,0,4,0,168,3,4,0,0
+C1,2,AT-SR-V,r_pass,210,4,0,1,1,201,1,1,1
+C1,2,AT-SR-V,l_pass,226,0,2,0,1,4,219,0,0
+C1,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,79,6
+C1,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,9,93
+C1,2,AT-SR-R,r_set,192,153,3,6,0,28,0,0,2
+C1,2,AT-SR-R,l_set,168,1,142,0,5,1,19,0,0
+C1,2,AT-SR-R,r_spike,173,4,0,155,8,2,1,1,2
+C1,2,AT-SR-R,l_spike,179,0,4,0,169,1,5,0,0
+C1,2,AT-SR-R,r_pass,210,4,0,1,1,201,1,1,1
+C1,2,AT-SR-R,l_pass,226,0,2,0,1,2,221,0,0
+C1,2,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,79,6
+C1,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,9,93
+C1,2,AT-SR-W,r_set,192,153,3,6,0,28,0,0,2
+C1,2,AT-SR-W,l_set,168,1,143,0,5,1,18,0,0
+C1,2,AT-SR-W,r_spike,173,4,0,155,8,2,1,1,2
+C1,2,AT-SR-W,l_spike,179,0,4,0,169,2,4,0,0
+C1,2,AT-SR-W,r_pass,210,4,0,1,1,201,1,1,1
+C1,2,AT-SR-W,l_pass,226,0,2,0,1,3,220,0,0
+C1,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,79,6
+C1,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,9,93
+C1,3,Unrepaired,r_set,192,9,8,0,0,0,1,174,0
+C1,3,Unrepaired,l_set,168,14,9,1,0,0,0,144,0
+C1,3,Unrepaired,r_spike,173,3,1,2,0,0,0,167,0
+C1,3,Unrepaired,l_spike,179,7,1,1,0,0,0,170,0
+C1,3,Unrepaired,r_pass,210,2,8,0,0,8,0,192,0
+C1,3,Unrepaired,l_pass,226,1,7,0,0,1,0,217,0
+C1,3,Unrepaired,r_winpoint,87,0,1,1,0,0,0,84,1
+C1,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,101,1
+C1,3,Mask-Only,r_set,192,155,1,8,1,22,1,0,4
+C1,3,Mask-Only,l_set,168,1,137,1,14,0,15,0,0
+C1,3,Mask-Only,r_spike,173,2,0,162,6,1,1,0,1
+C1,3,Mask-Only,l_spike,179,0,4,0,172,0,3,0,0
+C1,3,Mask-Only,r_pass,210,9,0,3,1,194,1,0,2
+C1,3,Mask-Only,l_pass,226,0,6,0,2,4,212,0,2
+C1,3,Mask-Only,r_winpoint,87,0,0,0,0,1,0,68,18
+C1,3,Mask-Only,l_winpoint,102,0,0,0,0,0,0,1,101
+C1,3,AT-SR-V,r_set,192,151,3,5,1,30,0,0,2
+C1,3,AT-SR-V,l_set,168,1,137,0,6,0,24,0,0
+C1,3,AT-SR-V,r_spike,173,4,0,156,7,1,0,1,4
+C1,3,AT-SR-V,l_spike,179,0,4,0,170,1,4,0,0
+C1,3,AT-SR-V,r_pass,210,5,0,1,1,200,1,0,2
+C1,3,AT-SR-V,l_pass,226,0,3,0,1,2,220,0,0
+C1,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,9,93
+C1,3,AT-SR-R,r_set,192,150,3,5,1,31,0,0,2
+C1,3,AT-SR-R,l_set,168,1,138,0,6,0,23,0,0
+C1,3,AT-SR-R,r_spike,173,4,0,156,7,1,0,2,3
+C1,3,AT-SR-R,l_spike,179,0,4,0,169,2,4,0,0
+C1,3,AT-SR-R,r_pass,210,5,0,1,1,200,1,0,2
+C1,3,AT-SR-R,l_pass,226,0,3,0,1,2,220,0,0
+C1,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,10,92
+C1,3,AT-SR-W,r_set,192,150,3,5,1,31,0,0,2
+C1,3,AT-SR-W,l_set,168,1,137,0,6,1,23,0,0
+C1,3,AT-SR-W,r_spike,173,4,0,156,7,1,0,2,3
+C1,3,AT-SR-W,l_spike,179,0,4,0,169,2,4,0,0
+C1,3,AT-SR-W,r_pass,210,5,0,1,1,200,1,0,2
+C1,3,AT-SR-W,l_pass,226,0,3,0,1,2,220,0,0
+C1,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+C1,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,10,92
+C2,1,Unrepaired,r_set,192,162,2,6,0,19,1,1,1
+C2,1,Unrepaired,l_set,168,1,143,0,3,0,21,0,0
+C2,1,Unrepaired,r_spike,173,6,0,158,3,0,2,1,3
+C2,1,Unrepaired,l_spike,179,2,13,12,134,2,12,2,2
+C2,1,Unrepaired,r_pass,210,20,0,1,2,163,17,2,5
+C2,1,Unrepaired,l_pass,226,0,13,0,2,2,207,1,1
+C2,1,Unrepaired,r_winpoint,87,0,0,1,0,1,0,74,11
+C2,1,Unrepaired,l_winpoint,102,0,0,1,0,0,0,11,90
+C2,1,Mask-Only,r_set,192,157,1,8,1,22,1,0,2
+C2,1,Mask-Only,l_set,168,1,145,0,6,0,16,0,0
+C2,1,Mask-Only,r_spike,173,3,0,162,5,1,1,1,0
+C2,1,Mask-Only,l_spike,179,0,3,1,171,0,4,0,0
+C2,1,Mask-Only,r_pass,210,7,0,3,1,196,2,0,1
+C2,1,Mask-Only,l_pass,226,0,5,0,1,3,216,0,1
+C2,1,Mask-Only,r_winpoint,87,0,0,0,0,1,0,75,11
+C2,1,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+C2,1,AT-SR-V,r_set,192,155,3,4,0,28,0,0,2
+C2,1,AT-SR-V,l_set,168,1,143,0,4,0,20,0,0
+C2,1,AT-SR-V,r_spike,173,2,0,159,8,2,1,1,0
+C2,1,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C2,1,AT-SR-V,r_pass,210,5,0,1,1,201,1,0,1
+C2,1,AT-SR-V,l_pass,226,0,4,0,1,2,219,0,0
+C2,1,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,77,7
+C2,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,1,AT-SR-R,r_set,192,155,3,4,0,28,0,0,2
+C2,1,AT-SR-R,l_set,168,1,143,0,4,0,20,0,0
+C2,1,AT-SR-R,r_spike,173,2,0,159,8,2,1,1,0
+C2,1,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C2,1,AT-SR-R,r_pass,210,5,0,1,1,201,1,0,1
+C2,1,AT-SR-R,l_pass,226,0,4,0,1,2,219,0,0
+C2,1,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,77,7
+C2,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,1,AT-SR-W,r_set,192,155,3,4,0,28,0,0,2
+C2,1,AT-SR-W,l_set,168,1,143,0,4,0,20,0,0
+C2,1,AT-SR-W,r_spike,173,2,0,159,8,2,1,1,0
+C2,1,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C2,1,AT-SR-W,r_pass,210,5,0,1,1,201,1,0,1
+C2,1,AT-SR-W,l_pass,226,0,4,0,1,2,219,0,0
+C2,1,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,77,7
+C2,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,2,Unrepaired,r_set,192,164,2,6,0,14,3,2,1
+C2,2,Unrepaired,l_set,168,1,145,0,2,0,19,1,0
+C2,2,Unrepaired,r_spike,173,10,2,157,1,0,1,2,0
+C2,2,Unrepaired,l_spike,179,2,10,9,149,0,8,1,0
+C2,2,Unrepaired,r_pass,210,22,0,2,2,168,12,2,2
+C2,2,Unrepaired,l_pass,226,1,15,0,1,2,203,2,2
+C2,2,Unrepaired,r_winpoint,87,0,0,0,0,0,0,76,11
+C2,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,11,91
+C2,2,Mask-Only,r_set,192,158,1,8,1,22,1,0,1
+C2,2,Mask-Only,l_set,168,1,143,0,6,0,18,0,0
+C2,2,Mask-Only,r_spike,173,3,0,162,5,1,1,1,0
+C2,2,Mask-Only,l_spike,179,0,4,0,172,0,3,0,0
+C2,2,Mask-Only,r_pass,210,7,0,3,1,196,3,0,0
+C2,2,Mask-Only,l_pass,226,0,5,0,1,2,217,0,1
+C2,2,Mask-Only,r_winpoint,87,0,0,0,0,1,0,73,13
+C2,2,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+C2,2,AT-SR-V,r_set,192,156,3,4,1,26,0,0,2
+C2,2,AT-SR-V,l_set,168,1,144,0,4,0,19,0,0
+C2,2,AT-SR-V,r_spike,173,2,0,160,7,2,1,1,0
+C2,2,AT-SR-V,l_spike,179,0,5,0,171,0,3,0,0
+C2,2,AT-SR-V,r_pass,210,5,0,1,1,200,3,0,0
+C2,2,AT-SR-V,l_pass,226,0,5,1,0,1,219,0,0
+C2,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,76,9
+C2,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,2,AT-SR-R,r_set,192,156,3,4,1,26,0,0,2
+C2,2,AT-SR-R,l_set,168,1,144,0,4,0,19,0,0
+C2,2,AT-SR-R,r_spike,173,2,0,160,7,2,1,1,0
+C2,2,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C2,2,AT-SR-R,r_pass,210,5,0,1,1,201,2,0,0
+C2,2,AT-SR-R,l_pass,226,0,5,1,0,1,219,0,0
+C2,2,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,76,9
+C2,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,2,AT-SR-W,r_set,192,156,3,4,1,26,0,0,2
+C2,2,AT-SR-W,l_set,168,1,144,0,4,0,19,0,0
+C2,2,AT-SR-W,r_spike,173,2,0,160,7,2,1,1,0
+C2,2,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C2,2,AT-SR-W,r_pass,210,5,0,1,1,201,2,0,0
+C2,2,AT-SR-W,l_pass,226,0,5,1,0,1,219,0,0
+C2,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,76,9
+C2,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,3,Unrepaired,r_set,192,161,1,9,1,14,4,0,2
+C2,3,Unrepaired,l_set,168,1,142,1,4,0,20,0,0
+C2,3,Unrepaired,r_spike,173,11,1,153,3,1,2,1,1
+C2,3,Unrepaired,l_spike,179,1,12,10,143,0,11,1,1
+C2,3,Unrepaired,r_pass,210,25,1,2,2,163,13,1,3
+C2,3,Unrepaired,l_pass,226,0,9,0,1,2,212,1,1
+C2,3,Unrepaired,r_winpoint,87,0,0,1,0,0,1,73,12
+C2,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,8,94
+C2,3,Mask-Only,r_set,192,159,1,7,1,21,1,0,2
+C2,3,Mask-Only,l_set,168,1,143,0,5,0,19,0,0
+C2,3,Mask-Only,r_spike,173,3,0,162,5,1,1,1,0
+C2,3,Mask-Only,l_spike,179,0,3,1,171,0,4,0,0
+C2,3,Mask-Only,r_pass,210,7,0,3,1,197,2,0,0
+C2,3,Mask-Only,l_pass,226,0,5,0,1,2,217,0,1
+C2,3,Mask-Only,r_winpoint,87,0,0,0,0,1,0,74,12
+C2,3,Mask-Only,l_winpoint,102,0,0,0,0,0,0,5,97
+C2,3,AT-SR-V,r_set,192,156,3,6,0,26,0,0,1
+C2,3,AT-SR-V,l_set,168,1,141,0,4,0,22,0,0
+C2,3,AT-SR-V,r_spike,173,3,0,159,8,1,1,1,0
+C2,3,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C2,3,AT-SR-V,r_pass,210,5,0,1,2,198,3,0,1
+C2,3,AT-SR-V,l_pass,226,0,4,0,1,3,218,0,0
+C2,3,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,76,8
+C2,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,3,AT-SR-R,r_set,192,156,3,6,0,26,0,0,1
+C2,3,AT-SR-R,l_set,168,1,141,0,4,0,22,0,0
+C2,3,AT-SR-R,r_spike,173,4,0,158,8,1,1,1,0
+C2,3,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C2,3,AT-SR-R,r_pass,210,5,0,1,2,198,3,0,1
+C2,3,AT-SR-R,l_pass,226,0,4,1,1,3,217,0,0
+C2,3,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,76,8
+C2,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C2,3,AT-SR-W,r_set,192,156,3,6,0,26,0,0,1
+C2,3,AT-SR-W,l_set,168,1,141,0,4,0,22,0,0
+C2,3,AT-SR-W,r_spike,173,3,0,159,8,1,1,1,0
+C2,3,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C2,3,AT-SR-W,r_pass,210,5,0,1,2,198,3,0,1
+C2,3,AT-SR-W,l_pass,226,0,4,0,1,3,218,0,0
+C2,3,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,76,8
+C2,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C3,1,Unrepaired,r_set,192,138,1,7,2,40,1,3,0
+C3,1,Unrepaired,l_set,168,3,109,0,24,2,26,4,0
+C3,1,Unrepaired,r_spike,173,5,0,147,11,9,0,1,0
+C3,1,Unrepaired,l_spike,179,0,3,0,169,2,5,0,0
+C3,1,Unrepaired,r_pass,210,5,0,0,2,202,0,1,0
+C3,1,Unrepaired,l_pass,226,0,1,1,4,11,208,1,0
+C3,1,Unrepaired,r_winpoint,87,0,0,0,0,2,0,82,3
+C3,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,23,79
+C3,1,AT-SR-V,r_set,192,137,1,5,2,43,1,2,1
+C3,1,AT-SR-V,l_set,168,2,103,0,27,1,28,7,0
+C3,1,AT-SR-V,r_spike,173,4,0,138,16,11,0,4,0
+C3,1,AT-SR-V,l_spike,179,0,3,0,170,2,3,1,0
+C3,1,AT-SR-V,r_pass,210,3,0,1,1,205,0,0,0
+C3,1,AT-SR-V,l_pass,226,0,2,0,2,14,208,0,0
+C3,1,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,81,4
+C3,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,32,70
+C3,1,AT-SR-R,r_set,192,150,1,7,1,32,1,0,0
+C3,1,AT-SR-R,l_set,168,1,138,0,5,0,24,0,0
+C3,1,AT-SR-R,r_spike,173,3,0,157,8,3,1,1,0
+C3,1,AT-SR-R,l_spike,179,0,4,0,171,1,3,0,0
+C3,1,AT-SR-R,r_pass,210,4,0,1,1,201,3,0,0
+C3,1,AT-SR-R,l_pass,226,0,2,1,1,3,219,0,0
+C3,1,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,80,6
+C3,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C3,1,AT-SR-W,r_set,192,151,1,6,1,32,1,0,0
+C3,1,AT-SR-W,l_set,168,1,138,0,5,0,24,0,0
+C3,1,AT-SR-W,r_spike,173,3,0,156,8,4,1,1,0
+C3,1,AT-SR-W,l_spike,179,0,4,0,171,1,3,0,0
+C3,1,AT-SR-W,r_pass,210,4,0,1,1,200,4,0,0
+C3,1,AT-SR-W,l_pass,226,0,2,1,1,3,219,0,0
+C3,1,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,80,6
+C3,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C3,2,Unrepaired,r_set,192,143,1,7,2,36,1,2,0
+C3,2,Unrepaired,l_set,168,2,112,0,21,1,29,3,0
+C3,2,Unrepaired,r_spike,173,3,0,153,9,6,1,1,0
+C3,2,Unrepaired,l_spike,179,0,2,0,170,2,5,0,0
+C3,2,Unrepaired,r_pass,210,5,0,0,3,202,0,0,0
+C3,2,Unrepaired,l_pass,226,0,1,1,3,17,203,1,0
+C3,2,Unrepaired,r_winpoint,87,0,0,0,0,2,0,82,3
+C3,2,Unrepaired,l_winpoint,102,0,0,0,0,0,1,22,79
+C3,2,AT-SR-V,r_set,192,137,1,8,2,41,0,2,1
+C3,2,AT-SR-V,l_set,168,2,103,0,27,1,29,6,0
+C3,2,AT-SR-V,r_spike,173,4,0,146,12,8,0,3,0
+C3,2,AT-SR-V,l_spike,179,0,3,1,170,2,3,0,0
+C3,2,AT-SR-V,r_pass,210,2,0,1,2,205,0,0,0
+C3,2,AT-SR-V,l_pass,226,0,1,0,3,15,206,0,1
+C3,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,81,4
+C3,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,1,30,71
+C3,2,AT-SR-R,r_set,192,149,1,6,1,33,1,0,1
+C3,2,AT-SR-R,l_set,168,1,138,0,5,0,24,0,0
+C3,2,AT-SR-R,r_spike,173,3,0,158,8,2,1,1,0
+C3,2,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C3,2,AT-SR-R,r_pass,210,4,0,1,1,200,3,0,1
+C3,2,AT-SR-R,l_pass,226,0,1,1,1,5,217,0,1
+C3,2,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,78,6
+C3,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,9,93
+C3,2,AT-SR-W,r_set,192,149,1,6,1,33,1,0,1
+C3,2,AT-SR-W,l_set,168,1,140,0,5,0,22,0,0
+C3,2,AT-SR-W,r_spike,173,2,0,159,8,2,1,1,0
+C3,2,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C3,2,AT-SR-W,r_pass,210,4,0,1,1,200,3,0,1
+C3,2,AT-SR-W,l_pass,226,0,1,1,1,5,217,0,1
+C3,2,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,78,6
+C3,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,9,93
+C3,3,Unrepaired,r_set,192,143,1,8,1,38,1,0,0
+C3,3,Unrepaired,l_set,168,2,111,0,26,2,25,2,0
+C3,3,Unrepaired,r_spike,173,5,0,149,9,8,0,2,0
+C3,3,Unrepaired,l_spike,179,0,3,0,170,2,4,0,0
+C3,3,Unrepaired,r_pass,210,7,0,0,2,201,0,0,0
+C3,3,Unrepaired,l_pass,226,0,1,1,3,11,208,2,0
+C3,3,Unrepaired,r_winpoint,87,0,0,0,0,1,0,83,3
+C3,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,28,74
+C3,3,AT-SR-V,r_set,192,142,2,9,0,39,0,0,0
+C3,3,AT-SR-V,l_set,168,2,105,0,25,1,28,7,0
+C3,3,AT-SR-V,r_spike,173,4,0,138,13,13,1,4,0
+C3,3,AT-SR-V,l_spike,179,0,4,0,169,3,3,0,0
+C3,3,AT-SR-V,r_pass,210,3,0,1,2,203,1,0,0
+C3,3,AT-SR-V,l_pass,226,0,3,0,1,12,210,0,0
+C3,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,81,4
+C3,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,36,66
+C3,3,AT-SR-R,r_set,192,153,2,7,1,28,0,0,1
+C3,3,AT-SR-R,l_set,168,1,139,0,6,1,21,0,0
+C3,3,AT-SR-R,r_spike,173,2,0,158,8,3,1,1,0
+C3,3,AT-SR-R,l_spike,179,0,4,0,170,1,4,0,0
+C3,3,AT-SR-R,r_pass,210,4,0,1,1,200,4,0,0
+C3,3,AT-SR-R,l_pass,226,0,4,0,1,4,217,0,0
+C3,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+C3,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,9,93
+C3,3,AT-SR-W,r_set,192,153,2,7,1,28,0,0,1
+C3,3,AT-SR-W,l_set,168,1,139,0,6,1,21,0,0
+C3,3,AT-SR-W,r_spike,173,2,0,158,8,3,1,1,0
+C3,3,AT-SR-W,l_spike,179,0,4,0,170,1,4,0,0
+C3,3,AT-SR-W,r_pass,210,4,0,1,1,200,4,0,0
+C3,3,AT-SR-W,l_pass,226,0,4,0,1,4,217,0,0
+C3,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+C3,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,9,93
+C4,1,Unrepaired,r_set,192,138,1,7,2,40,1,3,0
+C4,1,Unrepaired,l_set,168,2,91,0,34,5,24,12,0
+C4,1,Unrepaired,r_spike,173,9,0,129,13,16,0,6,0
+C4,1,Unrepaired,l_spike,179,0,3,0,169,3,4,0,0
+C4,1,Unrepaired,r_pass,210,5,0,0,2,201,0,2,0
+C4,1,Unrepaired,l_pass,226,0,0,1,5,17,197,6,0
+C4,1,Unrepaired,r_winpoint,87,0,0,0,0,1,0,83,3
+C4,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,34,68
+C4,1,AT-SR-V,r_set,192,153,3,5,0,28,0,0,3
+C4,1,AT-SR-V,l_set,168,1,140,0,4,1,22,0,0
+C4,1,AT-SR-V,r_spike,173,2,0,156,8,4,1,1,1
+C4,1,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C4,1,AT-SR-V,r_pass,210,5,0,1,1,200,2,0,1
+C4,1,AT-SR-V,l_pass,226,0,2,0,1,2,221,0,0
+C4,1,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,1,AT-SR-R,r_set,192,152,3,5,0,29,0,0,3
+C4,1,AT-SR-R,l_set,168,1,140,0,4,1,22,0,0
+C4,1,AT-SR-R,r_spike,173,3,0,156,8,3,1,1,1
+C4,1,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C4,1,AT-SR-R,r_pass,210,5,0,1,1,200,2,0,1
+C4,1,AT-SR-R,l_pass,226,0,3,0,1,2,220,0,0
+C4,1,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,1,AT-SR-W,r_set,192,152,3,5,0,29,0,0,3
+C4,1,AT-SR-W,l_set,168,1,140,0,4,1,22,0,0
+C4,1,AT-SR-W,r_spike,173,3,0,156,8,3,1,1,1
+C4,1,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C4,1,AT-SR-W,r_pass,210,5,0,1,1,200,2,0,1
+C4,1,AT-SR-W,l_pass,226,0,3,0,1,2,220,0,0
+C4,1,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,1,w/o SCG,r_set,192,153,3,4,0,28,0,0,4
+C4,1,w/o SCG,l_set,168,1,137,0,4,0,26,0,0
+C4,1,w/o SCG,r_spike,173,3,0,154,9,3,0,1,3
+C4,1,w/o SCG,l_spike,179,0,5,0,168,1,5,0,0
+C4,1,w/o SCG,r_pass,210,5,0,1,1,200,2,0,1
+C4,1,w/o SCG,l_pass,226,0,3,0,1,1,221,0,0
+C4,1,w/o SCG,r_winpoint,87,0,0,0,0,2,0,77,8
+C4,1,w/o SCG,l_winpoint,102,0,0,0,0,0,0,6,96
+C4,2,Unrepaired,r_set,192,138,1,7,2,38,1,5,0
+C4,2,Unrepaired,l_set,168,2,90,1,35,4,29,7,0
+C4,2,Unrepaired,r_spike,173,9,0,132,12,12,1,7,0
+C4,2,Unrepaired,l_spike,179,0,2,1,168,2,5,1,0
+C4,2,Unrepaired,r_pass,210,4,0,0,2,203,0,1,0
+C4,2,Unrepaired,l_pass,226,0,0,1,5,22,191,7,0
+C4,2,Unrepaired,r_winpoint,87,0,0,0,0,0,0,84,3
+C4,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,35,67
+C4,2,AT-SR-V,r_set,192,153,2,6,0,28,0,0,3
+C4,2,AT-SR-V,l_set,168,1,141,0,5,0,21,0,0
+C4,2,AT-SR-V,r_spike,173,2,0,159,7,2,1,1,1
+C4,2,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C4,2,AT-SR-V,r_pass,210,5,0,1,1,198,3,0,2
+C4,2,AT-SR-V,l_pass,226,0,1,1,1,4,218,0,1
+C4,2,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,76,8
+C4,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,10,92
+C4,2,AT-SR-R,r_set,192,153,3,6,0,28,0,0,2
+C4,2,AT-SR-R,l_set,168,1,142,0,5,0,20,0,0
+C4,2,AT-SR-R,r_spike,173,3,0,158,7,2,1,1,1
+C4,2,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C4,2,AT-SR-R,r_pass,210,5,0,1,1,199,3,0,1
+C4,2,AT-SR-R,l_pass,226,0,1,1,1,3,219,0,1
+C4,2,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,76,8
+C4,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,8,94
+C4,2,AT-SR-W,r_set,192,153,3,6,0,28,0,0,2
+C4,2,AT-SR-W,l_set,168,1,142,0,5,0,20,0,0
+C4,2,AT-SR-W,r_spike,173,2,0,159,7,2,1,1,1
+C4,2,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C4,2,AT-SR-W,r_pass,210,5,0,1,1,199,3,0,1
+C4,2,AT-SR-W,l_pass,226,0,1,1,1,3,219,0,1
+C4,2,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,76,8
+C4,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,8,94
+C4,2,w/o SCG,r_set,192,152,2,6,0,29,0,0,3
+C4,2,w/o SCG,l_set,168,1,137,0,5,0,25,0,0
+C4,2,w/o SCG,r_spike,173,3,0,155,8,3,1,1,2
+C4,2,w/o SCG,l_spike,179,0,4,0,170,1,4,0,0
+C4,2,w/o SCG,r_pass,210,6,0,1,2,199,0,0,2
+C4,2,w/o SCG,l_pass,226,0,1,0,1,3,220,0,1
+C4,2,w/o SCG,r_winpoint,87,0,0,0,0,3,0,75,9
+C4,2,w/o SCG,l_winpoint,102,0,0,0,0,0,0,10,92
+C4,3,Unrepaired,r_set,192,141,1,6,1,38,1,4,0
+C4,3,Unrepaired,l_set,168,2,92,1,34,3,27,9,0
+C4,3,Unrepaired,r_spike,173,8,0,130,12,17,0,5,1
+C4,3,Unrepaired,l_spike,179,0,2,1,170,2,4,0,0
+C4,3,Unrepaired,r_pass,210,7,0,0,2,198,1,2,0
+C4,3,Unrepaired,l_pass,226,0,0,1,3,20,196,5,1
+C4,3,Unrepaired,r_winpoint,87,0,0,0,0,1,0,83,3
+C4,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,35,67
+C4,3,AT-SR-V,r_set,192,154,3,5,0,28,0,1,1
+C4,3,AT-SR-V,l_set,168,1,141,0,5,0,21,0,0
+C4,3,AT-SR-V,r_spike,173,2,0,158,7,3,1,1,1
+C4,3,AT-SR-V,l_spike,179,0,4,0,171,0,4,0,0
+C4,3,AT-SR-V,r_pass,210,4,0,1,1,201,3,0,0
+C4,3,AT-SR-V,l_pass,226,0,3,0,0,3,218,0,2
+C4,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,3,AT-SR-R,r_set,192,153,3,5,0,30,0,1,0
+C4,3,AT-SR-R,l_set,168,1,140,0,5,0,22,0,0
+C4,3,AT-SR-R,r_spike,173,3,0,157,7,3,1,1,1
+C4,3,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C4,3,AT-SR-R,r_pass,210,3,0,1,1,203,2,0,0
+C4,3,AT-SR-R,l_pass,226,0,4,1,0,3,217,0,1
+C4,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,3,AT-SR-W,r_set,192,153,3,5,0,30,0,1,0
+C4,3,AT-SR-W,l_set,168,1,140,0,5,0,22,0,0
+C4,3,AT-SR-W,r_spike,173,3,0,156,7,4,1,1,1
+C4,3,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C4,3,AT-SR-W,r_pass,210,4,0,1,1,201,3,0,0
+C4,3,AT-SR-W,l_pass,226,0,4,0,0,3,218,0,1
+C4,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,79,6
+C4,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C4,3,w/o SCG,r_set,192,154,3,7,0,27,0,0,1
+C4,3,w/o SCG,l_set,168,1,137,0,4,1,25,0,0
+C4,3,w/o SCG,r_spike,173,3,0,155,8,4,1,1,1
+C4,3,w/o SCG,l_spike,179,0,4,0,168,2,5,0,0
+C4,3,w/o SCG,r_pass,210,4,0,1,1,203,1,0,0
+C4,3,w/o SCG,l_pass,226,0,3,0,1,2,218,0,2
+C4,3,w/o SCG,r_winpoint,87,0,0,0,0,3,0,76,8
+C4,3,w/o SCG,l_winpoint,102,0,0,0,0,0,0,8,94
+C5,1,Unrepaired,r_set,192,5,4,0,0,0,0,183,0
+C5,1,Unrepaired,l_set,168,7,7,1,0,0,0,153,0
+C5,1,Unrepaired,r_spike,173,0,2,2,0,1,0,168,0
+C5,1,Unrepaired,l_spike,179,6,1,0,0,0,0,172,0
+C5,1,Unrepaired,r_pass,210,1,4,0,0,3,0,202,0
+C5,1,Unrepaired,l_pass,226,0,3,0,0,3,1,218,1
+C5,1,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C5,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,102,0
+C5,1,Miss-Only,r_set,192,125,1,3,3,56,1,3,0
+C5,1,Miss-Only,l_set,168,4,42,0,54,13,25,30,0
+C5,1,Miss-Only,r_spike,173,6,0,93,19,40,0,15,0
+C5,1,Miss-Only,l_spike,179,0,2,0,164,6,3,4,0
+C5,1,Miss-Only,r_pass,210,3,0,1,1,201,0,3,1
+C5,1,Miss-Only,l_pass,226,0,0,0,1,33,181,11,0
+C5,1,Miss-Only,r_winpoint,87,0,0,0,0,1,0,84,2
+C5,1,Miss-Only,l_winpoint,102,0,0,0,0,0,0,50,52
+C5,1,Naive-Rep-V,r_set,192,143,2,6,0,39,1,1,0
+C5,1,Naive-Rep-V,l_set,168,2,119,0,11,2,30,4,0
+C5,1,Naive-Rep-V,r_spike,173,4,0,151,9,6,0,1,2
+C5,1,Naive-Rep-V,l_spike,179,0,5,0,167,2,5,0,0
+C5,1,Naive-Rep-V,r_pass,210,4,0,0,1,203,0,1,1
+C5,1,Naive-Rep-V,l_pass,226,1,0,0,0,7,217,0,1
+C5,1,Naive-Rep-V,r_winpoint,87,0,0,0,0,1,0,81,5
+C5,1,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,1,Naive-Rep-R,r_set,192,143,2,6,0,39,1,1,0
+C5,1,Naive-Rep-R,l_set,168,2,120,0,10,2,30,4,0
+C5,1,Naive-Rep-R,r_spike,173,5,0,150,10,4,0,2,2
+C5,1,Naive-Rep-R,l_spike,179,0,4,0,167,2,6,0,0
+C5,1,Naive-Rep-R,r_pass,210,4,0,0,1,204,0,0,1
+C5,1,Naive-Rep-R,l_pass,226,1,0,0,0,9,214,1,1
+C5,1,Naive-Rep-R,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,1,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,1,Naive-Rep-W,r_set,192,143,2,7,0,38,1,1,0
+C5,1,Naive-Rep-W,l_set,168,2,118,0,11,2,31,4,0
+C5,1,Naive-Rep-W,r_spike,173,5,0,150,10,4,0,2,2
+C5,1,Naive-Rep-W,l_spike,179,0,5,0,166,2,6,0,0
+C5,1,Naive-Rep-W,r_pass,210,4,0,0,1,203,0,1,1
+C5,1,Naive-Rep-W,l_pass,226,1,0,0,0,9,214,1,1
+C5,1,Naive-Rep-W,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,1,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,11,91
+C5,1,AT-SR-V,r_set,192,146,2,6,0,35,1,0,2
+C5,1,AT-SR-V,l_set,168,2,126,0,7,2,28,3,0
+C5,1,AT-SR-V,r_spike,173,5,0,150,10,4,0,1,3
+C5,1,AT-SR-V,l_spike,179,0,4,0,169,2,4,0,0
+C5,1,AT-SR-V,r_pass,210,4,0,0,1,202,1,0,2
+C5,1,AT-SR-V,l_pass,226,1,3,0,0,7,214,0,1
+C5,1,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,79,7
+C5,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,11,91
+C5,1,AT-SR-R,r_set,192,145,2,6,0,36,1,0,2
+C5,1,AT-SR-R,l_set,168,2,129,0,6,1,27,2,1
+C5,1,AT-SR-R,r_spike,173,4,0,154,7,4,0,2,2
+C5,1,AT-SR-R,l_spike,179,0,4,0,169,1,5,0,0
+C5,1,AT-SR-R,r_pass,210,4,0,0,1,202,1,0,2
+C5,1,AT-SR-R,l_pass,226,1,1,0,0,7,216,0,1
+C5,1,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,78,8
+C5,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,10,92
+C5,1,AT-SR-W,r_set,192,145,2,6,0,36,1,0,2
+C5,1,AT-SR-W,l_set,168,2,130,0,6,1,26,2,1
+C5,1,AT-SR-W,r_spike,173,4,0,154,7,5,0,1,2
+C5,1,AT-SR-W,l_spike,179,0,5,0,168,2,4,0,0
+C5,1,AT-SR-W,r_pass,210,4,0,0,1,202,1,0,2
+C5,1,AT-SR-W,l_pass,226,1,1,0,0,7,216,0,1
+C5,1,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,78,8
+C5,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,10,92
+C5,1,w/o ITRC,r_set,192,146,2,6,0,36,1,0,1
+C5,1,w/o ITRC,l_set,168,2,121,0,9,2,30,4,0
+C5,1,w/o ITRC,r_spike,173,5,0,149,11,4,0,2,2
+C5,1,w/o ITRC,l_spike,179,0,4,0,169,2,4,0,0
+C5,1,w/o ITRC,r_pass,210,4,0,0,1,202,1,0,2
+C5,1,w/o ITRC,l_pass,226,1,0,0,0,8,216,0,1
+C5,1,w/o ITRC,r_winpoint,87,0,0,0,0,1,0,78,8
+C5,1,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,11,91
+C5,1,w/o SCG,r_set,192,146,2,7,0,34,1,0,2
+C5,1,w/o SCG,l_set,168,2,132,0,5,0,27,2,0
+C5,1,w/o SCG,r_spike,173,2,0,154,9,4,0,1,3
+C5,1,w/o SCG,l_spike,179,0,5,0,167,3,4,0,0
+C5,1,w/o SCG,r_pass,210,4,0,0,1,202,1,1,1
+C5,1,w/o SCG,l_pass,226,1,1,0,1,7,215,0,1
+C5,1,w/o SCG,r_winpoint,87,0,0,0,0,1,0,78,8
+C5,1,w/o SCG,l_winpoint,102,0,0,0,0,0,0,9,93
+C5,1,w/o OFMR,r_set,192,145,2,6,0,37,1,1,0
+C5,1,w/o OFMR,l_set,168,2,121,0,10,2,29,4,0
+C5,1,w/o OFMR,r_spike,173,6,0,149,11,4,0,2,1
+C5,1,w/o OFMR,l_spike,179,0,5,0,168,2,4,0,0
+C5,1,w/o OFMR,r_pass,210,4,0,0,1,202,1,0,2
+C5,1,w/o OFMR,l_pass,226,1,1,0,0,8,215,0,1
+C5,1,w/o OFMR,r_winpoint,87,0,0,0,0,1,0,79,7
+C5,1,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,Unrepaired,r_set,192,9,7,3,0,0,0,173,0
+C5,2,Unrepaired,l_set,168,8,4,0,0,0,0,156,0
+C5,2,Unrepaired,r_spike,173,2,2,1,0,0,0,168,0
+C5,2,Unrepaired,l_spike,179,3,0,1,0,0,0,175,0
+C5,2,Unrepaired,r_pass,210,1,7,0,0,7,0,195,0
+C5,2,Unrepaired,l_pass,226,1,6,0,0,0,1,217,1
+C5,2,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C5,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,101,1
+C5,2,Miss-Only,r_set,192,127,2,3,3,52,0,3,2
+C5,2,Miss-Only,l_set,168,4,56,1,49,7,22,29,0
+C5,2,Miss-Only,r_spike,173,5,0,108,18,32,0,10,0
+C5,2,Miss-Only,l_spike,179,0,2,1,165,5,2,4,0
+C5,2,Miss-Only,r_pass,210,2,0,1,1,202,1,2,1
+C5,2,Miss-Only,l_pass,226,0,0,0,5,36,172,12,1
+C5,2,Miss-Only,r_winpoint,87,0,0,0,0,0,0,85,2
+C5,2,Miss-Only,l_winpoint,102,0,0,0,0,0,0,54,48
+C5,2,Naive-Rep-V,r_set,192,142,3,6,1,38,0,1,1
+C5,2,Naive-Rep-V,l_set,168,1,127,0,6,3,27,4,0
+C5,2,Naive-Rep-V,r_spike,173,5,0,151,10,3,0,1,3
+C5,2,Naive-Rep-V,l_spike,179,0,4,0,169,2,3,1,0
+C5,2,Naive-Rep-V,r_pass,210,2,0,1,0,206,0,0,1
+C5,2,Naive-Rep-V,l_pass,226,0,1,0,2,10,212,0,1
+C5,2,Naive-Rep-V,r_winpoint,87,0,0,0,0,1,0,81,5
+C5,2,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,14,88
+C5,2,Naive-Rep-R,r_set,192,140,2,5,2,41,0,1,1
+C5,2,Naive-Rep-R,l_set,168,1,129,0,8,2,25,3,0
+C5,2,Naive-Rep-R,r_spike,173,3,0,153,10,4,0,1,2
+C5,2,Naive-Rep-R,l_spike,179,0,4,0,170,2,3,0,0
+C5,2,Naive-Rep-R,r_pass,210,2,0,1,0,206,0,0,1
+C5,2,Naive-Rep-R,l_pass,226,0,1,0,1,10,213,0,1
+C5,2,Naive-Rep-R,r_winpoint,87,0,0,0,0,1,0,81,5
+C5,2,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,Naive-Rep-W,r_set,192,141,3,5,1,40,0,1,1
+C5,2,Naive-Rep-W,l_set,168,1,128,0,8,2,25,4,0
+C5,2,Naive-Rep-W,r_spike,173,4,0,152,10,4,0,1,2
+C5,2,Naive-Rep-W,l_spike,179,0,4,0,170,2,3,0,0
+C5,2,Naive-Rep-W,r_pass,210,2,0,1,0,206,0,0,1
+C5,2,Naive-Rep-W,l_pass,226,0,1,0,1,10,213,0,1
+C5,2,Naive-Rep-W,r_winpoint,87,0,0,0,0,1,0,81,5
+C5,2,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,AT-SR-V,r_set,192,145,1,7,1,34,1,1,2
+C5,2,AT-SR-V,l_set,168,1,135,0,5,2,23,2,0
+C5,2,AT-SR-V,r_spike,173,4,0,155,8,2,0,1,3
+C5,2,AT-SR-V,l_spike,179,0,4,0,169,3,3,0,0
+C5,2,AT-SR-V,r_pass,210,5,0,1,0,202,0,0,2
+C5,2,AT-SR-V,l_pass,226,0,1,0,1,8,215,0,1
+C5,2,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,14,88
+C5,2,AT-SR-R,r_set,192,149,3,7,0,31,0,1,1
+C5,2,AT-SR-R,l_set,168,1,137,0,5,2,22,1,0
+C5,2,AT-SR-R,r_spike,173,3,0,155,7,3,1,1,3
+C5,2,AT-SR-R,l_spike,179,0,4,0,169,3,3,0,0
+C5,2,AT-SR-R,r_pass,210,5,0,1,0,202,0,0,2
+C5,2,AT-SR-R,l_pass,226,0,1,0,1,5,218,0,1
+C5,2,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,AT-SR-W,r_set,192,149,3,7,0,31,0,1,1
+C5,2,AT-SR-W,l_set,168,1,137,0,5,2,22,1,0
+C5,2,AT-SR-W,r_spike,173,3,0,156,6,3,1,1,3
+C5,2,AT-SR-W,l_spike,179,0,4,0,169,3,3,0,0
+C5,2,AT-SR-W,r_pass,210,5,0,1,0,202,0,0,2
+C5,2,AT-SR-W,l_pass,226,0,1,0,1,6,217,0,1
+C5,2,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,w/o ITRC,r_set,192,147,3,7,0,33,0,1,1
+C5,2,w/o ITRC,l_set,168,1,133,0,7,2,23,2,0
+C5,2,w/o ITRC,r_spike,173,3,0,153,10,4,0,1,2
+C5,2,w/o ITRC,l_spike,179,0,4,0,170,2,3,0,0
+C5,2,w/o ITRC,r_pass,210,3,0,1,0,204,0,0,2
+C5,2,w/o ITRC,l_pass,226,0,1,0,1,9,214,0,1
+C5,2,w/o ITRC,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,2,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,13,89
+C5,2,w/o SCG,r_set,192,147,3,7,0,32,0,1,2
+C5,2,w/o SCG,l_set,168,1,137,0,5,1,23,1,0
+C5,2,w/o SCG,r_spike,173,4,0,155,6,3,1,1,3
+C5,2,w/o SCG,l_spike,179,0,4,0,168,3,4,0,0
+C5,2,w/o SCG,r_pass,210,4,0,1,0,204,0,0,1
+C5,2,w/o SCG,l_pass,226,0,1,0,1,8,215,0,1
+C5,2,w/o SCG,r_winpoint,87,0,0,0,0,1,0,80,6
+C5,2,w/o SCG,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,2,w/o OFMR,r_set,192,146,3,7,0,34,0,1,1
+C5,2,w/o OFMR,l_set,168,1,130,0,7,2,26,2,0
+C5,2,w/o OFMR,r_spike,173,5,0,152,10,4,0,1,1
+C5,2,w/o OFMR,l_spike,179,0,4,0,169,2,3,1,0
+C5,2,w/o OFMR,r_pass,210,3,0,1,0,205,0,0,1
+C5,2,w/o OFMR,l_pass,226,0,1,0,1,9,214,0,1
+C5,2,w/o OFMR,r_winpoint,87,0,0,0,0,1,0,81,5
+C5,2,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,3,Unrepaired,r_set,192,6,7,0,0,0,1,178,0
+C5,3,Unrepaired,l_set,168,4,3,0,0,0,0,161,0
+C5,3,Unrepaired,r_spike,173,3,1,2,0,0,0,167,0
+C5,3,Unrepaired,l_spike,179,5,1,1,0,0,0,172,0
+C5,3,Unrepaired,r_pass,210,2,8,0,0,7,0,193,0
+C5,3,Unrepaired,l_pass,226,1,7,0,0,2,0,216,0
+C5,3,Unrepaired,r_winpoint,87,0,1,0,0,0,0,85,1
+C5,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,102,0
+C5,3,Miss-Only,r_set,192,128,2,3,2,54,0,3,0
+C5,3,Miss-Only,l_set,168,1,52,1,52,7,29,26,0
+C5,3,Miss-Only,r_spike,173,5,0,101,13,42,0,12,0
+C5,3,Miss-Only,l_spike,179,0,3,1,162,7,4,2,0
+C5,3,Miss-Only,r_pass,210,2,0,1,1,202,0,3,1
+C5,3,Miss-Only,l_pass,226,0,1,0,3,31,174,17,0
+C5,3,Miss-Only,r_winpoint,87,0,0,0,0,2,0,81,4
+C5,3,Miss-Only,l_winpoint,102,0,0,0,0,0,0,47,55
+C5,3,Naive-Rep-V,r_set,192,140,3,7,0,40,0,2,0
+C5,3,Naive-Rep-V,l_set,168,1,127,0,8,2,29,1,0
+C5,3,Naive-Rep-V,r_spike,173,4,0,147,9,8,0,3,2
+C5,3,Naive-Rep-V,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,Naive-Rep-V,r_pass,210,4,0,1,1,204,0,0,0
+C5,3,Naive-Rep-V,l_pass,226,0,3,0,2,8,211,1,1
+C5,3,Naive-Rep-V,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,17,85
+C5,3,Naive-Rep-R,r_set,192,140,2,7,1,40,0,2,0
+C5,3,Naive-Rep-R,l_set,168,1,126,0,11,2,27,1,0
+C5,3,Naive-Rep-R,r_spike,173,4,0,148,9,7,0,3,2
+C5,3,Naive-Rep-R,l_spike,179,0,4,0,167,3,5,0,0
+C5,3,Naive-Rep-R,r_pass,210,4,0,1,1,203,0,0,1
+C5,3,Naive-Rep-R,l_pass,226,0,1,0,2,8,213,1,1
+C5,3,Naive-Rep-R,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,18,84
+C5,3,Naive-Rep-W,r_set,192,140,3,7,0,40,0,2,0
+C5,3,Naive-Rep-W,l_set,168,1,124,0,11,2,29,1,0
+C5,3,Naive-Rep-W,r_spike,173,3,0,149,9,7,0,3,2
+C5,3,Naive-Rep-W,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,Naive-Rep-W,r_pass,210,4,0,1,1,203,0,0,1
+C5,3,Naive-Rep-W,l_pass,226,0,3,0,2,8,211,1,1
+C5,3,Naive-Rep-W,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,17,85
+C5,3,AT-SR-V,r_set,192,150,3,5,0,32,0,2,0
+C5,3,AT-SR-V,l_set,168,1,134,0,5,0,28,0,0
+C5,3,AT-SR-V,r_spike,173,5,0,151,7,5,0,2,3
+C5,3,AT-SR-V,l_spike,179,0,4,0,167,2,6,0,0
+C5,3,AT-SR-V,r_pass,210,5,0,1,1,201,0,0,2
+C5,3,AT-SR-V,l_pass,226,0,3,0,1,6,213,2,1
+C5,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,3,AT-SR-R,r_set,192,146,3,5,0,36,0,2,0
+C5,3,AT-SR-R,l_set,168,1,133,0,6,1,27,0,0
+C5,3,AT-SR-R,r_spike,173,5,0,152,7,4,0,2,3
+C5,3,AT-SR-R,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,AT-SR-R,r_pass,210,5,0,1,1,202,0,0,1
+C5,3,AT-SR-R,l_pass,226,0,3,0,1,5,214,2,1
+C5,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+C5,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,3,AT-SR-W,r_set,192,147,3,5,0,35,0,2,0
+C5,3,AT-SR-W,l_set,168,1,133,0,6,1,27,0,0
+C5,3,AT-SR-W,r_spike,173,5,0,152,7,4,0,2,3
+C5,3,AT-SR-W,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,AT-SR-W,r_pass,210,5,0,1,1,201,0,0,2
+C5,3,AT-SR-W,l_pass,226,0,3,0,1,5,214,2,1
+C5,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+C5,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,12,90
+C5,3,w/o ITRC,r_set,192,146,2,6,1,35,0,2,0
+C5,3,w/o ITRC,l_set,168,1,131,0,7,1,28,0,0
+C5,3,w/o ITRC,r_spike,173,5,0,150,8,5,0,3,2
+C5,3,w/o ITRC,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,w/o ITRC,r_pass,210,4,0,1,1,203,0,0,1
+C5,3,w/o ITRC,l_pass,226,0,3,0,1,6,213,2,1
+C5,3,w/o ITRC,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,13,89
+C5,3,w/o SCG,r_set,192,147,3,4,1,35,0,2,0
+C5,3,w/o SCG,l_set,168,1,133,0,6,0,28,0,0
+C5,3,w/o SCG,r_spike,173,3,0,153,7,4,0,2,4
+C5,3,w/o SCG,l_spike,179,0,4,0,168,2,5,0,0
+C5,3,w/o SCG,r_pass,210,4,0,1,1,203,0,0,1
+C5,3,w/o SCG,l_pass,226,0,2,0,1,5,215,1,2
+C5,3,w/o SCG,r_winpoint,87,0,0,0,0,2,0,79,6
+C5,3,w/o SCG,l_winpoint,102,0,0,0,0,0,0,13,89
+C5,3,w/o OFMR,r_set,192,146,3,6,0,35,0,2,0
+C5,3,w/o OFMR,l_set,168,1,129,0,8,1,29,0,0
+C5,3,w/o OFMR,r_spike,173,4,0,150,9,5,0,3,2
+C5,3,w/o OFMR,l_spike,179,0,4,0,167,2,6,0,0
+C5,3,w/o OFMR,r_pass,210,5,0,1,1,203,0,0,0
+C5,3,w/o OFMR,l_pass,226,0,2,0,1,6,214,2,1
+C5,3,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,80,5
+C5,3,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,15,87
+C6,1,Unrepaired,r_set,192,123,1,2,3,49,2,12,0
+C6,1,Unrepaired,l_set,168,4,78,0,21,7,34,24,0
+C6,1,Unrepaired,r_spike,173,14,0,67,28,19,1,42,2
+C6,1,Unrepaired,l_spike,179,2,1,1,149,2,10,14,0
+C6,1,Unrepaired,r_pass,210,9,0,0,2,181,4,12,2
+C6,1,Unrepaired,l_pass,226,0,2,0,5,19,185,15,0
+C6,1,Unrepaired,r_winpoint,87,0,0,0,0,1,0,84,2
+C6,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,48,54
+C6,1,Miss-Only,r_set,192,132,2,6,2,46,0,4,0
+C6,1,Miss-Only,l_set,168,4,74,0,40,6,26,18,0
+C6,1,Miss-Only,r_spike,173,7,0,120,17,18,0,10,1
+C6,1,Miss-Only,l_spike,179,0,2,0,166,6,3,2,0
+C6,1,Miss-Only,r_pass,210,3,0,1,1,203,0,1,1
+C6,1,Miss-Only,l_pass,226,0,1,2,2,21,195,5,0
+C6,1,Miss-Only,r_winpoint,87,0,0,0,0,2,0,82,3
+C6,1,Miss-Only,l_winpoint,102,0,0,0,0,0,0,43,59
+C6,1,Naive-Rep-V,r_set,192,151,2,6,0,30,1,0,2
+C6,1,Naive-Rep-V,l_set,168,1,139,0,5,0,23,0,0
+C6,1,Naive-Rep-V,r_spike,173,3,0,154,9,3,0,1,3
+C6,1,Naive-Rep-V,l_spike,179,0,4,0,169,2,4,0,0
+C6,1,Naive-Rep-V,r_pass,210,4,0,1,1,201,2,0,1
+C6,1,Naive-Rep-V,l_pass,226,0,2,0,1,3,220,0,0
+C6,1,Naive-Rep-V,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,1,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,8,94
+C6,1,Naive-Rep-R,r_set,192,150,2,5,0,31,1,0,3
+C6,1,Naive-Rep-R,l_set,168,1,134,0,6,0,27,0,0
+C6,1,Naive-Rep-R,r_spike,173,3,0,154,9,3,0,1,3
+C6,1,Naive-Rep-R,l_spike,179,0,4,0,169,2,4,0,0
+C6,1,Naive-Rep-R,r_pass,210,3,0,1,1,201,1,0,3
+C6,1,Naive-Rep-R,l_pass,226,0,3,0,1,2,220,0,0
+C6,1,Naive-Rep-R,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,1,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,6,96
+C6,1,Naive-Rep-W,r_set,192,150,2,5,0,31,1,0,3
+C6,1,Naive-Rep-W,l_set,168,1,136,0,4,0,27,0,0
+C6,1,Naive-Rep-W,r_spike,173,3,0,154,8,3,1,1,3
+C6,1,Naive-Rep-W,l_spike,179,0,4,0,169,2,4,0,0
+C6,1,Naive-Rep-W,r_pass,210,3,0,1,1,203,1,0,1
+C6,1,Naive-Rep-W,l_pass,226,0,3,0,1,2,220,0,0
+C6,1,Naive-Rep-W,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,1,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,1,AT-SR-V,r_set,192,150,2,5,0,31,1,0,3
+C6,1,AT-SR-V,l_set,168,1,139,0,4,1,23,0,0
+C6,1,AT-SR-V,r_spike,173,2,0,156,8,4,1,1,1
+C6,1,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C6,1,AT-SR-V,r_pass,210,3,0,1,1,201,2,0,2
+C6,1,AT-SR-V,l_pass,226,0,2,0,1,2,221,0,0
+C6,1,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,78,7
+C6,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,8,94
+C6,1,AT-SR-R,r_set,192,149,3,5,1,31,0,0,3
+C6,1,AT-SR-R,l_set,168,1,139,0,4,1,23,0,0
+C6,1,AT-SR-R,r_spike,173,3,0,155,8,4,1,1,1
+C6,1,AT-SR-R,l_spike,179,0,4,0,171,1,3,0,0
+C6,1,AT-SR-R,r_pass,210,3,0,1,1,201,2,0,2
+C6,1,AT-SR-R,l_pass,226,0,2,0,1,2,221,0,0
+C6,1,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,1,AT-SR-W,r_set,192,149,3,5,0,32,0,0,3
+C6,1,AT-SR-W,l_set,168,1,139,0,4,1,23,0,0
+C6,1,AT-SR-W,r_spike,173,3,0,155,8,4,1,1,1
+C6,1,AT-SR-W,l_spike,179,0,4,0,171,1,3,0,0
+C6,1,AT-SR-W,r_pass,210,3,0,1,1,201,2,0,2
+C6,1,AT-SR-W,l_pass,226,0,2,0,1,2,221,0,0
+C6,1,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,1,w/o ITRC,r_set,192,149,3,5,0,32,0,0,3
+C6,1,w/o ITRC,l_set,168,1,139,0,4,1,23,0,0
+C6,1,w/o ITRC,r_spike,173,3,0,155,8,4,1,1,1
+C6,1,w/o ITRC,l_spike,179,0,4,0,171,1,3,0,0
+C6,1,w/o ITRC,r_pass,210,3,0,1,1,201,2,0,2
+C6,1,w/o ITRC,l_pass,226,0,2,0,1,2,221,0,0
+C6,1,w/o ITRC,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,1,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,1,w/o SCG,r_set,192,150,3,4,0,31,0,0,4
+C6,1,w/o SCG,l_set,168,1,135,0,4,0,28,0,0
+C6,1,w/o SCG,r_spike,173,3,0,154,9,3,0,1,3
+C6,1,w/o SCG,l_spike,179,0,4,0,168,1,6,0,0
+C6,1,w/o SCG,r_pass,210,3,0,1,1,202,1,0,2
+C6,1,w/o SCG,l_pass,226,0,3,0,1,2,220,0,0
+C6,1,w/o SCG,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,1,w/o SCG,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,1,w/o OFMR,r_set,192,149,2,5,0,32,1,0,3
+C6,1,w/o OFMR,l_set,168,1,138,0,5,1,23,0,0
+C6,1,w/o OFMR,r_spike,173,3,0,155,8,4,1,1,1
+C6,1,w/o OFMR,l_spike,179,0,4,0,171,1,3,0,0
+C6,1,w/o OFMR,r_pass,210,3,0,0,1,202,2,0,2
+C6,1,w/o OFMR,l_pass,226,0,2,0,1,2,221,0,0
+C6,1,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,78,7
+C6,1,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,2,Unrepaired,r_set,192,122,1,5,1,48,3,12,0
+C6,2,Unrepaired,l_set,168,6,78,1,24,4,29,26,0
+C6,2,Unrepaired,r_spike,173,12,0,68,18,19,4,50,2
+C6,2,Unrepaired,l_spike,179,2,3,4,151,3,7,9,0
+C6,2,Unrepaired,r_pass,210,5,0,1,2,189,3,10,0
+C6,2,Unrepaired,l_pass,226,0,2,0,4,14,188,18,0
+C6,2,Unrepaired,r_winpoint,87,0,0,0,0,1,0,83,3
+C6,2,Unrepaired,l_winpoint,102,0,0,0,0,0,1,45,56
+C6,2,Miss-Only,r_set,192,131,2,6,2,47,0,2,2
+C6,2,Miss-Only,l_set,168,3,82,1,35,5,24,18,0
+C6,2,Miss-Only,r_spike,173,5,0,126,12,22,0,8,0
+C6,2,Miss-Only,l_spike,179,0,3,1,165,4,3,3,0
+C6,2,Miss-Only,r_pass,210,2,0,1,0,204,0,2,1
+C6,2,Miss-Only,l_pass,226,0,1,0,3,24,194,3,1
+C6,2,Miss-Only,r_winpoint,87,0,0,0,0,1,0,83,3
+C6,2,Miss-Only,l_winpoint,102,0,0,0,0,0,0,44,58
+C6,2,Naive-Rep-V,r_set,192,149,2,6,0,31,0,0,4
+C6,2,Naive-Rep-V,l_set,168,1,135,0,4,1,26,1,0
+C6,2,Naive-Rep-V,r_spike,173,2,0,159,7,3,1,1,0
+C6,2,Naive-Rep-V,l_spike,179,0,5,0,168,2,4,0,0
+C6,2,Naive-Rep-V,r_pass,210,4,0,1,1,200,1,0,3
+C6,2,Naive-Rep-V,l_pass,226,0,2,0,1,4,217,1,1
+C6,2,Naive-Rep-V,r_winpoint,87,0,0,0,0,2,0,76,9
+C6,2,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,12,90
+C6,2,Naive-Rep-R,r_set,192,148,2,7,0,31,0,0,4
+C6,2,Naive-Rep-R,l_set,168,1,136,0,5,1,24,1,0
+C6,2,Naive-Rep-R,r_spike,173,3,0,156,7,4,1,1,1
+C6,2,Naive-Rep-R,l_spike,179,0,5,0,168,2,4,0,0
+C6,2,Naive-Rep-R,r_pass,210,4,0,1,1,200,1,0,3
+C6,2,Naive-Rep-R,l_pass,226,0,2,0,1,3,218,1,1
+C6,2,Naive-Rep-R,r_winpoint,87,0,0,0,0,2,0,76,9
+C6,2,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,11,91
+C6,2,Naive-Rep-W,r_set,192,148,2,7,1,30,0,0,4
+C6,2,Naive-Rep-W,l_set,168,1,136,0,5,1,24,1,0
+C6,2,Naive-Rep-W,r_spike,173,4,0,155,8,3,1,1,1
+C6,2,Naive-Rep-W,l_spike,179,0,5,0,167,2,5,0,0
+C6,2,Naive-Rep-W,r_pass,210,4,0,1,1,201,1,0,2
+C6,2,Naive-Rep-W,l_pass,226,0,2,0,1,3,218,1,1
+C6,2,Naive-Rep-W,r_winpoint,87,0,0,0,0,2,0,76,9
+C6,2,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,11,91
+C6,2,AT-SR-V,r_set,192,148,2,6,0,32,0,0,4
+C6,2,AT-SR-V,l_set,168,1,142,0,4,0,20,1,0
+C6,2,AT-SR-V,r_spike,173,2,0,158,8,3,1,1,0
+C6,2,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C6,2,AT-SR-V,r_pass,210,4,0,1,1,201,2,0,1
+C6,2,AT-SR-V,l_pass,226,0,1,0,0,4,219,1,1
+C6,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,11,91
+C6,2,AT-SR-R,r_set,192,149,3,6,0,31,0,0,3
+C6,2,AT-SR-R,l_set,168,1,142,0,5,0,19,1,0
+C6,2,AT-SR-R,r_spike,173,2,0,159,7,3,1,1,0
+C6,2,AT-SR-R,l_spike,179,0,4,0,171,1,3,0,0
+C6,2,AT-SR-R,r_pass,210,4,0,1,1,201,2,0,1
+C6,2,AT-SR-R,l_pass,226,0,1,0,1,3,219,1,1
+C6,2,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,10,92
+C6,2,AT-SR-W,r_set,192,149,3,6,0,31,0,0,3
+C6,2,AT-SR-W,l_set,168,1,142,0,5,0,19,1,0
+C6,2,AT-SR-W,r_spike,173,2,0,159,7,3,1,1,0
+C6,2,AT-SR-W,l_spike,179,0,4,0,171,1,3,0,0
+C6,2,AT-SR-W,r_pass,210,4,0,1,1,201,2,0,1
+C6,2,AT-SR-W,l_pass,226,0,1,0,1,3,219,1,1
+C6,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,10,92
+C6,2,w/o ITRC,r_set,192,148,2,6,0,32,0,0,4
+C6,2,w/o ITRC,l_set,168,1,142,0,5,0,19,1,0
+C6,2,w/o ITRC,r_spike,173,2,0,157,8,4,1,1,0
+C6,2,w/o ITRC,l_spike,179,0,4,0,171,1,3,0,0
+C6,2,w/o ITRC,r_pass,210,4,0,1,1,201,2,0,1
+C6,2,w/o ITRC,l_pass,226,0,1,0,1,3,219,1,1
+C6,2,w/o ITRC,r_winpoint,87,0,0,0,0,2,0,77,8
+C6,2,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,10,92
+C6,2,w/o SCG,r_set,192,149,2,6,0,31,0,0,4
+C6,2,w/o SCG,l_set,168,1,136,0,5,1,24,1,0
+C6,2,w/o SCG,r_spike,173,3,0,156,7,4,1,1,1
+C6,2,w/o SCG,l_spike,179,0,6,0,167,1,5,0,0
+C6,2,w/o SCG,r_pass,210,5,0,1,1,202,0,0,1
+C6,2,w/o SCG,l_pass,226,0,2,0,1,3,218,1,1
+C6,2,w/o SCG,r_winpoint,87,0,0,0,0,2,0,76,9
+C6,2,w/o SCG,l_winpoint,102,0,0,0,0,0,0,12,90
+C6,2,w/o OFMR,r_set,192,148,2,6,0,32,0,0,4
+C6,2,w/o OFMR,l_set,168,1,142,0,5,0,19,1,0
+C6,2,w/o OFMR,r_spike,173,2,0,158,8,3,1,1,0
+C6,2,w/o OFMR,l_spike,179,0,5,0,170,1,3,0,0
+C6,2,w/o OFMR,r_pass,210,3,0,1,1,202,2,0,1
+C6,2,w/o OFMR,l_pass,226,0,1,0,1,3,219,1,1
+C6,2,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,78,7
+C6,2,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,10,92
+C6,3,Unrepaired,r_set,192,124,1,3,3,44,2,15,0
+C6,3,Unrepaired,l_set,168,4,69,2,24,4,39,26,0
+C6,3,Unrepaired,r_spike,173,9,0,62,27,17,2,50,6
+C6,3,Unrepaired,l_spike,179,1,3,1,155,1,8,10,0
+C6,3,Unrepaired,r_pass,210,8,0,1,1,182,7,10,1
+C6,3,Unrepaired,l_pass,226,1,0,0,2,17,188,17,1
+C6,3,Unrepaired,r_winpoint,87,0,0,0,0,0,0,84,3
+C6,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,48,54
+C6,3,Miss-Only,r_set,192,133,2,4,3,46,0,3,1
+C6,3,Miss-Only,l_set,168,1,81,1,33,5,31,16,0
+C6,3,Miss-Only,r_spike,173,3,0,120,13,30,0,6,1
+C6,3,Miss-Only,l_spike,179,0,4,1,161,6,5,2,0
+C6,3,Miss-Only,r_pass,210,3,0,1,2,200,1,3,0
+C6,3,Miss-Only,l_pass,226,0,0,0,1,19,202,4,0
+C6,3,Miss-Only,r_winpoint,87,0,0,0,0,0,0,84,3
+C6,3,Miss-Only,l_winpoint,102,0,0,0,0,0,0,44,58
+C6,3,Naive-Rep-V,r_set,192,151,2,6,1,30,0,1,1
+C6,3,Naive-Rep-V,l_set,168,1,142,0,4,1,20,0,0
+C6,3,Naive-Rep-V,r_spike,173,2,0,155,8,4,1,1,2
+C6,3,Naive-Rep-V,l_spike,179,0,4,0,168,2,5,0,0
+C6,3,Naive-Rep-V,r_pass,210,4,0,1,1,203,1,0,0
+C6,3,Naive-Rep-V,l_pass,226,0,4,0,1,2,218,0,1
+C6,3,Naive-Rep-V,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,3,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,8,94
+C6,3,Naive-Rep-R,r_set,192,153,2,6,0,29,0,1,1
+C6,3,Naive-Rep-R,l_set,168,1,138,0,4,1,24,0,0
+C6,3,Naive-Rep-R,r_spike,173,3,0,154,8,5,1,1,1
+C6,3,Naive-Rep-R,l_spike,179,0,4,0,169,1,5,0,0
+C6,3,Naive-Rep-R,r_pass,210,3,0,1,1,204,1,0,0
+C6,3,Naive-Rep-R,l_pass,226,0,5,0,1,3,216,0,1
+C6,3,Naive-Rep-R,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,3,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,8,94
+C6,3,Naive-Rep-W,r_set,192,153,2,6,0,29,0,1,1
+C6,3,Naive-Rep-W,l_set,168,1,138,0,5,1,23,0,0
+C6,3,Naive-Rep-W,r_spike,173,3,0,155,8,4,1,1,1
+C6,3,Naive-Rep-W,l_spike,179,0,4,0,168,2,5,0,0
+C6,3,Naive-Rep-W,r_pass,210,3,0,1,1,204,1,0,0
+C6,3,Naive-Rep-W,l_pass,226,0,4,0,1,3,217,0,1
+C6,3,Naive-Rep-W,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,3,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,9,93
+C6,3,AT-SR-V,r_set,192,153,2,6,0,29,0,1,1
+C6,3,AT-SR-V,l_set,168,1,139,0,5,1,22,0,0
+C6,3,AT-SR-V,r_spike,173,3,0,156,8,3,1,1,1
+C6,3,AT-SR-V,l_spike,179,0,4,1,170,0,4,0,0
+C6,3,AT-SR-V,r_pass,210,3,0,1,1,203,2,0,0
+C6,3,AT-SR-V,l_pass,226,0,4,0,1,3,217,0,1
+C6,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,3,AT-SR-R,r_set,192,151,2,6,0,31,0,2,0
+C6,3,AT-SR-R,l_set,168,1,139,0,5,1,22,0,0
+C6,3,AT-SR-R,r_spike,173,4,0,156,7,3,1,1,1
+C6,3,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C6,3,AT-SR-R,r_pass,210,3,0,1,1,203,2,0,0
+C6,3,AT-SR-R,l_pass,226,0,4,0,1,2,218,0,1
+C6,3,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,80,6
+C6,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,3,AT-SR-W,r_set,192,152,2,6,0,30,0,2,0
+C6,3,AT-SR-W,l_set,168,1,139,0,5,1,22,0,0
+C6,3,AT-SR-W,r_spike,173,4,0,156,7,3,1,1,1
+C6,3,AT-SR-W,l_spike,179,0,4,0,171,1,3,0,0
+C6,3,AT-SR-W,r_pass,210,3,0,1,1,203,2,0,0
+C6,3,AT-SR-W,l_pass,226,0,4,0,1,2,218,0,1
+C6,3,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,80,6
+C6,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,3,w/o ITRC,r_set,192,152,2,6,0,30,0,2,0
+C6,3,w/o ITRC,l_set,168,1,140,0,5,1,21,0,0
+C6,3,w/o ITRC,r_spike,173,4,0,156,7,3,1,1,1
+C6,3,w/o ITRC,l_spike,179,0,4,0,171,1,3,0,0
+C6,3,w/o ITRC,r_pass,210,3,0,1,1,203,2,0,0
+C6,3,w/o ITRC,l_pass,226,0,4,0,1,3,217,0,1
+C6,3,w/o ITRC,r_winpoint,87,0,0,0,0,1,0,80,6
+C6,3,w/o ITRC,l_winpoint,102,0,0,0,0,0,0,7,95
+C6,3,w/o SCG,r_set,192,153,2,6,0,29,0,1,1
+C6,3,w/o SCG,l_set,168,1,138,0,5,1,23,0,0
+C6,3,w/o SCG,r_spike,173,4,0,155,8,3,1,1,1
+C6,3,w/o SCG,l_spike,179,0,4,0,168,2,5,0,0
+C6,3,w/o SCG,r_pass,210,3,0,1,1,204,1,0,0
+C6,3,w/o SCG,l_pass,226,0,4,0,1,2,218,0,1
+C6,3,w/o SCG,r_winpoint,87,0,0,0,0,2,0,78,7
+C6,3,w/o SCG,l_winpoint,102,0,0,0,0,0,0,9,93
+C6,3,w/o OFMR,r_set,192,152,2,6,0,30,0,2,0
+C6,3,w/o OFMR,l_set,168,1,139,0,5,1,22,0,0
+C6,3,w/o OFMR,r_spike,173,3,0,156,7,4,1,1,1
+C6,3,w/o OFMR,l_spike,179,0,4,0,171,1,3,0,0
+C6,3,w/o OFMR,r_pass,210,3,0,1,1,203,2,0,0
+C6,3,w/o OFMR,l_pass,226,0,4,0,1,3,217,0,1
+C6,3,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,79,6
+C6,3,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,7,95
+C7,1,Unrepaired,r_set,192,6,5,0,0,0,0,181,0
+C7,1,Unrepaired,l_set,168,8,8,1,0,0,0,151,0
+C7,1,Unrepaired,r_spike,173,0,2,2,0,1,0,168,0
+C7,1,Unrepaired,l_spike,179,7,2,0,0,0,0,170,0
+C7,1,Unrepaired,r_pass,210,2,4,0,0,3,0,201,0
+C7,1,Unrepaired,l_pass,226,0,4,0,0,2,1,218,1
+C7,1,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C7,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,102,0
+C7,1,Miss-Only,r_set,192,130,1,3,2,52,1,2,1
+C7,1,Miss-Only,l_set,168,5,71,0,46,7,30,9,0
+C7,1,Miss-Only,r_spike,173,6,0,128,17,16,0,6,0
+C7,1,Miss-Only,l_spike,179,0,3,0,169,2,3,2,0
+C7,1,Miss-Only,r_pass,210,3,0,1,1,203,0,1,1
+C7,1,Miss-Only,l_pass,226,0,0,0,0,20,203,3,0
+C7,1,Miss-Only,r_winpoint,87,0,0,0,0,1,0,83,3
+C7,1,Miss-Only,l_winpoint,102,0,0,0,0,0,0,33,69
+C7,1,AT-SR-V,r_set,192,130,1,3,2,52,1,2,1
+C7,1,AT-SR-V,l_set,168,3,74,0,45,7,31,8,0
+C7,1,AT-SR-V,r_spike,173,6,0,127,18,16,0,6,0
+C7,1,AT-SR-V,l_spike,179,0,3,0,169,2,3,2,0
+C7,1,AT-SR-V,r_pass,210,3,0,1,1,203,0,1,1
+C7,1,AT-SR-V,l_pass,226,0,0,0,0,19,205,2,0
+C7,1,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,83,3
+C7,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,33,69
+C7,1,AT-SR-R,r_set,192,142,2,5,1,41,1,0,0
+C7,1,AT-SR-R,l_set,168,1,119,0,12,2,30,4,0
+C7,1,AT-SR-R,r_spike,173,7,0,149,10,4,0,2,1
+C7,1,AT-SR-R,l_spike,179,0,4,0,169,2,4,0,0
+C7,1,AT-SR-R,r_pass,210,3,0,1,1,202,1,0,2
+C7,1,AT-SR-R,l_pass,226,1,0,0,0,7,217,0,1
+C7,1,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,81,5
+C7,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,11,91
+C7,1,AT-SR-W,r_set,192,142,2,5,1,41,1,0,0
+C7,1,AT-SR-W,l_set,168,2,117,0,13,2,30,4,0
+C7,1,AT-SR-W,r_spike,173,5,0,150,10,5,0,2,1
+C7,1,AT-SR-W,l_spike,179,0,4,0,169,2,4,0,0
+C7,1,AT-SR-W,r_pass,210,3,0,1,1,202,1,0,2
+C7,1,AT-SR-W,l_pass,226,0,0,0,0,7,218,0,1
+C7,1,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,81,5
+C7,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,13,89
+C7,2,Unrepaired,r_set,192,9,7,3,0,0,0,173,0
+C7,2,Unrepaired,l_set,168,11,4,0,0,0,0,153,0
+C7,2,Unrepaired,r_spike,173,2,2,1,0,0,0,168,0
+C7,2,Unrepaired,l_spike,179,4,0,1,0,0,0,174,0
+C7,2,Unrepaired,r_pass,210,1,8,0,0,6,0,195,0
+C7,2,Unrepaired,l_pass,226,1,6,0,0,0,1,217,1
+C7,2,Unrepaired,r_winpoint,87,0,0,0,0,0,0,87,0
+C7,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,101,1
+C7,2,Miss-Only,r_set,192,135,1,6,2,45,0,3,0
+C7,2,Miss-Only,l_set,168,3,78,0,47,4,24,12,0
+C7,2,Miss-Only,r_spike,173,4,0,137,13,16,0,3,0
+C7,2,Miss-Only,l_spike,179,0,3,1,169,3,3,0,0
+C7,2,Miss-Only,r_pass,210,3,0,1,2,203,0,0,1
+C7,2,Miss-Only,l_pass,226,0,0,1,4,24,195,1,1
+C7,2,Miss-Only,r_winpoint,87,0,0,0,0,1,0,83,3
+C7,2,Miss-Only,l_winpoint,102,0,0,0,0,0,0,33,69
+C7,2,AT-SR-V,r_set,192,134,1,5,3,45,0,3,1
+C7,2,AT-SR-V,l_set,168,3,79,0,45,5,26,10,0
+C7,2,AT-SR-V,r_spike,173,4,0,136,13,17,0,3,0
+C7,2,AT-SR-V,l_spike,179,0,3,1,170,2,3,0,0
+C7,2,AT-SR-V,r_pass,210,3,0,1,2,203,0,0,1
+C7,2,AT-SR-V,l_pass,226,0,0,1,3,25,195,1,1
+C7,2,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,83,3
+C7,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,33,69
+C7,2,AT-SR-R,r_set,192,142,2,6,0,39,1,1,1
+C7,2,AT-SR-R,l_set,168,1,127,0,7,3,27,3,0
+C7,2,AT-SR-R,r_spike,173,4,0,154,10,3,0,1,1
+C7,2,AT-SR-R,l_spike,179,0,4,0,169,2,4,0,0
+C7,2,AT-SR-R,r_pass,210,2,0,1,1,205,0,0,1
+C7,2,AT-SR-R,l_pass,226,0,1,0,2,10,212,0,1
+C7,2,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,81,5
+C7,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,15,87
+C7,2,AT-SR-W,r_set,192,139,1,6,1,42,1,1,1
+C7,2,AT-SR-W,l_set,168,1,128,0,8,3,26,2,0
+C7,2,AT-SR-W,r_spike,173,4,0,154,10,3,0,1,1
+C7,2,AT-SR-W,l_spike,179,0,4,0,170,2,3,0,0
+C7,2,AT-SR-W,r_pass,210,2,0,1,1,205,0,0,1
+C7,2,AT-SR-W,l_pass,226,0,1,0,3,9,212,0,1
+C7,2,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,81,5
+C7,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,15,87
+C7,3,Unrepaired,r_set,192,9,7,0,0,0,1,175,0
+C7,3,Unrepaired,l_set,168,9,6,0,0,0,0,153,0
+C7,3,Unrepaired,r_spike,173,3,1,2,0,0,0,167,0
+C7,3,Unrepaired,l_spike,179,5,1,1,0,0,0,172,0
+C7,3,Unrepaired,r_pass,210,1,8,0,0,8,0,193,0
+C7,3,Unrepaired,l_pass,226,2,8,0,0,2,0,214,0
+C7,3,Unrepaired,r_winpoint,87,0,1,0,0,0,0,85,1
+C7,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,101,1
+C7,3,Miss-Only,r_set,192,134,2,4,1,48,0,2,1
+C7,3,Miss-Only,l_set,168,3,80,0,40,4,32,9,0
+C7,3,Miss-Only,r_spike,173,5,0,131,15,16,0,6,0
+C7,3,Miss-Only,l_spike,179,0,4,0,171,3,1,0,0
+C7,3,Miss-Only,r_pass,210,3,0,1,2,202,0,1,1
+C7,3,Miss-Only,l_pass,226,0,1,0,2,17,202,4,0
+C7,3,Miss-Only,r_winpoint,87,0,0,0,0,2,0,81,4
+C7,3,Miss-Only,l_winpoint,102,0,0,0,0,0,0,36,66
+C7,3,AT-SR-V,r_set,192,135,2,4,1,47,0,2,1
+C7,3,AT-SR-V,l_set,168,3,80,0,40,4,32,9,0
+C7,3,AT-SR-V,r_spike,173,5,0,130,16,16,0,6,0
+C7,3,AT-SR-V,l_spike,179,0,4,0,169,3,3,0,0
+C7,3,AT-SR-V,r_pass,210,3,0,1,2,202,0,1,1
+C7,3,AT-SR-V,l_pass,226,0,1,0,2,16,202,5,0
+C7,3,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,81,4
+C7,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,37,65
+C7,3,AT-SR-R,r_set,192,147,3,5,1,34,0,1,1
+C7,3,AT-SR-R,l_set,168,1,125,0,11,2,29,0,0
+C7,3,AT-SR-R,r_spike,173,4,0,147,10,7,0,3,2
+C7,3,AT-SR-R,l_spike,179,0,4,0,168,2,5,0,0
+C7,3,AT-SR-R,r_pass,210,4,0,1,1,204,0,0,0
+C7,3,AT-SR-R,l_pass,226,0,3,0,2,7,213,1,0
+C7,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,80,5
+C7,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,18,84
+C7,3,AT-SR-W,r_set,192,145,3,5,1,36,0,1,1
+C7,3,AT-SR-W,l_set,168,1,124,0,11,2,30,0,0
+C7,3,AT-SR-W,r_spike,173,5,0,147,10,6,0,3,2
+C7,3,AT-SR-W,l_spike,179,0,4,0,169,2,4,0,0
+C7,3,AT-SR-W,r_pass,210,4,0,1,1,204,0,0,0
+C7,3,AT-SR-W,l_pass,226,0,3,0,2,7,212,1,1
+C7,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,80,5
+C7,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,19,83
+C13,1,Unrepaired,r_set,192,137,1,8,2,40,1,3,0
+C13,1,Unrepaired,l_set,168,4,86,1,28,4,31,14,0
+C13,1,Unrepaired,r_spike,173,10,0,129,12,16,0,6,0
+C13,1,Unrepaired,l_spike,179,0,2,0,171,2,3,1,0
+C13,1,Unrepaired,r_pass,210,4,0,0,1,203,0,2,0
+C13,1,Unrepaired,l_pass,226,0,1,0,3,17,200,5,0
+C13,1,Unrepaired,r_winpoint,87,0,0,0,0,0,0,84,3
+C13,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,34,68
+C13,1,AT-SR-V,r_set,192,150,2,6,0,31,1,1,1
+C13,1,AT-SR-V,l_set,168,1,139,0,4,0,24,0,0
+C13,1,AT-SR-V,r_spike,173,2,0,160,6,3,1,1,0
+C13,1,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C13,1,AT-SR-V,r_pass,210,3,0,1,1,202,3,0,0
+C13,1,AT-SR-V,l_pass,226,0,3,0,1,3,219,0,0
+C13,1,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,77,7
+C13,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,1,AT-SR-R,r_set,192,151,3,6,0,31,0,1,0
+C13,1,AT-SR-R,l_set,168,1,139,0,4,0,24,0,0
+C13,1,AT-SR-R,r_spike,173,3,0,160,6,2,1,1,0
+C13,1,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C13,1,AT-SR-R,r_pass,210,3,0,1,1,202,3,0,0
+C13,1,AT-SR-R,l_pass,226,0,3,0,1,4,218,0,0
+C13,1,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,77,7
+C13,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,1,AT-SR-W,r_set,192,151,3,7,0,30,0,1,0
+C13,1,AT-SR-W,l_set,168,1,139,0,4,0,24,0,0
+C13,1,AT-SR-W,r_spike,173,3,0,160,6,2,1,1,0
+C13,1,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C13,1,AT-SR-W,r_pass,210,3,0,1,1,202,3,0,0
+C13,1,AT-SR-W,l_pass,226,0,3,0,1,4,218,0,0
+C13,1,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,77,7
+C13,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,2,Unrepaired,r_set,192,138,1,7,1,42,1,2,0
+C13,2,Unrepaired,l_set,168,5,87,0,31,8,26,11,0
+C13,2,Unrepaired,r_spike,173,7,0,126,14,19,0,7,0
+C13,2,Unrepaired,l_spike,179,0,2,1,168,2,5,1,0
+C13,2,Unrepaired,r_pass,210,5,0,0,2,203,0,0,0
+C13,2,Unrepaired,l_pass,226,0,0,1,4,22,196,3,0
+C13,2,Unrepaired,r_winpoint,87,0,0,0,0,1,0,82,4
+C13,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,36,66
+C13,2,AT-SR-V,r_set,192,152,3,6,0,29,0,0,2
+C13,2,AT-SR-V,l_set,168,1,139,0,5,0,23,0,0
+C13,2,AT-SR-V,r_spike,173,2,0,159,7,2,1,1,1
+C13,2,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+C13,2,AT-SR-V,r_pass,210,5,0,1,1,198,4,0,1
+C13,2,AT-SR-V,l_pass,226,0,3,1,0,1,221,0,0
+C13,2,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,78,8
+C13,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,2,AT-SR-R,r_set,192,151,3,6,0,30,0,0,2
+C13,2,AT-SR-R,l_set,168,1,139,0,5,0,23,0,0
+C13,2,AT-SR-R,r_spike,173,3,0,158,7,2,1,1,1
+C13,2,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+C13,2,AT-SR-R,r_pass,210,5,0,1,1,198,4,0,1
+C13,2,AT-SR-R,l_pass,226,0,5,0,0,1,220,0,0
+C13,2,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,78,8
+C13,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,2,AT-SR-W,r_set,192,151,3,6,0,30,0,0,2
+C13,2,AT-SR-W,l_set,168,1,139,0,5,0,23,0,0
+C13,2,AT-SR-W,r_spike,173,2,0,159,7,2,1,1,1
+C13,2,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+C13,2,AT-SR-W,r_pass,210,5,0,1,1,198,4,0,1
+C13,2,AT-SR-W,l_pass,226,0,4,1,0,1,220,0,0
+C13,2,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,78,8
+C13,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,3,Unrepaired,r_set,192,138,1,4,2,43,1,3,0
+C13,3,Unrepaired,l_set,168,3,81,1,39,6,28,10,0
+C13,3,Unrepaired,r_spike,173,12,0,126,13,17,0,5,0
+C13,3,Unrepaired,l_spike,179,0,3,0,168,2,5,1,0
+C13,3,Unrepaired,r_pass,210,4,0,0,1,203,0,2,0
+C13,3,Unrepaired,l_pass,226,0,0,0,5,17,197,7,0
+C13,3,Unrepaired,r_winpoint,87,0,0,0,0,0,0,83,4
+C13,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,39,63
+C13,3,AT-SR-V,r_set,192,152,2,6,0,30,1,0,1
+C13,3,AT-SR-V,l_set,168,1,140,0,5,0,22,0,0
+C13,3,AT-SR-V,r_spike,173,3,0,157,8,1,1,1,2
+C13,3,AT-SR-V,l_spike,179,0,4,0,170,1,4,0,0
+C13,3,AT-SR-V,r_pass,210,4,0,1,1,199,4,0,1
+C13,3,AT-SR-V,l_pass,226,0,2,1,1,2,219,0,1
+C13,3,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,79,7
+C13,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+C13,3,AT-SR-R,r_set,192,151,2,6,0,31,1,0,1
+C13,3,AT-SR-R,l_set,168,1,140,0,4,0,23,0,0
+C13,3,AT-SR-R,r_spike,173,4,0,157,7,1,1,1,2
+C13,3,AT-SR-R,l_spike,179,0,4,0,171,0,4,0,0
+C13,3,AT-SR-R,r_pass,210,3,0,1,1,200,4,0,1
+C13,3,AT-SR-R,l_pass,226,0,2,1,1,2,219,0,1
+C13,3,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+C13,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,6,96
+C13,3,AT-SR-W,r_set,192,151,2,6,0,31,1,0,1
+C13,3,AT-SR-W,l_set,168,1,140,0,4,0,23,0,0
+C13,3,AT-SR-W,r_spike,173,3,0,158,7,1,1,1,2
+C13,3,AT-SR-W,l_spike,179,0,4,0,171,0,4,0,0
+C13,3,AT-SR-W,r_pass,210,3,0,1,1,200,4,0,1
+C13,3,AT-SR-W,l_pass,226,0,2,1,1,2,219,0,1
+C13,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+C13,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,6,96
+C14,1,w/o RMFM,r_set,192,94,9,4,3,38,30,5,9
+C14,1,w/o RMFM,l_set,168,0,105,0,5,3,51,1,3
+C14,1,w/o RMFM,r_spike,173,4,1,124,10,2,7,1,24
+C14,1,w/o RMFM,l_spike,179,0,3,2,154,1,13,3,3
+C14,1,w/o RMFM,r_pass,210,1,4,1,3,154,35,4,8
+C14,1,w/o RMFM,l_pass,226,0,2,1,0,3,213,3,4
+C14,1,w/o RMFM,r_winpoint,87,0,0,0,0,2,3,68,14
+C14,1,w/o RMFM,l_winpoint,102,0,0,0,0,0,2,17,83
+C14,1,AT-SR-W,r_set,192,143,0,6,2,33,2,0,6
+C14,1,AT-SR-W,l_set,168,1,114,0,10,2,39,0,2
+C14,1,AT-SR-W,r_spike,173,2,0,159,6,0,2,0,4
+C14,1,AT-SR-W,l_spike,179,0,5,1,165,0,8,0,0
+C14,1,AT-SR-W,r_pass,210,7,0,1,1,194,4,0,3
+C14,1,AT-SR-W,l_pass,226,0,1,0,2,2,219,0,2
+C14,1,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,61,25
+C14,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,5,97
+C14,2,w/o RMFM,r_set,192,87,10,6,3,51,26,4,5
+C14,2,w/o RMFM,l_set,168,2,103,2,3,5,48,3,2
+C14,2,w/o RMFM,r_spike,173,2,0,125,12,3,10,5,16
+C14,2,w/o RMFM,l_spike,179,0,5,2,153,1,10,7,1
+C14,2,w/o RMFM,r_pass,210,1,0,0,6,158,37,1,7
+C14,2,w/o RMFM,l_pass,226,0,3,0,0,3,213,3,4
+C14,2,w/o RMFM,r_winpoint,87,0,0,0,3,1,3,63,17
+C14,2,w/o RMFM,l_winpoint,102,0,0,1,0,0,3,17,81
+C14,2,AT-SR-W,r_set,192,145,1,8,1,31,1,0,5
+C14,2,AT-SR-W,l_set,168,6,110,0,6,4,38,1,3
+C14,2,AT-SR-W,r_spike,173,3,0,155,8,0,2,1,4
+C14,2,AT-SR-W,l_spike,179,0,4,2,169,0,4,0,0
+C14,2,AT-SR-W,r_pass,210,5,0,0,1,195,8,0,1
+C14,2,AT-SR-W,l_pass,226,0,3,0,1,5,215,0,2
+C14,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,56,29
+C14,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,2,100
+C14,3,w/o RMFM,r_set,192,86,17,6,1,49,26,2,5
+C14,3,w/o RMFM,l_set,168,3,92,1,5,3,55,2,7
+C14,3,w/o RMFM,r_spike,173,1,0,119,10,2,13,2,26
+C14,3,w/o RMFM,l_spike,179,0,2,0,161,3,8,3,2
+C14,3,w/o RMFM,r_pass,210,4,1,1,3,152,38,3,8
+C14,3,w/o RMFM,l_pass,226,0,3,0,0,2,217,1,3
+C14,3,w/o RMFM,r_winpoint,87,0,0,0,0,2,4,68,13
+C14,3,w/o RMFM,l_winpoint,102,0,0,0,0,0,1,20,81
+C14,3,AT-SR-W,r_set,192,134,1,7,0,43,3,0,4
+C14,3,AT-SR-W,l_set,168,4,112,1,10,3,36,0,2
+C14,3,AT-SR-W,r_spike,173,2,0,156,10,2,1,0,2
+C14,3,AT-SR-W,l_spike,179,1,4,0,169,1,3,0,1
+C14,3,AT-SR-W,r_pass,210,7,0,1,2,188,9,0,3
+C14,3,AT-SR-W,l_pass,226,1,4,0,2,4,214,0,1
+C14,3,AT-SR-W,r_winpoint,87,0,0,0,0,2,1,61,23
+C14,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,5,97
+WS-FS,1,Unrepaired,r_set,192,135,1,7,2,42,1,4,0
+WS-FS,1,Unrepaired,l_set,168,2,89,1,31,9,22,14,0
+WS-FS,1,Unrepaired,r_spike,173,6,0,121,13,23,0,10,0
+WS-FS,1,Unrepaired,l_spike,179,0,2,0,170,3,2,2,0
+WS-FS,1,Unrepaired,r_pass,210,4,0,0,1,203,0,2,0
+WS-FS,1,Unrepaired,l_pass,226,0,0,1,3,24,182,16,0
+WS-FS,1,Unrepaired,r_winpoint,87,0,0,0,0,0,0,84,3
+WS-FS,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,30,72
+WS-FS,1,AT-SR-V,r_set,192,151,3,5,1,29,0,1,2
+WS-FS,1,AT-SR-V,l_set,168,1,138,0,4,0,25,0,0
+WS-FS,1,AT-SR-V,r_spike,173,2,0,159,6,3,1,1,1
+WS-FS,1,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,1,AT-SR-V,r_pass,210,5,0,1,1,199,3,0,1
+WS-FS,1,AT-SR-V,l_pass,226,0,4,0,1,3,217,1,0
+WS-FS,1,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,1,AT-SR-R,r_set,192,152,3,5,1,28,0,1,2
+WS-FS,1,AT-SR-R,l_set,168,1,140,0,4,0,23,0,0
+WS-FS,1,AT-SR-R,r_spike,173,2,0,160,6,2,1,1,1
+WS-FS,1,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,1,AT-SR-R,r_pass,210,5,0,1,1,200,2,0,1
+WS-FS,1,AT-SR-R,l_pass,226,0,4,0,0,3,218,1,0
+WS-FS,1,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,1,AT-SR-W,r_set,192,152,3,5,1,28,0,1,2
+WS-FS,1,AT-SR-W,l_set,168,1,140,0,4,0,23,0,0
+WS-FS,1,AT-SR-W,r_spike,173,2,0,160,6,2,1,1,1
+WS-FS,1,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,1,AT-SR-W,r_pass,210,5,0,1,1,200,2,0,1
+WS-FS,1,AT-SR-W,l_pass,226,0,4,0,0,3,218,1,0
+WS-FS,1,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,2,Unrepaired,r_set,192,128,1,7,2,48,1,5,0
+WS-FS,2,Unrepaired,l_set,168,2,100,0,25,7,18,16,0
+WS-FS,2,Unrepaired,r_spike,173,5,0,133,9,19,0,7,0
+WS-FS,2,Unrepaired,l_spike,179,0,3,1,167,3,3,2,0
+WS-FS,2,Unrepaired,r_pass,210,3,0,0,1,205,1,0,0
+WS-FS,2,Unrepaired,l_pass,226,0,0,1,2,22,189,11,1
+WS-FS,2,Unrepaired,r_winpoint,87,0,0,0,0,1,0,83,3
+WS-FS,2,Unrepaired,l_winpoint,102,0,0,0,0,0,0,28,74
+WS-FS,2,AT-SR-V,r_set,192,152,1,7,0,28,2,0,2
+WS-FS,2,AT-SR-V,l_set,168,1,142,0,5,0,20,0,0
+WS-FS,2,AT-SR-V,r_spike,173,2,0,159,7,2,1,1,1
+WS-FS,2,AT-SR-V,l_spike,179,0,3,0,172,0,4,0,0
+WS-FS,2,AT-SR-V,r_pass,210,3,0,0,2,201,3,0,1
+WS-FS,2,AT-SR-V,l_pass,226,0,3,0,1,4,218,0,0
+WS-FS,2,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,78,6
+WS-FS,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,2,AT-SR-R,r_set,192,152,1,7,1,27,2,0,2
+WS-FS,2,AT-SR-R,l_set,168,1,142,0,5,0,20,0,0
+WS-FS,2,AT-SR-R,r_spike,173,3,0,158,7,2,1,1,1
+WS-FS,2,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,2,AT-SR-R,r_pass,210,3,0,0,2,202,2,0,1
+WS-FS,2,AT-SR-R,l_pass,226,0,3,0,1,4,218,0,0
+WS-FS,2,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,78,6
+WS-FS,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,2,AT-SR-W,r_set,192,152,1,7,1,27,2,0,2
+WS-FS,2,AT-SR-W,l_set,168,1,142,0,5,0,20,0,0
+WS-FS,2,AT-SR-W,r_spike,173,2,0,159,7,2,1,1,1
+WS-FS,2,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,2,AT-SR-W,r_pass,210,3,0,0,2,202,2,0,1
+WS-FS,2,AT-SR-W,l_pass,226,0,3,0,1,4,218,0,0
+WS-FS,2,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,78,6
+WS-FS,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,3,Unrepaired,r_set,192,124,1,7,1,54,1,4,0
+WS-FS,3,Unrepaired,l_set,168,2,92,1,32,5,21,15,0
+WS-FS,3,Unrepaired,r_spike,173,6,0,124,13,26,0,4,0
+WS-FS,3,Unrepaired,l_spike,179,0,2,0,165,5,4,3,0
+WS-FS,3,Unrepaired,r_pass,210,3,0,0,1,205,0,1,0
+WS-FS,3,Unrepaired,l_pass,226,0,0,0,4,27,182,12,1
+WS-FS,3,Unrepaired,r_winpoint,87,0,0,0,0,0,0,83,4
+WS-FS,3,Unrepaired,l_winpoint,102,0,0,0,0,0,0,33,69
+WS-FS,3,AT-SR-V,r_set,192,151,1,6,0,30,1,1,2
+WS-FS,3,AT-SR-V,l_set,168,1,139,0,4,0,24,0,0
+WS-FS,3,AT-SR-V,r_spike,173,2,0,158,8,2,1,1,1
+WS-FS,3,AT-SR-V,l_spike,179,0,4,0,171,0,4,0,0
+WS-FS,3,AT-SR-V,r_pass,210,5,0,1,1,201,2,0,0
+WS-FS,3,AT-SR-V,l_pass,226,0,4,1,1,2,217,0,1
+WS-FS,3,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,3,AT-SR-R,r_set,192,150,1,6,0,31,1,1,2
+WS-FS,3,AT-SR-R,l_set,168,1,140,0,4,0,23,0,0
+WS-FS,3,AT-SR-R,r_spike,173,3,0,157,8,2,1,1,1
+WS-FS,3,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,3,AT-SR-R,r_pass,210,5,0,1,1,201,2,0,0
+WS-FS,3,AT-SR-R,l_pass,226,0,4,1,1,2,218,0,0
+WS-FS,3,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-FS,3,AT-SR-W,r_set,192,151,1,6,0,30,1,1,2
+WS-FS,3,AT-SR-W,l_set,168,1,140,0,4,0,23,0,0
+WS-FS,3,AT-SR-W,r_spike,173,2,0,158,8,2,1,1,1
+WS-FS,3,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+WS-FS,3,AT-SR-W,r_pass,210,5,0,1,1,201,2,0,0
+WS-FS,3,AT-SR-W,l_pass,226,0,4,0,1,2,219,0,0
+WS-FS,3,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-FS,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,1,Unrepaired,r_set,192,147,4,9,0,19,9,1,3
+WS-S1,1,Unrepaired,l_set,168,1,138,1,3,0,23,1,1
+WS-S1,1,Unrepaired,r_spike,173,6,0,153,4,2,2,1,5
+WS-S1,1,Unrepaired,l_spike,179,1,15,20,125,1,17,0,0
+WS-S1,1,Unrepaired,r_pass,210,17,2,4,0,151,31,2,3
+WS-S1,1,Unrepaired,l_pass,226,0,15,1,1,3,202,2,2
+WS-S1,1,Unrepaired,r_winpoint,87,0,0,1,0,0,0,76,10
+WS-S1,1,Unrepaired,l_winpoint,102,0,0,1,0,0,1,13,87
+WS-S1,1,Mask-Only,r_set,192,154,1,9,1,24,1,0,2
+WS-S1,1,Mask-Only,l_set,168,1,138,0,6,0,23,0,0
+WS-S1,1,Mask-Only,r_spike,173,3,0,162,5,1,1,1,0
+WS-S1,1,Mask-Only,l_spike,179,0,4,0,172,0,3,0,0
+WS-S1,1,Mask-Only,r_pass,210,7,0,3,1,198,1,0,0
+WS-S1,1,Mask-Only,l_pass,226,0,5,0,1,3,216,0,1
+WS-S1,1,Mask-Only,r_winpoint,87,0,0,0,0,1,0,73,13
+WS-S1,1,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+WS-S1,1,AT-SR-V,r_set,192,156,3,5,0,26,0,0,2
+WS-S1,1,AT-SR-V,l_set,168,1,139,0,4,0,24,0,0
+WS-S1,1,AT-SR-V,r_spike,173,2,0,159,8,2,1,1,0
+WS-S1,1,AT-SR-V,l_spike,179,0,6,0,170,0,3,0,0
+WS-S1,1,AT-SR-V,r_pass,210,4,0,1,1,200,3,0,1
+WS-S1,1,AT-SR-V,l_pass,226,0,5,0,1,2,218,0,0
+WS-S1,1,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,76,8
+WS-S1,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,1,AT-SR-R,r_set,192,156,3,5,0,26,0,0,2
+WS-S1,1,AT-SR-R,l_set,168,1,139,0,4,0,24,0,0
+WS-S1,1,AT-SR-R,r_spike,173,2,0,159,8,2,1,1,0
+WS-S1,1,AT-SR-R,l_spike,179,0,6,0,170,0,3,0,0
+WS-S1,1,AT-SR-R,r_pass,210,4,0,1,1,200,3,0,1
+WS-S1,1,AT-SR-R,l_pass,226,0,5,1,1,2,217,0,0
+WS-S1,1,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,76,8
+WS-S1,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,1,AT-SR-W,r_set,192,156,3,5,0,26,0,0,2
+WS-S1,1,AT-SR-W,l_set,168,1,139,0,4,0,24,0,0
+WS-S1,1,AT-SR-W,r_spike,173,2,0,159,8,2,1,1,0
+WS-S1,1,AT-SR-W,l_spike,179,0,6,0,170,0,3,0,0
+WS-S1,1,AT-SR-W,r_pass,210,4,0,1,1,200,3,0,1
+WS-S1,1,AT-SR-W,l_pass,226,0,5,0,1,2,218,0,0
+WS-S1,1,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,76,8
+WS-S1,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,2,Unrepaired,r_set,192,151,6,9,0,20,2,2,2
+WS-S1,2,Unrepaired,l_set,168,2,130,1,3,0,30,1,1
+WS-S1,2,Unrepaired,r_spike,173,11,6,143,5,1,3,1,3
+WS-S1,2,Unrepaired,l_spike,179,0,12,17,129,1,17,1,2
+WS-S1,2,Unrepaired,r_pass,210,17,0,1,1,153,32,1,5
+WS-S1,2,Unrepaired,l_pass,226,0,10,0,1,2,210,2,1
+WS-S1,2,Unrepaired,r_winpoint,87,0,0,2,0,0,1,75,9
+WS-S1,2,Unrepaired,l_winpoint,102,0,0,1,0,0,0,13,88
+WS-S1,2,Mask-Only,r_set,192,156,1,8,1,22,1,0,3
+WS-S1,2,Mask-Only,l_set,168,1,140,0,8,0,19,0,0
+WS-S1,2,Mask-Only,r_spike,173,3,0,163,4,1,1,1,0
+WS-S1,2,Mask-Only,l_spike,179,0,5,0,171,0,3,0,0
+WS-S1,2,Mask-Only,r_pass,210,7,0,1,1,199,2,0,0
+WS-S1,2,Mask-Only,l_pass,226,0,4,0,1,3,216,0,2
+WS-S1,2,Mask-Only,r_winpoint,87,0,0,0,0,1,0,72,14
+WS-S1,2,Mask-Only,l_winpoint,102,0,0,0,0,0,0,4,98
+WS-S1,2,AT-SR-V,r_set,192,154,3,6,0,27,0,0,2
+WS-S1,2,AT-SR-V,l_set,168,1,140,0,4,0,23,0,0
+WS-S1,2,AT-SR-V,r_spike,173,3,0,158,8,1,1,1,1
+WS-S1,2,AT-SR-V,l_spike,179,0,7,0,170,0,2,0,0
+WS-S1,2,AT-SR-V,r_pass,210,5,0,1,1,199,3,0,1
+WS-S1,2,AT-SR-V,l_pass,226,0,5,0,0,2,219,0,0
+WS-S1,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,76,9
+WS-S1,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,2,AT-SR-R,r_set,192,154,3,6,0,27,0,0,2
+WS-S1,2,AT-SR-R,l_set,168,1,140,0,4,0,23,0,0
+WS-S1,2,AT-SR-R,r_spike,173,3,0,158,8,1,1,1,1
+WS-S1,2,AT-SR-R,l_spike,179,0,7,0,170,0,2,0,0
+WS-S1,2,AT-SR-R,r_pass,210,5,0,1,1,199,3,0,1
+WS-S1,2,AT-SR-R,l_pass,226,0,5,0,0,2,219,0,0
+WS-S1,2,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,76,9
+WS-S1,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,2,AT-SR-W,r_set,192,154,3,6,0,27,0,0,2
+WS-S1,2,AT-SR-W,l_set,168,1,140,0,4,0,23,0,0
+WS-S1,2,AT-SR-W,r_spike,173,3,0,158,8,1,1,1,1
+WS-S1,2,AT-SR-W,l_spike,179,0,7,0,170,0,2,0,0
+WS-S1,2,AT-SR-W,r_pass,210,5,0,1,1,199,3,0,1
+WS-S1,2,AT-SR-W,l_pass,226,0,5,0,0,2,219,0,0
+WS-S1,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,76,9
+WS-S1,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,7,95
+WS-S1,3,Unrepaired,r_set,192,147,4,9,1,21,8,2,0
+WS-S1,3,Unrepaired,l_set,168,1,138,0,3,0,25,1,0
+WS-S1,3,Unrepaired,r_spike,173,16,1,143,4,0,2,2,5
+WS-S1,3,Unrepaired,l_spike,179,0,20,19,123,1,12,3,1
+WS-S1,3,Unrepaired,r_pass,210,20,0,3,1,141,40,2,3
+WS-S1,3,Unrepaired,l_pass,226,1,9,1,0,2,209,3,1
+WS-S1,3,Unrepaired,r_winpoint,87,0,0,2,0,0,1,78,6
+WS-S1,3,Unrepaired,l_winpoint,102,1,0,2,0,0,0,11,88
+WS-S1,3,Mask-Only,r_set,192,152,1,7,1,27,1,0,3
+WS-S1,3,Mask-Only,l_set,168,1,143,0,5,0,19,0,0
+WS-S1,3,Mask-Only,r_spike,173,3,0,161,5,2,1,1,0
+WS-S1,3,Mask-Only,l_spike,179,0,5,1,170,0,3,0,0
+WS-S1,3,Mask-Only,r_pass,210,9,0,3,1,194,1,0,2
+WS-S1,3,Mask-Only,l_pass,226,0,6,0,1,3,215,0,1
+WS-S1,3,Mask-Only,r_winpoint,87,0,0,0,0,1,0,73,13
+WS-S1,3,Mask-Only,l_winpoint,102,0,0,0,0,0,0,3,99
+WS-S1,3,AT-SR-V,r_set,192,151,3,5,1,30,0,0,2
+WS-S1,3,AT-SR-V,l_set,168,1,141,0,4,0,22,0,0
+WS-S1,3,AT-SR-V,r_spike,173,3,0,159,7,2,1,1,0
+WS-S1,3,AT-SR-V,l_spike,179,0,4,0,172,0,3,0,0
+WS-S1,3,AT-SR-V,r_pass,210,5,0,1,1,202,1,0,0
+WS-S1,3,AT-SR-V,l_pass,226,0,4,0,0,1,221,0,0
+WS-S1,3,AT-SR-V,r_winpoint,87,0,0,0,0,3,0,75,9
+WS-S1,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,6,96
+WS-S1,3,AT-SR-R,r_set,192,151,3,5,1,30,0,0,2
+WS-S1,3,AT-SR-R,l_set,168,1,141,0,4,0,22,0,0
+WS-S1,3,AT-SR-R,r_spike,173,4,0,158,7,2,1,1,0
+WS-S1,3,AT-SR-R,l_spike,179,0,4,0,172,0,3,0,0
+WS-S1,3,AT-SR-R,r_pass,210,5,0,1,1,201,1,0,1
+WS-S1,3,AT-SR-R,l_pass,226,0,4,1,0,1,220,0,0
+WS-S1,3,AT-SR-R,r_winpoint,87,0,0,0,0,3,0,74,10
+WS-S1,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,6,96
+WS-S1,3,AT-SR-W,r_set,192,151,3,5,1,30,0,0,2
+WS-S1,3,AT-SR-W,l_set,168,1,141,0,4,0,22,0,0
+WS-S1,3,AT-SR-W,r_spike,173,3,0,159,7,2,1,1,0
+WS-S1,3,AT-SR-W,l_spike,179,0,4,0,172,0,3,0,0
+WS-S1,3,AT-SR-W,r_pass,210,5,0,1,1,201,1,0,1
+WS-S1,3,AT-SR-W,l_pass,226,0,4,0,0,1,221,0,0
+WS-S1,3,AT-SR-W,r_winpoint,87,0,0,0,0,3,0,75,9
+WS-S1,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,6,96
+WS-S2,1,Unrepaired,r_set,192,103,2,3,3,53,6,22,0
+WS-S2,1,Unrepaired,l_set,168,5,59,0,19,3,44,38,0
+WS-S2,1,Unrepaired,r_spike,173,10,0,42,25,18,7,69,2
+WS-S2,1,Unrepaired,l_spike,179,1,2,3,136,3,14,20,0
+WS-S2,1,Unrepaired,r_pass,210,2,0,1,1,174,17,12,3
+WS-S2,1,Unrepaired,l_pass,226,1,1,0,2,14,185,21,2
+WS-S2,1,Unrepaired,r_winpoint,87,0,0,1,0,0,0,83,3
+WS-S2,1,Unrepaired,l_winpoint,102,0,0,0,0,0,0,74,28
+WS-S2,1,Miss-Only,r_set,192,132,2,4,1,49,0,4,0
+WS-S2,1,Miss-Only,l_set,168,3,73,1,37,5,27,22,0
+WS-S2,1,Miss-Only,r_spike,173,3,0,120,13,29,0,8,0
+WS-S2,1,Miss-Only,l_spike,179,0,2,1,163,6,5,2,0
+WS-S2,1,Miss-Only,r_pass,210,2,0,1,1,205,0,1,0
+WS-S2,1,Miss-Only,l_pass,226,0,1,1,2,21,198,3,0
+WS-S2,1,Miss-Only,r_winpoint,87,0,0,0,0,2,0,82,3
+WS-S2,1,Miss-Only,l_winpoint,102,0,0,0,0,0,0,51,51
+WS-S2,1,Naive-Rep-V,r_set,192,150,3,7,0,31,0,0,1
+WS-S2,1,Naive-Rep-V,l_set,168,1,132,0,5,1,28,1,0
+WS-S2,1,Naive-Rep-V,r_spike,173,2,0,153,8,5,1,1,3
+WS-S2,1,Naive-Rep-V,l_spike,179,0,4,0,167,3,5,0,0
+WS-S2,1,Naive-Rep-V,r_pass,210,3,0,1,1,201,3,0,1
+WS-S2,1,Naive-Rep-V,l_pass,226,0,3,0,1,3,219,0,0
+WS-S2,1,Naive-Rep-V,r_winpoint,87,0,0,0,0,3,0,77,7
+WS-S2,1,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,1,Naive-Rep-R,r_set,192,149,2,7,1,32,0,0,1
+WS-S2,1,Naive-Rep-R,l_set,168,1,133,0,5,1,27,1,0
+WS-S2,1,Naive-Rep-R,r_spike,173,2,0,152,8,6,1,1,3
+WS-S2,1,Naive-Rep-R,l_spike,179,0,4,0,167,3,5,0,0
+WS-S2,1,Naive-Rep-R,r_pass,210,3,0,1,1,200,4,0,1
+WS-S2,1,Naive-Rep-R,l_pass,226,0,3,1,1,2,219,0,0
+WS-S2,1,Naive-Rep-R,r_winpoint,87,0,0,0,0,2,0,77,8
+WS-S2,1,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,9,93
+WS-S2,1,Naive-Rep-W,r_set,192,148,2,6,3,32,0,0,1
+WS-S2,1,Naive-Rep-W,l_set,168,1,133,0,5,1,27,1,0
+WS-S2,1,Naive-Rep-W,r_spike,173,2,0,153,8,5,1,1,3
+WS-S2,1,Naive-Rep-W,l_spike,179,0,4,0,167,3,5,0,0
+WS-S2,1,Naive-Rep-W,r_pass,210,3,0,1,1,200,4,0,1
+WS-S2,1,Naive-Rep-W,l_pass,226,0,3,0,1,3,219,0,0
+WS-S2,1,Naive-Rep-W,r_winpoint,87,0,0,0,0,2,0,77,8
+WS-S2,1,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,9,93
+WS-S2,1,AT-SR-V,r_set,192,151,3,7,0,30,0,0,1
+WS-S2,1,AT-SR-V,l_set,168,1,134,0,4,0,28,1,0
+WS-S2,1,AT-SR-V,r_spike,173,3,0,152,8,6,1,1,2
+WS-S2,1,AT-SR-V,l_spike,179,0,4,0,170,1,4,0,0
+WS-S2,1,AT-SR-V,r_pass,210,3,0,1,1,202,2,0,1
+WS-S2,1,AT-SR-V,l_pass,226,0,4,0,1,3,218,0,0
+WS-S2,1,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,78,7
+WS-S2,1,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,1,AT-SR-R,r_set,192,152,3,7,0,29,0,0,1
+WS-S2,1,AT-SR-R,l_set,168,1,134,0,4,0,28,1,0
+WS-S2,1,AT-SR-R,r_spike,173,2,0,153,8,6,1,1,2
+WS-S2,1,AT-SR-R,l_spike,179,0,5,0,170,1,3,0,0
+WS-S2,1,AT-SR-R,r_pass,210,3,0,1,1,202,2,0,1
+WS-S2,1,AT-SR-R,l_pass,226,0,4,1,1,3,217,0,0
+WS-S2,1,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,78,7
+WS-S2,1,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,9,93
+WS-S2,1,AT-SR-W,r_set,192,152,3,7,0,29,0,0,1
+WS-S2,1,AT-SR-W,l_set,168,1,134,0,4,0,28,1,0
+WS-S2,1,AT-SR-W,r_spike,173,3,0,152,8,6,1,1,2
+WS-S2,1,AT-SR-W,l_spike,179,0,5,0,170,1,3,0,0
+WS-S2,1,AT-SR-W,r_pass,210,3,0,1,1,202,2,0,1
+WS-S2,1,AT-SR-W,l_pass,226,0,4,0,1,3,218,0,0
+WS-S2,1,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,78,7
+WS-S2,1,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,9,93
+WS-S2,1,w/o OFMR,r_set,192,152,3,7,0,29,0,0,1
+WS-S2,1,w/o OFMR,l_set,168,1,134,0,4,0,28,1,0
+WS-S2,1,w/o OFMR,r_spike,173,3,0,153,8,5,1,1,2
+WS-S2,1,w/o OFMR,l_spike,179,0,4,0,170,1,4,0,0
+WS-S2,1,w/o OFMR,r_pass,210,3,0,1,1,201,3,0,1
+WS-S2,1,w/o OFMR,l_pass,226,0,4,0,1,3,218,0,0
+WS-S2,1,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,78,7
+WS-S2,1,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,9,93
+WS-S2,2,Unrepaired,r_set,192,105,1,2,6,49,8,21,0
+WS-S2,2,Unrepaired,l_set,168,3,53,0,17,8,47,40,0
+WS-S2,2,Unrepaired,r_spike,173,13,0,48,31,21,7,51,2
+WS-S2,2,Unrepaired,l_spike,179,0,2,3,137,1,15,21,0
+WS-S2,2,Unrepaired,r_pass,210,4,0,0,2,178,15,10,1
+WS-S2,2,Unrepaired,l_pass,226,1,1,0,4,16,183,20,1
+WS-S2,2,Unrepaired,r_winpoint,87,0,0,1,0,0,0,85,1
+WS-S2,2,Unrepaired,l_winpoint,102,0,0,1,0,0,0,64,37
+WS-S2,2,Miss-Only,r_set,192,130,2,5,3,47,0,4,1
+WS-S2,2,Miss-Only,l_set,168,1,74,1,34,6,34,18,0
+WS-S2,2,Miss-Only,r_spike,173,5,0,115,15,23,0,13,2
+WS-S2,2,Miss-Only,l_spike,179,0,1,1,164,5,5,3,0
+WS-S2,2,Miss-Only,r_pass,210,1,0,1,0,206,1,1,0
+WS-S2,2,Miss-Only,l_pass,226,0,2,0,1,22,200,1,0
+WS-S2,2,Miss-Only,r_winpoint,87,0,0,0,0,0,0,84,3
+WS-S2,2,Miss-Only,l_winpoint,102,0,0,0,0,0,0,49,53
+WS-S2,2,Naive-Rep-V,r_set,192,152,2,5,2,29,0,0,2
+WS-S2,2,Naive-Rep-V,l_set,168,1,134,0,4,2,27,0,0
+WS-S2,2,Naive-Rep-V,r_spike,173,3,0,153,8,5,1,2,1
+WS-S2,2,Naive-Rep-V,l_spike,179,0,6,0,165,2,5,1,0
+WS-S2,2,Naive-Rep-V,r_pass,210,4,0,1,1,203,1,0,0
+WS-S2,2,Naive-Rep-V,l_pass,226,0,2,0,0,3,220,1,0
+WS-S2,2,Naive-Rep-V,r_winpoint,87,0,0,0,0,3,0,78,6
+WS-S2,2,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,12,90
+WS-S2,2,Naive-Rep-R,r_set,192,148,2,7,2,31,0,0,2
+WS-S2,2,Naive-Rep-R,l_set,168,1,133,0,4,2,28,0,0
+WS-S2,2,Naive-Rep-R,r_spike,173,4,0,152,8,5,1,2,1
+WS-S2,2,Naive-Rep-R,l_spike,179,0,6,0,165,2,5,1,0
+WS-S2,2,Naive-Rep-R,r_pass,210,4,0,1,1,203,1,0,0
+WS-S2,2,Naive-Rep-R,l_pass,226,0,1,0,1,4,219,1,0
+WS-S2,2,Naive-Rep-R,r_winpoint,87,0,0,0,0,3,0,76,8
+WS-S2,2,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,2,Naive-Rep-W,r_set,192,149,2,7,2,30,0,0,2
+WS-S2,2,Naive-Rep-W,l_set,168,1,132,0,4,1,30,0,0
+WS-S2,2,Naive-Rep-W,r_spike,173,3,0,153,8,5,1,2,1
+WS-S2,2,Naive-Rep-W,l_spike,179,0,6,0,165,2,5,1,0
+WS-S2,2,Naive-Rep-W,r_pass,210,4,0,1,1,203,1,0,0
+WS-S2,2,Naive-Rep-W,l_pass,226,0,2,0,0,4,219,1,0
+WS-S2,2,Naive-Rep-W,r_winpoint,87,0,0,0,0,3,0,78,6
+WS-S2,2,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,2,AT-SR-V,r_set,192,149,2,8,1,30,0,0,2
+WS-S2,2,AT-SR-V,l_set,168,1,137,0,5,2,23,0,0
+WS-S2,2,AT-SR-V,r_spike,173,3,0,154,8,4,1,2,1
+WS-S2,2,AT-SR-V,l_spike,179,0,4,0,168,1,5,1,0
+WS-S2,2,AT-SR-V,r_pass,210,5,0,1,1,199,4,0,0
+WS-S2,2,AT-SR-V,l_pass,226,0,4,0,0,3,218,1,0
+WS-S2,2,AT-SR-V,r_winpoint,87,0,0,0,0,2,0,79,6
+WS-S2,2,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,12,90
+WS-S2,2,AT-SR-R,r_set,192,150,3,8,0,29,0,0,2
+WS-S2,2,AT-SR-R,l_set,168,1,137,0,5,2,23,0,0
+WS-S2,2,AT-SR-R,r_spike,173,3,0,154,8,4,1,2,1
+WS-S2,2,AT-SR-R,l_spike,179,0,6,0,167,1,4,1,0
+WS-S2,2,AT-SR-R,r_pass,210,5,0,1,1,199,3,0,1
+WS-S2,2,AT-SR-R,l_pass,226,0,4,0,0,1,220,1,0
+WS-S2,2,AT-SR-R,r_winpoint,87,0,0,0,0,2,0,79,6
+WS-S2,2,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,2,AT-SR-W,r_set,192,150,3,8,0,29,0,0,2
+WS-S2,2,AT-SR-W,l_set,168,1,137,0,5,2,23,0,0
+WS-S2,2,AT-SR-W,r_spike,173,3,0,154,8,4,1,2,1
+WS-S2,2,AT-SR-W,l_spike,179,0,6,0,167,1,4,1,0
+WS-S2,2,AT-SR-W,r_pass,210,5,0,1,1,200,3,0,0
+WS-S2,2,AT-SR-W,l_pass,226,0,4,0,0,1,220,1,0
+WS-S2,2,AT-SR-W,r_winpoint,87,0,0,0,0,2,0,79,6
+WS-S2,2,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,2,w/o OFMR,r_set,192,148,3,9,0,30,0,0,2
+WS-S2,2,w/o OFMR,l_set,168,1,136,0,5,2,24,0,0
+WS-S2,2,w/o OFMR,r_spike,173,3,0,154,8,4,1,2,1
+WS-S2,2,w/o OFMR,l_spike,179,0,5,0,167,1,5,1,0
+WS-S2,2,w/o OFMR,r_pass,210,5,0,1,1,200,3,0,0
+WS-S2,2,w/o OFMR,l_pass,226,0,4,0,0,2,219,1,0
+WS-S2,2,w/o OFMR,r_winpoint,87,0,0,0,0,2,0,79,6
+WS-S2,2,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,11,91
+WS-S2,3,Unrepaired,r_set,192,104,0,3,6,45,7,27,0
+WS-S2,3,Unrepaired,l_set,168,2,58,0,16,1,44,47,0
+WS-S2,3,Unrepaired,r_spike,173,15,0,57,19,19,4,57,2
+WS-S2,3,Unrepaired,l_spike,179,0,3,3,132,2,18,21,0
+WS-S2,3,Unrepaired,r_pass,210,5,0,0,4,169,16,14,2
+WS-S2,3,Unrepaired,l_pass,226,1,0,0,5,14,182,24,0
+WS-S2,3,Unrepaired,r_winpoint,87,0,0,1,0,0,1,83,2
+WS-S2,3,Unrepaired,l_winpoint,102,1,0,0,0,0,0,66,35
+WS-S2,3,Miss-Only,r_set,192,127,1,6,2,49,0,6,1
+WS-S2,3,Miss-Only,l_set,168,2,78,1,32,5,24,25,1
+WS-S2,3,Miss-Only,r_spike,173,9,0,118,13,24,0,9,0
+WS-S2,3,Miss-Only,l_spike,179,0,2,1,162,5,5,4,0
+WS-S2,3,Miss-Only,r_pass,210,2,0,1,2,204,0,1,0
+WS-S2,3,Miss-Only,l_pass,226,0,2,0,2,21,197,4,0
+WS-S2,3,Miss-Only,r_winpoint,87,0,0,0,0,0,0,82,5
+WS-S2,3,Miss-Only,l_winpoint,102,0,0,0,0,0,0,45,57
+WS-S2,3,Naive-Rep-V,r_set,192,148,3,6,0,34,0,1,0
+WS-S2,3,Naive-Rep-V,l_set,168,2,130,0,4,1,28,3,0
+WS-S2,3,Naive-Rep-V,r_spike,173,4,0,153,8,5,0,2,1
+WS-S2,3,Naive-Rep-V,l_spike,179,0,4,0,168,2,5,0,0
+WS-S2,3,Naive-Rep-V,r_pass,210,4,0,1,0,201,2,0,2
+WS-S2,3,Naive-Rep-V,l_pass,226,0,3,0,0,2,221,0,0
+WS-S2,3,Naive-Rep-V,r_winpoint,87,0,0,0,0,1,0,77,9
+WS-S2,3,Naive-Rep-V,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,Naive-Rep-R,r_set,192,149,3,5,0,34,0,1,0
+WS-S2,3,Naive-Rep-R,l_set,168,2,131,0,4,2,26,3,0
+WS-S2,3,Naive-Rep-R,r_spike,173,4,0,152,8,5,0,2,2
+WS-S2,3,Naive-Rep-R,l_spike,179,0,4,0,167,3,5,0,0
+WS-S2,3,Naive-Rep-R,r_pass,210,4,0,1,0,201,2,1,1
+WS-S2,3,Naive-Rep-R,l_pass,226,0,3,1,0,2,220,0,0
+WS-S2,3,Naive-Rep-R,r_winpoint,87,0,0,0,0,1,0,79,7
+WS-S2,3,Naive-Rep-R,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,Naive-Rep-W,r_set,192,149,3,5,0,34,0,1,0
+WS-S2,3,Naive-Rep-W,l_set,168,2,129,0,4,1,29,3,0
+WS-S2,3,Naive-Rep-W,r_spike,173,4,0,151,9,5,0,2,2
+WS-S2,3,Naive-Rep-W,l_spike,179,0,4,0,168,2,5,0,0
+WS-S2,3,Naive-Rep-W,r_pass,210,4,0,1,0,201,2,0,2
+WS-S2,3,Naive-Rep-W,l_pass,226,0,3,1,0,3,219,0,0
+WS-S2,3,Naive-Rep-W,r_winpoint,87,0,0,0,0,1,0,78,8
+WS-S2,3,Naive-Rep-W,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,AT-SR-V,r_set,192,148,3,7,0,33,0,1,0
+WS-S2,3,AT-SR-V,l_set,168,2,134,0,5,0,24,3,0
+WS-S2,3,AT-SR-V,r_spike,173,4,0,155,6,4,1,2,1
+WS-S2,3,AT-SR-V,l_spike,179,0,4,0,170,1,4,0,0
+WS-S2,3,AT-SR-V,r_pass,210,4,0,2,0,203,1,0,0
+WS-S2,3,AT-SR-V,l_pass,226,0,4,0,0,2,220,0,0
+WS-S2,3,AT-SR-V,r_winpoint,87,0,0,0,0,1,0,78,8
+WS-S2,3,AT-SR-V,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,AT-SR-R,r_set,192,148,3,7,0,33,0,1,0
+WS-S2,3,AT-SR-R,l_set,168,2,134,0,5,0,24,3,0
+WS-S2,3,AT-SR-R,r_spike,173,6,0,153,7,3,1,2,1
+WS-S2,3,AT-SR-R,l_spike,179,0,4,0,171,1,3,0,0
+WS-S2,3,AT-SR-R,r_pass,210,5,0,1,0,202,1,0,1
+WS-S2,3,AT-SR-R,l_pass,226,0,4,1,0,2,219,0,0
+WS-S2,3,AT-SR-R,r_winpoint,87,0,0,0,0,1,0,78,8
+WS-S2,3,AT-SR-R,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,AT-SR-W,r_set,192,148,3,7,0,33,0,1,0
+WS-S2,3,AT-SR-W,l_set,168,2,134,0,5,0,24,3,0
+WS-S2,3,AT-SR-W,r_spike,173,6,0,153,7,3,1,2,1
+WS-S2,3,AT-SR-W,l_spike,179,0,5,0,170,1,3,0,0
+WS-S2,3,AT-SR-W,r_pass,210,5,0,1,0,202,1,0,1
+WS-S2,3,AT-SR-W,l_pass,226,0,4,0,0,2,220,0,0
+WS-S2,3,AT-SR-W,r_winpoint,87,0,0,0,0,1,0,78,8
+WS-S2,3,AT-SR-W,l_winpoint,102,0,0,0,0,0,0,10,92
+WS-S2,3,w/o OFMR,r_set,192,148,3,7,0,33,0,1,0
+WS-S2,3,w/o OFMR,l_set,168,2,134,0,5,0,24,3,0
+WS-S2,3,w/o OFMR,r_spike,173,6,0,154,6,3,1,2,1
+WS-S2,3,w/o OFMR,l_spike,179,0,4,0,170,1,4,0,0
+WS-S2,3,w/o OFMR,r_pass,210,4,0,2,0,203,1,0,0
+WS-S2,3,w/o OFMR,l_pass,226,0,4,0,0,2,220,0,0
+WS-S2,3,w/o OFMR,r_winpoint,87,0,0,0,0,1,0,78,8
+WS-S2,3,w/o OFMR,l_winpoint,102,0,0,0,0,0,0,10,92

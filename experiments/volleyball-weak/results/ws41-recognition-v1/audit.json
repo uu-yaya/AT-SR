@@ -1,0 +1,111 @@
+{
+  "audited_at": "2026-12-27T14:48:51+08:00",
+  "bootstrap_weights_sha256": "77f7c3faa83fe1f8ccc8e8cb87b15bc1d27a1ac567e4de76bf0e6c49c30d8726",
+  "classes": [
+    "r_set",
+    "l_set",
+    "r_spike",
+    "l_spike",
+    "r_pass",
+    "l_pass",
+    "r_winpoint",
+    "l_winpoint"
+  ],
+  "core_sha256": "ad5567ed076c5eec7f3003241eb49df016cf7fa8566d699ed7591f9bbfc87b3c",
+  "csv_rows": {
+    "confusion": 1744,
+    "pair_rounds": 351,
+    "pairs": 125,
+    "summary": 78,
+    "three_states": 171,
+    "training": 65,
+    "versions": 218
+  },
+  "draw_seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "final_audit_sha256": "ff643f35fb9908a19e87ca3ea16cd64cb7484cfde4c335ac5ea27215c004e22e",
+  "metrics": {
+    "MCA": "clip_weighted_percent",
+    "MPCA": "equal_weight_8_classes_percent_require_all",
+    "change_tolerance": 1e-06,
+    "confusion": "true_rows_predicted_columns",
+    "delta_MCA_pp": "B_minus_A",
+    "omit_states": [
+      "C0",
+      "C14"
+    ],
+    "paired_bootstrap": {
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "resamples": 10000,
+      "seed": 20261226,
+      "shared_draws": true,
+      "statistic": "delta_MCA_pp",
+      "unit": "video"
+    },
+    "round_mean": "equal",
+    "sd_ddof": 1,
+    "single_round_sd": null,
+    "states": [
+      "Clean-Ref",
+      "Unrepaired",
+      "method"
+    ],
+    "transitions": [
+      "wrong_to_correct",
+      "correct_to_wrong",
+      "wrong_to_different_wrong"
+    ]
+  },
+  "predictions": {
+    "clips": 1337,
+    "comparison_rows": 351,
+    "flip_review_count": 0,
+    "seal_sha256": "48e195e61b7a901dd281edccda3a5fb2759349375e57a2ffcbb01cbc5942953e",
+    "versions": 218
+  },
+  "protocol": "atsr-volleyball-weak-41-v1",
+  "protocol_sha256": "6758155855357e5b160fd5bb75bf02af62d1f31735f1baaed5fea1ffdb774f38",
+  "return_sha256": "8ecb7919a0988710fdaad79200c3d61ea9f61a0849a366c42b4f589ba8fb534a",
+  "review_required": false,
+  "schema": "ws41.archive.v1",
+  "scoring": {
+    "bootstrap": 10000,
+    "comparisons": 125,
+    "scores_sha256": "07bb4d6742ee40bf13c60135a7690e31006cbaeec5d5d1696df3391bf4aafd86",
+    "summaries": 78,
+    "three_states": 171
+  },
+  "split": {
+    "test": [
+      16,
+      1337
+    ],
+    "train": [
+      31,
+      2720
+    ],
+    "validation": [
+      8,
+      773
+    ]
+  },
+  "training": {
+    "best_epoch": 55,
+    "epochs": 65,
+    "epochs_sha256": "295f1330da80888270de7fa4a74b689fbdccc1f99084181338ccf685070ac750",
+    "model_sha256": "25e7cbea2967964d6bee53c0228bf0331c9b8d8be577e2e386049cbc91161810",
+    "setup_sha256": "8033abbe6404f96630ccda18d81e029eaac74ac41ba03666faf73825dbccb0d3",
+    "trained_sha256": "afcc20ae4a6f6041c03b0a09a6cf2719fcf4040ab05c71b82bd30b3cf72b1708",
+    "validation_MCA": 91.20310478654592,
+    "validation_clips": 773,
+    "validation_correct": 705
+  },
+  "training_seed": 1,
+  "verification": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee"
+}
