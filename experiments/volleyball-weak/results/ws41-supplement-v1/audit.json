@@ -1,0 +1,275 @@
+{
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 20261226,
+  "bootstrap_weights_sha256": "77f7c3faa83fe1f8ccc8e8cb87b15bc1d27a1ac567e4de76bf0e6c49c30d8726",
+  "clips": 1337,
+  "device": "NVIDIA A10",
+  "draw_seeds": [
+    656422696,
+    1670989958,
+    1479325634
+  ],
+  "epochs": 65,
+  "feature_tolerance": 1e-06,
+  "matched_existing_comparisons": 16,
+  "matched_existing_versions": 81,
+  "model_sha256": "25e7cbea2967964d6bee53c0228bf0331c9b8d8be577e2e386049cbc91161810",
+  "new_predictions": 40110,
+  "new_versions": [
+    {
+      "changed_features": 1243,
+      "condition": "C1",
+      "draw": 1,
+      "equal_inputs": 94,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1273,
+      "condition": "C2",
+      "draw": 1,
+      "equal_inputs": 64,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1336,
+      "condition": "C3",
+      "draw": 1,
+      "equal_inputs": 1,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1336,
+      "condition": "C4",
+      "draw": 1,
+      "equal_inputs": 1,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1300,
+      "condition": "C7",
+      "draw": 1,
+      "equal_inputs": 37,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1335,
+      "condition": "C13",
+      "draw": 1,
+      "equal_inputs": 2,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C14",
+      "draw": 1,
+      "equal_inputs": 0,
+      "method": "Unrepaired",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 0,
+      "condition": "C14",
+      "draw": 1,
+      "equal_inputs": 1337,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1335,
+      "condition": "WS-FS",
+      "draw": 1,
+      "equal_inputs": 2,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1246,
+      "condition": "WS-S1",
+      "draw": 1,
+      "equal_inputs": 91,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1235,
+      "condition": "C1",
+      "draw": 2,
+      "equal_inputs": 102,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1267,
+      "condition": "C2",
+      "draw": 2,
+      "equal_inputs": 70,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C3",
+      "draw": 2,
+      "equal_inputs": 0,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1335,
+      "condition": "C4",
+      "draw": 2,
+      "equal_inputs": 2,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1297,
+      "condition": "C7",
+      "draw": 2,
+      "equal_inputs": 40,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1336,
+      "condition": "C13",
+      "draw": 2,
+      "equal_inputs": 1,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C14",
+      "draw": 2,
+      "equal_inputs": 0,
+      "method": "Unrepaired",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 0,
+      "condition": "C14",
+      "draw": 2,
+      "equal_inputs": 1337,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1336,
+      "condition": "WS-FS",
+      "draw": 2,
+      "equal_inputs": 1,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1249,
+      "condition": "WS-S1",
+      "draw": 2,
+      "equal_inputs": 88,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1239,
+      "condition": "C1",
+      "draw": 3,
+      "equal_inputs": 98,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1265,
+      "condition": "C2",
+      "draw": 3,
+      "equal_inputs": 72,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C3",
+      "draw": 3,
+      "equal_inputs": 0,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C4",
+      "draw": 3,
+      "equal_inputs": 0,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1299,
+      "condition": "C7",
+      "draw": 3,
+      "equal_inputs": 38,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1336,
+      "condition": "C13",
+      "draw": 3,
+      "equal_inputs": 1,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1337,
+      "condition": "C14",
+      "draw": 3,
+      "equal_inputs": 0,
+      "method": "Unrepaired",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 0,
+      "condition": "C14",
+      "draw": 3,
+      "equal_inputs": 1337,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1335,
+      "condition": "WS-FS",
+      "draw": 3,
+      "equal_inputs": 2,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    },
+    {
+      "changed_features": 1250,
+      "condition": "WS-S1",
+      "draw": 3,
+      "equal_inputs": 87,
+      "method": "Naive-Rep-W",
+      "reference": "AT-SR-W"
+    }
+  ],
+  "original_archive_audit_sha256": "acc1ed9544ffb1bbbf20bac7987061c5090575be5e2f8ae360040a99efcebfc2",
+  "original_seal_sha256": "48e195e61b7a901dd281edccda3a5fb2759349375e57a2ffcbb01cbc5942953e",
+  "schema": "ws41.supplement.archive.v1",
+  "selected_epoch": 55,
+  "sources": {
+    "collect.py": "8b6301e00b4d009dd14d6ce3e01920af48066acca6a15f1b116d970c8eb24b48",
+    "predict.py": "fcd813d491a09e29bb97a6bed2e8b6151e4b47eb2476778ac78ff987e1bc5ad0",
+    "score.py": "ff60482c9eda74b7adee0b19c60a258756a1930a4dd3d6e356ad7f88eefcd64b"
+  },
+  "status": "post_hoc_supplement",
+  "supplement_seal_sha256": "2e0ea38652c8d888bb3c9bd25cee6963dd0f03a8edf9f1ed376e49f0355639ad",
+  "test_labels_sha256": "4dc197e9e6a76b39ad70cfd2e12c4b40b038a6a98c6cae142358f7d4049fc31a",
+  "time": "2026-12-27T15:15:51+08:00",
+  "verification": "6801a2db6758a7016c95d84c6afe5dca20b2f92bb60832489480600fea9554ee",
+  "videos": 16
+}

@@ -173,6 +173,10 @@ PYTHONPATH="$PWD:$PWD/models" uv run --locked --no-sync python -B -m utils.exper
 
 [原生 41 帧识别结果](results/ws41-recognition-v1/README.md)涵盖 218 个输入版本。独立验证集选定第 55 轮，原始测试输入的多类准确率为 91.174%。在 C5、C6、WS-S2 下，AT-SR-W 相对同阈值朴素修复分别提高 1.546、0.773、0.673 个百分点。局部实验未用于重选参数或权重。[云端执行与回传说明](cloud/README.md)列出训练、断点恢复、封存与本地评分步骤。
 
+### 原协议之外的补充对照
+
+[13 个识别条件的完整三方法对照](results/ws41-supplement-v1/README.md)另补 9 项朴素修复及 C14 的未修复结果。新增 30 个版本使用相同的识别模型、阈值与扰动。AT-SR-W 相比 Naive-Rep-W 的平均多类准确率在 11 个条件下更高，C14 持平，C7 降低 0.274 个百分点且差值区间包含零。
+
 ## 复现与核验
 
 ### WS-0 接入与训练统计
