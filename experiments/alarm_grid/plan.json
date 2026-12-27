@@ -1,0 +1,13 @@
+{
+  "id": "volleyball-pad-g-grid-20261226",
+  "base": "b6b6243247a9fda705464a8c4bc3be9563278429",
+  "reference": "atsr-formal-20261223-v1",
+  "levels_bp": [10,20,35,50,60,70,80,90,100,150,200],
+  "reference_bp": 50,
+  "order_bp": [50,80,20,100,35,150,60,10,90,200,70],
+  "factor": "PAD alpha = bp/10000, train C0 linear quantile of peak scores among eligible points, nonpeaks zero; alarm iff eligible peak score strictly greater than tau",
+  "fixed": {"checkpoint_epoch":41,"protocol_seeds":[656422696,1670989958,1479325634],"B2":"P99.9","SCG":0.18359375,"max_span":6,"bootstrap_video_seed":1945999976},
+  "select": {"split":"validation","method":"AT-SR","conditions":["C3","C4","C5","C6","C7"],"draws":[1,2,3],"n":773,"order":["mean MCA desc","C0 MCA desc","C0 UMR asc"],"tie":"report all exact ties, use nearest original then lower bp only for display"},
+  "test": {"after_selection_lock":true,"rerank":false,"pairs":43,"versions":99,"clips":1337,"paired_comparisons":12},
+  "diagnostics": ["Rec","Prec","F1","UAR","NME_off","UMR","MCA"]
+}

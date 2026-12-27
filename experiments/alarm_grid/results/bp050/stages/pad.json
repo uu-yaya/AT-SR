@@ -1,0 +1,15 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "pad/evaluation/test/D1/report.json": "109101527ea5185e07f66b2680bfeec2d256520fd68c1c41c368490fbb905cbb",
+    "pad/evaluation/test/D23/report.json": "5dda3f5ca27d3bf11d154c3c4fe1bb72e12cb270c26e30c1b970d103fdbe2214",
+    "pad/evaluation/test/D4/report.json": "ad72bfa6dc49913f2a3cd730dd2fe1c79cdef527894a767778dd020e141384c8",
+    "pad/grid-review.json": "082f393e4f37926be25af6fb3a70649a5cbb44669fca66794037e3d1032ba9dd",
+    "pad/test-seal.json": "f5855963724cb5a0e5b4860671c02086a937d5ee6e50d2aa173fab9ff3fdcba2"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "stage": "pad",
+  "tau": 1.330834063894972,
+  "time": "2026-12-26T14:31:24+08:00"
+}

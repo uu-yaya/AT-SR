@@ -1,0 +1,5 @@
+﻿condition,remaining,artificial,native,affected_mean,affected_sd,affected_n,ratio_mean,ratio_sd,ratio_n
+C0,0,0,0,0,,1,0.0,,1
+C2,0,0,0,0,0.0,3,0.0,0.0,3
+C6,0,0,0,0,0.0,3,0.0,0.0,3
+C14,3251200,3251200,0,1337,0.0,3,1.0,0.0,3

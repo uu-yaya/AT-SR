@@ -1,0 +1,16 @@
+{
+  "alpha": 0.002,
+  "calibration": "872239985ae42fa269766c8f5ee5bb407eae14c6bfeb5fa646dbd9767932a177",
+  "implementation": "58fdf823563e312c996698e35f3327bc4528d276cf6329ca32571dc70a53d0e2",
+  "reports": {
+    "evaluation/test/D1/report.json": "8e99b64cab03ef358b327614e52754f1a482f444c25c9635c97794ae2f84162f",
+    "evaluation/test/D23/report.json": "361c72b35dd837b5db3bcacfa267e74e6d00bf42215a45150fc80eb9c6e61649",
+    "evaluation/test/D4/report.json": "1e6d070305d74ab77d46acc59aad1f8f4a270b1e41f4c9ea27da5bfdfb04fab9",
+    "evaluation/validation/D1/report.json": "99d2fd6de053f4e2c225dd516548d9085fe5bc957f39a55c423f0e7a7de0a0e2",
+    "evaluation/validation/boundaries.json": "8854b302b84201f91bd9a0699f2d57bf102873ebdb2ca564a9e9e08bca5d4509"
+  },
+  "test": "3c199997c7fece2dd85134b8272b11437149ea0d7d3499768c0cdaaaa7280f4c",
+  "threshold": 1.9327580310951893,
+  "time": "2026-12-26T16:33:04+08:00",
+  "validation": "1fd81e585ae52950db1a51ca23503f7090d7e7b25a476aaa42b5cb6d7deef530"
+}

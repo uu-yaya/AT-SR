@@ -1,0 +1,13 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "recognition/binding.json": "26d16ce53aa4a49da1761f6505ded3de6894673dd8c4bf5c3198f6788c28b9f0",
+    "recognition/links.json": "7ea7b4c060ab45d8eb02c2ad2f7d1fea5cc9fc5d11d7833980122f8584e120c8",
+    "recognition/tables.json": "4602edb8eb10f7328ffd0f6451805477c6c425aaec57b55d479ce3814c8555a8"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "21828577ef56d715eb5828091abcaef27ce9419bce4499500543472b0824c761",
+  "stage": "scores",
+  "tau": 1.330834063894972,
+  "time": "2026-12-26T15:18:29+08:00"
+}

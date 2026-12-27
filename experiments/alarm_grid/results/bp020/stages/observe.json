@@ -1,0 +1,11 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "network-proof.json": "8d30e290b6d1b5942883cec3a0f5c982612b30ff8d9acd1cfd9963e7adc64568"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "a637a2d48e41bba5d52ad329976451c8d8e7daafdc878bc07455b080c278a9c3",
+  "stage": "observe",
+  "tau": 1.9327580310951893,
+  "time": "2026-12-26T16:55:59+08:00"
+}

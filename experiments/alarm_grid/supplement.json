@@ -1,0 +1,12 @@
+{
+  "id": "post-selection-1L-comparators-v1",
+  "selection": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "split": "test", "rerank": false, "draws": [1, 2, 3], "clips": 1337,
+  "methods": {
+    "C3": ["w/o SCG", "Naive-Rep"],
+    "C4": ["Naive-Rep"],
+    "C7": ["w/o ITRC", "w/o SCG", "w/o OFMR", "Naive-Rep"]
+  },
+  "verification": "Reconstruct AT-SR features from the original public observations on all 9 versions and match bitwise. Replay the four completed C5-1 methods as controls. Match all three C4 w/o SCG feature streams.",
+  "pairing": "Use raw correct counts and common original clips. Difference = AT-SR minus comparator. Bootstrap 10000 whole test videos with replacement in blocks of 16 videos, preserving all three draws per sampled clip."
+}

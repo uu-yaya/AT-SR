@@ -1,0 +1,110 @@
+{
+  "settings": {
+    "width": 147.0,
+    "tol": 0.3,
+    "min_pt": 8,
+    "ppi": 450
+  },
+  "pymupdf": "1.26.6",
+  "files": [
+    {
+      "file": "/Users/yayauu/Desktop/毕业设计/Experiments/formal-experiment/AT-SR-alarm-grid/experiments/alarm_grid/results/validation_diagnostics.pdf",
+      "block": [],
+      "review": [],
+      "sha256": "8755accec898f32a032dfdc1c5eef5ac2adb14dea4f6fe9e23df0f35194ffbce",
+      "pages": [
+        {
+          "page": 1,
+          "block": [],
+          "review": [],
+          "source_mm": [
+            147.0,
+            168.0
+          ],
+          "placed_mm": [
+            147.0,
+            168.0
+          ],
+          "text": {
+            "nonspace": 339,
+            "han": 76,
+            "digits": 132
+          },
+          "min_pt": 8.0,
+          "small_count": 0,
+          "small_examples": [],
+          "fonts": [
+            {
+              "name": "CDZGNY+Arial-BoldMT",
+              "type": "Type0",
+              "embedded": true
+            },
+            {
+              "name": "TLDYKE+Arial-BoldMT",
+              "type": "Type0",
+              "embedded": true
+            },
+            {
+              "name": "FZEGZC+ArialMT",
+              "type": "Type0",
+              "embedded": true
+            },
+            {
+              "name": "CECFXM+ArialMT",
+              "type": "Type0",
+              "embedded": true
+            },
+            {
+              "name": "DLICZX+SimHei-Bold",
+              "type": "Type0",
+              "embedded": true
+            },
+            {
+              "name": "BGDFPR+SimHei",
+              "type": "Type0",
+              "embedded": true
+            }
+          ],
+          "images": [],
+          "proof_page": 1
+        }
+      ],
+      "proof": "01_validation_diagnostics_A4_gray.pdf",
+      "status": "READY_FOR_MANUAL"
+    },
+    {
+      "file": "/Users/yayauu/Desktop/毕业设计/Experiments/formal-experiment/AT-SR-alarm-grid/experiments/alarm_grid/results/validation_diagnostics.svg",
+      "block": [],
+      "review": [],
+      "sha256": "450734444e91ef1fb57303a3e4c7e2ceb55aa0337a2c39c56d8030cfc2d298c4",
+      "source_mm": [
+        147.0,
+        168.0
+      ],
+      "placed_mm": [
+        147.0,
+        168.0
+      ],
+      "viewBox": "0 0 416.692913 476.220472",
+      "external_assets": [],
+      "hyperlinks": [],
+      "missing_ids": [],
+      "text_nodes": 71,
+      "text": {
+        "nonspace": 339,
+        "han": 76,
+        "digits": 132
+      },
+      "scope": "仅核对 XML 结构。请对实际导出 PDF 检验可见性、字号、字体、ppi 和灰度。",
+      "status": "READY_FOR_MANUAL"
+    }
+  ],
+  "manual": [
+    "对照源数据复算单位、分母、有效轮数、误差线和差值方向。合成值不得当实测值。",
+    "按真实排版尺寸核对字体、上下标、重叠截断、白边、图例、刻度和面板对齐。",
+    "彩色与灰度并看。核对方法的点形、空实、虚实以及浅底深字和深底浅字。",
+    "核对案例的来源索引、帧号、裁剪比例、原始观测、断线与修复坐标。",
+    "SVG 在目标软件中打开，导出嵌字 PDF 后再次预检。最终在学院模板内核对题注与分页。"
+  ],
+  "status": "READY_FOR_MANUAL"
+}

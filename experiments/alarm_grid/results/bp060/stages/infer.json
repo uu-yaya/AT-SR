@@ -1,0 +1,12 @@
+{
+  "code": "37ddbb4463173b351d07f6677545d027e69626ba102aa5640a45133d3476cb59",
+  "files": {
+    "network-output/final.json": "cd6b8b8ba604894c65fbeed485464db360b7164c374385cb3286d280ddaff1d5",
+    "network-output/validation.json": "2ce355c2be1ae14e5ec099781ebe30f1fe23d6d9051770b17e7657d85920bfef"
+  },
+  "lock": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "parent": "d967b3347f6ae56c12a4929a0b92637de5051bd260e65a1071699bdb29e05eb1",
+  "stage": "infer",
+  "tau": 1.2222346262671562,
+  "time": "2026-12-26T21:32:06+08:00"
+}
