@@ -1,0 +1,36 @@
+{
+  "files": {
+    "README.md": "085f28debf71ca5b8fcffd97708c659eef7824148c0e677ba0417542bb7fd6cb",
+    "audit.py": "67cc153bebbfa43cb9268a41b2b39b0f956a4209c4907c26dde07c39fdc3d719",
+    "build_tables.mjs": "8794ef17aa50a109faa2a49e2623c7f0809e96c132cea28c2409c068d57a3c16",
+    "inputs.py": "491a65d4b2e8f280244c6ee1cb402d991fe262cd75b945f688fb5a08bc4fb682",
+    "plan.json": "c897e094b198e7f1f2e7078e70ca4bf47d364fbbf644803ca8f4b17a59a736a0",
+    "predict.py": "5d96b81ec64bec558a58d7da8d518a679e72979a0d07b6f3fc0d062738ab5e10",
+    "prepare.py": "3746a4c91e4ddf433a4021df180be36facc99771bbcfce81ba5a430f367b74b4",
+    "results/audit.json": "18c84bb5482ded297e0972229a28f445ca7c683de73070079b57f36ac93999a7",
+    "results/diagnostics.csv": "326d066b286b8ab90e2ed5a71024c5e6b658f45e4aeefbd46837e9940fd0adb6",
+    "results/new_rounds.csv": "7a534e8768cae342a52f44ed02c9f2d33c1d3f28533b01ea66ee8908aba61c28",
+    "results/paired.csv": "8f84a03e7211dbaa57d2c1c9acc02ffc9c867cf4843b64f7511244060554a948",
+    "results/receipt.json": "c7961375e1aee6e6c6ae7f5fcf55706f9aa27072ae0c2c3673e1506b5337da61",
+    "results/recognition_rounds.csv": "79cd97b80dca0d56c2da19ad5ed0dba35cf53bab135aa9cee7b3fd9b76295a1f",
+    "results/summary.csv": "589b17cc1ad8733a4714aea40ce7e4834ba15f75acd6bd2d14fb0bb2a602ea79",
+    "results/table_C.csv": "9316591e3bbde37044d41bc13620790386786088f07309794e1d560cfced51ac",
+    "results/报警档位对照_含连续缺失1L.xlsx": "962841e7d65bf546df50c40ac8f228579aaf89219ba1ca7b3c5332dad553c469",
+    "run.sh": "54c682c8081e12eb4440ce5cd5284ca328431ac5f294b55a3bd3f87850afafac",
+    "score.py": "9a2ccb91188c864c9706c9c795c605d78b9d9a9cb815dddc22cdfe3cd50d48cd"
+  },
+  "native_excel_checked": false,
+  "original_delivery": "457f1c0f368cf6184ddc9b49f5b3aab349701ab56e1c26218012c27889d77bf2",
+  "selection": "0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "workbook": {
+    "csv_sha256": "79cd97b80dca0d56c2da19ad5ed0dba35cf53bab135aa9cee7b3fd9b76295a1f",
+    "differences_checked": 77,
+    "excel_native": false,
+    "new": 99,
+    "original": 583,
+    "preserved": true,
+    "preview_checked": true,
+    "summary_checked": 77,
+    "xlsx_sha256": "962841e7d65bf546df50c40ac8f228579aaf89219ba1ca7b3c5332dad553c469"
+  }
+}

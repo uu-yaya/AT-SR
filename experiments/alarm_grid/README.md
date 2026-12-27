@@ -2,6 +2,10 @@
 
 **验证集选定目标报警比例 1.5%，全局分数阈值 τ = 0.7274573359560397。** 此结论适用于本次实际比较的 11 档。原协议仍保留 0.5%，τ = 1.330834063894972。
 
+[完整对照工作簿（含 Part-5f + Off-1L）](part5_1l/results/报警档位对照_含连续缺失1L.xlsx) · [补测报告](part5_1l/README.md) · [合并逐轮记录](part5_1l/results/recognition_rounds.csv) · [补测复验记录](part5_1l/results/audit.json)
+
+选档后追加了连续 5 帧部位缺失与 1L 偏移并存的条件。新版工作簿在下文 1,320 条记录的基础上新增 231 条，共 1,551 条。补测仅用于测试集上的探索性比较，原验证集选档和下文五条件汇总保持不变。
+
 [验证图](results/validation_diagnostics.pdf) · [逐档结果](results/validation.csv) · [各轮计数](results/validation_rounds.csv) · [选择记录](results/selection.json) · [训练标定](results/training.json)
 
 ## 为什么选这一档

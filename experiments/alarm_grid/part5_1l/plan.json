@@ -1,0 +1,14 @@
+{
+  "condition": "P5-1L", "display":"Part-5f + Off-1L",
+  "scope":"Exploratory test-only extension after selection, excluded from all rankings",
+  "split":"test", "rerank":false, "clips":1337, "draws":[1,2,3],
+  "input":"Compose the public C3 coordinates with the C2 observed mask from the same draw. Verify against C0, C4 and C6.",
+  "selection":"0f254d30f2677a2461a258cc58a58e03537b48a5f9f071c68401490e8c4a609a",
+  "delivery":"457f1c0f368cf6184ddc9b49f5b3aab349701ab56e1c26218012c27889d77bf2",
+  "grid_commit":"a8c73417e51d20cc9a8d362bc8bc0a44126c9855",
+  "levels_bp":[10,20,35,50,60,70,80,90,100,150,200],
+  "methods":["Unrepaired","Miss-Only","Naive-Rep","w/o ITRC","w/o SCG","w/o OFMR","AT-SR"],
+  "comparisons":["AT-SR minus each alternative within level","AT-SR 150 bp minus AT-SR 50 bp"],
+  "interval":"percentiles 2.5 and 97.5 of 10000 paired source-video resamples with common three draws, unadjusted",
+  "seeds":[656422696,1670989958,1479325634], "bootstrap_video_seed":1945999976
+}
